@@ -1,6 +1,7 @@
 #region Usings
 
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Features.Tactics.ExtractDemoNades;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Common;
@@ -70,6 +71,19 @@ public class ExtractDemoNadesHandlerTests
 
 		Assert.True(result.IsError);
 		Assert.Equal("Results.InvalidDemoFile", result.FirstError.Code);
+		Assert.Equal(["demos/abc"], storage.DeletedKeys);
+	}
+
+	[Fact]
+	public async Task Should_say_the_demo_version_is_unsupported_and_still_delete_it()
+	{
+		var storage = new TestFileStorage(isConfigured: true, streamToReturn: new MemoryStream());
+		var parser = new TestDemoParser(throwOnParse: new UnsupportedDemoVersionException(14197, new InvalidOperationException()));
+		var handler = new ExtractDemoNadesHandler(storage, parser, NullLogger<ExtractDemoNadesHandler>.Instance);
+
+		var result = await handler.Handle(new ExtractDemoNadesCommand("demos/abc"), CancellationToken.None);
+
+		Assert.Equal(DemoErrors.UnsupportedVersion.Code, result.FirstError.Code);
 		Assert.Equal(["demos/abc"], storage.DeletedKeys);
 	}
 

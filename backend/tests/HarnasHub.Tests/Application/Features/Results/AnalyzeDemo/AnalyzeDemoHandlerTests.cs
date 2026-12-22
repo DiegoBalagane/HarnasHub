@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.Results.AnalyzeDemo;
@@ -12,6 +13,17 @@ namespace HarnasHub.Tests.Application.Features.Results.AnalyzeDemo;
 public class AnalyzeDemoHandlerTests
 {
 	#region Public Methods
+
+	[Fact]
+	public async Task Should_say_the_demo_version_is_unsupported()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var handler = Handler(dbContext, new TestDemoParser(throwOnParse: new UnsupportedDemoVersionException(14197, new InvalidOperationException())));
+
+		var result = await handler.Handle(new AnalyzeDemoCommand(Stream.Null), CancellationToken.None);
+
+		Assert.Equal(DemoErrors.UnsupportedVersion.Code, result.FirstError.Code);
+	}
 
 	[Fact]
 	public async Task Should_reject_a_demo_the_parser_cannot_read()
