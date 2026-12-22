@@ -36,6 +36,7 @@ public static class RoundParticipants
 			}).ToList(),
 			Positions = timeline.Positions.Where(t => !hidden.Contains(t.SteamId64)).ToList(),
 			Economy = timeline.Economy.Select(e => e with { Players = e.Players.Where(p => !hidden.Contains(p.SteamId64)).ToList() }).ToList(),
+			Damage = timeline.Damage.Where(d => !hidden.Contains(d.SteamId64)).ToList(),
 			Grenades = timeline.Grenades.Where(g => g.ThrowerSteamId64 is not { } id || !hidden.Contains(id)).ToList(),
 			Blinds = timeline.Blinds.Where(b => !hidden.Contains(b.Attacker.SteamId64) && !hidden.Contains(b.Victim.SteamId64)).ToList(),
 			Kills = timeline.Kills

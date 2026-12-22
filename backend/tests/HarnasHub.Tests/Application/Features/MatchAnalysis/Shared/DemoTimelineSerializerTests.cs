@@ -49,7 +49,9 @@ public class DemoTimelineSerializerTests
 		var grenade = DemoTimelineFactory.Grenade(1, 1) with { DetonationSecond = 12.5f };
 		var timeline = DemoTimelineFactory.Timeline([DemoTimelineFactory.Round(1, MapSide.T)], [grenade]) with
 		{
-			Positions = [HarnasHub.Tests.Application.Features.OpponentReport.OpponentTimelineFactory.Track(1, 1, MapSide.T, (0.25f, 0.75f))]
+			Positions = [HarnasHub.Tests.Application.Features.OpponentReport.OpponentTimelineFactory.Track(1, 1, MapSide.T, (0.25f, 0.75f))],
+			Damage = [new DemoRoundDamage(1, 1, 64)],
+			Kills = [MatchTimelineFactory.Kill(1, 3, 1) with { VictimGrenades = ["flashbang"] }]
 		};
 
 		using var buffer = new MemoryStream();
@@ -57,8 +59,10 @@ public class DemoTimelineSerializerTests
 		buffer.Position = 0;
 		var stored = await DemoTimelineSerializer.DeserializeAsync(buffer, CancellationToken.None);
 
-		Assert.Equal(4, stored.ParserVersion);
+		Assert.Equal(DemoTimelineSerializer.CurrentParserVersion, stored.ParserVersion);
 		Assert.Equal(12.5f, stored.Timeline.Grenades[0].DetonationSecond);
+		Assert.Equal(64, stored.Timeline.Damage[0].Damage);
+		Assert.Equal(["flashbang"], stored.Timeline.Kills[0].VictimGrenades!);
 		Assert.Equal(0.75f, stored.Timeline.Positions[0].At(3)!.RadarY);
 	}
 

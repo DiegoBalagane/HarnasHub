@@ -1066,6 +1066,51 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("PlayerAvailabilityDays", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.PlayerMatchMetric", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Collected")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MatchResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MetricId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Numerator")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SampleSize")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Side")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("SteamId64")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Variant")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ZoneCountsJson")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SteamId64");
+
+                    b.HasIndex("MatchResultId", "SteamId64", "Side", "MetricId", "Variant")
+                        .IsUnique();
+
+                    b.ToTable("PlayerMatchMetrics", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.PlayerMatchStat", b =>
                 {
                     b.Property<Guid>("Id")

@@ -1,6 +1,7 @@
 #region Usings
 
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.MatchAnalysis.Shared.Metrics;
 using HarnasHub.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -42,6 +43,7 @@ public static class MatchTimelineAttacher
 		analysis.CreatedAtUtc = DateTime.UtcNow;
 
 		await RefreshDeathPositionsAsync(dbContext, matchResultId, timeline, cancellationToken);
+		await PlayerMetricStore.ReplaceAsync(dbContext, matchResultId, timeline, ourTeamSteamIds, analysis.ExcludedSteamIds, cancellationToken);
 		await dbContext.SaveChangesAsync(cancellationToken);
 		return analysis;
 	}

@@ -37,6 +37,9 @@ internal sealed class DemoTimelineBuilder(string? rawMapName, MapName? mapName)
 	/// <summary>Per-second position tracks, filled by the position sampler.</summary>
 	public List<DemoPlayerTrack> Positions { get; } = [];
 
+	/// <summary>Damage per player and round, filled by the stats collector.</summary>
+	public List<DemoRoundDamage> Damage { get; } = [];
+
 	#endregion
 
 	#region Public Methods
@@ -59,6 +62,7 @@ internal sealed class DemoTimelineBuilder(string? rawMapName, MapName? mapName)
 	{
 		Kills = Kills.OrderBy(k => k.RoundNumber).ThenBy(k => k.SecondsIntoRound).ToList(),
 		Economy = Economy.OrderBy(e => e.RoundNumber).ToList(),
+		Damage = Damage.OrderBy(d => d.RoundNumber).ThenBy(d => d.SteamId64).ToList(),
 		Blinds = Blinds.OrderBy(b => b.RoundNumber).ThenBy(b => b.SecondsIntoRound).ToList(),
 		Positions = Positions.OrderBy(t => t.RoundNumber).ThenBy(t => t.StartSecond).ThenBy(t => t.SteamId64).ToList()
 	};

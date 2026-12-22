@@ -28,6 +28,10 @@ public record DemoTimeline(
 
 	/// <summary>Per-second position tracks of every alive player (position sampler; empty unless requested).</summary>
 	public IReadOnlyList<DemoPlayerTrack> Positions { get; init; } = [];
+
+	/// <summary>Damage each player dealt to enemies per round (stats collector); empty for timelines older than parser
+	/// version 5, which means "not collected", not "no damage".</summary>
+	public IReadOnlyList<DemoRoundDamage> Damage { get; init; } = [];
 }
 
 /// <summary>A world-space position from the demo, plus its radar-relative fraction in [0,1] (same convention as
