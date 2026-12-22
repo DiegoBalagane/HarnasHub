@@ -1,0 +1,8 @@
+#!/bin/sh
+# Lints and formats staged files through lint-staged (config: .lintstagedrc.json).
+#
+# Lives here because core.hooksPath points at .githooks, so .husky/ hooks never run.
+# Requires `npm install` in the repo root and in frontend/.
+
+# --relative: `dotnet format --include` silently skips absolute paths.
+npx --no-install lint-staged --relative
