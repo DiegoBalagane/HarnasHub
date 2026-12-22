@@ -118,6 +118,9 @@ internal sealed partial class StatsCollector
 		var accumulator = GetOrAddAccumulator(attacker);
 		accumulator.DamageDealt += damage;
 
+		var key = (clock.CurrentRoundNumber, attacker.SteamID);
+		_roundDamage[key] = _roundDamage.GetValueOrDefault(key) + damage;
+
 		if (e.Weapon is "hegrenade" or "inferno" or "molotov")
 		{
 			accumulator.UtilityDamage += damage;

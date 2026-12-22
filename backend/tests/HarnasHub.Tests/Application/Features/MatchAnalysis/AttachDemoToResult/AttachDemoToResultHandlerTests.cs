@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.AttachDemoToResult;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
@@ -25,6 +26,22 @@ public class AttachDemoToResultHandlerTests
 	#endregion
 
 	#region Public Methods
+
+	[Fact]
+	public async Task Should_say_the_demo_version_is_unsupported_and_still_delete_it()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var match = MatchTimelineFactory.Result();
+		dbContext.MatchResults.Add(match);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var storage = new TestFileStorage();
+
+		var result = await Handler(dbContext, storage, new TestDemoParser(throwOnParse: new UnsupportedDemoVersionException(14197, new InvalidOperationException())))
+			.Handle(new AttachDemoToResultCommand(match.Id, DemoKey), CancellationToken.None);
+
+		Assert.Equal(DemoErrors.UnsupportedVersion.Code, result.FirstError.Code);
+		Assert.Contains(DemoKey, storage.DeletedKeys);
+	}
 
 	[Fact]
 	public async Task Should_store_the_timeline_and_delete_the_demo()

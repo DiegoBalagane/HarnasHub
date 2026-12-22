@@ -54,6 +54,9 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `Faceit__DownloadsApiToken` | (opcjonalne) Token z uprawnieniem Downloads API — przyznaje go FACEIT po wniosku ([fce.gg/downloads-api-application](https://fce.gg/downloads-api-application), odpowiedź do ~30 dni) — **traktuj jak hasło**. Bez niego demki rywala wgrywa się ręcznie; z nim raport rywala ma przycisk „Pobierz automatycznie” (wymaga też `Faceit__ApiKey` i skonfigurowanego S3) |
    | `Faceit__SyncIntervalHours` | `6` (opcjonalne) — co ile godzin odświeżać w tle rywali z meczem w najbliższych dniach |
    | `Faceit__UpcomingEventDays` | `7` (opcjonalne) — ile dni do przodu sprawdzać zaplanowane mecze |
+   | `ANTHROPIC_API_KEY` | (opcjonalne) Klucz Claude API do wniosków pisanych przez model — **traktuj jak hasło**, czytany tylko z tej zmiennej. Bez niego zostają wnioski z reguł. Wymaga też S3 |
+   | `AiInsights__Model` | `claude-opus-5-6` (opcjonalne) — przy zmianie modelu ustaw też `AiInsights__InputUsdPerMillionTokens` i `AiInsights__OutputUsdPerMillionTokens` |
+   | `AiInsights__MaxCostUsdPerRequest` | `0.60` (opcjonalne) — zapytanie, którego koszt w najgorszym razie przekroczyłby limit, nie jest wysyłane |
    | `ASPNETCORE_ENVIRONMENT` | `Production` |
 
    `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie.

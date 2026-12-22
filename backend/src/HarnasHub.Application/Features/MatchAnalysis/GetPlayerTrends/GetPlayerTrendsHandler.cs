@@ -1,0 +1,106 @@
+#region Usings
+
+using System.Text.Json;
+using ErrorOr;
+using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.MatchAnalysis.Shared.Metrics;
+using HarnasHub.Core.Entities;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+
+#endregion
+
+namespace HarnasHub.Application.Features.MatchAnalysis.GetPlayerTrends;
+
+/// <summary>Handles <see cref="GetPlayerTrendsQuery"/> from the stored per-match metrics: the player's last matches up to
+/// this one against the ones before them. A match without stored metrics gives no players.</summary>
+public class GetPlayerTrendsHandler(IApplicationDbContext dbContext)
+	: IRequestHandler<GetPlayerTrendsQuery, ErrorOr<PlayerTrendsDto>>
+{
+	#region Public Fields
+
+	/// <summary>Matches in each of the two compared windows.</summary>
+	public const int WindowMatches = 10;
+
+	#endregion
+
+	#region Public Methods
+
+	/// <inheritdoc />
+	public async Task<ErrorOr<PlayerTrendsDto>> Handle(GetPlayerTrendsQuery request, CancellationToken cancellationToken)
+	{
+		var match = await dbContext.MatchResults.FirstOrDefaultAsync(m => m.Id == request.MatchResultId, cancellationToken);
+		if (match is null)
+		{
+			return new PlayerTrendsDto([]);
+		}
+
+		var players = await dbContext.PlayerMatchMetrics
+			.Where(m => m.MatchResultId == match.Id)
+			.Select(m => m.SteamId64)
+			.Distinct()
+			.ToListAsync(cancellationToken);
+		var history = await (
+			from metric in dbContext.PlayerMatchMetrics
+			join played in dbContext.MatchResults on metric.MatchResultId equals played.Id
+			where players.Contains(metric.SteamId64) && played.PlayedAtUtc <= match.PlayedAtUtc
+			select new { Metric = metric, played.PlayedAtUtc }).ToListAsync(cancellationToken);
+
+		var trends = history
+			.GroupBy(h => h.Metric.SteamId64)
+			.OrderBy(g => g.Key)
+			.Select(g =>
+			{
+				var matches = g.GroupBy(h => (h.PlayedAtUtc, h.Metric.MatchResultId))
+					.OrderByDescending(x => x.Key.PlayedAtUtc)
+					.Select(x => x.Select(h => h.Metric).ToList())
+					.ToList();
+				var recent = matches.Take(WindowMatches).ToList();
+				var previous = matches.Skip(WindowMatches).Take(WindowMatches).ToList();
+				return new PlayerTrendDto(g.Key.ToString(), recent.Count, previous.Count, Compare(g.Key, recent, previous));
+			})
+			.ToList();
+
+		return new PlayerTrendsDto(trends);
+	}
+
+	#endregion
+
+	#region Private Methods
+
+	private static List<MetricTrendDto> Compare(long steamId64, List<List<PlayerMatchMetric>> recent, List<List<PlayerMatchMetric>> previous)
+	{
+		var before = Sum(steamId64, previous).ToDictionary(m => (m.Side, m.Id, m.Variant));
+
+		return Sum(steamId64, recent)
+			.Where(now => MetricTrend.IsComparable(now.Id) && now.Status == PlayerMetricStatus.Ok)
+			.Select(now => (Now: now, Before: before.GetValueOrDefault((now.Side, now.Id, now.Variant))))
+			.Where(x => x.Before?.Status == PlayerMetricStatus.Ok)
+			.Select(x => new MetricTrendDto(
+				x.Now.Variant is null ? $"{x.Now.Id}:{x.Now.Side}" : $"{x.Now.Id}:{x.Now.Side}:{x.Now.Variant}",
+				x.Now.Numerator,
+				x.Now.SampleSize,
+				x.Before!.Numerator,
+				x.Before.SampleSize,
+				MetricTrend.Compare(x.Now.Id, x.Now.Numerator, x.Now.SampleSize, x.Before.Numerator, x.Before.SampleSize)))
+			.ToList();
+	}
+
+	private static IReadOnlyList<PlayerMetric> Sum(long steamId64, List<List<PlayerMatchMetric>> matches) =>
+		PlayerMetricCombiner
+			.Combine(matches.Select(rows => new MatchPlayerMetrics(null, [new PlayerMetrics(steamId64, "", rows.Select(ToMetric).ToList())])))
+			.SingleOrDefault()?.Metrics ?? [];
+
+	private static PlayerMetric ToMetric(PlayerMatchMetric row) => new(
+		(PlayerMetricId)row.MetricId,
+		row.Side,
+		row.Variant.Length == 0 ? null : row.Variant,
+		row.Numerator,
+		row.SampleSize,
+		row.Collected)
+	{
+		ZoneCounts = row.ZoneCountsJson is null ? null : JsonSerializer.Deserialize<Dictionary<string, int>>(row.ZoneCountsJson)
+	};
+
+	#endregion
+}
