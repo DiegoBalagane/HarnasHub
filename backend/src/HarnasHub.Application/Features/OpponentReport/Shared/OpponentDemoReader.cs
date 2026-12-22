@@ -13,7 +13,8 @@ public static class OpponentDemoReader
 {
 	#region Public Methods
 
-	/// <summary>Parses the uploaded object <paramref name="objectKey"/>; null when it couldn't be read as a demo.</summary>
+	/// <summary>Parses the uploaded object <paramref name="objectKey"/>; null when it couldn't be read as a demo,
+	/// <see cref="UnsupportedDemoVersionException"/> when it is from a newer CS2 version.</summary>
 	public static async Task<DemoTimeline?> ParseUploadedAsync(
 		IFileStorage fileStorage, IDemoParser parser, string objectKey, ILogger logger, CancellationToken cancellationToken)
 	{
@@ -29,7 +30,7 @@ public static class OpponentDemoReader
 
 			return await ParseFileAsync(parser, tempFilePath, logger, cancellationToken);
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		catch (Exception ex) when (ex is not (OperationCanceledException or UnsupportedDemoVersionException))
 		{
 			logger.LogWarning(ex, "Nie udało się odczytać demki przeciwnika z magazynu (ObjectKey={ObjectKey})", objectKey);
 			return null;
@@ -50,7 +51,8 @@ public static class OpponentDemoReader
 		}
 	}
 
-	/// <summary>Parses a local .dem file; null (logged) when the parser rejects it or it has no official rounds.</summary>
+	/// <summary>Parses a local .dem file; null (logged) when the parser rejects it or it has no official rounds,
+	/// <see cref="UnsupportedDemoVersionException"/> when it is from a newer CS2 version.</summary>
 	public static async Task<DemoTimeline?> ParseFileAsync(IDemoParser parser, string path, ILogger logger, CancellationToken cancellationToken)
 	{
 		try
@@ -59,7 +61,7 @@ public static class OpponentDemoReader
 			var timeline = await parser.ParseAsync(stream, DemoParseOptions.OpponentAnalysis, cancellationToken);
 			return timeline.Rounds.Count == 0 ? null : timeline;
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		catch (Exception ex) when (ex is not (OperationCanceledException or UnsupportedDemoVersionException))
 		{
 			logger.LogWarning(ex, "Nie udało się sparsować demki przeciwnika");
 			return null;

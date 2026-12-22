@@ -2,6 +2,7 @@
 
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Common.Faceit;
 using HarnasHub.Application.Features.OpponentNotes.Shared;
 using HarnasHub.Application.Features.OpponentReport.Shared;
@@ -36,7 +37,17 @@ public class AnalyzeOpponentDemoHandler(
 			return OpponentDemoErrors.StorageNotConfigured;
 		}
 
-		var timeline = await OpponentDemoReader.ParseUploadedAsync(fileStorage, demoParser, request.ObjectKey, logger, cancellationToken);
+		DemoTimeline? timeline;
+		try
+		{
+			timeline = await OpponentDemoReader.ParseUploadedAsync(fileStorage, demoParser, request.ObjectKey, logger, cancellationToken);
+		}
+		catch (UnsupportedDemoVersionException ex)
+		{
+			logger.LogWarning(ex, "Demka przeciwnika z nieobsługiwanej wersji CS2 (ObjectKey={ObjectKey})", request.ObjectKey);
+			return DemoErrors.UnsupportedVersion;
+		}
+
 		if (timeline is null)
 		{
 			return OpponentDemoErrors.InvalidDemoFile;

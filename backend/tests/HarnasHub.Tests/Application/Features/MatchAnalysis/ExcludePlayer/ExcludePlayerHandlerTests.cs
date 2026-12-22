@@ -1,5 +1,6 @@
 #region Usings
 
+using Microsoft.Extensions.Logging.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.ExcludePlayer;
 using HarnasHub.Application.Features.MatchAnalysis.IncludePlayer;
 using HarnasHub.Core.Entities;
@@ -23,14 +24,14 @@ public class ExcludePlayerHandlerTests
 		dbContext.MatchDemoAnalyses.Add(new MatchDemoAnalysis { Id = Guid.NewGuid(), MatchResultId = matchId, ObjectKey = "k" });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		var exclude = new ExcludePlayerHandler(dbContext);
+		var exclude = new ExcludePlayerHandler(dbContext, new TestFileStorage(), NullLogger<ExcludePlayerHandler>.Instance);
 		Assert.False((await exclude.Handle(new ExcludePlayerCommand(matchId, 76561198210690651), CancellationToken.None)).IsError);
 		Assert.False((await exclude.Handle(new ExcludePlayerCommand(matchId, 76561198210690651), CancellationToken.None)).IsError);
 
 		var stored = await dbContext.MatchDemoAnalyses.AsNoTracking().SingleAsync();
 		Assert.Equal([76561198210690651L], stored.ExcludedSteamIds);
 
-		await new IncludePlayerHandler(dbContext).Handle(new IncludePlayerCommand(matchId, 76561198210690651), CancellationToken.None);
+		await new IncludePlayerHandler(dbContext, new TestFileStorage(), NullLogger<IncludePlayerHandler>.Instance).Handle(new IncludePlayerCommand(matchId, 76561198210690651), CancellationToken.None);
 		Assert.Empty((await dbContext.MatchDemoAnalyses.AsNoTracking().SingleAsync()).ExcludedSteamIds);
 	}
 
@@ -39,7 +40,7 @@ public class ExcludePlayerHandlerTests
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 
-		var result = await new ExcludePlayerHandler(dbContext).Handle(new ExcludePlayerCommand(Guid.NewGuid(), 1), CancellationToken.None);
+		var result = await new ExcludePlayerHandler(dbContext, new TestFileStorage(), NullLogger<ExcludePlayerHandler>.Instance).Handle(new ExcludePlayerCommand(Guid.NewGuid(), 1), CancellationToken.None);
 
 		Assert.Equal("MatchAnalysis.TimelineNotFound", result.FirstError.Code);
 	}

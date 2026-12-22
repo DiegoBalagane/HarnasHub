@@ -23,7 +23,15 @@ public record DemoKill(
 	bool AttackerBlind,
 	bool AssistedFlash,
 	bool IsOpening,
-	bool IsTeamKill);
+	bool IsTeamKill)
+{
+	/// <summary>Short names of the grenades the victim still held when dying, one entry per grenade; empty when they had
+	/// none, null when not collected (timelines older than parser version 5).</summary>
+	public IReadOnlyList<string>? VictimGrenades { get; init; }
+}
+
+/// <summary>Health damage one player dealt to enemies in one round, capped at what each victim had left.</summary>
+public record DemoRoundDamage(int RoundNumber, long SteamId64, int Damage);
 
 /// <summary>A player taking part in a kill, with their side at that moment and (for killer/victim) where they stood.</summary>
 public record DemoKillParticipant(long SteamId64, string Name, MapSide? Side, DemoPosition? Position);

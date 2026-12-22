@@ -5,7 +5,6 @@ using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 #endregion
@@ -29,14 +28,7 @@ public class GetMatchAnalysisHandler(IApplicationDbContext dbContext, IFileStora
 
 		var context = AnalysisContext.Create(loaded.Value.Stored.Timeline, loaded.Value.OurTeam);
 
-		IReadOnlyList<LibraryNade> library = [];
-		if (context.Timeline.MapName is { } map)
-		{
-			library = await dbContext.NadeEntries.AsNoTracking()
-				.Where(n => n.MapName == map && n.LandingX != null && n.LandingY != null)
-				.Select(n => new LibraryNade(n.Id, n.Type, n.Title, n.LandingX!.Value, n.LandingY!.Value))
-				.ToListAsync(cancellationToken);
-		}
+		var library = await LibraryNadeLoader.LoadAsync(dbContext, context.Timeline.MapName, cancellationToken);
 
 		return MatchAnalysisBuilder.Build(context, library);
 	}

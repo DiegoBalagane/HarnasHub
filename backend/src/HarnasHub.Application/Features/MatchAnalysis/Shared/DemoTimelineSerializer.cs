@@ -23,10 +23,10 @@ public static class DemoTimelineSerializer
 	public const int FormatVersion = 1;
 
 	/// <summary>Version of what the collectors extract (3 = stage 3: economy, kills, bomb sites; 4 = stages 4–6: flash
-	/// blinds, per-second positions in match timelines, grenade detonation times); bump whenever a collector changes its
+	/// blinds, per-second positions in match timelines, grenade detonation times; 5 = damage per round and grenades held at death); bump whenever a collector changes its
 	/// output so stale timelines can be found by <c>MatchDemoAnalysis.ParserVersion</c>. Older files stay readable: every
 	/// section added since is an init-only property defaulting to empty/null, so a missing JSON key just means "not collected".</summary>
-	public const int CurrentParserVersion = 4;
+	public const int CurrentParserVersion = 5;
 
 	#endregion
 

@@ -20,6 +20,9 @@ internal sealed partial class StatsCollector(CsDemoParser demo, DemoRoundClock c
 	private readonly List<DemoRoundResult> _rounds = [];
 	private int _roundsPlayed;
 
+	// Same capped damage as DamageDealt, split by round, so the rounds always add up to the match total.
+	private readonly Dictionary<(int Round, ulong SteamId), int> _roundDamage = [];
+
 	// Reset every round; folded into each player's totals at round_end.
 	private readonly Dictionary<ulong, int> _roundKills = [];
 	private readonly HashSet<ulong> _roundKilledOrAssisted = [];
@@ -74,6 +77,7 @@ internal sealed partial class StatsCollector(CsDemoParser demo, DemoRoundClock c
 				ResolveDeathPositions(a, builder.MapName)))
 			.ToList();
 
+		builder.Damage.AddRange(_roundDamage.Select(d => new DemoRoundDamage(d.Key.Round, (long)d.Key.SteamId, d.Value)));
 		builder.Stats = new DemoParseResult(_roundsPlayed, builder.MapName, players, _rounds);
 	}
 
@@ -87,6 +91,7 @@ internal sealed partial class StatsCollector(CsDemoParser demo, DemoRoundClock c
 		// earlier match on the same recording, and is thrown away. (The clock latches the round in progress as official.)
 		_accumulators.Clear();
 		_rounds.Clear();
+		_roundDamage.Clear();
 		_roundsPlayed = 0;
 		ResetRoundScratch();
 	}

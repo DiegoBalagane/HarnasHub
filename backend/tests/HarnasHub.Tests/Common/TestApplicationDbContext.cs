@@ -19,6 +19,7 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	public DbSet<NadeEntry> NadeEntries => Set<NadeEntry>();
 	public DbSet<TrainingMaterial> TrainingMaterials => Set<TrainingMaterial>();
 	public DbSet<PlayerMatchStat> PlayerMatchStats => Set<PlayerMatchStat>();
+	public DbSet<PlayerMatchMetric> PlayerMatchMetrics => Set<PlayerMatchMetric>();
 	public DbSet<OpponentNote> OpponentNotes => Set<OpponentNote>();
 	public DbSet<PlayerAvailabilityDay> PlayerAvailabilityDays => Set<PlayerAvailabilityDay>();
 	public DbSet<Vacation> Vacations => Set<Vacation>();

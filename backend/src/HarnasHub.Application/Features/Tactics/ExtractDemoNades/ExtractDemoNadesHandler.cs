@@ -2,6 +2,7 @@
 
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Common.Maps;
 using HarnasHub.Application.Features.Results.Shared;
 using HarnasHub.Application.Features.Tactics.Shared;
@@ -41,6 +42,11 @@ public class ExtractDemoNadesHandler(IFileStorage fileStorage, IDemoParser demoP
 
 			await using var seekableStream = new FileStream(tempFilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
 			timeline = await demoParser.ParseAsync(seekableStream, DemoParseOptions.RoundsAndGrenades, cancellationToken);
+		}
+		catch (UnsupportedDemoVersionException ex)
+		{
+			logger.LogWarning(ex, "Demka z nieobsługiwanej wersji CS2 (ObjectKey={ObjectKey})", request.ObjectKey);
+			return DemoErrors.UnsupportedVersion;
 		}
 		catch (Exception ex)
 		{

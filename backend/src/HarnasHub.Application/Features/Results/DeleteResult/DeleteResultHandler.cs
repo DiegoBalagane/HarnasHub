@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HarnasHub.Application.Features.Results.DeleteResult;
 
-/// <summary>Handles <see cref="DeleteResultCommand"/> by removing the result and its stat lines — there's no FK
+/// <summary>Handles <see cref="DeleteResultCommand"/> by removing the result, its stat lines and player metrics — there's no FK
 /// between <c>PlayerMatchStat.MatchResultId</c> and <c>MatchResult</c> (a loose link, like the rest of this app's
 /// cross-entity references), so the stats (and the demo timeline row + its stored file) have to be deleted explicitly or they'd outlive the result.</summary>
 public class DeleteResultHandler(IApplicationDbContext dbContext, IRealtimeNotifier realtimeNotifier, IFileStorage fileStorage)
@@ -28,6 +28,9 @@ public class DeleteResultHandler(IApplicationDbContext dbContext, IRealtimeNotif
 			.ToListAsync(cancellationToken);
 
 		dbContext.PlayerMatchStats.RemoveRange(stats);
+
+		dbContext.PlayerMatchMetrics.RemoveRange(
+			await dbContext.PlayerMatchMetrics.Where(m => m.MatchResultId == request.MatchResultId).ToListAsync(cancellationToken));
 
 		var analysis = await dbContext.MatchDemoAnalyses.FirstOrDefaultAsync(a => a.MatchResultId == request.MatchResultId, cancellationToken);
 		if (analysis is not null)

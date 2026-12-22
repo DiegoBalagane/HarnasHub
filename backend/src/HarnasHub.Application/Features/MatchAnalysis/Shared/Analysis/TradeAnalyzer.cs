@@ -70,7 +70,8 @@ public static class TradeAnalyzer
 
 	#region Private Methods
 
-	private static DemoKill? FindAvenger(List<DemoKill> enemyKills, DemoKill death) =>
+	// Shared with the per-player metrics so "traded" means the same thing everywhere.
+	internal static DemoKill? FindAvenger(List<DemoKill> enemyKills, DemoKill death) =>
 		enemyKills.FirstOrDefault(k =>
 			!ReferenceEquals(k, death)
 			&& k.SecondsIntoRound >= death.SecondsIntoRound

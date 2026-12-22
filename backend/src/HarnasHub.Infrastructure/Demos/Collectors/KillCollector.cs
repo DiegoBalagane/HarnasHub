@@ -28,6 +28,8 @@ internal sealed class KillCollector(CsDemoParser demo, DemoRoundClock clock) : I
 	// Same reasoning as StatsCollector: the dying pawn's own update for the death tick already reports it dead, so the
 	// last position seen while alive is where the player actually died.
 	private readonly Dictionary<ulong, (float X, float Y, float Z)> _lastKnownPosition = [];
+	// Grenades held as of the last update while alive: by the time player_death fires they may already be dropped.
+	private readonly Dictionary<ulong, IReadOnlyList<string>> _lastKnownGrenades = [];
 	private bool _openingTaken;
 
 	#endregion
@@ -42,6 +44,7 @@ internal sealed class KillCollector(CsDemoParser demo, DemoRoundClock clock) : I
 		{
 			_openingTaken = false;
 			_lastKnownPosition.Clear();
+			_lastKnownGrenades.Clear();
 		};
 		demo.Source1GameEvents.PlayerDeath += OnPlayerDeath;
 		demo.EntityEvents.CCSPlayerPawn.PostUpdate += OnPlayerPawnUpdate;
@@ -69,6 +72,7 @@ internal sealed class KillCollector(CsDemoParser demo, DemoRoundClock clock) : I
 		if (pawn is { IsAlive: true, Health: > 0, OriginalController: { } controller })
 		{
 			_lastKnownPosition[controller.SteamID] = (pawn.Origin.X, pawn.Origin.Y, pawn.Origin.Z);
+			_lastKnownGrenades[controller.SteamID] = DemoWeapons.Grenades(pawn);
 		}
 	}
 
@@ -102,7 +106,10 @@ internal sealed class KillCollector(CsDemoParser demo, DemoRoundClock clock) : I
 			e.Attackerblind,
 			e.Assistedflash,
 			isOpening,
-			isTeamKill);
+			isTeamKill)
+		{
+			VictimGrenades = _lastKnownGrenades.GetValueOrDefault(victim.SteamID)
+		};
 
 		_kills.Add(new RawKill(kill, killerRaw, victimRaw));
 	}
