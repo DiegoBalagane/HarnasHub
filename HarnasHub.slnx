@@ -9,4 +9,7 @@
   <Folder Name="/backend/tests/">
     <Project Path="backend/tests/HarnasHub.Tests/HarnasHub.Tests.csproj" />
   </Folder>
+  <Folder Name="/backend/tools/">
+    <Project Path="backend/tools/HarnasHub.Benchmarks/HarnasHub.Benchmarks.csproj" />
+  </Folder>
 </Solution>

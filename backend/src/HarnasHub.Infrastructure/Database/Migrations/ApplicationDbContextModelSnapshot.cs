@@ -731,6 +731,64 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("MatchDemoAnalyses", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.MatchInsightRating", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Importance")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("InsightCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("InsightDetail")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int?>("InsightSampleSize")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("InsightTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("InsightTone")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("MatchResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RulesVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Verdict")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchResultId", "RatedByUserId", "InsightCode")
+                        .IsUnique();
+
+                    b.ToTable("MatchInsightRatings", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.MatchResult", b =>
                 {
                     b.Property<Guid>("Id")

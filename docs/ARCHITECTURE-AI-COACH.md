@@ -1,6 +1,6 @@
 # AI trener — projekt
 
-> Status: projekt zaakceptowany 2026-12-22. Zaimplementowane jest liczenie 20 metryk (czyste funkcje w `Features/MatchAnalysis/Shared/Metrics/`) oraz potrzebne im dane parsera (wersja 5) i zapis wyników per mecz i gracz (tabela `PlayerMatchMetrics`). Nie ma jeszcze: poprawki KAST w statystykach meczu, roli przy meczu, sprawdzenia promienia wsparcia, raportu ani ocen.
+> Status: projekt zaakceptowany 2026-12-22. Zaimplementowane jest liczenie 20 metryk (czyste funkcje w `Features/MatchAnalysis/Shared/Metrics/`) oraz potrzebne im dane parsera (wersja 5) i zapis wyników per mecz i gracz (tabela `PlayerMatchMetrics`). Nie ma jeszcze: poprawki KAST w statystykach meczu, roli przy meczu, sprawdzenia promienia wsparcia, raportu. Dodatkowo działa opcjonalne generowanie wniosków per gracz przez Claude API (sekcja „Wnioski z Claude API”). Oceny trenera są zbierane na razie przy wnioskach drużynowych z meczu (szczegóły w sekcji 6).
 > Oznaczenie **[niepewne]** = nie da się tego potwierdzić w repo ani w dokumentacji. **[szacunek]** = wartość startowa do kalibracji.
 
 ## 1. Cel i decyzja
@@ -11,7 +11,7 @@ Po meczu z przeanalizowaną demką każdy nasz zawodnik dostaje:
 - **Do zachowania** — najwyżej 3 wnioski,
 - **Trend** — zmiana względem wcześniejszych meczów.
 
-**Decyzja: same reguły, bez płatnego API.** Metryki, wybór wniosków i teksty powstają w naszym kodzie. System „uczy się” przez oceny trenera, które korygują progi i wagi. Nazwa „AI trener” jest robocza: w etapach 0–3 nie ma modelu językowego ani ML.
+**Decyzja: reguły są podstawą, Claude API opcjonalnym dodatkiem.** Metryki liczy nasz kod; bez klucza API albo przy błędzie aplikacja działa na samych regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Nazwa „AI trener” jest robocza: nie trenujemy własnego modelu.
 
 ## 2. Inwentaryzacja danych
 
@@ -100,7 +100,7 @@ Rolę zapisujemy przy meczu. Domyślnie bierzemy ją z profilu, a trener może j
 
 ## 4. Od metryki do wniosku
 
-1. **Punkt odniesienia:** wcześniejsze mecze tego samego gracza. Gdy jest ich za mało, średnia drużyny na tej samej stronie. Nie używamy norm zawodowców, bo nie mamy takich danych.
+1. **Punkt odniesienia:** wcześniejsze mecze tego samego gracza. Gdy jest ich za mało, średnia drużyny na tej samej stronie. Zewnętrzne wartości odniesienia można policzyć lokalnie z własnego zbioru demek (sekcja „Wartości odniesienia z demek” niżej); czy i jak raport ma ich używać, nie jest jeszcze ustalone.
 2. **Mała próba:** wynik przyciągamy do punktu odniesienia: `(trafienia + k × odniesienie) / (próby + k)`, na start `k = 20` **[szacunek]**.
 3. **Punktacja:** `wielkość odchylenia × pewność próby × waga roli`. Kierunek zależy od metryki, np. niższe oślepianie swoich jest lepsze.
 4. **Wybór:** najwyżej 3 najsłabsze i 3 najmocniejsze. Z podobnych metryk, np. 3 i 5, zostaje jedna.
@@ -123,9 +123,24 @@ Przykład (liczby zmyślone):
 - „Lepiej” lub „gorzej” piszemy tylko wtedy, gdy przedział 95% różnicy nie obejmuje zera. W innym wypadku: „bez wyraźnej zmiany”.
 - Przy 20 metrykach część zmian będzie przypadkowa, więc trend oznaczamy jako potwierdzony dopiero, gdy utrzyma się w kolejnym raporcie.
 
+### Wartości odniesienia z demek
+
+Lokalne narzędzie `backend/tools/HarnasHub.Benchmarks` liczy metryki obu drużyn z folderu demek tym samym parserem i kalkulatorem co dla naszych meczów. Nie łączy się z siecią ani z bazą.
+
+```powershell
+dotnet run --project backend/tools/HarnasHub.Benchmarks -c Release -- <folder demek> <folder wyników> --roles <plik ról> --min-players 5
+```
+
+- **Wejście:** pliki `.dem`, także w podfolderach. Spakowane (`.zst`, `.gz`, `.zip`, `.rar`) są tylko raportowane. Oba foldery muszą leżeć poza repozytorium git.
+- **Role:** demka ich nie zawiera. Po pierwszym uruchomieniu uzupełnij `roles.template.json` (SteamID64 → rola, z nickiem w komentarzu), zapisz pod inną nazwą i podaj w `--roles`. Zamiast nazwy roli można wpisać obiekt z kluczami `default`, `T`, `CT`, `Mirage`, `Mirage:CT` (wygrywa najbardziej szczegółowy). Gracz bez roli liczy się tylko do grupy „wszyscy”.
+- **Agregacja:** jedna obserwacja to jeden gracz. Jego liczniki z demek tej samej mapy sumujemy per strona i metryka; do grupy wchodzi, gdy osiąga minimum z sekcji 3. Wynik to mediana i kwartyle 25/75 po graczach, liczba graczy i próbek. Poniżej `--min-players` (domyślnie 5 **[szacunek]**) grupa ma status `brak danych`.
+- **Wyniki:** `benchmarks.json` (bez nicków i SteamID; `role: null` = wszyscy), `report.json` (użyte i pominięte pliki z powodem), `roles.template.json`.
+- **Pośrednie:** `timelines/<sha256>.v<wersja parsera>.json.gz` — cała oś czasu z pozycjami graczy co sekundę. Kolejne uruchomienie jej używa zamiast parsować ponownie. Pozycje są tylko zbierane, nie mają jeszcze agregatu. Ten folder zawiera nicki i SteamID graczy z demek.
+- **Ograniczenia:** metryka 16 (biblioteka granatów) nie ma biblioteki dla obcych drużyn, więc zawsze ma `brak danych`. Próg jest per gracz, mapa i strona, więc np. KAST (100 rund) wymaga zwykle kilku demek tego samego gracza na jednej mapie.
+
 ## 5. Porównanie podejść
 
-| | Same reguły (**wybrane**) | Reguły + Claude API | Własny model ML |
+| | Same reguły (podstawa) | Reguły + Claude API (opcjonalne) | Własny model ML |
 |---|---|---|---|
 | Jakość | powtarzalne liczby, sztywny język | te same liczby, naturalniejszy język | nieznana; przy małej próbie ryzyko przeuczenia |
 | Koszt modelu | 0 USD | ok. 0,01–0,42 USD za mecz | 0 USD opłat, ale trening i utrzymanie |
@@ -133,7 +148,7 @@ Przykład (liczby zmyślone):
 | Praca | średnia | średnia, plus integracja i kontrola odpowiedzi | największa |
 | Dane na zewnątrz | brak | pseudonimizowane metryki | brak, jeśli liczymy u siebie |
 
-**Dlaczego odrzucamy API:** użytkownik nie chce opłat, a model poprawiałby głównie język. Najważniejsza część, czyli metryki i wybór wniosków, i tak musi powstać w kodzie.
+**Historia:** pierwotnie API odrzucono (opłaty, model poprawiałby głównie język). Potem dodano je jako opcję włączaną kluczem; metryki i tak liczy nasz kod.
 
 ### Koszt API (dla porównania)
 
@@ -148,6 +163,10 @@ Założenie **[szacunek]**: 5 graczy, na każdego 6 tys. tokenów wejścia i 3 t
 ## 6. Jak system się uczy
 
 **Oceny trenera.** Przy każdym wniosku: trafny / nietrafny / nieistotny, ważność 1–3 i opcjonalny powód. Zapisujemy też wersję reguł i wartości, na których wniosek powstał.
+
+**Stan wdrożenia.** Raportów per gracz jeszcze nie ma, więc Coach i Manager oceniają wnioski drużynowe z `MatchInsightRules` (zakładka „Przegląd” meczu) i dopisują własne. Tabela `MatchInsightRatings` trzyma jedną ocenę na wniosek i oceniającego, z wersją reguł (`MatchInsightRules.Version` — podnosimy przy każdej zmianie progu lub tekstu) i migawką wniosku. Usunięcie meczu albo konta oceniającego kasuje oceny.
+
+**Eksport** (`GET /api/insight-ratings/export`) zawiera mecze od najstarszego (`match-001`…), dane rund czytane przez reguły, oceny i dopisane wnioski; bez nicków, SteamID, nazwy rywala, dat i ID. Nicki w komentarzach są maskowane automatycznie, ale tylko znane aplikacji — przed udostępnieniem plik trzeba przejrzeć.
 
 **Korekta.** Po zebraniu ocen zmieniamy progi i wagi ręcznie, jako nową wersję reguł. Nic nie zmienia się samo po pojedynczej ocenie. Każdą wersję porównujemy z poprzednią na zestawie testowym.
 
@@ -171,7 +190,7 @@ Priorytety trener zapisuje **przed** obejrzeniem raportu, żeby raport ich nie p
 
 ## 7. RODO i prywatność
 
-- **Do dostawcy AI nie wysyłamy nic.** Raporty liczy nasz serwer. Dane nadal leżą u obecnych dostawców hostingu i storage, opisanych w [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Bez `ANTHROPIC_API_KEY` do dostawcy AI nie wysyłamy nic.** Z kluczem, po kliknięciu trenera, idą dane opisane niżej; przed włączeniem trzeba poinformować graczy. Dane nadal leżą u obecnych dostawców hostingu i storage, opisanych w [DEPLOYMENT.md](DEPLOYMENT.md).
 - **Dostęp:** gracz widzi swój raport, trener i Manager widzą wszystkie. Raportów nie wysyłamy na kanał Discorda.
 - **Zakres:** raporty tylko dla naszych zawodników, bez profilowania rywali.
 - **Informacja i wyłączenie:** gracz wie, co liczymy i po co, i może wyłączyć swój raport.
@@ -180,12 +199,25 @@ Priorytety trener zapisuje **przed** obejrzeniem raportu, żeby raport ich nie p
 - **Niepełnoletni:** wiek graczy nie jest znany. Sprawdzamy to przed startem, bo wpływa na zgody.
 - **[niepewne]** Podstawa prawna i to, czy drużynę obejmuje wyjątek dla użytku osobistego, wymagają oceny prawnika.
 
-### Gdyby kiedyś wróciło zewnętrzne API
+### Co trafia do Claude API
 
-- **Wysyłamy tylko:** losowe oznaczenie gracza (inne w każdym zapytaniu), rolę, mapę, stronę, metryki i numery rund.
+- **Wysyłamy tylko:** losowe oznaczenie gracza (inne w każdym zapytaniu), mapę, policzone metryki (licznik, mianownik, minimum) i fakty o rundach: numer, strona, wynik, typ zakupu, zabójstwa, asysty, otwarcie, śmierć (sekunda, strefa, pomszczenie), podłożenie bomby. Roli nie wysyłamy.
 - **Nigdy:** nicki, SteamID, Discord, nazwa rywala, data, ID meczu, komentarze trenera, plik demki. Skrót (hash) SteamID też nie wystarcza, bo można go odtworzyć ze znanej listy identyfikatorów.
 - Powiązanie oznaczenia z graczem zostaje na naszym serwerze. To nadal dane osobowe: w pięcioosobowym składzie sama rola może wskazać gracza.
 - Stan na 2026-12-22: Anthropic [usuwa dane API standardowo do 30 dni](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), z wyjątkami, a bezpośrednie API [nie oferuje przetwarzania tylko w UE](https://platform.claude.com/docs/en/manage-claude/data-residency).
+
+## Wnioski z Claude API
+
+- **Przepływ:** `POST /api/results/{id}/insights/ai` (Coach/Manager) zleca job; `AiMatchInputBuilder` buduje dane, `ClaudeInsightGenerator` wysyła je z wymuszonym schematem JSON, `AiFindingValidator` sprawdza dowody. `GET` tylko czyta.
+- **Odpowiedź:** gracz, typ (`improve` / `keep`), treść po polsku, metryki i numery rund, pewność. Liczby przy metrykach dokłada serwer.
+- **Odrzucane:** nieznany gracz, brak metryki lub rundy, metryka lub runda spoza danych tego gracza, pseudonim w treści, więcej niż 3 na typ. Gdy wszystkie cytowane metryki są poniżej minimum próby, pewność spada do `low`. Walidator nie sprawdza liczb wpisanych w samej treści.
+- **Koszt:** przed wysłaniem liczony jest najgorszy przypadek (2 znaki na token wejścia i pełny limit wyjścia); powyżej `AiInsights:MaxCostUsdPerRequest` zapytanie nie idzie. Bez ponowień. To limit na zapytanie, nie miesięczny.
+- **Zapis:** `matches/{id}/ai-insights.json` w storage, z odciskiem danych, modelu i wersji promptu. Niezmienione dane nie są generowane drugi raz; po zmianie demki, wykluczeń, modelu lub promptu raport liczy się jako niewygenerowany. Usunięcie meczu go kasuje.
+- **Statusy:** `Ready`, `NotGenerated`, `NotConfigured`, `CostLimitExceeded`, `Failed`, `TeamUnknown`. Poza `Ready` obowiązują reguły.
+- **UI:** sekcja „Raport AI o graczach” w zakładce „Przegląd” meczu (tylko Coach/Manager). Na każdego gracza z meczu: „Do poprawy”, „Do zachowania” (albo „za mało danych”) i trend; przy wniosku liczby metryk, pewność, przyciski rund otwierające odtwarzacz 2D i przyciski oceny.
+- **Oceny:** te same endpointy co przy wnioskach drużynowych, z kodem `ai-…` z pola `key` wniosku. Ocenić można tylko wniosek z aktualnego raportu. W bazie `RulesVersion = 0`, wersja modelu i promptu trafia do tytułu migawki, a eksport podaje kod `ai-finding`, bo kod zależy od SteamID.
+- **Trend:** `GET /api/results/{id}/insights/ai/trends`, liczony z `PlayerMatchMetrics`: ostatnie 10 meczów gracza (z tym włącznie) wobec 10 wcześniejszych, po sumie stron i wariantów osobno, tylko metryki będące udziałem i mające minimum próby w obu oknach. „Lepiej/gorzej” gdy przedział 95% różnicy nie obejmuje zera. Udział w otwarciach i metryki „na rundę / na flash” nie mają trendu; potwierdzania w kolejnym raporcie jeszcze nie ma.
+- **Brakuje:** historii z wcześniejszych meczów w danych dla modelu, widoku gracza i wyłączenia raportu przez gracza.
 
 ## 8. Etapy i kryteria akceptacji
 

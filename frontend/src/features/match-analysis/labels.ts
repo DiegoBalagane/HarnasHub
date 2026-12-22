@@ -1,4 +1,13 @@
+import type { AiEvidence, AiFinding, AiInsightStatus } from '../../services/aiInsightsApi'
+import type { InsightVerdict } from '../../services/insightRatingsApi'
 import type { BuyType, InsightTone, RoundEndReason } from '../../services/matchAnalysisApi'
+
+/** Polish names of the coach verdicts. */
+export const verdictLabels: Record<InsightVerdict, string> = {
+  Accurate: 'Trafny',
+  Inaccurate: 'Nietrafny',
+  Irrelevant: 'Nieistotny',
+}
 
 /** Polish names of buy types. */
 export const buyTypeLabels: Record<BuyType, string> = {
@@ -40,3 +49,53 @@ export const insightToneStyles: Record<InsightTone, string> = {
   Neutral: 'border-neutral-800 bg-surface-card/40',
 }
 
+/** Polish names of the confidence of an AI finding. */
+export const aiConfidenceLabels: Record<AiFinding['confidence'], string> = {
+  low: 'niska',
+  medium: 'średnia',
+  high: 'wysoka',
+}
+
+/** Why there are no AI findings to show. */
+export const aiStatusMessages: Record<Exclude<AiInsightStatus, 'Ready'>, string> = {
+  NotGenerated: 'Dla tego meczu nie ma jeszcze wniosków AI.',
+  NotConfigured:
+    'AI jest wyłączone: wnioski AI nie są skonfigurowane na serwerze. Wnioski z demki działają bez nich.',
+  CostLimitExceeded: 'Zapytanie przekroczyłoby limit kosztu, więc nie zostało wysłane.',
+  Failed: 'Nie udało się wygenerować wniosków AI. Spróbuj ponownie później.',
+  TeamUnknown: 'Nie rozpoznano naszej drużyny — uzupełnij SteamID64 graczy w składzie.',
+}
+
+const aiMetricLabels: Record<string, string> = {
+  OpeningSuccess: 'Wygrane otwarcia',
+  OpeningInvolvement: 'Udział w otwarciach',
+  TradedDeaths: 'Pomszczone śmierci',
+  TradeOpportunitiesUsed: 'Wykorzystane okazje do pomszczenia',
+  IsolatedDeaths: 'Śmierci w izolacji',
+  Kast: 'KAST',
+  EarlyDeaths: 'Wczesne śmierci',
+  DeathsAfterAdvantage: 'Śmierci po zdobyciu przewagi',
+  Clutches: 'Clutche',
+  PostPlant: 'Gra po plancie',
+  Retake: "Retake'i",
+  RepeatedDeathZone: 'Śmierci w tej samej strefie',
+  EnemiesPerFlash: 'Oślepieni rywale na flash',
+  FlashToKill: 'Flashe zakończone zabójstwem',
+  TeamBlindsPerFlash: 'Oślepieni swoi na flash',
+  LibraryGrenades: 'Granaty zgodne z biblioteką',
+  FullBuyDifferential: 'Bilans na pełnym zakupie',
+  AwpDifferential: 'Bilans z AWP',
+  Adr: 'ADR',
+  UnusedGrenadeValue: 'Wartość niewykorzystanych granatów',
+}
+
+/** "Clutche (T, 1v1)" from a metric id. */
+export function formatAiMetric(id: string): string {
+  const [name, ...qualifiers] = id.split(':')
+  return `${aiMetricLabels[name] ?? name} (${qualifiers.join(', ')})`
+}
+
+/** "Clutche (T, 1v1): 1/2" from a cited metric. */
+export function formatAiEvidence({ id, numerator, sample }: AiEvidence): string {
+  return `${formatAiMetric(id)}: ${numerator}/${sample}`
+}

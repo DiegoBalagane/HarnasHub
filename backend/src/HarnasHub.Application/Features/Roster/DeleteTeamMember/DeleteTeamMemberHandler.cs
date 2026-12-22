@@ -58,6 +58,9 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 				await dbContext.PlayerMatchMetrics.Where(m => m.SteamId64 == steamId).ToListAsync(cancellationToken));
 		}
 
+		dbContext.MatchInsightRatings.RemoveRange(
+			await dbContext.MatchInsightRatings.Where(r => r.RatedByUserId == request.UserId).ToListAsync(cancellationToken));
+
 		dbContext.Users.Remove(user);
 		await dbContext.SaveChangesAsync(cancellationToken);
 

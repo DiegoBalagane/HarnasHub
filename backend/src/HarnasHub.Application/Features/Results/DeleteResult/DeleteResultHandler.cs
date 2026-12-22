@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
 using HarnasHub.Application.Features.Results.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,9 @@ public class DeleteResultHandler(IApplicationDbContext dbContext, IRealtimeNotif
 		dbContext.PlayerMatchMetrics.RemoveRange(
 			await dbContext.PlayerMatchMetrics.Where(m => m.MatchResultId == request.MatchResultId).ToListAsync(cancellationToken));
 
+		dbContext.MatchInsightRatings.RemoveRange(
+			await dbContext.MatchInsightRatings.Where(r => r.MatchResultId == request.MatchResultId).ToListAsync(cancellationToken));
+
 		var analysis = await dbContext.MatchDemoAnalyses.FirstOrDefaultAsync(a => a.MatchResultId == request.MatchResultId, cancellationToken);
 		if (analysis is not null)
 		{
@@ -46,6 +50,7 @@ public class DeleteResultHandler(IApplicationDbContext dbContext, IRealtimeNotif
 			try
 			{
 				await fileStorage.DeleteAsync(analysis.ObjectKey, CancellationToken.None);
+				await fileStorage.DeleteAsync(AiInsightStore.Key(request.MatchResultId), CancellationToken.None);
 			}
 			catch (Exception)
 			{

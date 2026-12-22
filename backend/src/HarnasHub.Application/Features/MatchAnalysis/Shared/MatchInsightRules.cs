@@ -13,6 +13,12 @@ public static class MatchInsightRules
 {
 	#region Public Fields
 
+	/// <summary>Version of these rules, stored with every coach rating; bump it whenever a threshold or a text changes.</summary>
+	public const int Version = 1;
+
+	/// <summary>Code of the notice shown when our team is unknown — not a conclusion, so it cannot be rated.</summary>
+	public const string TeamUnknownCode = "team-unknown";
+
 	/// <summary>Upper bound of insights returned for one match.</summary>
 	public const int MaxInsights = 6;
 
@@ -31,7 +37,7 @@ public static class MatchInsightRules
 	{
 		if (!timeline.OurTeamResolved)
 		{
-			return [new MatchInsightDto("team-unknown", InsightTone.Neutral, "Nie rozpoznano naszej drużyny",
+			return [new MatchInsightDto(TeamUnknownCode, InsightTone.Neutral, "Nie rozpoznano naszej drużyny",
 				"Żaden gracz z demki nie ma zapisanego SteamID64 w składzie, a wynik nie wskazał drużyny — uzupełnij SteamID64 w profilach graczy.", 0)];
 		}
 

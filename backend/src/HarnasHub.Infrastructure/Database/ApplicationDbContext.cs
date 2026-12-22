@@ -20,6 +20,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 	public DbSet<TrainingMaterial> TrainingMaterials => Set<TrainingMaterial>();
 	public DbSet<PlayerMatchStat> PlayerMatchStats => Set<PlayerMatchStat>();
 	public DbSet<PlayerMatchMetric> PlayerMatchMetrics => Set<PlayerMatchMetric>();
+	public DbSet<MatchInsightRating> MatchInsightRatings => Set<MatchInsightRating>();
 	public DbSet<OpponentNote> OpponentNotes => Set<OpponentNote>();
 	public DbSet<PlayerAvailabilityDay> PlayerAvailabilityDays => Set<PlayerAvailabilityDay>();
 	public DbSet<Vacation> Vacations => Set<Vacation>();

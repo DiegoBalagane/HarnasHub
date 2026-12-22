@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Tabs, type TabItem } from '../../../components/ui/Tabs'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { isMissingTimeline, useMatchTimeline } from '../hooks/useMatchAnalysis'
+import { AiInsightsPanel } from './AiInsightsPanel'
 import { AttachDemoButton } from './AttachDemoButton'
 import { ExcludedPlayersBar } from './ExcludedPlayersBar'
 import { MatchDeepAnalysisPanel } from './MatchDeepAnalysisPanel'
@@ -34,7 +35,9 @@ export function MatchTabs({ matchResultId, overview, players }: MatchTabsProps) 
 
   const noTimeline = (
     <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3 text-sm text-neutral-400">
-      <p>Ten mecz nie ma jeszcze osi czasu z demki — rundy, ekonomia i wnioski pojawią się po jej dołączeniu.</p>
+      <p>
+        Ten mecz nie ma jeszcze osi czasu z demki — rundy, ekonomia i wnioski pojawią się po jej dołączeniu.
+      </p>
       {canManage && <AttachDemoButton matchResultId={matchResultId} />}
     </div>
   )
@@ -47,6 +50,7 @@ export function MatchTabs({ matchResultId, overview, players }: MatchTabsProps) 
         <div className="flex flex-col gap-4">
           {overview}
           {missing ? noTimeline : <MatchInsightsPanel matchResultId={matchResultId} />}
+          {!missing && <AiInsightsPanel matchResultId={matchResultId} />}
           {!missing && <MatchDeepAnalysisPanel matchResultId={matchResultId} />}
         </div>
       )}

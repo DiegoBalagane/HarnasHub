@@ -4,10 +4,13 @@ using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.MatchAnalysis.AttachDemoToResult;
 using HarnasHub.Application.Features.MatchAnalysis.ExcludePlayer;
+using HarnasHub.Application.Features.MatchAnalysis.GenerateAiInsights;
+using HarnasHub.Application.Features.MatchAnalysis.GetAiInsights;
 using HarnasHub.Application.Features.MatchAnalysis.GetMapAnalytics;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchAnalysis;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchInsights;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchTimeline;
+using HarnasHub.Application.Features.MatchAnalysis.GetPlayerTrends;
 using HarnasHub.Application.Features.MatchAnalysis.GetRoundReplay;
 using HarnasHub.Application.Features.MatchAnalysis.IncludePlayer;
 using HarnasHub.Application.Features.Tactics.GetMatchTacticMatches;
@@ -45,6 +48,24 @@ public class MatchAnalysisEndpoints : IEndpoint
 			var result = await sender.Send(new GetMatchInsightsQuery(matchResultId), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
+
+		group.MapGet("/insights/ai", async (Guid matchResultId, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetAiInsightsQuery(matchResultId), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+
+		group.MapPost("/insights/ai", async (Guid matchResultId, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new StartJobCommand(new GenerateAiInsightsCommand(matchResultId)), cancellationToken);
+			return result.ToAcceptedJob();
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+
+		group.MapGet("/insights/ai/trends", async (Guid matchResultId, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetPlayerTrendsQuery(matchResultId), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
 
 		group.MapGet("/rounds/{roundNumber:int}/replay", async (Guid matchResultId, int roundNumber, ISender sender, CancellationToken cancellationToken) =>
 		{

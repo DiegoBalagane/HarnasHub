@@ -13,10 +13,17 @@ export const FACEIT_LINK_SOURCE_MAX_LENGTH = 1000
 export const OPPONENT_DEMO_DOWNLOAD = { defaultCount: 3, maxCount: 5 } as const
 
 /** FACEIT match room page — where a demo can be downloaded by hand while the Downloads API isn't available. */
-export const faceitMatchRoomUrl = (faceitMatchId: string) => `https://www.faceit.com/en/cs2/room/${encodeURIComponent(faceitMatchId)}`
+export const faceitMatchRoomUrl = (faceitMatchId: string) =>
+  `https://www.faceit.com/en/cs2/room/${encodeURIComponent(faceitMatchId)}`
 
 /** 2D round replay: playback speeds, seconds skipped by ←/→ (Shift = fast) and dot/label sizes in CSS pixels. */
-export const REPLAY_SETTINGS = { speeds: [1, 2, 4], seekStepSeconds: 1, fastSeekStepSeconds: 5, dotRadiusPx: 6, labelFontPx: 11 } as const
+export const REPLAY_SETTINGS = {
+  speeds: [1, 2, 4],
+  seekStepSeconds: 1,
+  fastSeekStepSeconds: 5,
+  dotRadiusPx: 6,
+  labelFontPx: 11,
+} as const
 
 export const API_SETTINGS = {
   // Empty string = same-origin relative requests. That's the production default: the backend
@@ -76,10 +83,17 @@ export const API_ENDPOINTS = {
   resultById: (matchResultId: string) => `/api/results/${matchResultId}`,
   matchTimeline: (matchResultId: string) => `/api/results/${matchResultId}/timeline`,
   matchInsights: (matchResultId: string) => `/api/results/${matchResultId}/insights`,
+  aiInsights: (matchResultId: string) => `/api/results/${matchResultId}/insights/ai`,
+  aiTrends: (matchResultId: string) => `/api/results/${matchResultId}/insights/ai/trends`,
   matchAnalysis: (matchResultId: string) => `/api/results/${matchResultId}/analysis`,
   excludeAnalysisPlayer: (matchResultId: string) => `/api/results/${matchResultId}/analysis/exclude`,
   includeAnalysisPlayer: (matchResultId: string) => `/api/results/${matchResultId}/analysis/include`,
   mapAnalytics: (mapName: string) => `/api/maps/${mapName}/analytics`,
+  insightRatings: (matchResultId: string) => `/api/results/${matchResultId}/insight-ratings`,
+  insightRating: (matchResultId: string, key: string) =>
+    `/api/results/${matchResultId}/insight-ratings/${key}`,
+  missedInsights: (matchResultId: string) => `/api/results/${matchResultId}/insight-ratings/missed`,
+  exportInsightRatings: '/api/insight-ratings/export',
   roundReplay: (matchResultId: string, roundNumber: number) =>
     `/api/results/${matchResultId}/rounds/${roundNumber}/replay`,
   matchTacticMatches: (matchResultId: string) => `/api/results/${matchResultId}/tactic-matches`,
@@ -98,7 +112,8 @@ export const API_ENDPOINTS = {
     positions: (mapName: string, side: string) => `/api/map-strategy/${mapName}/${side}`,
     set: '/api/map-strategy',
     remove: (positionId: string) => `/api/map-strategy/${positionId}`,
-    textAnnotations: (mapName: string, side: string) => `/api/map-strategy/${mapName}/${side}/text-annotations`,
+    textAnnotations: (mapName: string, side: string) =>
+      `/api/map-strategy/${mapName}/${side}/text-annotations`,
     addTextAnnotation: '/api/map-strategy/text-annotations',
     textAnnotationById: (annotationId: string) => `/api/map-strategy/text-annotations/${annotationId}`,
   },
@@ -110,7 +125,8 @@ export const API_ENDPOINTS = {
     effectiveness: (mapName: string) => `/api/tactics/effectiveness?mapName=${mapName}`,
   },
   analysisBoards: {
-    list: (mapName?: string) => (mapName ? `/api/analysis-boards?mapName=${mapName}` : '/api/analysis-boards'),
+    list: (mapName?: string) =>
+      mapName ? `/api/analysis-boards?mapName=${mapName}` : '/api/analysis-boards',
     byId: (boardId: string) => `/api/analysis-boards/${boardId}`,
     presignImageUpload: '/api/analysis-boards/presign-image-upload',
     fromRound: '/api/analysis-boards/from-round',
@@ -187,7 +203,6 @@ export const JOB_SETTINGS = { pollIntervalMs: 2_000, connectedPollIntervalMs: 10
 export const STORAGE_KEYS = {
   accessToken: 'harnashub.accessToken',
 } as const
-
 
 /** Sidebar navigation: localStorage key of the collapsed flag and the two widths (px) the layout offsets content by. */
 export const SIDEBAR_SETTINGS = {
