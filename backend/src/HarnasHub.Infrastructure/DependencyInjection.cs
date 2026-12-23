@@ -1,5 +1,6 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Core.Options;
+using HarnasHub.Infrastructure.Ai;
 using HarnasHub.Infrastructure.Auth;
 using HarnasHub.Infrastructure.BackgroundServices;
 using HarnasHub.Infrastructure.Database;
@@ -34,6 +35,9 @@ public static class DependencyInjection
 		services.Configure<FrontendSettings>(configuration.GetSection(FrontendSettings.SectionName));
 		services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
 		services.Configure<FaceitOptions>(configuration.GetSection(FaceitOptions.SectionName));
+		services.Configure<AiInsightSettings>(configuration.GetSection(AiInsightSettings.SectionName));
+		// Without ANTHROPIC_API_KEY it reports IsConfigured = false and the rule-based insights are all there is.
+		services.AddSingleton<IInsightGenerator, ClaudeInsightGenerator>();
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();
 
 		services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -43,6 +47,7 @@ public static class DependencyInjection
 		services.AddSingleton<IFrontendLinks, FrontendLinks>();
 		services.AddHostedService<EventReminderService>();
 		services.AddHostedService<PendingTimelineCleanupService>();
+		services.AddHostedService<PlayerMetricBackfillService>();
 
 		// Without Faceit:ApiKey the client reports IsConfigured = false and the sync service exits at once — the app still starts.
 		services.AddHttpClient<IFaceitClient, FaceitClient>(client => client.Timeout = TimeSpan.FromSeconds(30));

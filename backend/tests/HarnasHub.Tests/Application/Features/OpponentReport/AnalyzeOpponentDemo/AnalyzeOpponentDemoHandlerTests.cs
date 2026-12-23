@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.OpponentReport.AnalyzeOpponentDemo;
 using HarnasHub.Application.Features.OpponentReport.Shared;
@@ -22,6 +23,19 @@ public class AnalyzeOpponentDemoHandlerTests
 	#endregion
 
 	#region Public Methods
+
+	[Fact]
+	public async Task Should_say_the_demo_version_is_unsupported_and_still_delete_it()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var storage = new TestFileStorage();
+		var parser = new TestDemoParser(throwOnParse: new UnsupportedDemoVersionException(14197, new InvalidOperationException()));
+
+		var result = await Handler(dbContext, storage, parser).Handle(new AnalyzeOpponentDemoCommand("Team X", DemoKey), CancellationToken.None);
+
+		Assert.Equal(DemoErrors.UnsupportedVersion.Code, result.FirstError.Code);
+		Assert.Contains(DemoKey, storage.DeletedKeys);
+	}
 
 	[Fact]
 	public async Task Should_store_the_analysis_with_positions_enabled_and_delete_the_demo()

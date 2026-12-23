@@ -23,6 +23,14 @@ internal static class DemoWeapons
 		"c4", "taser", "flashbang", "hegrenade", "smokegrenade", "molotov", "incgrenade", "decoy", "healthshot"
 	];
 
+	private static readonly HashSet<string> GrenadeNames =
+	[
+		"flashbang", "hegrenade", "smokegrenade", "molotov", "incgrenade", "decoy"
+	];
+
+	// CS2 keeps one entity per grenade type; a second flashbang only shows up in this reserve-ammo slot.
+	private const int FlashbangAmmoIndex = 14;
+
 	#endregion
 
 	#region Public Methods
@@ -45,6 +53,26 @@ internal static class DemoWeapons
 		pawn.Weapons
 			.Select(Name)
 			.FirstOrDefault(name => name is not null && IsPrimary(name));
+
+	/// <summary>Short names of the grenades a pawn carries, one entry per grenade (two flashbangs appear twice).</summary>
+	public static IReadOnlyList<string> Grenades(CCSPlayerPawn pawn)
+	{
+		var grenades = new List<string>();
+		foreach (var weapon in pawn.Weapons)
+		{
+			if (Name(weapon) is not { } name || !GrenadeNames.Contains(name))
+			{
+				continue;
+			}
+
+			var count = name == "flashbang" && pawn.WeaponServices is { } services
+				? Math.Max(1, (int)services.Ammo[FlashbangAmmoIndex])
+				: 1;
+			grenades.AddRange(Enumerable.Repeat(name, count));
+		}
+
+		return grenades;
+	}
 
 	/// <summary>Whether a short weapon name is a primary weapon.</summary>
 	public static bool IsPrimary(string name) =>

@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Stats.ImportStatsFromDemo;
 using HarnasHub.Core.Entities;
@@ -10,6 +11,17 @@ namespace HarnasHub.Tests.Application.Features.Stats.ImportStatsFromDemo;
 public class ImportStatsFromDemoHandlerTests
 {
 	#region Public Methods
+
+	[Fact]
+	public async Task Should_say_the_demo_version_is_unsupported()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var handler = new ImportStatsFromDemoHandler(new TestDemoParser(throwOnParse: new UnsupportedDemoVersionException(14197, new InvalidOperationException())), dbContext);
+
+		var result = await handler.Handle(new ImportStatsFromDemoCommand(Stream.Null), CancellationToken.None);
+
+		Assert.Equal(DemoErrors.UnsupportedVersion.Code, result.FirstError.Code);
+	}
 
 	[Fact]
 	public async Task Should_return_invalid_demo_file_when_the_parser_throws()

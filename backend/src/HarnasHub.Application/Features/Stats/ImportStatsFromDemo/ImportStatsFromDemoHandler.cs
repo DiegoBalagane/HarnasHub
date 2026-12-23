@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Features.Stats.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,10 @@ public class ImportStatsFromDemoHandler(IDemoParser demoParser, IApplicationDbCo
 		try
 		{
 			parsed = await demoParser.ParseAsync(request.DemoStream, cancellationToken);
+		}
+		catch (UnsupportedDemoVersionException)
+		{
+			return DemoErrors.UnsupportedVersion;
 		}
 		catch (Exception)
 		{

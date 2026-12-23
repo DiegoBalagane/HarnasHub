@@ -1,14 +1,24 @@
 import { memo } from 'react'
+import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { insightToneStyles } from '../labels'
+import { useInsightRatings } from '../hooks/useInsightRatings'
 import { isMissingTimeline, useMatchInsights } from '../hooks/useMatchAnalysis'
+import { InsightRatingControls } from './InsightRatingControls'
+import { MissedInsightsSection } from './MissedInsightsSection'
 
 interface MatchInsightsPanelProps {
   matchResultId: string
 }
 
-/** Automatic insights from the match timeline ("0/4 force buyów", lost openings per zone…), problems first. */
-export const MatchInsightsPanel = memo(function MatchInsightsPanel({ matchResultId }: MatchInsightsPanelProps) {
+/** Automatic insights from the match timeline ("0/4 force buyów", lost openings per zone…), problems first; Coach/Manager can rate each one and add missed ones. */
+export const MatchInsightsPanel = memo(function MatchInsightsPanel({
+  matchResultId,
+}: MatchInsightsPanelProps) {
   const { data: insights, isLoading, error } = useMatchInsights(matchResultId)
+  const canRate = useIsCoachOrManager()
+  const { query, rate, addMissed, remove } = useInsightRatings(matchResultId, canRate)
+  const ratings = query.data ?? []
+  const ratingError = query.error ?? rate.error ?? addMissed.error ?? remove.error
 
   if (isLoading) {
     return <p className="text-sm text-neutral-400">Ładowanie wniosków…</p>
@@ -22,21 +32,36 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({ matchResult
     return <p className="text-sm text-danger-400">{error.message}</p>
   }
 
-  if (!insights || insights.length === 0) {
-    return <p className="text-sm text-neutral-400">Za mało danych w demce, by wyciągnąć wnioski.</p>
-  }
-
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Wnioski z demki</h2>
+      {!insights?.length && (
+        <p className="text-sm text-neutral-400">Za mało danych w demce, by wyciągnąć wnioski.</p>
+      )}
       <ul className="grid gap-2 md:grid-cols-2">
-        {insights.map((insight) => (
+        {insights?.map((insight) => (
           <li key={insight.code} className={`rounded-md border p-3 ${insightToneStyles[insight.tone]}`}>
             <p className="font-medium">{insight.title}</p>
             <p className="mt-1 text-sm text-neutral-400">{insight.detail}</p>
+            {canRate && query.isSuccess && insight.code !== 'team-unknown' && (
+              <InsightRatingControls
+                insightCode={insight.code}
+                rating={ratings.find((r) => r.isMine && r.insightCode === insight.code)}
+                saving={rate.isPending}
+                onRate={rate.mutate}
+              />
+            )}
           </li>
         ))}
       </ul>
+      {ratingError && <p className="text-sm text-danger-400">{ratingError.message}</p>}
+      {canRate && query.isSuccess && (
+        <MissedInsightsSection
+          findings={ratings.filter((r) => r.insightCode === null)}
+          addMissed={addMissed}
+          remove={remove}
+        />
+      )}
     </section>
   )
 })

@@ -35,6 +35,11 @@ public class AnalyzeDemoHandler(
 			// full timeline, which is parked in storage so the result can keep it without uploading the demo again.
 			timeline = await demoParser.ParseAsync(request.DemoStream, DemoParseOptions.MatchAnalysis, cancellationToken);
 		}
+		catch (UnsupportedDemoVersionException ex)
+		{
+			logger.LogWarning(ex, "Demka z nieobsługiwanej wersji CS2 (protokół {NetworkProtocol})", ex.NetworkProtocol);
+			return DemoErrors.UnsupportedVersion;
+		}
 		catch (Exception ex)
 		{
 			// Any parser failure (corrupt file, unsupported build, wrong file type) is a validation problem for the

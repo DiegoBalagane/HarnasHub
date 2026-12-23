@@ -2,6 +2,7 @@
 
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Common.Notifications;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.Results.Shared;
@@ -41,7 +42,17 @@ public class AttachDemoToResultHandler(
 			return ResultErrors.MatchNotFound;
 		}
 
-		var timeline = await ParseAsync(request.ObjectKey, cancellationToken);
+		DemoTimeline? timeline;
+		try
+		{
+			timeline = await ParseAsync(request.ObjectKey, cancellationToken);
+		}
+		catch (UnsupportedDemoVersionException ex)
+		{
+			logger.LogWarning(ex, "Demka z nieobsługiwanej wersji CS2 (ObjectKey={ObjectKey})", request.ObjectKey);
+			return DemoErrors.UnsupportedVersion;
+		}
+
 		if (timeline is null || timeline.Rounds.Count == 0)
 		{
 			return ResultErrors.InvalidDemoFile;
@@ -86,7 +97,7 @@ public class AttachDemoToResultHandler(
 			await using var seekableStream = new FileStream(tempFilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
 			return await demoParser.ParseAsync(seekableStream, DemoParseOptions.MatchAnalysis, cancellationToken);
 		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not UnsupportedDemoVersionException)
 		{
 			logger.LogWarning(ex, "Nie udało się odczytać demki dołączanej do meczu (ObjectKey={ObjectKey})", objectKey);
 			return null;

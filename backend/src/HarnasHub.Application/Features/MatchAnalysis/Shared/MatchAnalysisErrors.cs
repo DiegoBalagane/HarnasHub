@@ -9,6 +9,16 @@ namespace HarnasHub.Application.Features.MatchAnalysis.Shared;
 /// <summary>Domain errors for the MatchAnalysis feature slice.</summary>
 public static class MatchAnalysisErrors
 {
+	/// <summary>The rules produce no insight with this code for this match.</summary>
+	public static Error InsightNotFound => Error.NotFound(
+		"MatchAnalysis.InsightNotFound",
+		"Tego wniosku nie ma już w analizie meczu — odśwież stronę.");
+
+	/// <summary>The feedback entry doesn't exist or belongs to someone else.</summary>
+	public static Error RatingNotFound => Error.NotFound(
+		"MatchAnalysis.RatingNotFound",
+		"Nie znaleziono Twojej oceny.");
+
 	/// <summary>The match has no stored demo timeline yet.</summary>
 	public static Error TimelineNotFound => Error.NotFound(
 		"MatchAnalysis.TimelineNotFound",

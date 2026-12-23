@@ -51,6 +51,16 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 			stat.UserId = null;
 		}
 
+		// Metrics are profiling data of this person, so unlike the scoreboard lines they are removed with the account.
+		if (long.TryParse(user.SteamId64, out var steamId))
+		{
+			dbContext.PlayerMatchMetrics.RemoveRange(
+				await dbContext.PlayerMatchMetrics.Where(m => m.SteamId64 == steamId).ToListAsync(cancellationToken));
+		}
+
+		dbContext.MatchInsightRatings.RemoveRange(
+			await dbContext.MatchInsightRatings.Where(r => r.RatedByUserId == request.UserId).ToListAsync(cancellationToken));
+
 		dbContext.Users.Remove(user);
 		await dbContext.SaveChangesAsync(cancellationToken);
 

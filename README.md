@@ -27,6 +27,8 @@ It doubles as a hands-on playground for practicing AI-assisted software developm
 - **Opponent scouting** — a profile per opponent that merges scouting notes, the head-to-head record (overall and per map), match history and upcoming games; the next match gets a "prepare" banner on the dashboard.
 - **Map pool** — every map with the coach's status (comfort pick / playable / learning / ban), the team's record and win rate on it, recent form, and a shortcut to that map's tactics; filterable by scrims, league or tournament games.
 - **Veto assistant** — suggests picks and bans against a given opponent from the map pool, the team's overall and head-to-head record, tactic coverage and the opponent's recorded veto habits; every score comes with plain-language reasons. The actual veto is recorded per match event.
+- **Coach feedback on match insights** — the coach rates each automatic insight, adds what the rules missed and exports an anonymized test set for tuning them.
+- **Model-written player findings (optional)** — the Claude API turns computed metrics and round facts, under per-request pseudonyms, into evidence-backed "improve / keep" findings; unsupported ones are discarded, spend per request is capped, and without an API key the app runs on its rules.
 - **FACEIT opponent report** — paste a FACEIT team link, match room link or nickname list and get a "them vs us" page: TL;DR insights, a per-map matrix (their team games and win rate vs ours, smoothed advantage with a confidence level), the opponent's likely bans/picks, a simulated BO1/BO3 veto with reasons for every step, players to watch, recent form and individual form (per-player ELO, per-map K/D/ADR/WR split team vs solo, form arrows, and "map comfort" from solo games blended into the predictions with shrinkage). Our players are matched automatically by SteamID64; data is cached and refreshed in the background before scheduled matches.
 - **Opponent demo tendencies** — upload several of the opponent's demos at once (or pull their latest FACEIT team games automatically when a Downloads API token is configured); the opponent's team is recognised by SteamID64, and every map gets a "how they play" card: T-side site and timing split, entry arrows and standard grenade clusters, CT default setups ("2A-1M-2B"), stacks, AWP spots, early aggression, retake vs save, key players — each with sample size, confidence and anti-strat suggestions. Grenade clusters can be saved as an analysis board or added to the nade library as "theirs". Any round of an analysed opponent demo can be replayed in 2D.
 - **2D round replay & tactic matching** — every round of a match with a demo replays on the radar (per-second positions smoothly interpolated on a canvas, kill feed, grenades with their lifetimes, bomb, 1x/2x/4x, keyboard shortcuts) and can be snapshotted into an analysis board in one click. Our rounds are automatically matched to the Playbook tactics (player positions and grenade landings from the opening seconds vs tactic points), so each round shows the tactic it was played with and every tactic shows its real win rate ("5/8 rounds").
@@ -92,6 +94,12 @@ docker run -p 8080:8080 \
 ```
 
 Every environment variable the app reads is listed in [`.env.example`](.env.example).
+
+An offline console tool computes reference values for the player metrics from a local folder of CS2 demos (no database, no network; both folders must be outside any git repository):
+
+```bash
+dotnet run --project backend/tools/HarnasHub.Benchmarks -c Release -- <demo-folder> <output-folder> [--roles roles.json]
+```
 
 ## Status
 

@@ -15,6 +15,8 @@ public interface IApplicationDbContext
 	DbSet<NadeEntry> NadeEntries { get; }
 	DbSet<TrainingMaterial> TrainingMaterials { get; }
 	DbSet<PlayerMatchStat> PlayerMatchStats { get; }
+	DbSet<PlayerMatchMetric> PlayerMatchMetrics { get; }
+	DbSet<MatchInsightRating> MatchInsightRatings { get; }
 	DbSet<OpponentNote> OpponentNotes { get; }
 	DbSet<PlayerAvailabilityDay> PlayerAvailabilityDays { get; }
 	DbSet<Vacation> Vacations { get; }

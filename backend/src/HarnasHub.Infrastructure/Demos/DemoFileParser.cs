@@ -13,6 +13,13 @@ namespace HarnasHub.Infrastructure.Demos;
 /// the file feeds every enabled <see cref="IDemoCollector"/>; this class only wires them up and assembles the result.</summary>
 public class DemoFileParser : IDemoParser
 {
+	#region Constants
+
+	/// <summary>Newest demo network protocol verified to parse with the referenced DemoFile package; raise it when upgrading.</summary>
+	private const int NewestSupportedNetworkProtocol = 14197;
+
+	#endregion
+
 	#region Public Methods
 
 	/// <inheritdoc />
@@ -38,7 +45,15 @@ public class DemoFileParser : IDemoParser
 		}
 
 		var reader = DemoFileReader.Create(demo, demoStream);
-		await reader.ReadAllAsync(cancellationToken);
+		try
+		{
+			await reader.ReadAllAsync(cancellationToken);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException && IsNewerThanSupported(demo.ServerInfo?.Protocol))
+		{
+			// A newer format desynchronises the decoder and surfaces as an arbitrary library exception.
+			throw new UnsupportedDemoVersionException(demo.ServerInfo!.Protocol, ex);
+		}
 
 		// game_newmap only fires on a mid-session map *change*, never for the map a recording starts on — which
 		// is every standalone demo — so the server info packet (present from the start) is the reliable source.
@@ -53,6 +68,9 @@ public class DemoFileParser : IDemoParser
 
 		return builder.Build();
 	}
+
+	/// <summary>Whether a demo of this network protocol is newer than the parser library is known to read.</summary>
+	public static bool IsNewerThanSupported(int? networkProtocol) => networkProtocol > NewestSupportedNetworkProtocol;
 
 	#endregion
 
