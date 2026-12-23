@@ -72,6 +72,10 @@ internal static class ClaudeInsightPrompt
 
 	internal static string UserMessage(AiMatchInput input) => JsonSerializer.Serialize(input, JsonSerializerOptions.Web);
 
+	/// <summary>Characters of the whole request: prompt, schema and message.</summary>
+	internal static int CharacterCount(string message) =>
+		System.Length + message.Length + Schema.Sum(p => p.Value.GetRawText().Length);
+
 	/// <summary>Reads the findings; null when the text isn't the expected JSON.</summary>
 	internal static IReadOnlyList<AiFindingDraft>? Parse(string json)
 	{

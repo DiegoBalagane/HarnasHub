@@ -5,9 +5,11 @@ using HarnasHub.Application.Features.MatchAnalysis.DeleteInsightRating;
 using HarnasHub.Application.Features.MatchAnalysis.ExportInsightRatings;
 using HarnasHub.Application.Features.MatchAnalysis.GetInsightRatings;
 using HarnasHub.Application.Features.MatchAnalysis.RateInsight;
+using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
 using HarnasHub.Application.Features.Results.DeleteResult;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
+using HarnasHub.Tests.Application.Features.MatchAnalysis.AiInsights;
 using HarnasHub.Tests.Application.Features.MatchAnalysis.GetMatchTimeline;
 using HarnasHub.Tests.Application.Features.Tactics;
 using HarnasHub.Tests.Common;
@@ -111,6 +113,33 @@ public class InsightRatingHandlerTests
 		Assert.NotEmpty(exported.Rounds!);
 		Assert.Equal("[gracz] brakuje trade'a, [id]", Assert.Single(exported.Ratings).Comment);
 		Assert.Equal("[gracz] vs [rywal]: [link]", Assert.Single(exported.Missed).Text);
+	}
+
+	[Fact]
+	public async Task Export_links_a_model_finding_to_the_pseudonym_in_the_model_input()
+	{
+		var match = await AiInsightSeed.SeedAsync(_db, _storage);
+		const string text = "Dobre otwarcie rundy.";
+		_db.MatchInsightRatings.Add(new MatchInsightRating
+		{
+			Id = Guid.NewGuid(),
+			MatchResultId = match.Id,
+			InsightCode = AiFindingKey.Create(AiInsightSeed.Alpha.ToString(), "keep", text),
+			InsightDetail = text,
+			Verdict = InsightVerdict.Accurate,
+			RatedByUserId = _coach.UserId
+		});
+		await _db.SaveChangesAsync(default);
+
+		var result = await Export();
+
+		var exported = Assert.Single(result.Matches);
+		var player = exported.AiInput!.Players.Single(p => p.Player == Assert.Single(exported.Ratings).Player);
+		// Alpha is the one of ours who opened the round.
+		Assert.True(Assert.Single(player.Rounds).OpeningKill);
+		var json = JsonSerializer.Serialize(result);
+		Assert.DoesNotContain("Nick", json);
+		Assert.DoesNotContain("7656119", json);
 	}
 
 	[Fact]
