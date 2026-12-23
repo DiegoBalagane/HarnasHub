@@ -55,7 +55,7 @@ export interface AiInsightReport {
   generatedAtUtc: string | null
   rejectedCount: number
   findings: AiFinding[]
-  /** Our players of the match, also those without findings. */
+  /** Our players of the match, also those without findings or without a report. */
   players: AiPlayer[]
 }
 

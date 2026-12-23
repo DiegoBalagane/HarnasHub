@@ -5,6 +5,8 @@ import { JobProgress } from '../../jobs/components/JobProgress'
 import { useAiInsights } from '../hooks/useAiInsights'
 import { aiStatusMessages } from '../labels'
 import { AiReport } from './AiReport'
+import { AiTrendList } from './AiTrendList'
+import { LoadError } from './LoadError'
 
 /** Statuses after which asking again can give a different answer. */
 const canGenerate: readonly AiInsightStatus[] = ['NotGenerated', 'Failed', 'CostLimitExceeded']
@@ -28,16 +30,10 @@ export const AiInsightsPanel = memo(function AiInsightsPanel({ matchResultId }: 
       <h2 className="text-lg font-semibold">Raport AI o graczach</h2>
       {query.isLoading && <p className="text-sm text-neutral-400">Ładowanie raportu AI…</p>}
       {query.error && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-danger-400">
-          <p>Nie udało się wczytać raportu AI: {query.error.message}</p>
-          <button
-            type="button"
-            onClick={() => query.refetch()}
-            className="rounded-md border border-neutral-800 px-3 py-1.5 text-neutral-300 hover:border-neutral-600"
-          >
-            Spróbuj ponownie
-          </button>
-        </div>
+        <LoadError
+          message={`Nie udało się wczytać raportu AI: ${query.error.message}`}
+          onRetry={() => query.refetch()}
+        />
       )}
       {status && status !== 'Ready' && !generation.isBusy && (
         <p className="text-sm text-neutral-400">{aiStatusMessages[status]}</p>
@@ -62,6 +58,9 @@ export const AiInsightsPanel = memo(function AiInsightsPanel({ matchResultId }: 
       <JobProgress job={generation.job} isStarting={generation.isStarting} error={generation.error} />
 
       {status === 'Ready' && report && <AiReport matchResultId={matchResultId} report={report} />}
+      {status !== 'Ready' && !!report?.players.length && (
+        <AiTrendList matchResultId={matchResultId} players={report.players} />
+      )}
     </section>
   )
 })

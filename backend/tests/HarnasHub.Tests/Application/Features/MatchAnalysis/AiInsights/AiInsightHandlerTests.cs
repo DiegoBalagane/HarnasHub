@@ -100,6 +100,18 @@ public class AiInsightHandlerTests : IAsyncLifetime
 		Assert.Empty(generator.Inputs);
 	}
 
+	[Theory]
+	[InlineData(true, AiInsightStatus.NotGenerated)]
+	[InlineData(false, AiInsightStatus.NotConfigured)]
+	public async Task Should_list_our_players_without_a_report(bool isConfigured, AiInsightStatus expected)
+	{
+		var report = await ReadAsync(new TestInsightGenerator(isConfigured: isConfigured));
+
+		Assert.Equal(expected, report.Status);
+		Assert.Empty(report.Findings);
+		Assert.Equal(2, report.Players.Count);
+	}
+
 	[Fact]
 	public async Task Should_not_send_anything_when_our_team_is_unknown()
 	{
