@@ -140,6 +140,37 @@ describe('AiInsightsPanel', () => {
     expect(await screen.findByText(/Za mało danych na trend/)).toBeInTheDocument()
   })
 
+  it.each([
+    ['/trends', 'Nie udało się wczytać trendu'],
+    ['/insight-ratings', 'Nie udało się wczytać ocen'],
+  ])('reports a failed %s load once and retries it', async (path, message) => {
+    const players = [
+      { steamId64: '1', playerName: 'Janosik' },
+      { steamId64: '2', playerName: 'Ondraszek' },
+    ]
+    const working = stubApi({ ...report('Ready'), players })
+    let failing = true
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) =>
+        failing && String(input).endsWith(path)
+          ? new Response(JSON.stringify({ title: 'Awaria' }), { status: 500 })
+          : working(input, init),
+      ),
+    )
+
+    renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
+
+    const alerts = await screen.findAllByRole('alert', undefined, { timeout: 5000 })
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0]).toHaveTextContent(message)
+
+    failing = false
+    await userEvent.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }))
+
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  })
+
   it('shows loading, then an error with a retry', async () => {
     vi.stubGlobal(
       'fetch',
@@ -174,6 +205,24 @@ describe('AiInsightsPanel', () => {
 
     expect(await screen.findByText(/AI jest wyłączone/)).toBeInTheDocument()
     expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it.each(['NotConfigured', 'NotGenerated'])('shows the trend without a report (%s)', async (status) => {
+    const metric = {
+      id: 'TradedDeaths:T',
+      recentNumerator: 30,
+      recentSample: 50,
+      previousNumerator: 10,
+      previousSample: 50,
+      direction: 'Better',
+    }
+    stubApi(report(status), undefined, trends([metric]))
+
+    renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
+
+    expect(await screen.findByText('▲ lepiej')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Janosik' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Do poprawy' })).toBeNull()
   })
 
   it('renders nothing for players and asks for nothing', () => {

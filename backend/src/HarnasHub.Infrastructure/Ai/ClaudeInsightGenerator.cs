@@ -45,8 +45,7 @@ public class ClaudeInsightGenerator(IOptions<AiInsightSettings> options, ILogger
 		}
 
 		var message = ClaudeInsightPrompt.UserMessage(input);
-		var characters = ClaudeInsightPrompt.System.Length + message.Length
-			+ ClaudeInsightPrompt.Schema.Sum(p => p.Value.GetRawText().Length);
+		var characters = ClaudeInsightPrompt.CharacterCount(message);
 		var worstCase = ClaudeInsightPrompt.WorstCaseUsd(
 			characters, _settings.MaxOutputTokens, _settings.InputUsdPerMillionTokens, _settings.OutputUsdPerMillionTokens);
 		if (worstCase > _settings.MaxCostUsdPerRequest)
@@ -76,18 +75,20 @@ public class ClaudeInsightGenerator(IOptions<AiInsightSettings> options, ILogger
 			logger.LogInformation("Wnioski AI: {InputTokens} tokenów wejścia, {OutputTokens} wyjścia, stop {StopReason}",
 				response.Usage.InputTokens, response.Usage.OutputTokens, response.StopReason?.Raw());
 
+			var usage = new InsightUsage(response.Model.Raw(), response.Usage.InputTokens, response.Usage.OutputTokens);
+
 			// Anything else (refusal, max_tokens, schema failure) may not match the schema.
 			if (response.StopReason != "end_turn")
 			{
-				return Result(InsightGeneratorStatus.Failed);
+				return Result(InsightGeneratorStatus.Failed) with { Usage = usage };
 			}
 
 			var json = response.Content.Select(block => block.Value).OfType<TextBlock>().LastOrDefault()?.Text;
 			var findings = json is null ? null : ClaudeInsightPrompt.Parse(json);
 
-			return findings is null
-				? Result(InsightGeneratorStatus.Failed)
-				: new InsightGeneratorResult(InsightGeneratorStatus.Generated, findings);
+			return new InsightGeneratorResult(
+				findings is null ? InsightGeneratorStatus.Failed : InsightGeneratorStatus.Generated, findings ?? [])
+			{ Usage = usage };
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{

@@ -33,9 +33,15 @@ public class GetAiInsightsHandler(
 
 		var stored = await AiInsightStore.TryLoadAsync(fileStorage, request.MatchResultId, cancellationToken);
 
-		return stored?.Fingerprint == source.Value.Fingerprint
-			? AiReportSource.ToDto(stored, source.Value.Names, source.Value.Built.SteamIds.Values)
-			: AiInsightReportDto.Empty(generator.IsConfigured ? AiInsightStatus.NotGenerated : AiInsightStatus.NotConfigured);
+		var players = source.Value.Built.SteamIds.Values;
+		if (stored?.Fingerprint == source.Value.Fingerprint)
+		{
+			return AiReportSource.ToDto(stored, source.Value.Names, players);
+		}
+
+		// The players are listed without a report too: their trends come from our own metrics, not from the model.
+		var status = generator.IsConfigured ? AiInsightStatus.NotGenerated : AiInsightStatus.NotConfigured;
+		return AiInsightReportDto.Empty(status) with { Players = AiReportSource.ToPlayers(source.Value.Names, players) };
 	}
 
 	#endregion

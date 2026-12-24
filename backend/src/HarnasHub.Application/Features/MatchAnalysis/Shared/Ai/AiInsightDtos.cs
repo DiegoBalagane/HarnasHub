@@ -18,7 +18,7 @@ public record AiInsightReportDto(
 	int RejectedCount,
 	IReadOnlyList<AiFindingDto> Findings)
 {
-	/// <summary>Our players of the match, also those without any finding; empty unless the status is Ready.</summary>
+	/// <summary>Our players of the match, also those without any finding or without a report.</summary>
 	public IReadOnlyList<AiPlayerDto> Players { get; init; } = [];
 
 	/// <summary>A report without findings.</summary>

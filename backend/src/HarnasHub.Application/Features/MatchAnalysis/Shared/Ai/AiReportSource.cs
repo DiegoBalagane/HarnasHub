@@ -53,11 +53,14 @@ public static class AiReportSource
 			.OrderBy(f => f.PlayerName, StringComparer.OrdinalIgnoreCase).ThenBy(f => f.Type, StringComparer.Ordinal)
 			.ToList())
 	{
-		Players = players
-			.Select(steamId => new AiPlayerDto(steamId.ToString(), names.Name(steamId)))
-			.OrderBy(p => p.PlayerName, StringComparer.OrdinalIgnoreCase)
-			.ToList()
+		Players = ToPlayers(names, players)
 	};
+
+	/// <summary>Our players of a match with their current names, ordered by name.</summary>
+	public static IReadOnlyList<AiPlayerDto> ToPlayers(AnalysisContext names, IEnumerable<long> players) => players
+		.Select(steamId => new AiPlayerDto(steamId.ToString(), names.Name(steamId)))
+		.OrderBy(p => p.PlayerName, StringComparer.OrdinalIgnoreCase)
+		.ToList();
 
 	#endregion
 }

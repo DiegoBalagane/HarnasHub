@@ -4,6 +4,7 @@ import { useAiTrends } from '../hooks/useAiInsights'
 import { useInsightRatings } from '../hooks/useInsightRatings'
 import { AiFindingCard } from './AiFindingCard'
 import { AiPlayerTrend } from './AiPlayerTrend'
+import { LoadError } from './LoadError'
 import { RoundReplayModal } from './RoundReplayModal'
 
 const sections: readonly { type: AiFinding['type']; title: string }[] = [
@@ -58,14 +59,9 @@ export const AiReport = memo(function AiReport({
         })}
       </div>
       {trends.isLoading && <p className="text-xs text-neutral-400">Ładowanie trendu…</p>}
-      {trends.error && (
-        <p className="text-xs text-danger-400">Nie udało się wczytać trendu: {trends.error.message}</p>
-      )}
       {trends.data && <AiPlayerTrend trend={trends.data.players.find((t) => t.steamId64 === steamId64)} />}
     </article>
   )
-
-  const ratingError = ratings.error ?? rate.error
 
   return (
     <>
@@ -74,7 +70,19 @@ export const AiReport = memo(function AiReport({
           Za mało danych — model nie podał wniosków popartych danymi z meczu.
         </p>
       )}
-      {ratingError && <p className="text-sm text-danger-400">{ratingError.message}</p>}
+      {ratings.error && (
+        <LoadError
+          message={`Nie udało się wczytać ocen: ${ratings.error.message}`}
+          onRetry={() => ratings.refetch()}
+        />
+      )}
+      {trends.error && (
+        <LoadError
+          message={`Nie udało się wczytać trendu: ${trends.error.message}`}
+          onRetry={() => trends.refetch()}
+        />
+      )}
+      {rate.error && <p className="text-sm text-danger-400">{rate.error.message}</p>}
       {report.players.map(renderPlayer)}
       <p className="text-xs text-neutral-500">
         Tekst napisał model — sprawdź go przed przekazaniem graczowi.

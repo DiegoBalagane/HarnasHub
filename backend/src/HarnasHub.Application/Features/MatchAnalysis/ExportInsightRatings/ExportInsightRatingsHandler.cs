@@ -46,27 +46,43 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 			.ToDictionary(r => r.id, r => r.Alias);
 		var byMatch = ratings.ToLookup(r => r.MatchResultId);
 
-		var exported = matches.Select((match, index) =>
+		var exported = new List<TestSetMatchDto>();
+		foreach (var match in matches)
 		{
 			var timeline = timelines.TryGetValue(match.Id, out var loaded)
 				? MatchTimelineMapper.Map(loaded.Stored, loaded.OurTeam.ToList())
 				: null;
-			return new TestSetMatchDto(
-				$"match-{index + 1:D3}",
+			var built = loaded is null ? null : await BuildAiInputAsync(loaded, cancellationToken);
+			exported.Add(new TestSetMatchDto(
+				$"match-{exported.Count + 1:D3}",
 				timeline?.MapName,
 				timeline?.Rounds.Select(ToRound).ToList(),
-				byMatch[match.Id].Where(r => r.InsightCode is not null).Select(r => ToRating(r, raters[r.RatedByUserId], anonymizer)).ToList(),
+				built?.Input,
+				byMatch[match.Id].Where(r => r.InsightCode is not null).Select(r => ToRating(r, raters[r.RatedByUserId], built, anonymizer)).ToList(),
 				byMatch[match.Id].Where(r => r.InsightCode is null)
 					.Select(r => new TestSetFindingDto(raters[r.RatedByUserId], r.RulesVersion, anonymizer.Scrub(r.Comment ?? ""), r.Importance))
-					.ToList());
-		}).ToList();
+					.ToList()));
+		}
 
-		return new InsightTestSetDto(1, exported);
+		return new InsightTestSetDto(2, exported);
 	}
 
 	#endregion
 
 	#region Private Methods
+
+	// Null when our team is unknown, so opponents are never exported as players.
+	private async Task<AiMatchInputResult?> BuildAiInputAsync(LoadedMatchTimeline loaded, CancellationToken cancellationToken)
+	{
+		var library = await LibraryNadeLoader.LoadAsync(dbContext, loaded.Stored.Timeline.MapName, cancellationToken);
+		var built = AiMatchInputBuilder.Build(loaded.Stored, loaded.OurTeam, library, Random.Shared);
+		return built.Input.Players.Count > 0 ? built : null;
+	}
+
+	// The rating doesn't store the player, but the code is a hash of the player, type and text.
+	private static string? FindPlayer(MatchInsightRating rating, AiMatchInputResult? built) => built?.SteamIds
+		.FirstOrDefault(p => new[] { "improve", "keep" }.Any(type =>
+			AiFindingKey.Create(p.Value.ToString(), type, rating.InsightDetail ?? "") == rating.InsightCode)).Key;
 
 	private static TestSetRoundDto ToRound(MatchRoundDto round) => new(
 		round.Number,
@@ -79,10 +95,12 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 			.Select(k => new TestSetOpeningDto(k.ByUs!.Value, k.KillerZone, k.VictimZone))
 			.ToList());
 
-	private static TestSetRatingDto ToRating(MatchInsightRating r, string rater, FreeTextAnonymizer anonymizer) => new(
+	private static TestSetRatingDto ToRating(
+		MatchInsightRating r, string rater, AiMatchInputResult? built, FreeTextAnonymizer anonymizer) => new(
 		rater,
 		// AI codes hash the SteamID, so they are not exported.
 		r.InsightCode!.StartsWith(AiFindingKey.Prefix, StringComparison.Ordinal) ? "ai-finding" : r.InsightCode,
+		FindPlayer(r, built),
 		r.RulesVersion, r.InsightTone, r.InsightTitle, r.InsightDetail, r.InsightSampleSize,
 		r.Verdict!.Value, r.Importance, r.Comment is null ? null : anonymizer.Scrub(r.Comment));
 

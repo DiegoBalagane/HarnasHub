@@ -38,4 +38,11 @@ public enum InsightGeneratorStatus
 }
 
 /// <summary>Unverified findings of one generation; empty unless <paramref name="Status"/> is Generated.</summary>
-public record InsightGeneratorResult(InsightGeneratorStatus Status, IReadOnlyList<AiFindingDraft> Findings);
+public record InsightGeneratorResult(InsightGeneratorStatus Status, IReadOnlyList<AiFindingDraft> Findings)
+{
+	/// <summary>What was billed; null when no response came back, which after a timeout may still be billed.</summary>
+	public InsightUsage? Usage { get; init; }
+}
+
+/// <summary>Billed tokens of one request and the model that served it.</summary>
+public record InsightUsage(string Model, long InputTokens, long OutputTokens);

@@ -26,6 +26,7 @@
     <ProjectReference Include="..\..\src\HarnasHub.Core\HarnasHub.Core.csproj" />
     <ProjectReference Include="..\..\src\HarnasHub.Infrastructure\HarnasHub.Infrastructure.csproj" />
     <ProjectReference Include="..\..\tools\HarnasHub.Benchmarks\HarnasHub.Benchmarks.csproj" />
+    <ProjectReference Include="..\..\tools\HarnasHub.InsightEval\HarnasHub.InsightEval.csproj" />
   </ItemGroup>
 
 </Project>
