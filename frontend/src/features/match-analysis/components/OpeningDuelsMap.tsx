@@ -26,7 +26,7 @@ export const OpeningDuelsMap = memo(function OpeningDuelsMap({ mapName, duels }:
             key={value || 'all'}
             type="button"
             onClick={() => setSide(value)}
-            className={`rounded px-2 py-1 transition ${
+            className={`max-lg:min-w-11 rounded px-2 py-1 transition ${
               side === value ? 'bg-surface-border text-text' : 'text-text-muted hover:text-text'
             }`}
           >

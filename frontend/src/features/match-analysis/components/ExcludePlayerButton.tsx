@@ -28,7 +28,7 @@ export const ExcludePlayerButton = memo(function ExcludePlayerButton({
       title="Wyklucz z analizy tego meczu (np. trener) — można przywrócić"
       onClick={() => exclude.mutate(steamId64)}
       disabled={exclude.isPending}
-      className="ml-2 text-text-subtle hover:text-danger-400 disabled:opacity-50"
+      className="ml-1 min-w-11 text-text-subtle hover:text-danger-400 disabled:opacity-50 lg:min-w-0"
     >
       ×
     </button>

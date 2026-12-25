@@ -116,7 +116,7 @@ function LastMatchTile({ data }: { data: DashboardData | undefined }) {
         <>
           <p className="mt-1 font-medium">
             vs {last.opponent}{' '}
-            <span className={scoreToneClass(last.ourScore, last.opponentScore)}>
+            <span className={`score ${scoreToneClass(last.ourScore, last.opponentScore)}`}>
               {last.ourScore}:{last.opponentScore}
             </span>
           </p>
