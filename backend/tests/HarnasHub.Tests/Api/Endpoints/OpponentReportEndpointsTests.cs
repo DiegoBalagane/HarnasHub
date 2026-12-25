@@ -15,17 +15,13 @@ using Xunit;
 
 namespace HarnasHub.Tests.Api.Endpoints;
 
-/// <summary>The whole team reads the report; generating a summary and searching FACEIT are for Coach and Manager.</summary>
+/// <summary>The whole team reads the report; searching FACEIT is for Coach and Manager.</summary>
 public class OpponentReportEndpointsTests
 {
 	#region Public Methods
 
 	[Theory]
 	[InlineData("GET", "/demo-insights", "Player", true)]
-	[InlineData("GET", "/ai-summary", "Player", true)]
-	[InlineData("POST", "/ai-summary", "Player", false)]
-	[InlineData("POST", "/ai-summary", "Coach", true)]
-	[InlineData("POST", "/ai-summary", "Manager", true)]
 	[InlineData("POST", "/players/faceit-lookup", "Player", false)]
 	[InlineData("POST", "/players/faceit-lookup", "Coach", true)]
 	[InlineData("POST", "/players/faceit-lookup", "Manager", true)]

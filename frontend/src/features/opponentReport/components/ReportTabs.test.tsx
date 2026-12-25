@@ -9,7 +9,6 @@ import { ReportTabs } from './ReportTabs'
 function mockApi() {
   const answers: [string, unknown][] = [
     ['/report/demo-insights', insights()],
-    ['/report/ai-summary', { status: 'NotConfigured', generatedAtUtc: null, points: [] }],
     ['/report?', report()],
   ]
   vi.stubGlobal(

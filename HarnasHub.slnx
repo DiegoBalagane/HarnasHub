@@ -11,6 +11,5 @@
   </Folder>
   <Folder Name="/backend/tools/">
     <Project Path="backend/tools/HarnasHub.Benchmarks/HarnasHub.Benchmarks.csproj" />
-    <Project Path="backend/tools/HarnasHub.InsightEval/HarnasHub.InsightEval.csproj" />
   </Folder>
 </Solution>

@@ -1,6 +1,5 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Core.Options;
-using HarnasHub.Infrastructure.Ai;
 using HarnasHub.Infrastructure.Auth;
 using HarnasHub.Infrastructure.BackgroundServices;
 using HarnasHub.Infrastructure.Database;
@@ -35,10 +34,7 @@ public static class DependencyInjection
 		services.Configure<FrontendSettings>(configuration.GetSection(FrontendSettings.SectionName));
 		services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
 		services.Configure<FaceitOptions>(configuration.GetSection(FaceitOptions.SectionName));
-		services.Configure<AiInsightSettings>(configuration.GetSection(AiInsightSettings.SectionName));
 		services.Configure<SteamOpenIdSettings>(configuration.GetSection(SteamOpenIdSettings.SectionName));
-		// Unless AiInsights:PaidRequestsEnabled and ANTHROPIC_API_KEY are both set it reports IsConfigured = false: rules only.
-		services.AddSingleton<IInsightGenerator, ClaudeInsightGenerator>();
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();
 
 		services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

@@ -6,7 +6,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Anthropic" Version="13.25.0" />
     <PackageReference Include="AWSSDK.S3" Version="4.0.103.3" />
     <PackageReference Include="DemoFile.Game.Cs" Version="0.47.1" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
@@ -26,7 +25,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="HarnasHub.Tests" />
-    <InternalsVisibleTo Include="HarnasHub.InsightEval" />
   </ItemGroup>
 
   <PropertyGroup>

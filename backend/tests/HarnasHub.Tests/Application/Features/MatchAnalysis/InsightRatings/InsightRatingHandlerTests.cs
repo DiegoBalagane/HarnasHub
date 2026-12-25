@@ -5,13 +5,12 @@ using HarnasHub.Application.Features.MatchAnalysis.DeleteInsightRating;
 using HarnasHub.Application.Features.MatchAnalysis.ExportInsightRatings;
 using HarnasHub.Application.Features.MatchAnalysis.GetInsightRatings;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.MatchAnalysis.RateInsight;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
-using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
 using HarnasHub.Application.Features.Results.DeleteResult;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
-using HarnasHub.Tests.Application.Features.MatchAnalysis.AiInsights;
 using HarnasHub.Tests.Application.Features.MatchAnalysis.GetMatchTimeline;
 using HarnasHub.Tests.Application.Features.Tactics;
 using HarnasHub.Tests.Common;
@@ -148,30 +147,38 @@ public class InsightRatingHandlerTests
 	}
 
 	[Fact]
-	public async Task Export_links_a_model_finding_to_the_pseudonym_in_the_model_input()
+	public async Task A_stored_model_rating_is_exported_without_its_hashed_code_and_cannot_be_rated_again()
 	{
-		var match = await AiInsightSeed.SeedAsync(_db, _storage);
-		const string text = "Dobre otwarcie rundy.";
+		var match = await SeedAsync();
+		const string code = "ai-0123456789abcdef01234567";
 		_db.MatchInsightRatings.Add(new MatchInsightRating
 		{
 			Id = Guid.NewGuid(),
 			MatchResultId = match.Id,
-			InsightCode = AiFindingKey.Create(AiInsightSeed.Alpha.ToString(), "keep", text),
-			InsightDetail = text,
+			InsightCode = code,
+			InsightDetail = "Dobre otwarcie rundy.",
 			Verdict = InsightVerdict.Accurate,
 			RatedByUserId = _coach.UserId
 		});
 		await _db.SaveChangesAsync(default);
 
-		var result = await Export();
+		var exported = await Export();
+		var rated = await Rate().Handle(new RateInsightCommand(match.Id, code, InsightVerdict.Inaccurate, null, null), default);
 
-		var exported = Assert.Single(result.Matches);
-		var player = exported.AiInput!.Players.Single(p => p.Player == Assert.Single(exported.Ratings).Player);
-		// Alpha is the one of ours who opened the round.
-		Assert.True(Assert.Single(player.Rounds).OpeningKill);
-		var json = JsonSerializer.Serialize(result);
-		Assert.DoesNotContain("Nick", json);
-		Assert.DoesNotContain("7656119", json);
+		Assert.Equal(3, exported.FormatVersion);
+		Assert.Equal("ai-finding", Assert.Single(Assert.Single(exported.Matches).Ratings).Code);
+		Assert.Equal("MatchAnalysis.InsightNotFound", rated.FirstError.Code);
+		Assert.Equal(InsightVerdict.Accurate, Assert.Single(_db.MatchInsightRatings).Verdict);
+	}
+
+	[Fact]
+	public async Task Deleting_the_match_deletes_its_old_stored_report()
+	{
+		var match = await SeedAsync();
+
+		await new DeleteResultHandler(_db, new TestRealtimeNotifier(), _storage).Handle(new DeleteResultCommand(match.Id), default);
+
+		Assert.Contains(StorageKeys.RetiredMatchReport(match.Id), _storage.DeletedKeys);
 	}
 
 	[Fact]
@@ -191,7 +198,7 @@ public class InsightRatingHandlerTests
 
 	private Task<MatchResult> SeedAsync() => GetMatchTimelineHandlerTests.SeedAsync(_db, _storage, DemoTimelineFactory.TeamA);
 
-	private RateInsightHandler Rate() => new(_db, _storage, _coach, new TestInsightGenerator(), NullLogger<RateInsightHandler>.Instance);
+	private RateInsightHandler Rate() => new(_db, _storage, _coach, NullLogger<RateInsightHandler>.Instance);
 
 	private Task<ErrorOr.ErrorOr<HarnasHub.Application.Features.MatchAnalysis.Shared.InsightRatingDto>> RateAsync(Guid matchId, InsightVerdict verdict, string? comment) =>
 		Rate().Handle(new RateInsightCommand(matchId, "pistols", verdict, 2, comment), default);

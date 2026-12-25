@@ -1,7 +1,6 @@
 #region Usings
 
 using HarnasHub.Application.Abstractions;
-using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
 using HarnasHub.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,13 +14,20 @@ public record InsightVerdictCount(string InsightCode, InsightVerdict Verdict, in
 /// <summary>Counts the coaches' verdicts on rule insights, per insight type.</summary>
 public static class InsightRatingHistory
 {
+	#region Public Fields
+
+	/// <summary>Start of the code of a model-written finding; that feature is gone but its ratings stay stored.</summary>
+	public const string ModelFindingPrefix = "ai-";
+
+	#endregion
+
 	#region Public Methods
 
 	/// <summary>The grouped count, leaving out model findings, added findings and the match being looked at.</summary>
 	public static IQueryable<InsightVerdictCount> Query(IApplicationDbContext dbContext, Guid exceptMatchId) =>
 		dbContext.MatchInsightRatings
 			.Where(r => r.MatchResultId != exceptMatchId && r.InsightCode != null && r.Verdict != null
-				&& !r.InsightCode.StartsWith(AiFindingKey.Prefix))
+				&& !r.InsightCode.StartsWith(ModelFindingPrefix))
 			.GroupBy(r => new { r.InsightCode, r.Verdict })
 			.Select(g => new InsightVerdictCount(g.Key.InsightCode!, g.Key.Verdict!.Value, g.Count()));
 

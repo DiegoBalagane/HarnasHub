@@ -34,27 +34,3 @@ public record OpponentFaceitLookupDto(List<OpponentFaceitAccountDto> Players, bo
 
 /// <summary>One lookup result; <paramref name="Status"/> is "Found", "NotFound" or "Failed".</summary>
 public record OpponentFaceitAccountDto(string SteamId64, string Status, string? Nickname, int? Elo, int? SkillLevel);
-
-/// <summary>State of the model-written summary; anything but Ready means "the rule-based findings are all there is".</summary>
-public enum OpponentAiSummaryStatus
-{
-	Ready = 0,
-	NotGenerated = 1,
-	NotConfigured = 2,
-	CostLimitExceeded = 3,
-	Failed = 4,
-	NotEnoughData = 5
-}
-
-/// <summary>The model-written summary of one opponent.</summary>
-public record OpponentAiSummaryDto(OpponentAiSummaryStatus Status, DateTime? GeneratedAtUtc, List<OpponentAiPointDto> Points)
-{
-	/// <summary>A summary without points.</summary>
-	public static OpponentAiSummaryDto Empty(OpponentAiSummaryStatus status) => new(status, null, []);
-}
-
-/// <summary>One point with the metrics it rests on; <paramref name="Confidence"/> is "Low", "Medium" or "High".</summary>
-public record OpponentAiPointDto(string Text, List<OpponentAiEvidenceDto> Evidence, string Confidence);
-
-/// <summary>One cited metric with the numbers our server computed.</summary>
-public record OpponentAiEvidenceDto(string Id, int Count, int Sample);

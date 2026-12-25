@@ -3,7 +3,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
-using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
 using HarnasHub.Core.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +18,6 @@ public class RateInsightHandler(
 	IApplicationDbContext dbContext,
 	IFileStorage fileStorage,
 	ICurrentUserService currentUser,
-	IInsightGenerator generator,
 	ILogger<RateInsightHandler> logger)
 	: IRequestHandler<RateInsightCommand, ErrorOr<InsightRatingDto>>
 {
@@ -28,9 +26,7 @@ public class RateInsightHandler(
 	/// <inheritdoc />
 	public async Task<ErrorOr<InsightRatingDto>> Handle(RateInsightCommand request, CancellationToken cancellationToken)
 	{
-		var found = request.InsightCode.StartsWith(AiFindingKey.Prefix, StringComparison.Ordinal)
-			? await FindAiFindingAsync(request, cancellationToken)
-			: await FindRuleInsightAsync(request, cancellationToken);
+		var found = await FindRuleInsightAsync(request, cancellationToken);
 		if (found.IsError)
 		{
 			return found.Errors;
@@ -90,34 +86,6 @@ public class RateInsightHandler(
 		}
 
 		return new RatedInsight(MatchInsightRules.Version, insight.Tone.ToString(), insight.Title, insight.Detail, insight.SampleSize);
-	}
-
-	// Only a finding of the report that matches the current data can be rated; rules version 0 marks a model finding.
-	private async Task<ErrorOr<RatedInsight>> FindAiFindingAsync(RateInsightCommand request, CancellationToken cancellationToken)
-	{
-		var source = await AiReportSource.LoadAsync(
-			dbContext, fileStorage, logger, generator.Version, request.MatchResultId, cancellationToken);
-		if (source.IsError)
-		{
-			return source.Errors;
-		}
-
-		var stored = await AiInsightStore.TryLoadAsync(fileStorage, request.MatchResultId, cancellationToken);
-		var finding = stored?.Fingerprint == source.Value.Fingerprint
-			? stored.Findings.FirstOrDefault(f => AiFindingKey.Create(f.SteamId64.ToString(), f.Type, f.Text) == request.InsightCode)
-			: null;
-		if (finding is null)
-		{
-			return MatchAnalysisErrors.InsightNotFound;
-		}
-
-		var improve = finding.Type == "improve";
-		return new RatedInsight(
-			0,
-			(improve ? InsightTone.Negative : InsightTone.Positive).ToString(),
-			$"AI ({generator.Version}): {(improve ? "do poprawy" : "do zachowania")}",
-			finding.Text,
-			finding.Metrics.Count > 0 ? finding.Metrics.Max(m => m.Sample) : 0);
 	}
 
 	#endregion

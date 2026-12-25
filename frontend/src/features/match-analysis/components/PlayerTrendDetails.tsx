@@ -1,6 +1,6 @@
 import { memo } from 'react'
-import type { MetricTrend, PlayerTrend } from '../../../services/aiInsightsApi'
-import { formatAiMetric } from '../labels'
+import type { MetricTrend, PlayerTrend } from '../../../services/playerTrendsApi'
+import { formatMetric } from '../labels'
 
 const directionStyles: Record<MetricTrend['direction'], { label: string; className: string }> = {
   Better: { label: 'lepiej', className: 'text-success-300' },
@@ -15,7 +15,7 @@ function TrendRow({ metric }: { metric: MetricTrend }) {
 
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-3">
-      <span>{formatAiMetric(metric.id)}</span>
+      <span>{formatMetric(metric.id)}</span>
       <span className="text-text-muted">
         {share(metric.previousNumerator, metric.previousSample)} →{' '}
         {share(metric.recentNumerator, metric.recentSample)} <span className={className}>{label}</span>
@@ -25,17 +25,17 @@ function TrendRow({ metric }: { metric: MetricTrend }) {
 }
 
 /** A player's change between their recent matches and the ones before; clear changes first, the rest folded. */
-export const AiPlayerTrend = memo(function AiPlayerTrend({ trend }: { trend: PlayerTrend | undefined }) {
-  const clear = trend?.metrics.filter((m) => m.direction !== 'Unclear') ?? []
-  const unclear = trend?.metrics.filter((m) => m.direction === 'Unclear') ?? []
+export const PlayerTrendDetails = memo(function PlayerTrendDetails({ trend }: { trend: PlayerTrend }) {
+  const clear = trend.metrics.filter((m) => m.direction !== 'Unclear')
+  const unclear = trend.metrics.filter((m) => m.direction === 'Unclear')
 
   return (
     <div className="flex flex-col gap-1 text-xs">
       <h4 className="text-sm font-medium">Trend</h4>
-      {!trend?.metrics.length ? (
+      {trend.metrics.length === 0 ? (
         <p className="text-text-subtle">
-          Za mało danych na trend
-          {trend && ` (mecze: ${trend.recentMatches} ostatnich, ${trend.previousMatches} wcześniejszych)`}.
+          Za mało danych na trend (mecze: {trend.recentMatches} ostatnich, {trend.previousMatches}{' '}
+          wcześniejszych).
         </p>
       ) : (
         <>

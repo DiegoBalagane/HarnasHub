@@ -17,9 +17,6 @@ public static class RateLimitPolicies
 	/// <summary>Demo uploads and analyses.</summary>
 	public const string Demo = "demo";
 
-	/// <summary>AI report generation, which costs money per call.</summary>
-	public const string Ai = "ai";
-
 	/// <summary>FACEIT linking, syncing and demo downloads.</summary>
 	public const string Faceit = "faceit";
 

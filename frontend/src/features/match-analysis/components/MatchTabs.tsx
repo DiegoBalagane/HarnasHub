@@ -6,13 +6,13 @@ import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { timelinePlayers } from '../demoPlayers'
 import { isMissingTimeline, useMatchTimeline } from '../hooks/useMatchAnalysis'
 import type { MatchTab } from '../matchUrl'
-import { AiInsightsPanel } from './AiInsightsPanel'
 import { AttachDemoButton } from './AttachDemoButton'
 import { ExcludedPlayersBar } from './ExcludedPlayersBar'
 import { MatchDeepAnalysisPanel } from './MatchDeepAnalysisPanel'
 import { MatchInsightsPanel } from './MatchInsightsPanel'
 import { MatchPlayerAnalysis } from './MatchPlayerAnalysis'
 import { MatchSummaryPanel } from './MatchSummaryPanel'
+import { PlayerTrendsPanel } from './PlayerTrendsPanel'
 import { RoundTimeline } from './RoundTimeline'
 import { UnrecognizedPlayers } from './UnrecognizedPlayers'
 
@@ -20,7 +20,7 @@ const matchTabs: readonly TabItem<MatchTab>[] = [
   { id: 'overview', label: 'Przegląd' },
   { id: 'rounds', label: 'Rundy' },
   { id: 'players', label: 'Gracze' },
-  { id: 'ai', label: 'Raport AI' },
+  { id: 'ai', label: 'Raport' },
 ]
 
 interface MatchTabsProps {
@@ -35,7 +35,7 @@ interface MatchTabsProps {
   players: ReactNode
 }
 
-/** Match page body: the tabs, and from 1024px the key findings pinned beside all but the AI tab, which has its own. */
+/** Match page body: the tabs, and from 1024px the key findings pinned beside all but the report tab, which has its own. */
 export function MatchTabs({
   matchResultId,
   tab,
@@ -117,7 +117,7 @@ export function MatchTabs({
             ) : (
               <>
                 <MatchSummaryPanel key={matchResultId} matchResultId={matchResultId} />
-                <AiInsightsPanel matchResultId={matchResultId} />
+                <PlayerTrendsPanel matchResultId={matchResultId} />
               </>
             ))}
         </div>

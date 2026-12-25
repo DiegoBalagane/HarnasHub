@@ -97,8 +97,7 @@ export const API_ENDPOINTS = {
   matchTimeline: (matchResultId: string) => `/api/results/${matchResultId}/timeline`,
   matchInsights: (matchResultId: string) => `/api/results/${matchResultId}/insights`,
   matchSummary: (matchResultId: string) => `/api/results/${matchResultId}/insights/summary`,
-  aiInsights: (matchResultId: string) => `/api/results/${matchResultId}/insights/ai`,
-  aiTrends: (matchResultId: string) => `/api/results/${matchResultId}/insights/ai/trends`,
+  playerTrends: (matchResultId: string) => `/api/results/${matchResultId}/insights/trends`,
   matchAnalysis: (matchResultId: string) => `/api/results/${matchResultId}/analysis`,
   excludeAnalysisPlayer: (matchResultId: string) => `/api/results/${matchResultId}/analysis/exclude`,
   includeAnalysisPlayer: (matchResultId: string) => `/api/results/${matchResultId}/analysis/include`,
@@ -195,7 +194,6 @@ export const API_ENDPOINTS = {
     faceitDemoDownload: '/api/opponents/report/demos/faceit-download',
     demoInsights: (name: string) => `/api/opponents/report/demo-insights?name=${encodeURIComponent(name)}`,
     faceitPlayerLookup: '/api/opponents/report/players/faceit-lookup',
-    aiSummary: (name: string) => `/api/opponents/report/ai-summary?name=${encodeURIComponent(name)}`,
   },
   teamInfo: {
     list: '/api/team-info',

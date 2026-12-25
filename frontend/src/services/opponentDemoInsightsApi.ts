@@ -1,6 +1,5 @@
 import { API_ENDPOINTS } from '../constants'
 import { apiClient } from './apiClient'
-import type { JobAccepted } from './jobsApi'
 import type { MapName } from './nadesApi'
 import type { MapTendencies } from './opponentDemosApi'
 import type { ConfidenceLevel, FaceitPlayer } from './opponentReportApi'
@@ -83,28 +82,9 @@ export interface OpponentFaceitLookup {
   complete: boolean
 }
 
-export type OpponentAiStatus =
-  'Ready' | 'NotGenerated' | 'NotConfigured' | 'CostLimitExceeded' | 'Failed' | 'NotEnoughData'
-
-export interface OpponentAiPoint {
-  text: string
-  evidence: { id: string; count: number; sample: number }[]
-  confidence: ConfidenceLevel
-}
-
-export interface OpponentAiSummary {
-  status: OpponentAiStatus
-  generatedAtUtc: string | null
-  points: OpponentAiPoint[]
-}
-
 export const opponentDemoInsightsApi = {
   getInsights: (name: string) =>
     apiClient.get<OpponentDemoInsights>(API_ENDPOINTS.opponents.demoInsights(name)),
   findOnFaceit: (opponentName: string) =>
     apiClient.post<OpponentFaceitLookup>(API_ENDPOINTS.opponents.faceitPlayerLookup, { opponentName }),
-  getAiSummary: (name: string) => apiClient.get<OpponentAiSummary>(API_ENDPOINTS.opponents.aiSummary(name)),
-  /** Starts a background job (result: OpponentAiSummary). */
-  generateAiSummary: (name: string) =>
-    apiClient.post<JobAccepted>(API_ENDPOINTS.opponents.aiSummary(name), {}),
 }

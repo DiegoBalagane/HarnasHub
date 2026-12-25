@@ -1,4 +1,3 @@
-import type { AiEvidence, AiFinding, AiInsightStatus } from '../../services/aiInsightsApi'
 import type { InsightVerdict } from '../../services/insightRatingsApi'
 import type { BuyType, InsightTone, RoundEndReason } from '../../services/matchAnalysisApi'
 
@@ -56,22 +55,7 @@ export const insightToneLabels: Record<InsightTone, string | null> = {
   Neutral: null,
 }
 
-/** Polish names of the confidence of an AI finding. */
-export const aiConfidenceLabels: Record<AiFinding['confidence'], string> = {
-  low: 'niska',
-  medium: 'średnia',
-  high: 'wysoka',
-}
-
-/** Why there are no AI findings to show. */
-export const aiStatusMessages: Record<Exclude<AiInsightStatus, 'Ready' | 'NotConfigured'>, string> = {
-  NotGenerated: 'Dla tego meczu nie ma jeszcze wniosków AI.',
-  CostLimitExceeded: 'Zapytanie przekroczyłoby limit kosztu, więc nie zostało wysłane.',
-  Failed: 'Nie udało się wygenerować wniosków AI. Spróbuj ponownie później.',
-  TeamUnknown: 'Nie rozpoznano naszej drużyny — poproś graczy o połączenie konta Steam w ustawieniach.',
-}
-
-const aiMetricLabels: Record<string, string> = {
+const metricLabels: Record<string, string> = {
   OpeningSuccess: 'Wygrane otwarcia',
   OpeningInvolvement: 'Udział w otwarciach',
   TradedDeaths: 'Pomszczone śmierci',
@@ -95,12 +79,7 @@ const aiMetricLabels: Record<string, string> = {
 }
 
 /** "Clutche (T, 1v1)" from a metric id. */
-export function formatAiMetric(id: string): string {
+export function formatMetric(id: string): string {
   const [name, ...qualifiers] = id.split(':')
-  return `${aiMetricLabels[name] ?? name} (${qualifiers.join(', ')})`
-}
-
-/** "Clutche (T, 1v1): 1/2" from a cited metric. */
-export function formatAiEvidence({ id, numerator, sample }: AiEvidence): string {
-  return `${formatAiMetric(id)}: ${numerator}/${sample}`
+  return `${metricLabels[name] ?? name} (${qualifiers.join(', ')})`
 }

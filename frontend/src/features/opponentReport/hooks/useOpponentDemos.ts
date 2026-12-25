@@ -8,7 +8,6 @@ import {
   type OpponentDemoDownloadResult,
 } from '../../../services/opponentDemosApi'
 import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
-import { aiSummaryKey } from './useOpponentAiSummary'
 import { demoInsightsKey } from './useOpponentDemoInsights'
 
 /** Query key of one opponent's demo list. */
@@ -22,7 +21,6 @@ function useInvalidateDemos(name: string) {
   return useCallback(() => {
     queryClient.invalidateQueries({ queryKey: demosKey(name) })
     queryClient.invalidateQueries({ queryKey: demoInsightsKey(name) })
-    queryClient.invalidateQueries({ queryKey: aiSummaryKey(name) })
   }, [queryClient, name])
 }
 

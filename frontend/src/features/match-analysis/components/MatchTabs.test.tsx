@@ -8,7 +8,7 @@ let allowed = true
 vi.mock('../../auth/hooks/useIsCoachOrManager', () => ({ useIsCoachOrManager: () => allowed }))
 vi.mock('./MatchInsightsPanel', () => ({ MatchInsightsPanel: () => <p>boczne wnioski</p> }))
 vi.mock('./MatchSummaryPanel', () => ({ MatchSummaryPanel: () => <p>podsumowanie</p> }))
-vi.mock('./AiInsightsPanel', () => ({ AiInsightsPanel: () => <p>gracze</p> }))
+vi.mock('./PlayerTrendsPanel', () => ({ PlayerTrendsPanel: () => <p>gracze</p> }))
 vi.mock('./MatchDeepAnalysisPanel', () => ({ MatchDeepAnalysisPanel: () => <p>analiza</p> }))
 
 const render = (tab: MatchTab) =>
@@ -29,7 +29,7 @@ describe('MatchTabs', () => {
     mockFetch({ ourTeamResolved: true, rounds: [] })
   })
 
-  it('shows the summary without the side insights on the AI tab', () => {
+  it('shows the summary without the side insights on the report tab', () => {
     render('ai')
 
     expect(screen.getByText('podsumowanie')).toBeInTheDocument()
@@ -44,12 +44,12 @@ describe('MatchTabs', () => {
     expect(screen.queryByText('podsumowanie')).toBeNull()
   })
 
-  it('gives players no AI tab', () => {
+  it('gives players no report tab', () => {
     allowed = false
 
     render('ai')
 
-    expect(screen.queryByRole('tab', { name: 'Raport AI' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Raport' })).toBeNull()
     expect(screen.queryByText('podsumowanie')).toBeNull()
     expect(screen.getByText('analiza')).toBeInTheDocument()
   })

@@ -14,8 +14,8 @@ using Xunit;
 
 namespace HarnasHub.Tests.Api.Endpoints;
 
-/// <summary>Only Coach and Manager may read or generate the model-written findings.</summary>
-public class AiInsightsEndpointsTests
+/// <summary>Only Coach and Manager may read the player trends of a match.</summary>
+public class PlayerTrendsEndpointTests
 {
 	#region Public Methods
 
@@ -23,7 +23,7 @@ public class AiInsightsEndpointsTests
 	[InlineData("Player", false)]
 	[InlineData("Coach", true)]
 	[InlineData("Manager", true)]
-	public async Task Ai_routes_require_coach_or_manager(string role, bool allowed)
+	public async Task Trends_require_coach_or_manager(string role, bool allowed)
 	{
 		var builder = WebApplication.CreateBuilder();
 		builder.Services.AddSingleton<ISender>(new TestSender<object>(new object()));
@@ -34,18 +34,12 @@ public class AiInsightsEndpointsTests
 		var policies = app.Services.GetRequiredService<IAuthorizationPolicyProvider>();
 		var user = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "test"));
 
-		var endpoints = ((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints)
-			.OfType<RouteEndpoint>()
-			.Where(e => e.RoutePattern.RawText!.EndsWith("/insights/ai", StringComparison.Ordinal))
-			.ToList();
+		var endpoint = Assert.Single(((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>(),
+			e => e.RoutePattern.RawText!.EndsWith("/insights/trends", StringComparison.Ordinal));
+		var policy = await AuthorizationPolicy.CombineAsync(policies, endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>(),
+			endpoint.Metadata.GetOrderedMetadata<AuthorizationPolicy>());
 
-		Assert.Equal(2, endpoints.Count);
-		foreach (var endpoint in endpoints)
-		{
-			var policy = await AuthorizationPolicy.CombineAsync(policies, endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>(),
-				endpoint.Metadata.GetOrderedMetadata<AuthorizationPolicy>());
-			Assert.Equal(allowed, (await authorization.AuthorizeAsync(user, null, policy!)).Succeeded);
-		}
+		Assert.Equal(allowed, (await authorization.AuthorizeAsync(user, null, policy!)).Succeeded);
 	}
 
 	#endregion

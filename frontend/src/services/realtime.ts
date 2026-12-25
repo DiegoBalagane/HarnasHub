@@ -1,13 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { API_SETTINGS, STORAGE_KEYS } from '../constants'
-import { AI_SUMMARY_KEY } from '../features/opponentReport/hooks/useOpponentAiSummary'
 import { DEMO_INSIGHTS_KEY } from '../features/opponentReport/hooks/useOpponentDemoInsights'
 
-/** Refetches the opponent demo insights and AI summaries. */
+/** Refetches the opponent demo insights. */
 function invalidateOpponentDemoData(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: [DEMO_INSIGHTS_KEY] })
-  queryClient.invalidateQueries({ queryKey: [AI_SUMMARY_KEY] })
 }
 
 /** Maps a server-pushed topic to the TanStack Query key(s) it should invalidate. */
