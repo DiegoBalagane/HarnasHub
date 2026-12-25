@@ -19,7 +19,8 @@ public class UpdateOpponentNoteCommandValidator : AbstractValidator<UpdateOppone
 
 		RuleFor(x => x.MaterialUrl)
 			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link musi być poprawnym adresem URL.");
+			.WithMessage("Link musi być poprawnym adresem URL.")
+			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 	}
 
 	#endregion

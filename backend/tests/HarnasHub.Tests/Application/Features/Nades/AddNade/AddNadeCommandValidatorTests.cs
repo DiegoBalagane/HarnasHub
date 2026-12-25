@@ -45,5 +45,15 @@ public class AddNadeCommandValidatorTests
 		result.ShouldNotHaveAnyValidationErrors();
 	}
 
+	[Fact]
+	public void Should_have_error_when_youtube_url_is_longer_than_the_column()
+	{
+		var command = new AddNadeCommand(MapName.Mirage, GrenadeType.Smoke, "Mid smoke", null, "https://example.com/" + new string('a', 500));
+
+		var result = _validator.TestValidate(command);
+
+		result.ShouldHaveValidationErrorFor(x => x.YoutubeUrl);
+	}
+
 	#endregion
 }

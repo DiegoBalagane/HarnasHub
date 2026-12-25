@@ -45,7 +45,7 @@ export function Sheet({ title, onClose, children, footer, closeLabel = 'Zamknij'
               className="mx-auto mt-2 h-1 w-10 rounded-full bg-control-border lg:hidden"
             />
             <div className="flex items-center justify-between gap-2 py-1 pr-2 pl-4 lg:py-3">
-              <h2 id={titleId} className="min-w-0 truncate text-lg font-semibold text-text">
+              <h2 id={titleId} className="min-w-0 text-lg font-semibold break-words text-text">
                 {title}
               </h2>
               <IconButton icon="close" label={closeLabel} onClick={close} />

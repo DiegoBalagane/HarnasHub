@@ -58,7 +58,10 @@ export function NicknameSettings() {
             Zapisz
           </Button>
           {displayName && draft !== displayName && (
-            <Button variant="ghost" onClick={() => setDraft(displayName.slice(0, 32))}>
+            <Button
+              variant="ghost"
+              onClick={() => setDraft(displayName.slice(0, 32).replace(/[\uD800-\uDBFF]$/, ''))}
+            >
               Użyj nazwy z Discorda
             </Button>
           )}

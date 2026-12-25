@@ -46,5 +46,15 @@ public class UpdateOwnPinMarkCommandValidatorTests
 		result.ShouldHaveValidationErrorFor(x => x.NewPinMark);
 	}
 
+	[Theory]
+	[InlineData("👨‍👩‍👧‍👦")]
+	[InlineData("🏴󠁧󠁢󠁥󠁮󠁧󠁿")]
+	public void Should_have_an_error_for_an_emoji_longer_than_the_column(string mark)
+	{
+		var result = _validator.TestValidate(new UpdateOwnPinMarkCommand(mark));
+
+		result.ShouldHaveValidationErrorFor(x => x.NewPinMark);
+	}
+
 	#endregion
 }
