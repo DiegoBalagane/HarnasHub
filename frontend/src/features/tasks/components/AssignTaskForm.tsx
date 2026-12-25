@@ -1,5 +1,9 @@
 import { useState } from 'react'
+import { Button } from '../../../components/ui/Button'
 import { DatePicker } from '../../../components/ui/DateTimePicker'
+import { Field } from '../../../components/ui/Field'
+import { Input, Select, Textarea } from '../../../components/ui/Input'
+import { Checkbox } from '../../../components/ui/Toggle'
 import { useMaterials } from '../../materials/hooks/useMaterials'
 import { useRoster } from '../../roster/hooks/useRoster'
 import { useAssignTask } from '../hooks/useTasks'
@@ -59,84 +63,64 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex w-full max-w-xl flex-col gap-3 rounded-md border border-surface-border p-4"
-    >
-      <h2 className="font-medium">Przydziel zadanie</h2>
+    <form onSubmit={handleSubmit} className="flex w-full max-w-xl flex-col gap-3">
+      <Field label="Tytuł zadania">
+        {(control) => (
+          <Input {...control} required value={title} onChange={(e) => setTitle(e.target.value)} />
+        )}
+      </Field>
 
-      <input
-        required
-        placeholder="Tytuł zadania"
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
-        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-      />
-
-      <div className="flex flex-col gap-1">
-        <p className="text-sm text-text-muted">Zawodnicy (można zaznaczyć kilku)</p>
-        <div className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-surface-border bg-surface-card p-2">
+      <fieldset>
+        <legend className="text-sm font-medium">Zawodnicy (można zaznaczyć kilku)</legend>
+        <div className="max-h-48 overflow-y-auto rounded-lg bg-surface-raised px-2">
           {roster?.map((member) => (
-            <label
+            <Checkbox
               key={member.id}
-              className="flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-surface-raised"
-            >
-              <input
-                type="checkbox"
-                checked={assignedToUserIds.includes(member.id)}
-                onChange={() => toggleAssignee(member.id)}
-              />
-              {member.inGameNickname ?? member.displayName}
-            </label>
+              label={member.inGameNickname ?? member.displayName}
+              checked={assignedToUserIds.includes(member.id)}
+              onChange={() => toggleAssignee(member.id)}
+            />
           ))}
         </div>
-      </div>
+      </fieldset>
 
-      <textarea
-        placeholder="Opis (opcjonalnie)"
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
+      <Field label="Opis (opcjonalnie)">
+        {(control) => (
+          <Textarea {...control} value={description} onChange={(e) => setDescription(e.target.value)} />
+        )}
+      </Field>
+
+      <Field label="Materiał do obejrzenia">
+        {(control) => (
+          <Select
+            {...control}
+            value={trainingMaterialId}
+            onChange={(e) => setTrainingMaterialId(e.target.value)}
+          >
+            <option value="">Bez materiału</option>
+            {materials?.map((material) => (
+              <option key={material.id} value={material.id}>
+                {material.title}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <DatePicker
+        label="Termin"
+        placeholder="Brak terminu"
+        clearable
+        value={dueAtUtc}
+        onChange={setDueAtUtc}
       />
-
-      <div className="flex gap-3">
-        <select
-          value={trainingMaterialId}
-          onChange={(event) => setTrainingMaterialId(event.target.value)}
-          className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-        >
-          <option value="">Bez materiału do obejrzenia</option>
-          {materials?.map((material) => (
-            <option key={material.id} value={material.id}>
-              {material.title}
-            </option>
-          ))}
-        </select>
-        <label className="flex items-center gap-2 text-sm text-text-muted">
-          Termin (opcjonalnie)
-          <DatePicker
-            label="Termin"
-            placeholder="Brak terminu"
-            clearable
-            value={dueAtUtc}
-            onChange={setDueAtUtc}
-          />
-        </label>
-      </div>
 
       {submitError && <p className="text-sm text-danger-400">Nie udało się przydzielić zadania.</p>}
 
-      <button
-        type="submit"
-        disabled={isSubmitting || assignedToUserIds.length === 0}
-        className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
-        {isSubmitting
-          ? 'Przydzielanie…'
-          : assignedToUserIds.length > 1
-            ? `Przydziel zadanie (${assignedToUserIds.length} graczy)`
-            : 'Przydziel zadanie'}
-      </button>
+      <Button type="submit" isLoading={isSubmitting} disabled={assignedToUserIds.length === 0}>
+        {assignedToUserIds.length > 1
+          ? `Przydziel zadanie (${assignedToUserIds.length} graczy)`
+          : 'Przydziel zadanie'}
+      </Button>
     </form>
   )
 }

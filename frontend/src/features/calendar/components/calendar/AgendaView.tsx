@@ -47,7 +47,7 @@ export const AgendaView = memo(function AgendaView({
           {dayEvents.map((event) => (
             <div key={event.id} className="flex flex-col gap-0.5">
               <EventChip event={event} onSelect={onSelectEvent} className="py-2 text-sm" />
-              <p className="px-1 text-[11px] text-text-subtle">
+              <p className="px-1 text-xs text-text-subtle">
                 <span className={eventTypeColors[event.type]}>{eventTypeLabels[event.type]}</span>
                 {event.location ? ` · ${event.location}` : ''}
               </p>

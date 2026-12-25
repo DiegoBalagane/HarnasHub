@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import { Button } from '../../../components/ui/Button'
+import { Card } from '../../../components/ui/Card'
+import { Input } from '../../../components/ui/Input'
+import { toast } from '../../../components/ui/toastStore'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useRoster, useUpdateOwnPinMark } from '../hooks/useRoster'
 
@@ -30,50 +34,47 @@ export function PinMarkSettings() {
   }
 
   function save() {
-    updatePinMark.mutate(mark.trim() === '' ? null : mark.trim())
+    updatePinMark.mutate(mark.trim() === '' ? null : mark.trim(), {
+      onSuccess: () => toast('Zapisano znak.', { tone: 'success' }),
+    })
   }
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-surface-border p-4">
+    <Card className="flex flex-col gap-3">
       <div>
-        <h2 className="font-medium">Znak na pinezce</h2>
-        <p className="text-xs text-text-subtle">
-          Pojedynczy znak (cyfra, litera lub emoji) pokazywany na Twojej pinezce zamiast inicjałów.
+        <h2 className="font-semibold">Znak na pinezce</h2>
+        <p className="text-sm text-text-muted">
+          Jeden znak (cyfra, litera lub emoji) na Twojej pinezce zamiast inicjałów.
         </p>
       </div>
 
-      <div className="flex items-center gap-2">
-        <input
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          aria-label="Znak na pinezce"
           maxLength={8}
           placeholder="np. 7"
           value={mark}
           onChange={(event) => setMark(firstGrapheme(event.target.value))}
-          className="w-20 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-center text-sm outline-none focus:border-control-border"
+          className="w-20! text-center"
         />
-        <button
-          type="button"
-          disabled={updatePinMark.isPending}
-          onClick={save}
-          className="rounded-md bg-primary-500 px-3 py-1.5 text-xs font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-        >
+        <Button isLoading={updatePinMark.isPending} onClick={save}>
           Zapisz
-        </button>
+        </Button>
         {me.pinMark && (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             disabled={updatePinMark.isPending}
             onClick={() => {
               setMark('')
               updatePinMark.mutate(null)
             }}
-            className="rounded-md border border-surface-border px-3 py-1.5 text-xs text-text-muted transition hover:border-control-border disabled:opacity-50"
           >
             Usuń
-          </button>
+          </Button>
         )}
       </div>
 
       {updatePinMark.isError && <p className="text-sm text-danger-400">{updatePinMark.error.message}</p>}
-    </div>
+    </Card>
   )
 }

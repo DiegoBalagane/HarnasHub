@@ -86,7 +86,7 @@ describe('WeeklyCalendar', () => {
     await user.click(screen.getByRole('button', { name: `Ja ${testToday}: Dostępny` }))
 
     const dialog = screen.getByRole('dialog', { name: 'Edycja dostępności' })
-    expect(within(dialog).getByRole('button', { name: 'Nie gram tego dnia' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('radio', { name: 'Nie gram' })).toBeInTheDocument()
   })
 
   it('keeps the coach on one collapsed line and expands on click', async () => {

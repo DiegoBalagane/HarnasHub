@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import { Button } from '../../../components/ui/Button'
 import { DatePicker } from '../../../components/ui/DateTimePicker'
+import { Field } from '../../../components/ui/Field'
+import { Input } from '../../../components/ui/Input'
 import { useSetVacation } from '../hooks/useAvailability'
-
-const inputClass =
-  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 interface VacationFormProps {
   /** Called after a successful submit — e.g. to close the modal hosting this form. */
@@ -47,24 +47,18 @@ export function VacationForm({ onDone }: VacationFormProps) {
         <DatePicker label="Koniec urlopu" value={endDate} onChange={setEndDate} className="flex-1" />
       </div>
 
-      <input
-        maxLength={200}
-        placeholder="Powód (opcjonalnie)"
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        className={inputClass}
-      />
+      <Field label="Powód (opcjonalnie)">
+        {(control) => (
+          <Input {...control} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
+        )}
+      </Field>
 
       {validationError !== null && <p className="text-sm text-danger-400">{validationError}</p>}
       {setVacation.isError && <p className="text-sm text-danger-400">Nie udało się dodać urlopu.</p>}
 
-      <button
-        type="submit"
-        disabled={setVacation.isPending}
-        className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
-        {setVacation.isPending ? 'Dodawanie…' : 'Dodaj urlop'}
-      </button>
+      <Button type="submit" className="self-start" isLoading={setVacation.isPending}>
+        Dodaj urlop
+      </Button>
     </form>
   )
 }

@@ -8,7 +8,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Ustawienia" />
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="flex w-full max-w-160 flex-col gap-4">
         <NicknameSettings />
         <PinColorSettings />
         <PinMarkSettings />

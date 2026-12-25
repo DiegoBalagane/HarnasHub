@@ -40,7 +40,7 @@ export const MemberRow = React.memo(function MemberRow({
   return (
     <>
       <div
-        className={`flex items-center gap-1.5 truncate rounded-l-md px-2 text-sm ${rowTone} ${border} ${
+        className={`sticky left-0 z-10 flex items-center gap-1.5 truncate rounded-l-md bg-surface-card px-2 text-sm ${rowTone} ${border} ${
           mine ? 'border-l-2 border-l-primary-500' : ''
         }`}
       >
@@ -53,7 +53,7 @@ export const MemberRow = React.memo(function MemberRow({
         {/* "Ty" is already the gold left edge; markers are icons with tooltips so the nickname keeps the room. */}
         {member.hiddenFromCalendar && (
           <span
-            className="shrink-0 text-[11px] text-text-subtle"
+            className="shrink-0 text-xs text-text-subtle"
             title="Manager ukrył Cię w kalendarzu — widzisz tylko Ty"
             aria-label="ukryty w kalendarzu"
           >

@@ -8,7 +8,7 @@ const examples = [
 /** Shown when no entries exist yet: explains the page and previews what an entry can look like. */
 export function TeamInfoEmptyState({ canManage }: { canManage: boolean }) {
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-dashed border-surface-border p-6">
+    <div className="flex flex-col gap-4 rounded-xl bg-surface-card p-6">
       <p className="text-sm text-text-muted">
         Brak wpisów. Tu trafiają stałe informacje techniczne drużyny — adresy serwerów, linki i konfiguracje.
         {canManage ? ' Użyj „+ Dodaj wpis”, aby dodać pierwszy.' : ' Trener lub menedżer może je dodać.'}

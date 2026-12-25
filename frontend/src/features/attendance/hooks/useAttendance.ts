@@ -23,13 +23,3 @@ export function useAddIncident() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['attendance'] }),
   })
 }
-
-/** Removes a logged incident (Coach/Manager only) and refreshes the summary and incident list. */
-export function useDeleteIncident() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (incidentId: string) => attendanceApi.deleteIncident(incidentId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['attendance'] }),
-  })
-}
