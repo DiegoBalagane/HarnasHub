@@ -15,11 +15,12 @@ public record TrainingDemoDto(
 	int RoundsCount,
 	DateTime PlayedAtUtc,
 	string Source,
-	DateTime CreatedAtUtc)
+	DateTime CreatedAtUtc,
+	bool HasBenchmarks)
 {
 	/// <summary>Maps the row.</summary>
 	public static TrainingDemoDto From(TrainingDemo demo) =>
-		new(demo.Id, demo.MapName, demo.RawMapName, demo.RoundsCount, demo.PlayedAtUtc, demo.Source, demo.CreatedAtUtc);
+		new(demo.Id, demo.MapName, demo.RawMapName, demo.RoundsCount, demo.PlayedAtUtc, demo.Source, demo.CreatedAtUtc, demo.PlayerMetricsJson != null);
 }
 
 /// <summary>How an analysis ended: <paramref name="Demo"/> is the new row, or null when <paramref name="DuplicateReason"/>

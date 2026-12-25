@@ -100,7 +100,7 @@ Rolę zapisujemy przy meczu. Domyślnie bierzemy ją z profilu, a trener może j
 
 ## 4. Od metryki do wniosku
 
-1. **Punkt odniesienia:** wcześniejsze mecze tego samego gracza. Gdy jest ich za mało, średnia drużyny na tej samej stronie. Zewnętrzne wartości odniesienia można policzyć lokalnie z własnego zbioru demek (sekcja „Wartości odniesienia z demek” niżej); czy i jak raport ma ich używać, nie jest jeszcze ustalone.
+1. **Punkt odniesienia:** wcześniejsze mecze tego samego gracza. Gdy jest ich za mało, średnia drużyny na tej samej stronie. Zewnętrzne wartości odniesienia można policzyć lokalnie z własnego zbioru demek (sekcja „Wartości odniesienia z demek” niżej); te same wartości z demek wgranych w panelu admina podsumowanie meczu pokazuje obok naszych (sekcja niżej). Punktem odniesienia raportu gracza pozostają jego wcześniejsze mecze.
 2. **Mała próba:** wynik przyciągamy do punktu odniesienia: `(trafienia + k × odniesienie) / (próby + k)`, na start `k = 20` **[szacunek]**.
 3. **Punktacja:** `wielkość odchylenia × pewność próby × waga roli`. Kierunek zależy od metryki, np. niższe oślepianie swoich jest lepsze.
 4. **Wybór:** najwyżej 3 najsłabsze i 3 najmocniejsze. Z podobnych metryk, np. 3 i 5, zostaje jedna.
@@ -125,7 +125,7 @@ Przykład (liczby zmyślone):
 
 ### Wartości odniesienia z demek
 
-Lokalne narzędzie `backend/tools/HarnasHub.Benchmarks` liczy metryki obu drużyn z folderu demek tym samym parserem i kalkulatorem co dla naszych meczów. Nie łączy się z siecią ani z bazą.
+Liczą je dwie drogi z tym samym kodem agregacji (`Features/ProBenchmarks/Shared/`): zakładka „Demki pro” w panelu admina (niżej) i lokalne narzędzie `backend/tools/HarnasHub.Benchmarks`, które liczy metryki obu drużyn z folderu demek tym samym parserem i kalkulatorem co dla naszych meczów. Narzędzie nie łączy się z siecią ani z bazą.
 
 ```powershell
 dotnet run --project backend/tools/HarnasHub.Benchmarks -c Release -- <folder demek> <folder wyników> --roles <plik ról> --min-players 5
@@ -133,8 +133,8 @@ dotnet run --project backend/tools/HarnasHub.Benchmarks -c Release -- <folder de
 
 - **Wejście:** pliki `.dem`, także w podfolderach. Spakowane (`.zst`, `.gz`, `.zip`, `.rar`) są tylko raportowane. Oba foldery muszą leżeć poza repozytorium git.
 - **Role:** demka ich nie zawiera. Po pierwszym uruchomieniu uzupełnij `roles.template.json` (SteamID64 → rola, z nickiem w komentarzu), zapisz pod inną nazwą i podaj w `--roles`. Zamiast nazwy roli można wpisać obiekt z kluczami `default`, `T`, `CT`, `Mirage`, `Mirage:CT` (wygrywa najbardziej szczegółowy). Gracz bez roli liczy się tylko do grupy „wszyscy”.
-- **Agregacja:** jedna obserwacja to jeden gracz. Jego liczniki z demek tej samej mapy sumujemy per strona i metryka; do grupy wchodzi, gdy osiąga minimum z sekcji 3. Wynik to mediana i kwartyle 25/75 po graczach, liczba graczy i próbek. Poniżej `--min-players` (domyślnie 5 **[szacunek]**) grupa ma status `brak danych`.
-- **Wyniki:** `benchmarks.json` (bez nicków i SteamID; `role: null` = wszyscy), `report.json` (użyte i pominięte pliki z powodem), `roles.template.json`.
+- **Agregacja:** jedna obserwacja to jeden gracz. Jego liczniki z demek tej samej mapy sumujemy per strona i metryka; do grupy wchodzi, gdy osiąga minimum z sekcji 3. Osobne grupy „wszystkie mapy” sumują gracza ze wszystkich map (bez metryk 12 i 16, których wariantem jest mapa; do roli liczą się tylko mapy grane w tej roli). Boty nie są liczone. Wynik to mediana i kwartyle 25/75 po graczach, liczba graczy i próbek. Poniżej `--min-players` (domyślnie 5 **[szacunek]**) grupa ma status `brak danych`.
+- **Wyniki:** `benchmarks.json` (bez nicków i SteamID; `role: null` = wszyscy, `map: null` = wszystkie mapy), `report.json` (użyte i pominięte pliki z powodem), `roles.template.json`.
 - **Pośrednie:** `timelines/<sha256>.v<wersja parsera>.json.gz` — cała oś czasu z pozycjami graczy co sekundę. Kolejne uruchomienie jej używa zamiast parsować ponownie. Pozycje są tylko zbierane, nie mają jeszcze agregatu. Ten folder zawiera nicki i SteamID graczy z demek.
 - **Ograniczenia:** metryka 16 (biblioteka granatów) nie ma biblioteki dla obcych drużyn, więc zawsze ma `brak danych`. Próg jest per gracz, mapa i strona, więc np. KAST (100 rund) wymaga zwykle kilku demek tego samego gracza na jednej mapie.
 
@@ -224,7 +224,7 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 
 ## Model szansy na rundę
 
-**Stan:** gotowe są logika (`Features/RoundModel/`), dwie tabele, endpointy `/api/admin/model` i zakładka „Model” w panelu admina. Włączony model zasila sekcję „Kluczowe momenty” na stronie meczu (niżej), ale jakości na prawdziwych danych nie znamy, bo nie wgrano jeszcze demek pro. Na osiach czasu naszych meczów z lokalnej bazy (3 pliki, 2 różne mecze, 2026-12-25) użytecznych było 59 z 62 rund.
+**Stan:** gotowe są logika (`Features/RoundModel/`), dwie tabele, endpointy `/api/admin/model` i zakładka „Model” w panelu admina; demki wgrywa się w zakładce „Demki pro” (niżej). Włączony model zasila sekcję „Kluczowe momenty” na stronie meczu (niżej), ale jakości na prawdziwych danych nie znamy, bo nie wgrano jeszcze demek pro. Na osiach czasu naszych meczów z lokalnej bazy (3 pliki, 2 różne mecze, 2026-12-25) użytecznych było 59 z 62 rund.
 
 **Co liczy:** szansę, że strona T wygra rundę z danej sytuacji. Etykietą jest wynik rundy z demki. Model nie mówi, które zagranie było błędem.
 
@@ -254,18 +254,29 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 
 | Endpoint pod `/api/admin/model` | Działanie |
 |---|---|
-| `GET /demos` | lista demek, liczniki na mapę i czy danych starcza na trening |
-| `POST /demos` | analiza wgranego pliku (`objectKey`, data meczu, źródło) jako zadanie |
-| `PUT /demos/{id}`, `DELETE /demos/{id}` | poprawka daty i źródła; usunięcie wpisu i pliku (wersje zostają) |
+| `GET /demos` | liczniki demek na mapę i czy danych starcza na trening |
 | `POST /train`, `POST /train/cancel` | trening jako zadanie, jeden naraz; anulowanie |
 | `GET /versions` | wersje z wynikami i identyfikatorem trwającego treningu |
 | `POST /versions/{id}/activate`, `POST /versions/deactivate` | włączenie (tylko wersja, która przeszła i ma dzisiejsze cechy) i wyłączenie |
 
+Demkami zarządza się pod `/api/admin/pro-demos`:
+
+| Endpoint | Działanie |
+|---|---|
+| `GET /` | demki z bazy oraz zadania w kolejce, w toku, nieudane i duplikaty z ostatnich 7 dni |
+| `POST /` | analiza wgranego pliku (`objectKey`, data meczu, źródło, `fileName`) jako zadanie |
+| `PUT /{id}`, `DELETE /{id}` | poprawka daty i źródła; usunięcie wpisu i pliku z przeliczeniem wartości (wersje modelu zostają) |
+| `DELETE /failed/{jobId}` | usunięcie zakończonego wpisu z listy (tylko analizy demek pro) |
+| `GET /benchmarks` | wartości, liczba demek i graczy z rolą |
+| `PUT /roles`, `DELETE /roles` | plik ról w formacie narzędzia (`content`); SteamID zamieniane na skrót w żądaniu, nie trafiają do bazy, zadań ani logów |
+
+- **Wartości odniesienia:** przed anonimizacją liczone są metryki dziesięciu graczy; w bazie zostaje tylko skrót gracza (HMAC-SHA256 z tajnym kluczem), bez nicków i SteamID. Demka na mapie spoza puli zasila sam model. Klucz powstaje tylko, gdy w magazynie go na pewno nie ma i żadna demka nie ma jeszcze metryk; inaczej analiza kończy się błędem. Demki wgrane przed tą funkcją nie mają metryk — usuń je i wgraj ponownie.
+- **Porównanie w podsumowaniu meczu** (`ProComparisonBuilder`): tylko udziały procentowe (`MetricTrend.IsComparable`, bez 12 i 16), nasi gracze zsumowani per strona, pro z grupy „wszyscy”: z mapy meczu, a gdy tam za mało graczy, ze wszystkich map (z podpisem). Wiersz wymaga ≥ 5 graczy pro z pełną próbą i naszej próby ≥ min(minimum metryki, 40) — 40 to **[szacunek]**. Bez ocen „dobrze/źle”: jeden mecz to za mało.
 - **Demka:** wgrywana jak inne (presign `/api/results/analyze-demo/presign`), parsowana z pozycjami (`DemoParseOptions.MatchAnalysis`). Nicki i SteamID są zamieniane na numery przed zapisem pod `training/demos/`, a `.dem` kasowany zawsze.
 - **Duplikaty:** `ContentHash` (SHA-256 pliku) i `GameSignature` (mapa, zwycięzcy rund, sekundy i bronie zabójstw; bez SteamID), oba unikalne w bazie. `SeriesKey` to skrót dziesięciu SteamID. Nasze mecze i demki pro liczą te klucze tą samą funkcją (`RoundModelKeys`).
 - **Trening** (`TrainRoundModelHandler`, limit 15 min): wymaga 100 meczów i 2000 rund według bazy, czyta osie czasu po kolei z pominięciem `TimelineMemoryCache`, pomija nieczytelne i podaje ich liczbę. Podział dziedziczy po **najnowszej** wersji (nie włączonej); uszkodzony przerywa trening. Wersja jest zapisywana także, gdy nie spełnia warunków.
 - **Włączona wersja:** najwyżej jedna (filtrowany indeks unikalny). Kod czytający model bierze ją przez `ActiveRoundModel.LoadAsync`; `null` oznacza funkcję wyłączoną.
-- **Wgrywanie w przeglądarce:** po 2 pliki naraz, najwyżej 8 niezakończonych; odmowę przez limit serwera kolejka ponawia sama. Kartę trzeba zostawić otwartą.
+- **Wgrywanie w przeglądarce:** tylko `.dem` do 600 MB (archiwów nie rozpakowujemy); po 2 pliki naraz, najwyżej 8 niezakończonych; odmowę przez limit serwera kolejka ponawia sama. Kartę trzeba zostawić otwartą.
 - **Licencje:** warunki użycia demek admin sprawdza sam; aplikacja niczego nie pobiera.
 
 ## Kluczowe momenty

@@ -29,6 +29,9 @@ public class GetTrainingDemosHandler(IApplicationDbContext dbContext, IFileStora
 	{
 		var demos = await dbContext.TrainingDemos.AsNoTracking()
 			.OrderByDescending(d => d.CreatedAtUtc)
+			// Without the stored metrics, which the panel never shows.
+			.Select(d => new TrainingDemoDto(
+				d.Id, d.MapName, d.RawMapName, d.RoundsCount, d.PlayedAtUtc, d.Source, d.CreatedAtUtc, d.PlayerMetricsJson != null))
 			.ToListAsync(cancellationToken);
 		var summary = await TrainingDataSummary.LoadAsync(dbContext, cancellationToken);
 		var maps = Enum.GetValues<MapName>()
@@ -37,7 +40,7 @@ public class GetTrainingDemosHandler(IApplicationDbContext dbContext, IFileStora
 
 		return new TrainingDemosDto(
 			fileStorage.IsConfigured,
-			demos.Select(TrainingDemoDto.From).ToList(),
+			demos,
 			maps,
 			summary.OwnMatchCount,
 			summary.MatchCount,

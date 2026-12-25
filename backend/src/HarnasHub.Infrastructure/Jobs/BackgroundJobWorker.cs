@@ -16,7 +16,7 @@ using Microsoft.Extensions.Options;
 namespace HarnasHub.Infrastructure.Jobs;
 
 /// <summary>Runs queued background jobs: on start it fails jobs a previous process left behind, then keeps
-/// <see cref="BackgroundJobOptions.DemoConcurrency"/> / <see cref="BackgroundJobOptions.FaceitConcurrency"/> consumers per lane.
+/// <see cref="BackgroundJobOptions.DemoConcurrency"/> / <see cref="BackgroundJobOptions.FaceitConcurrency"/> consumers per lane (the pro demo lane has one).
 /// Each job uses three DI scopes — mark running, execute (the request goes through MediatR like any other), store outcome —
 /// so the handler's DbContext never carries over into the status writes.</summary>
 public sealed class BackgroundJobWorker(
@@ -37,6 +37,18 @@ public sealed class BackgroundJobWorker(
 
 	#endregion
 
+	#region Public Methods
+
+	/// <summary>How many jobs of the lane run at once.</summary>
+	public static int LaneConcurrency(JobLane lane, BackgroundJobOptions settings) => lane switch
+	{
+		JobLane.ProDemo => 1,
+		JobLane.Demo => Math.Clamp(settings.DemoConcurrency, 1, MaxLaneConcurrency),
+		_ => Math.Clamp(settings.FaceitConcurrency, 1, MaxLaneConcurrency)
+	};
+
+	#endregion
+
 	#region Protected Methods
 
 	/// <inheritdoc />
@@ -48,8 +60,7 @@ public sealed class BackgroundJobWorker(
 		var consumers = new List<Task>();
 		foreach (var lane in Enum.GetValues<JobLane>())
 		{
-			var concurrency = Math.Clamp(lane == JobLane.Demo ? settings.DemoConcurrency : settings.FaceitConcurrency, 1, MaxLaneConcurrency);
-			for (var i = 0; i < concurrency; i++)
+			for (var i = 0; i < LaneConcurrency(lane, settings); i++)
 			{
 				consumers.Add(ConsumeAsync(lane, stoppingToken));
 			}

@@ -1,6 +1,6 @@
 #region Usings
 
-using HarnasHub.Benchmarks;
+using HarnasHub.Application.Features.ProBenchmarks.Shared;
 using HarnasHub.Core.Enums;
 
 #endregion
@@ -44,7 +44,7 @@ public class RoleMapTests
 	[InlineData("""{ "1": 5 }""")]
 	[InlineData("""[ "1" ]""")]
 	[InlineData("not json")]
-	public void Parse_RejectsMistakes(string json) => Assert.Throws<BenchmarkInputException>(() => RoleMap.Parse(json));
+	public void Parse_RejectsMistakes(string json) => Assert.Throws<RoleFileException>(() => RoleMap.Parse(json));
 
 	#endregion
 }

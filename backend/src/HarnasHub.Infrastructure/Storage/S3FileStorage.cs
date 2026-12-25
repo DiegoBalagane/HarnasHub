@@ -1,3 +1,4 @@
+using System.Net;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
@@ -102,6 +103,26 @@ public class S3FileStorage : IFileStorage
 		};
 
 		return Task.FromResult(_client.Value.GetPreSignedURL(request));
+	}
+
+	public async Task<bool> ExistsAsync(string objectKey, CancellationToken cancellationToken)
+	{
+		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		timeout.CancelAfter(_openTimeout);
+
+		try
+		{
+			await _client.Value.GetObjectMetadataAsync(_settings.BucketName, objectKey, timeout.Token);
+			return true;
+		}
+		catch (AmazonS3Exception exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+		{
+			return false;
+		}
+		catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+		{
+			throw new TimeoutException($"Magazyn plików nie odpowiedział w czasie ({objectKey}).", exception);
+		}
 	}
 
 	public async Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken)

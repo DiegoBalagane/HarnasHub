@@ -20,6 +20,10 @@ public class FailingApprovalStorage(TestFileStorage inner) : IFileStorage
 	#region Public Methods
 
 	/// <inheritdoc />
+	public Task<bool> ExistsAsync(string objectKey, CancellationToken cancellationToken) =>
+		inner.ExistsAsync(objectKey, cancellationToken);
+
+	/// <inheritdoc />
 	public Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken) =>
 		objectKey.EndsWith("key-moments.json", StringComparison.Ordinal)
 			? throw new IOException("unreachable")

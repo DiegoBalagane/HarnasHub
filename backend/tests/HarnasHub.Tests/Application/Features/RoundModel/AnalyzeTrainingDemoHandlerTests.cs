@@ -3,6 +3,7 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
 using HarnasHub.Core.Entities;
+using HarnasHub.Infrastructure.Security;
 using HarnasHub.Tests.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -35,7 +36,9 @@ public class AnalyzeTrainingDemoHandlerTests
 		Assert.Equal(demo.Id, result.Value.Demo!.Id);
 		Assert.Equal(2, demo.RoundsCount);
 		Assert.Equal(DemoParseOptions.MatchAnalysis, parser.LastOptions);
-		Assert.Equal([demo.TimelineObjectKey], storage.Objects.Keys);
+		Assert.Equal(2, storage.Objects.Count);
+		Assert.Contains(demo.TimelineObjectKey, storage.Objects.Keys);
+		Assert.Contains(StoragePlayerKeyProvider.ObjectKey, storage.Objects.Keys);
 		Assert.StartsWith("training/demos/", demo.TimelineObjectKey);
 		Assert.Contains(Key, storage.DeletedKeys);
 		Assert.Empty(dbContext.MatchResults);
@@ -72,7 +75,7 @@ public class AnalyzeTrainingDemoHandlerTests
 		var result = await Handle(dbContext, storage, new TestDemoParser(timeline: TrainingTimelines.Game()));
 
 		Assert.Equal(AnalyzeTrainingDemoHandler.SameFile, result.Value.DuplicateReason);
-		Assert.Empty(storage.Objects);
+		Assert.Equal([StoragePlayerKeyProvider.ObjectKey], storage.Objects.Keys);
 	}
 
 	[Fact]
@@ -150,6 +153,7 @@ public class AnalyzeTrainingDemoHandlerTests
 		IApplicationDbContext dbContext, TestFileStorage storage, IDemoParser parser) =>
 		await new AnalyzeTrainingDemoHandler(
 				dbContext, storage, parser, new TestCurrentUserService(Guid.NewGuid(), "Manager"),
+				new StoragePlayerKeyProvider(storage),
 				NullLogger<AnalyzeTrainingDemoHandler>.Instance)
 			.Handle(
 				new AnalyzeTrainingDemoCommand(Key, new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), "HLTV"),

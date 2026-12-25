@@ -1,15 +1,16 @@
 import { create } from 'zustand'
-import { MODEL_UPLOAD } from '../../../constants'
+import { PRO_DEMO_UPLOAD } from '../../../constants'
 import { ApiError } from '../../../services/apiClient'
 import { isJobFinished, jobsApi, type Job } from '../../../services/jobsApi'
-import { modelApi, type TrainingDemoAnalysis } from '../../../services/modelApi'
+import type { TrainingDemoAnalysis } from '../../../services/modelApi'
+import { proDemosApi } from '../../../services/proDemosApi'
 import { uploadWithProgress } from '../../../services/opponentDemosApi'
 import { resultsApi } from '../../../services/resultsApi'
 
 export type UploadStatus = 'queued' | 'uploading' | 'analysing' | 'done' | 'duplicate' | 'error'
 
 /** One file of the pro demo queue; `progress` is 0–1 of the current stage. */
-export interface ModelUploadItem {
+export interface ProUploadItem {
   id: string
   file: File
   playedAtUtc: string
@@ -19,8 +20,8 @@ export interface ModelUploadItem {
   message?: string
 }
 
-interface ModelUploadState {
-  items: ModelUploadItem[]
+interface ProUploadState {
+  items: ProUploadItem[]
   /** Adds files with the date and source of their batch and starts as many as the limits allow. */
   enqueue: (files: File[], playedAtUtc: string, source: string) => void
   /** Drops finished rows. */
@@ -30,7 +31,7 @@ interface ModelUploadState {
 const finished: UploadStatus[] = ['done', 'duplicate', 'error']
 
 /** Whether a file is still on its way. */
-export const isPending = (item: ModelUploadItem) => !finished.includes(item.status)
+export const isPending = (item: ProUploadItem) => !finished.includes(item.status)
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -40,8 +41,8 @@ function warnBeforeUnload(event: BeforeUnloadEvent) {
 }
 
 /** The queue lives outside React, so it keeps going while the manager looks at other pages. */
-export const useModelUploadStore = create<ModelUploadState>((set, get) => {
-  const update = (id: string, patch: Partial<ModelUploadItem>) =>
+export const useProUploadStore = create<ProUploadState>((set, get) => {
+  const update = (id: string, patch: Partial<ProUploadItem>) =>
     set((state) => ({
       items: state.items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
     }))
@@ -55,9 +56,9 @@ export const useModelUploadStore = create<ModelUploadState>((set, get) => {
         return result
       } catch (error) {
         const limited = error instanceof ApiError && (error.status === 429 || error.status === 409)
-        if (!limited || attempt >= MODEL_UPLOAD.maxRetries) throw error
+        if (!limited || attempt >= PRO_DEMO_UPLOAD.maxRetries) throw error
         update(id, { message: 'Limit serwera — spróbuję ponownie za chwilę.' })
-        await wait(MODEL_UPLOAD.retryDelayMs)
+        await wait(PRO_DEMO_UPLOAD.retryDelayMs)
       }
     }
   }
@@ -65,23 +66,30 @@ export const useModelUploadStore = create<ModelUploadState>((set, get) => {
   async function follow(id: string, jobId: string): Promise<Job<TrainingDemoAnalysis>> {
     let failures = 0
     for (;;) {
-      await wait(MODEL_UPLOAD.pollIntervalMs)
+      await wait(PRO_DEMO_UPLOAD.pollIntervalMs)
       try {
         const job = await jobsApi.getJob<TrainingDemoAnalysis>(jobId)
         failures = 0
         if (isJobFinished(job)) return job
         update(id, { progress: job.progress / 100 })
       } catch (error) {
-        if (++failures >= MODEL_UPLOAD.maxPollFailures) throw error
+        if (++failures >= PRO_DEMO_UPLOAD.maxPollFailures) throw error
       }
     }
   }
 
-  async function run({ id, file, playedAtUtc, source }: ModelUploadItem) {
+  async function run({ id, file, playedAtUtc, source }: ProUploadItem) {
     try {
       const { uploadUrl, objectKey } = await whenAllowed(id, () => resultsApi.presignDemoUpload(file.size))
       await uploadWithProgress(uploadUrl, file, (progress) => update(id, { progress }))
-      const { jobId } = await whenAllowed(id, () => modelApi.analyzeDemo(objectKey, playedAtUtc, source))
+      const { jobId } = await whenAllowed(id, () =>
+        proDemosApi.analyzeDemo(
+          objectKey,
+          playedAtUtc,
+          source,
+          file.name.slice(0, PRO_DEMO_UPLOAD.maxFileNameLength),
+        ),
+      )
       update(id, { status: 'analysing', progress: 0 })
       pump()
 
@@ -109,7 +117,11 @@ export const useModelUploadStore = create<ModelUploadState>((set, get) => {
       const uploading = items.filter((item) => item.status === 'uploading').length
       const active = uploading + items.filter((item) => item.status === 'analysing').length
       const next = items.find((item) => item.status === 'queued')
-      if (!next || uploading >= MODEL_UPLOAD.concurrentUploads || active >= MODEL_UPLOAD.maxActiveFiles) {
+      if (
+        !next ||
+        uploading >= PRO_DEMO_UPLOAD.concurrentUploads ||
+        active >= PRO_DEMO_UPLOAD.maxActiveFiles
+      ) {
         break
       }
       update(next.id, { status: 'uploading' })

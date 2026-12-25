@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Metrics;
+using HarnasHub.Application.Features.ProBenchmarks.Shared;
 
 #endregion
 

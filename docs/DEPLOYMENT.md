@@ -49,7 +49,7 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `S3__AccessKey` | Klucz dostępu do bucketa — **traktuj jak hasło** |
    | `S3__SecretKey` | Klucz tajny bucketa — **traktuj jak hasło** |
    | `S3__BucketName` | Nazwa bucketa (lokalnie `harnashub`) |
-   | `Jobs__DemoConcurrency` | `2` (opcjonalne) — ile demek parsuje się równolegle; parsowanie jest pamięciożerne, nie podnoś bez zapasu RAM. Przy wgrywaniu wielu demek pro do modelu ustaw `1` |
+   | `Jobs__DemoConcurrency` | `2` (opcjonalne) — ile demek parsuje się równolegle; parsowanie jest pamięciożerne, nie podnoś bez zapasu RAM. Limit dotyczy wszystkich analiz razem; demki pro analizują się po jednej, więc przy `2` mecz drużyny nie czeka za paczką demek pro. Na planie z 1 GB RAM ustaw `1` (pamięć jednej analizy nie jest zmierzona; 0,5 GB nie wystarczy) |
    | `Jobs__FaceitConcurrency` | `2` (opcjonalne) — równoległe zadania FACEIT |
    | `Jobs__RetentionDays` | `7` (opcjonalne) — po ilu dniach zakończone zadania są usuwane z bazy |
    | `Faceit__ApiKey` | Klucz serwerowy FACEIT Data API v4 ([developers.faceit.com](https://developers.faceit.com) → App Studio → API Keys → Server side) — **traktuj jak hasło**. Bez niego aplikacja działa, ale raport rywala nie pobiera danych z FACEIT |
@@ -60,7 +60,7 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
 
    `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie (domyślna lista jest pusta; `http://localhost:5173` jest tylko w `appsettings.Development.json`).
 
-   Kontener działa jako użytkownik bez uprawnień roota. Każde środowisko (produkcja, staging, lokalne) musi mieć **osobny bucket**: aplikacja co godzinę kasuje z niego demki i nieużywane tła tablic starsze niż 24 h, a „nieużywane” ocenia po własnej bazie.
+   Kontener działa jako użytkownik bez uprawnień roota. Każde środowisko (produkcja, staging, lokalne) musi mieć **osobny bucket**: aplikacja co godzinę kasuje z niego demki i nieużywane tła tablic starsze niż 24 h, a „nieużywane” ocenia po własnej bazie. Pod `training/` leżą osie czasu demek pro i `training/player-key` — tajny klucz łączący graczy między demkami. **Nie usuwaj go**: bez niego nie da się dodać kolejnych demek pro (naprawa: usunąć demki pro w panelu admina i wgrać je ponownie). Nie nakładaj na `training/` reguł cyklu życia kasujących pliki.
 
 4. Deploy. Migracje EF Core aplikują się **automatycznie przy starcie** (patrz `Program.cs` — `dbContext.Database.MigrateAsync()`), więc nie trzeba ręcznie odpalać `dotnet ef database update` na produkcji.
 5. Railway nada domenę `https://<nazwa>.up.railway.app` — to jest link, który dostają gracze. Custom domena (np. `hub.harnasiesport.pl`) — do dodania później w ustawieniach serwisu, gdy będzie potrzebna.

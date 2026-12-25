@@ -34,5 +34,6 @@ describe('AdminPage', () => {
     expect(screen.getByRole('tab', { name: 'Użytkownicy' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Kolory pinezek' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Integracje' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Demki pro' })).toBeInTheDocument()
   })
 })

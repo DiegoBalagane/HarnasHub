@@ -1,3 +1,9 @@
+#region Usings
+
+using HarnasHub.Application.Features.ProBenchmarks.Shared;
+
+#endregion
+
 namespace HarnasHub.Application.Features.MatchAnalysis.Shared.Summary;
 
 /// <summary>Whether a summary could be built for the match.</summary>
@@ -14,7 +20,11 @@ public record MatchSummaryDto(
 	string? Overview,
 	IReadOnlyList<SummaryInsightDto> WentWell,
 	IReadOnlyList<SummaryInsightDto> WentBadly,
-	IReadOnlyList<PracticeItemDto> Practice);
+	IReadOnlyList<PracticeItemDto> Practice)
+{
+	/// <summary>Our shares in this match next to the pro reference values; empty when there is nothing to compare.</summary>
+	public IReadOnlyList<ProComparisonDto> ProComparisons { get; init; } = [];
+}
 
 /// <summary>A ranked insight with the rounds behind it, its ranking weight and the ratings that produced the weight.</summary>
 public record SummaryInsightDto(

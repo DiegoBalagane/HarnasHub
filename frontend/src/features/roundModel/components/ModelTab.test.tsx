@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { modelApi, type ModelVersion, type TrainingDemos } from '../../../services/modelApi'
 import { renderWithProviders } from '../../../test/renderWithProviders'
-import { useModelUploadStore } from '../stores/useModelUploadStore'
 import { ModelTab } from './ModelTab'
 
 const demos: TrainingDemos = {
@@ -53,14 +52,14 @@ function mock(data: Partial<TrainingDemos>, versions: ModelVersion[] = []) {
 describe('ModelTab', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
-    useModelUploadStore.setState({ items: [] })
   })
 
   it('shows the empty states and explains why training is blocked', async () => {
     mock({})
     renderWithProviders(<ModelTab />)
 
-    expect(await screen.findByText('Nie ma jeszcze żadnej demki.')).toBeInTheDocument()
+    expect(await screen.findByText('Demki w bazie: 0')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Demki pro/ })).toHaveAttribute('href', '/admin?tab=pro-demos')
     expect(screen.getByText('Nie ma jeszcze żadnej wersji.')).toBeInTheDocument()
     expect(screen.getByText('Mirage 12 z 15')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Trenuj model' })).toBeDisabled()
@@ -106,24 +105,6 @@ describe('ModelTab', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Anuluj' }))
 
     expect(deactivate).not.toHaveBeenCalled()
-  })
-
-  it('asks once for the date and source of the picked demos', async () => {
-    mock({})
-    const enqueue = vi.fn()
-    useModelUploadStore.setState({ enqueue })
-    renderWithProviders(<ModelTab />)
-    const input = await screen.findByLabelText('Pliki demek')
-
-    await userEvent.upload(input, [
-      new File(['a'], 'a.dem', { lastModified: Date.UTC(2026, 4, 3, 12) }),
-      new File(['b'], 'b.dem'),
-    ])
-    await userEvent.type(screen.getByLabelText('Źródło'), 'HLTV')
-    await userEvent.click(screen.getByRole('button', { name: 'Wyślij' }))
-
-    const [files, playedAt, source] = enqueue.mock.calls[0]
-    expect([files.length, playedAt, source]).toEqual([2, '2026-05-03T12:00:00Z', 'HLTV'])
   })
 
   it('says when the data cannot be loaded', async () => {

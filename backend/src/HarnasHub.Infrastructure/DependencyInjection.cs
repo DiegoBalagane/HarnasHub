@@ -66,6 +66,7 @@ public static class DependencyInjection
 		services.AddHostedService<FaceitSyncService>();
 
 		// The decorator reports parse progress (bytes read) to the running background job, a no-op outside one.
+		services.AddSingleton<DemoParseLimiter>();
 		services.AddScoped<DemoFileParser>();
 		services.AddScoped<IDemoParser, ProgressReportingDemoParser>();
 
@@ -77,6 +78,7 @@ public static class DependencyInjection
 
 		// Singleton: AmazonS3Client is thread-safe and expensive to construct — one per process, not per request.
 		services.AddSingleton<IFileStorage, S3FileStorage>();
+		services.AddSingleton<IPlayerKeyProvider, StoragePlayerKeyProvider>();
 
 		return services;
 	}

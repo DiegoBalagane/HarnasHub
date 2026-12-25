@@ -2,10 +2,10 @@ import { memo } from 'react'
 import { Button } from '../../../components/ui/Button'
 import {
   isPending,
-  useModelUploadStore,
-  type ModelUploadItem,
+  useProUploadStore,
+  type ProUploadItem,
   type UploadStatus,
-} from '../stores/useModelUploadStore'
+} from '../stores/useProUploadStore'
 
 const statusLabels: Record<UploadStatus, string> = {
   queued: 'w kolejce',
@@ -22,7 +22,7 @@ const tones: Partial<Record<UploadStatus, string>> = {
   error: 'text-danger-400',
 }
 
-const QueueRow = memo(function QueueRow({ item }: { item: ModelUploadItem }) {
+const QueueRow = memo(function QueueRow({ item }: { item: ProUploadItem }) {
   const inProgress = item.status === 'uploading' || item.status === 'analysing'
   const percent = Math.round(item.progress * 100)
 
@@ -56,8 +56,8 @@ const QueueRow = memo(function QueueRow({ item }: { item: ModelUploadItem }) {
 
 /** The files being sent and analysed, with what happened to each. */
 export function DemoQueue() {
-  const items = useModelUploadStore((state) => state.items)
-  const clearFinished = useModelUploadStore((state) => state.clearFinished)
+  const items = useProUploadStore((state) => state.items)
+  const clearFinished = useProUploadStore((state) => state.clearFinished)
   if (items.length === 0) return null
 
   const pending = items.filter(isPending).length

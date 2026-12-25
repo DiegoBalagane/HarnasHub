@@ -79,6 +79,44 @@ public class GetMatchSummaryHandlerTests
 		Assert.Equal("MatchAnalysis.TimelineNotFound", result.FirstError.Code);
 	}
 
+	[Fact]
+	public async Task Should_compare_our_shares_with_the_pro_values()
+	{
+		var match = await GetMatchTimelineHandlerTests.SeedAsync(_db, _storage, DemoTimelineFactory.TeamA);
+		var without = await Handler().Handle(new GetMatchSummaryQuery(match.Id), CancellationToken.None);
+		_db.PlayerMatchMetrics.Add(new PlayerMatchMetric
+		{
+			Id = Guid.NewGuid(),
+			MatchResultId = match.Id,
+			SteamId64 = 1,
+			Side = MapSide.T,
+			MetricId = 6,
+			Variant = "",
+			Numerator = 30,
+			SampleSize = 40,
+			Collected = true
+		});
+		_db.ProBenchmarks.Add(new ProBenchmark
+		{
+			Id = Guid.NewGuid(),
+			Side = MapSide.T,
+			MetricId = 6,
+			Variant = "",
+			Median = 0.7,
+			Percentile25 = 0.6,
+			Percentile75 = 0.8,
+			Players = 6,
+			Samples = 900
+		});
+		await _db.SaveChangesAsync(CancellationToken.None);
+
+		var result = await Handler().Handle(new GetMatchSummaryQuery(match.Id), CancellationToken.None);
+
+		Assert.Empty(without.Value.ProComparisons);
+		var comparison = Assert.Single(result.Value.ProComparisons);
+		Assert.Equal((0.75, 0.7, true), (comparison.OurValue, comparison.ProMedian, comparison.AllMaps));
+	}
+
 	// The in-memory database accepts queries PostgreSQL cannot run, so the SQL is generated for the real provider.
 	[Fact]
 	public void The_rating_count_translates_to_PostgreSql()

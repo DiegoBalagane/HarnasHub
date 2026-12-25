@@ -3,8 +3,9 @@ import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { Field } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
+import { PRO_DEMO_UPLOAD } from '../../../constants'
 import { dateToUtc } from '../labels'
-import { useModelUploadStore } from '../stores/useModelUploadStore'
+import { useProUploadStore } from '../stores/useProUploadStore'
 import { DemoQueue } from './DemoQueue'
 
 /** Local calendar day of a file, the suggested match date. */
@@ -17,17 +18,20 @@ function fileDay(file: File) {
 /** Picks several pro demos, asks once for their date and source, then queues them. */
 export function DemoUpload({ disabled }: { disabled: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const enqueue = useModelUploadStore((state) => state.enqueue)
+  const enqueue = useProUploadStore((state) => state.enqueue)
   const [files, setFiles] = useState<File[]>([])
   const [rejected, setRejected] = useState(0)
+  const [tooBig, setTooBig] = useState<string[]>([])
   const [day, setDay] = useState('')
   const [source, setSource] = useState('')
 
   function pick(picked: File[]) {
     const demos = picked.filter((file) => file.name.toLowerCase().endsWith('.dem'))
+    const fitting = demos.filter((file) => file.size <= PRO_DEMO_UPLOAD.maxBytes)
     setRejected(picked.length - demos.length)
-    setFiles(demos)
-    if (demos.length > 0) setDay(demos.map(fileDay).sort()[0])
+    setTooBig(demos.filter((file) => file.size > PRO_DEMO_UPLOAD.maxBytes).map((file) => file.name))
+    setFiles(fitting)
+    if (fitting.length > 0) setDay(fitting.map(fileDay).sort()[0])
   }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -65,7 +69,8 @@ export function DemoUpload({ disabled }: { disabled: boolean }) {
           Wybierz pliki .dem
         </Button>
         <span className="text-xs text-text-subtle">
-          Można wybrać lub upuścić wiele plików. Archiwa najpierw rozpakuj.
+          Można wybrać lub upuścić wiele plików .dem, do 600 MB każdy. Archiwów .rar, .zip i .zst nie
+          rozpakowujemy — najpierw rozpakuj je do .dem.
         </span>
         <details className="text-xs text-text-muted">
           <summary className="flex min-h-11 cursor-pointer items-center underline">
@@ -81,7 +86,12 @@ export function DemoUpload({ disabled }: { disabled: boolean }) {
 
       {rejected > 0 && (
         <p role="alert" className="text-sm text-warning-300">
-          Pominięto pliki inne niż .dem: {rejected}.
+          Pominięto pliki inne niż .dem: {rejected}. Archiwów .rar, .zip i .zst nie rozpakowujemy.
+        </p>
+      )}
+      {tooBig.length > 0 && (
+        <p role="alert" className="text-sm text-warning-300">
+          Pliki większe niż 600 MB pominięto: {tooBig.join(', ')}.
         </p>
       )}
 

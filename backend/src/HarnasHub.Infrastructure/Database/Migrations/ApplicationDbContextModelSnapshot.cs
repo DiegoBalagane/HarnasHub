@@ -1251,6 +1251,83 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("PlayerMatchStats", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.ProBenchmark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MapName")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<double?>("Median")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("MetricId")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("Percentile25")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Percentile75")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("Players")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PlayersSeen")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Samples")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<string>("Variant")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProBenchmarks", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.ProPlayerRole", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("PlayerKey")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerKey", "Scope")
+                        .IsUnique();
+
+                    b.ToTable("ProPlayerRoles", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.RoundModelVersion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1542,6 +1619,9 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 
                     b.Property<DateTime>("PlayedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PlayerMetricsJson")
+                        .HasColumnType("text");
 
                     b.Property<string>("RawMapName")
                         .HasMaxLength(64)

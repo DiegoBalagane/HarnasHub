@@ -224,4 +224,34 @@ describe('MatchSummaryPanel', () => {
     expect(container).toBeEmptyDOMElement()
     expect(fetchMock).not.toHaveBeenCalled()
   })
+
+  it('puts our shares next to the pro values, and shows nothing without them', async () => {
+    const comparison = {
+      metric: 'Kast',
+      side: 'CT',
+      variant: null,
+      ourNumerator: 34,
+      ourSample: 50,
+      ourValue: 0.68,
+      proMedian: 0.74,
+      proPercentile25: 0.7,
+      proPercentile75: 0.78,
+      proPlayers: 8,
+      proSamples: 900,
+      allMaps: true,
+    }
+    stubApi({ ...summary, proComparisons: [comparison] })
+    render()
+
+    expect(await screen.findByText('KAST (CT): my 68%, pro mediana 74%')).toBeInTheDocument()
+    expect(screen.getByText(/wszystkie mapy/)).toHaveTextContent('nasza próba: 50')
+  })
+
+  it('has no pro section without pro values', async () => {
+    stubApi({ ...summary, proComparisons: [] })
+    render()
+
+    await screen.findByText(summary.overview)
+    expect(screen.queryByRole('heading', { name: 'My a pro' })).not.toBeInTheDocument()
+  })
 })

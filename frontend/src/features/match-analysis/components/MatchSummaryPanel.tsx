@@ -6,6 +6,7 @@ import { useInsightRatings } from '../hooks/useInsightRatings'
 import { useMatchSummary } from '../hooks/useMatchSummary'
 import { LoadError } from './LoadError'
 import { PracticeList } from './PracticeList'
+import { ProComparisonList } from './ProComparisonList'
 import { RoundReplayModal } from './RoundReplayModal'
 import { SummaryInsightCard } from './SummaryInsightCard'
 
@@ -83,6 +84,7 @@ export const MatchSummaryPanel = memo(function MatchSummaryPanel({
           {renderList('Co poszło źle', summary.wentBadly)}
           {renderList('Co poszło dobrze', summary.wentWell)}
         </div>
+        <ProComparisonList comparisons={summary.proComparisons ?? []} />
         {rate.error && (
           <p role="alert" className="text-sm text-danger-400">
             {rate.error.message}

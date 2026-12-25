@@ -152,6 +152,8 @@ public class DeleteOpponentHandlerTests
 
 		public Task<string> CreatePresignedDownloadUrlAsync(string objectKey, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
 
+		public Task<bool> ExistsAsync(string objectKey, CancellationToken cancellationToken) => throw new NotSupportedException();
+
 		public Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken) => throw new NotImplementedException();
 
 		public Task DeleteAsync(string objectKey, CancellationToken cancellationToken) => throw new InvalidOperationException("boom");

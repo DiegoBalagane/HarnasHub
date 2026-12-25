@@ -21,6 +21,7 @@ public class AnalyzeTrainingDemoCommandValidator : AbstractValidator<AnalyzeTrai
 			.Must(StorageKeys.IsDemo).WithMessage("Nieprawidłowy identyfikator demki.");
 		RuleFor(x => x.PlayedAtUtc).MatchDate();
 		RuleFor(x => x.Source).DemoSource();
+		RuleFor(x => x.FileName).MaximumLength(200).WithMessage("Nazwa pliku może mieć maksymalnie 200 znaków.");
 	}
 
 	#endregion

@@ -12,6 +12,8 @@ export interface TrainingDemo {
   playedAtUtc: string
   source: string
   createdAtUtc: string
+  /** False for a map outside the pool or a demo uploaded before reference values existed. */
+  hasBenchmarks: boolean
 }
 
 /** The demo list plus the totals the training button depends on. */
@@ -96,12 +98,6 @@ export interface ModelVersions {
 
 export const modelApi = {
   getDemos: () => apiClient.get<TrainingDemos>(API_ENDPOINTS.admin.model.demos),
-  /** Starts the analysis job (result: TrainingDemoAnalysis) of a file already uploaded to storage. */
-  analyzeDemo: (objectKey: string, playedAtUtc: string, source: string) =>
-    apiClient.post<JobAccepted>(API_ENDPOINTS.admin.model.demos, { objectKey, playedAtUtc, source }),
-  updateDemo: (id: string, playedAtUtc: string, source: string) =>
-    apiClient.put<TrainingDemo>(API_ENDPOINTS.admin.model.demoById(id), { playedAtUtc, source }),
-  deleteDemo: (id: string) => apiClient.delete<void>(API_ENDPOINTS.admin.model.demoById(id)),
   train: () => apiClient.post<JobAccepted>(API_ENDPOINTS.admin.model.train, {}),
   cancelTraining: () => apiClient.post<void>(API_ENDPOINTS.admin.model.cancelTraining, {}),
   getVersions: () => apiClient.get<ModelVersions>(API_ENDPOINTS.admin.model.versions),

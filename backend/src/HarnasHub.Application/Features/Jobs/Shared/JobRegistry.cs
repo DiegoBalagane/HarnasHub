@@ -29,6 +29,9 @@ public static class JobRegistry
 	private const string DownloadingDemo = "Pobieranie demki z magazynu";
 	private static readonly TimeSpan DemoTimeout = TimeSpan.FromMinutes(15);
 
+	// Longer than other demo jobs: the time also covers waiting for a parse slot.
+	private static readonly TimeSpan ProDemoTimeout = TimeSpan.FromMinutes(30);
+
 	private static readonly IJobDefinition[] Definitions =
 	[
 		new JobDefinition<AnalyzeUploadedDemoCommand, AnalyzeDemoResultDto>(
@@ -48,7 +51,7 @@ public static class JobRegistry
 		new JobDefinition<SyncOpponentFaceitCommand, OpponentReportDto>(
 			JobKinds.RefreshOpponentFaceit, JobLane.Faceit, "Łączenie z FACEIT", TimeSpan.FromMinutes(10)),
 		new JobDefinition<AnalyzeTrainingDemoCommand, TrainingDemoAnalysisDto>(
-			JobKinds.AnalyzeTrainingDemo, JobLane.Demo, DownloadingDemo, DemoTimeout),
+			JobKinds.AnalyzeTrainingDemo, JobLane.ProDemo, DownloadingDemo, ProDemoTimeout),
 		new JobDefinition<TrainRoundModelCommand, TrainRoundModelResultDto>(
 			JobKinds.TrainRoundModel, JobLane.Demo, "Przygotowanie treningu", DemoTimeout, exclusive: true)
 	];

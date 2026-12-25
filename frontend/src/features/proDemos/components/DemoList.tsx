@@ -6,12 +6,11 @@ import { EmptyState } from '../../../components/ui/EmptyState'
 import { Field } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
 import { useShowMore } from '../../../components/useShowMore'
-import { MODEL_PANEL } from '../../../constants'
-import type { TrainingDemo, TrainingDemos } from '../../../services/modelApi'
-import { useDeleteDemo, useUpdateDemo } from '../hooks/useRoundModel'
-import { dateToUtc, formatDate } from '../labels'
-
-const demoName = (demo: TrainingDemo) => demo.mapName ?? demo.rawMapName ?? 'nieznana mapa'
+import { PRO_DEMO_PAGE_SIZE } from '../../../constants'
+import type { TrainingDemo } from '../../../services/modelApi'
+import { formatDate } from '../../roundModel/labels'
+import { useDeleteDemo, useUpdateDemo } from '../hooks/useProDemos'
+import { dateToUtc, demoName } from '../labels'
 
 /** Inline form correcting one demo's date and source. */
 function EditDemo({ demo, onClose }: { demo: TrainingDemo; onClose: () => void }) {
@@ -61,33 +60,18 @@ function EditDemo({ demo, onClose }: { demo: TrainingDemo; onClose: () => void }
   )
 }
 
-/** Per-map counters and the analysed demos, with date/source correction and removal. */
-export function DemoList({ data }: { data: TrainingDemos }) {
+/** The analysed demos, with date/source correction and removal. */
+export function DemoList({ demos }: { demos: TrainingDemo[] }) {
   const remove = useDeleteDemo()
   const [editing, setEditing] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<TrainingDemo | null>(null)
-  const { visible, hasMore, showMore } = useShowMore(data.demos, MODEL_PANEL.demosPageSize)
+  const { visible, hasMore, showMore } = useShowMore(demos, PRO_DEMO_PAGE_SIZE)
 
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold text-text">Demki w bazie: {data.demos.length}</h2>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Demki na mapę">
-        {data.maps.map(({ map, demos }) => (
-          <li key={map} className="rounded-lg bg-surface-raised px-3 py-2 text-sm">
-            <span className="text-text">
-              {map} {demos} z {data.recommendedDemosPerMap}
-            </span>
-            <div className="mt-1 h-1 rounded bg-surface-card" aria-hidden="true">
-              <div
-                className="h-1 rounded bg-primary-500"
-                style={{ width: `${Math.min(100, (demos / data.recommendedDemosPerMap) * 100)}%` }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <h2 className="text-base font-semibold text-text">Demki pro w bazie: {demos.length}</h2>
 
-      {data.demos.length === 0 ? (
+      {demos.length === 0 ? (
         <EmptyState
           title="Nie ma jeszcze żadnej demki."
           description="Wgraj demki pro powyżej. Lista pokazuje tylko te, których analiza się udała."
@@ -104,9 +88,15 @@ export function DemoList({ data }: { data: TrainingDemos }) {
                     <p className="text-sm text-text">
                       {demoName(demo)} · {formatDate(demo.playedAtUtc)}
                     </p>
+                    <p className="text-xs text-text-muted">wgrana {formatDate(demo.createdAtUtc)}</p>
                     <p className="truncate text-xs text-text-muted">
                       {demo.source} · rundy do nauki: {demo.roundsCount}
                     </p>
+                    {!demo.hasBenchmarks && (
+                      <p className="text-xs text-warning-300">
+                        Bez wartości odniesienia — usuń i wgraj ponownie, jeśli mapa jest w puli.
+                      </p>
+                    )}
                   </div>
                   <div className="flex gap-2">
                     <Button
@@ -146,7 +136,8 @@ export function DemoList({ data }: { data: TrainingDemos }) {
           title="Usunąć demkę?"
           message={
             <>
-              {demoName(deleting)}, {formatDate(deleting.playedAtUtc)}. Wytrenowane wersje modelu zostają.
+              {demoName(deleting)}, {formatDate(deleting.playedAtUtc)}. Wartości odniesienia przeliczą się bez
+              niej; wytrenowane wersje modelu zostają.
               {remove.isError && <span className="block text-danger-400">{remove.error.message}</span>}
             </>
           }

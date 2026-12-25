@@ -33,7 +33,7 @@ public class ModelEndpointsTests
 		var user = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "test"));
 		var endpoints = Endpoints(app);
 
-		Assert.Equal(9, endpoints.Count);
+		Assert.Equal(6, endpoints.Count);
 		foreach (var endpoint in endpoints)
 		{
 			var policy = await AuthorizationPolicy.CombineAsync(policies, endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>(),
@@ -44,7 +44,7 @@ public class ModelEndpointsTests
 	}
 
 	[Fact]
-	public async Task Analysis_and_training_use_the_demo_rate_limit()
+	public async Task Training_uses_the_demo_rate_limit()
 	{
 		await using var app = Build();
 
@@ -52,7 +52,7 @@ public class ModelEndpointsTests
 			.Where(e => e.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == RateLimitPolicies.Demo)
 			.Select(e => e.RoutePattern.RawText);
 
-		Assert.Equal(["/api/admin/model/demos", "/api/admin/model/train"], limited.Order());
+		Assert.Equal(["/api/admin/model/train"], limited);
 	}
 
 	#endregion

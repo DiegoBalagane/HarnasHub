@@ -5,6 +5,8 @@ using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
+using HarnasHub.Application.Features.MatchAnalysis.Shared.Metrics;
+using HarnasHub.Application.Features.ProBenchmarks.Shared;
 using HarnasHub.Application.Features.RoundModel.Shared;
 using HarnasHub.Core.Entities;
 using MediatR;
@@ -16,12 +18,14 @@ using Microsoft.Extensions.Logging;
 namespace HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
 
 /// <summary>Handles <see cref="AnalyzeTrainingDemoCommand"/>: parses the demo, stores its anonymised timeline under
-/// <c>training/demos/</c> and records it. The uploaded .dem is deleted whatever happens.</summary>
+/// <c>training/demos/</c>, records it and recalculates the pro reference values. The uploaded .dem is deleted whatever
+/// happens.</summary>
 public class AnalyzeTrainingDemoHandler(
 	IApplicationDbContext dbContext,
 	IFileStorage fileStorage,
 	IDemoParser demoParser,
 	ICurrentUserService currentUser,
+	IPlayerKeyProvider playerKeys,
 	ILogger<AnalyzeTrainingDemoHandler> logger) : IRequestHandler<AnalyzeTrainingDemoCommand, ErrorOr<TrainingDemoAnalysisDto>>
 {
 	#region Public Fields
@@ -139,6 +143,19 @@ public class AnalyzeTrainingDemoHandler(
 			return new TrainingDemoAnalysisDto(null, SameGame);
 		}
 
+		// From the real timeline, before anonymisation; only keyed player numbers are kept.
+		string? metricsJson = null;
+		if (ProDemoMetrics.UnusableReason(timeline) is null)
+		{
+			var hasMetrics = await dbContext.TrainingDemos.AnyAsync(d => d.PlayerMetricsJson != null, cancellationToken);
+			if (await playerKeys.GetHasherAsync(!hasMetrics, cancellationToken) is not { } hash)
+			{
+				return ProBenchmarkErrors.PlayerKeyMissing();
+			}
+
+			metricsJson = ProMetricsJson.Serialize(ProDemoMetrics.Calculate(timeline), hash);
+		}
+
 		var id = Guid.NewGuid();
 		var demo = new TrainingDemo
 		{
@@ -153,6 +170,7 @@ public class AnalyzeTrainingDemoHandler(
 			ContentHash = contentHash,
 			GameSignature = signature,
 			SeriesKey = RoundModelKeys.SeriesKey(timeline),
+			PlayerMetricsJson = metricsJson,
 			CreatedByUserId = currentUser.UserId,
 			CreatedAtUtc = DateTime.UtcNow
 		};
@@ -166,9 +184,7 @@ public class AnalyzeTrainingDemoHandler(
 			buffer.Position = 0;
 			await fileStorage.UploadAsync(demo.TimelineObjectKey, buffer, "application/gzip", cancellationToken);
 
-			dbContext.TrainingDemos.Add(demo);
-			// Not cancellable: an interrupted commit would leave a row whose file the block below deletes.
-			await dbContext.SaveChangesAsync(CancellationToken.None);
+			await SaveAsync(demo, cancellationToken);
 			saved = true;
 			return new TrainingDemoAnalysisDto(TrainingDemoDto.From(demo), null);
 		}
@@ -197,6 +213,21 @@ public class AnalyzeTrainingDemoHandler(
 				await TryDeleteAsync(demo.TimelineObjectKey);
 			}
 		}
+	}
+
+	// The demo and the values that include it are saved together.
+	private async Task SaveAsync(TrainingDemo demo, CancellationToken cancellationToken)
+	{
+		using var _ = await ProBenchmarkStore.LockAsync(cancellationToken);
+		if (demo.PlayerMetricsJson is { } json)
+		{
+			MatchPlayerMetrics added = ProMetricsJson.Deserialize(demo.MapName, json);
+			await ProBenchmarkStore.RecalculateAsync(dbContext, cancellationToken, added: added);
+		}
+
+		dbContext.TrainingDemos.Add(demo);
+		// Not cancellable: an interrupted commit would leave a row whose file the caller deletes.
+		await dbContext.SaveChangesAsync(CancellationToken.None);
 	}
 
 	// Not tied to the job's token: a cancelled job must still not leave files behind.

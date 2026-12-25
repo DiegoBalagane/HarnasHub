@@ -27,6 +27,8 @@ public class TrainingDemoConfiguration : IEntityTypeConfiguration<TrainingDemo>
 		builder.Property(d => d.GameSignature).IsRequired().HasMaxLength(64);
 		builder.Property(d => d.SeriesKey).IsRequired().HasMaxLength(64);
 
+		builder.Property(d => d.PlayerMetricsJson).HasColumnType("text");
+
 		builder.HasIndex(d => d.ContentHash).IsUnique();
 		builder.HasIndex(d => d.GameSignature).IsUnique();
 	}

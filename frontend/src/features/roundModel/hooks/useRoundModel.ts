@@ -23,22 +23,6 @@ export function useModelVersions() {
   return useQuery({ queryKey: versionsKey, queryFn: modelApi.getVersions })
 }
 
-/** Corrects a demo's match date and source. */
-export function useUpdateDemo() {
-  const invalidate = useInvalidateModel()
-  return useMutation({
-    mutationFn: ({ id, playedAtUtc, source }: { id: string; playedAtUtc: string; source: string }) =>
-      modelApi.updateDemo(id, playedAtUtc, source),
-    onSuccess: invalidate,
-  })
-}
-
-/** Removes a demo. */
-export function useDeleteDemo() {
-  const invalidate = useInvalidateModel()
-  return useMutation({ mutationFn: modelApi.deleteDemo, onSuccess: invalidate })
-}
-
 /** Switches a version on, or with `null` switches the model off. */
 export function useSwitchVersion() {
   const invalidate = useInvalidateModel()

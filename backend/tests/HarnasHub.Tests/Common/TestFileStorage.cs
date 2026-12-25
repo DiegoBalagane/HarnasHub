@@ -27,9 +27,16 @@ public class TestFileStorage(bool isConfigured = true, Stream? streamToReturn = 
 	/// <summary>When set, <see cref="UploadAsync"/> throws it instead of storing anything.</summary>
 	public Exception? ThrowOnUpload { get; set; }
 
+	/// <summary>When set, <see cref="ExistsAsync"/> throws it, as an unreachable store would.</summary>
+	public Exception? ThrowOnExists { get; set; }
+
 	#endregion
 
 	#region Public Methods
+
+	/// <inheritdoc />
+	public Task<bool> ExistsAsync(string objectKey, CancellationToken cancellationToken) =>
+		ThrowOnExists is null ? Task.FromResult(Objects.ContainsKey(objectKey)) : Task.FromException<bool>(ThrowOnExists);
 
 	/// <inheritdoc />
 	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken) =>

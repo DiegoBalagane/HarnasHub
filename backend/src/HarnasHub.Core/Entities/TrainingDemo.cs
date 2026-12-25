@@ -45,6 +45,10 @@ public class TrainingDemo
 	/// <summary>Hash of the ten players, so matches of one series stay on one side of the train/test split.</summary>
 	public string SeriesKey { get; set; } = string.Empty;
 
+	/// <summary>Metrics of the ten players under keyed hashes; null for a map outside the pool or a demo stored before
+	/// reference values existed.</summary>
+	public string? PlayerMetricsJson { get; set; }
+
 	/// <summary>Who uploaded the demo.</summary>
 	public Guid CreatedByUserId { get; set; }
 

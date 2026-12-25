@@ -5,7 +5,7 @@ using HarnasHub.Core.Enums;
 
 #endregion
 
-namespace HarnasHub.Benchmarks;
+namespace HarnasHub.Application.Features.ProBenchmarks.Shared;
 
 /// <summary>Roles of the players in the reference demos, which a demo itself doesn't carry. The file maps a SteamID64 to
 /// a role name, or to an object with the keys <c>default</c>, <c>T</c>, <c>CT</c>, <c>Mirage</c>, <c>Mirage:CT</c>;
@@ -30,6 +30,10 @@ public sealed class RoleMap
 	/// <summary>No roles: every player counts only towards the all-roles groups.</summary>
 	public static RoleMap Empty { get; } = new([]);
 
+	/// <summary>Every filled-in role as (player id, scope key, role).</summary>
+	public IEnumerable<(long PlayerId, string Scope, TeamRole Role)> Entries =>
+		_roles.SelectMany(p => p.Value.Select(e => (p.Key, e.Key, e.Value)));
+
 	#endregion
 
 	#region Public Methods
@@ -46,7 +50,7 @@ public sealed class RoleMap
 			{
 				if (!long.TryParse(player.Name, out var steamId))
 				{
-					throw new BenchmarkInputException($"Plik ról: „{player.Name}” to nie SteamID64.");
+					throw new RoleFileException($"Plik ról: „{player.Name}” to nie SteamID64.");
 				}
 
 				var entries = player.Value.ValueKind == JsonValueKind.Object
@@ -60,11 +64,17 @@ public sealed class RoleMap
 		}
 		catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
 		{
-			throw new BenchmarkInputException($"Plik ról ma zły format: {ex.Message}");
+			throw new RoleFileException($"Plik ról ma zły format: {ex.Message}");
 		}
 
 		return new RoleMap(roles);
 	}
+
+	/// <summary>A map built from entries that were already checked, e.g. read from the database.</summary>
+	public static RoleMap FromEntries(IEnumerable<(long PlayerId, string Scope, TeamRole Role)> entries) =>
+		new(entries.GroupBy(e => e.PlayerId).ToDictionary(
+			g => g.Key,
+			g => g.ToDictionary(e => e.Scope, e => e.Role, StringComparer.OrdinalIgnoreCase)));
 
 	/// <summary>The player's role on this map and side, or null when the file doesn't say.</summary>
 	public TeamRole? Resolve(long steamId64, MapName map, MapSide side)
@@ -96,13 +106,23 @@ public sealed class RoleMap
 			|| (parts.Length == 1 && (IsName<MapName>(parts[0]) || IsName<MapSide>(parts[0])))
 			|| (parts.Length == 2 && IsName<MapName>(parts[0]) && IsName<MapSide>(parts[1]));
 
-		return known ? key : throw new BenchmarkInputException($"Plik ról: nieznany klucz „{key}”.");
+		if (!known)
+		{
+			throw new RoleFileException($"Plik ról: nieznany klucz „{key}”.");
+		}
+
+		// The stored spelling is the enum's own, whatever the file used.
+		return string.Equals(key, DefaultKey, StringComparison.OrdinalIgnoreCase)
+			? DefaultKey
+			: string.Join(':', parts.Select(part => IsName<MapName>(part)
+				? Enum.Parse<MapName>(part, ignoreCase: true).ToString()
+				: Enum.Parse<MapSide>(part, ignoreCase: true).ToString()));
 	}
 
 	private static TeamRole ParseRole(string value) =>
 		IsName<TeamRole>(value)
 			? Enum.Parse<TeamRole>(value, ignoreCase: true)
-			: throw new BenchmarkInputException($"Plik ról: nieznana rola „{value}”. Dostępne: {string.Join(", ", Enum.GetNames<TeamRole>())}.");
+			: throw new RoleFileException($"Plik ról: nieznana rola „{value}”. Dostępne: {string.Join(", ", Enum.GetNames<TeamRole>())}.");
 
 	// Names only: Enum.TryParse would also accept numbers.
 	private static bool IsName<T>(string value) where T : struct, Enum =>

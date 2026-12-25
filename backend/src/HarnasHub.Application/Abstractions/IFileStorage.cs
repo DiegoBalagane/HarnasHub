@@ -29,6 +29,9 @@ public interface IFileStorage
 	/// for content like an analysis board's background image, which unlike a demo is meant to be viewed again later.</summary>
 	Task<string> CreatePresignedDownloadUrlAsync(string objectKey, TimeSpan expiry, CancellationToken cancellationToken);
 
+	/// <summary>False only when the store confirms there is no such object; throws when it can't answer.</summary>
+	Task<bool> ExistsAsync(string objectKey, CancellationToken cancellationToken);
+
 	/// <summary>Opens a previously uploaded object for reading — the caller owns disposing the stream.</summary>
 	Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken);
 
