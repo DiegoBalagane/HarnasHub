@@ -25,8 +25,14 @@ function connectHref(event: CalendarEvent): string | null {
   return null
 }
 
-/** The nearest event with its "Połącz" button and, for a match, the preparation links. */
-export function NextEventCard({ event }: { event: CalendarEvent }) {
+interface NextEventCardProps {
+  event: CalendarEvent
+  /** Set for the next match shown below the nearest event: its own heading and a quieter button. */
+  isLaterMatch?: boolean
+}
+
+/** An upcoming event with its "Połącz" button and, for a match, the preparation links. */
+export function NextEventCard({ event, isLaterMatch = false }: NextEventCardProps) {
   const href = connectHref(event)
   const external = event.url?.startsWith('http') ? event.url : null
 
@@ -34,9 +40,11 @@ export function NextEventCard({ event }: { event: CalendarEvent }) {
     <Card className="flex flex-col gap-1">
       <div className="flex items-center gap-3">
         <Link to={`/calendar?event=${event.id}`} className="min-w-0 flex-1">
-          <span className="block text-sm text-text-muted">Najbliższe</span>
-          <span className="block truncate font-semibold">{event.title}</span>
-          <span className="block truncate text-sm text-text-muted">
+          <span className="block text-sm text-text-muted">
+            {isLaterMatch ? 'Najbliższy mecz' : 'Najbliższe'}
+          </span>
+          <span className="line-clamp-2 font-semibold">{event.title}</span>
+          <span className="block text-sm text-text-muted">
             {eventTypeLabels[event.type]} · {dateFormatter.format(new Date(event.startsAtUtc))}
           </span>
         </Link>
@@ -44,7 +52,7 @@ export function NextEventCard({ event }: { event: CalendarEvent }) {
           <a
             href={href ?? external!}
             {...(href ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-            className={`${buttonBase} ${variantClasses.primary} min-h-11 shrink-0 px-4 text-sm`}
+            className={`${buttonBase} ${variantClasses[isLaterMatch ? 'secondary' : 'primary']} min-h-11 shrink-0 px-4 text-sm`}
           >
             {href ? 'Połącz' : 'Otwórz link'}
           </a>
@@ -55,8 +63,8 @@ export function NextEventCard({ event }: { event: CalendarEvent }) {
           <Link to={`/calendar?event=${event.id}`} className={linkClass}>
             Plan meczu i veto
           </Link>
-          <Link to={opponentProfilePath(event.opponent)} className={linkClass}>
-            Rywal: {event.opponent}
+          <Link to={opponentProfilePath(event.opponent)} className={`${linkClass} max-w-full min-w-0`}>
+            <span className="truncate">Rywal: {event.opponent}</span>
           </Link>
           <Link to={opponentReportPath(event.opponent)} className={linkClass}>
             Raport rywala

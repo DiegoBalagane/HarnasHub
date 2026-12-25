@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react'
+import { EmptyState } from '../../../../components/ui/EmptyState'
 import type { CalendarEvent } from '../../../../services/calendarApi'
 import { parseIsoDate } from '../../../availability/weekDates'
 import { groupEventsByDate } from '../../calendarGrid'
@@ -31,7 +32,13 @@ export const AgendaView = memo(function AgendaView({
   }, [anchorIso, todayIso, events])
 
   if (days.length === 0) {
-    return <p className="py-8 text-center text-sm text-text-muted">Brak wydarzeń w tym okresie.</p>
+    return (
+      <EmptyState
+        icon="calendar"
+        title="Brak wydarzeń w tym okresie."
+        description="Treningi i mecze dodaje trener lub manager."
+      />
+    )
   }
 
   return (
@@ -47,7 +54,7 @@ export const AgendaView = memo(function AgendaView({
           {dayEvents.map((event) => (
             <div key={event.id} className="flex flex-col gap-0.5">
               <EventChip event={event} onSelect={onSelectEvent} className="py-2 text-sm" />
-              <p className="px-1 text-xs text-text-subtle">
+              <p className="truncate px-1 text-xs text-text-subtle">
                 <span className={eventTypeColors[event.type]}>{eventTypeLabels[event.type]}</span>
                 {event.location ? ` · ${event.location}` : ''}
               </p>

@@ -18,13 +18,16 @@ export function AttendanceSummaryTable() {
           <li key={entry.userId}>
             <ListRow
               title={entry.playerName}
-              trailing={
+              // Under the name, so the counts never squeeze it on a narrow phone.
+              description={
                 entry.lateCount === 0 && entry.absentCount === 0 ? (
-                  <Badge tone="success" icon="check">
-                    Bez wpisów
-                  </Badge>
+                  <span className="flex">
+                    <Badge tone="success" icon="check">
+                      Bez wpisów
+                    </Badge>
+                  </span>
                 ) : (
-                  <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="flex flex-wrap gap-1">
                     <Badge tone="warning">Spóźnienia: {entry.lateCount}</Badge>
                     <Badge tone="danger">Nieobecności: {entry.absentCount}</Badge>
                   </span>

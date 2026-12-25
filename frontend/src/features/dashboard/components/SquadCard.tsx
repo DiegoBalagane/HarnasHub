@@ -67,7 +67,7 @@ export function SquadCard({ today, tomorrow, showUnanswered }: SquadCardProps) {
                   aria-label={nameOf(member)}
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-raised text-xs font-medium"
                 >
-                  {nameOf(member).slice(0, 2)}
+                  {[...nameOf(member)].slice(0, 2).join('')}
                 </span>
               )}
             </li>

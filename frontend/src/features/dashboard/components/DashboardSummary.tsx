@@ -48,7 +48,7 @@ export function DashboardSummary() {
           {nextEvent && <NextEventCard event={nextEvent} />}
         </Slot>
         <Slot order={eventOrder}>
-          {nextMatch && nextMatch.id !== nextEvent?.id && <NextEventCard event={nextMatch} />}
+          {nextMatch && nextMatch.id !== nextEvent?.id && <NextEventCard event={nextMatch} isLaterMatch />}
         </Slot>
         <Slot order="order-6">
           <SteamConnectBanner />
