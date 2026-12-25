@@ -1,6 +1,7 @@
 import type { AdminStatus } from '../../../services/adminApi'
 import { DiscordChannelsCard } from './DiscordChannelsCard'
 import { useAdminStatus } from '../hooks/useAdminStatus'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface IntegrationCard {
   key: Exclude<keyof AdminStatus, 'discordChannels'>
@@ -48,11 +49,11 @@ export function IntegrationsTab() {
   const { data: status, isLoading, isError } = useAdminStatus()
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie statusu…</p>
+    return <SectionLoading label="Ładowanie statusu…" />
   }
 
   if (isError || !status) {
-    return <p className="text-danger-400">Nie udało się pobrać statusu integracji.</p>
+    return <SectionError message="Nie udało się pobrać statusu integracji." />
   }
 
   return (
@@ -60,9 +61,9 @@ export function IntegrationsTab() {
       {cards.map((card) => {
         const configured = status[card.key]
         return (
-          <li key={card.key} className="flex flex-col gap-1 rounded-md border border-neutral-800 p-4">
+          <li key={card.key} className="flex flex-col gap-1 rounded-md border border-surface-border p-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-medium text-neutral-200">{card.title}</h2>
+              <h2 className="text-sm font-medium text-text">{card.title}</h2>
               <span
                 className={`rounded-full border px-2 py-0.5 text-xs ${
                   configured
@@ -73,8 +74,8 @@ export function IntegrationsTab() {
                 {configured ? 'Skonfigurowano' : 'Brak konfiguracji'}
               </span>
             </div>
-            <p className="text-xs text-neutral-400">{card.enables}</p>
-            {!configured && <p className="text-xs text-neutral-500">{card.setup}</p>}
+            <p className="text-xs text-text-muted">{card.enables}</p>
+            {!configured && <p className="text-xs text-text-subtle">{card.setup}</p>}
           </li>
         )
       })}

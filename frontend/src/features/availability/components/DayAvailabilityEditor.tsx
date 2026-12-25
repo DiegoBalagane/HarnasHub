@@ -6,7 +6,7 @@ import { parseIsoDate, toShortTime } from '../weekDates'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'full' })
 const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 interface DayAvailabilityEditorProps {
   /** Day being edited, as yyyy-MM-dd. */
@@ -93,10 +93,10 @@ export function DayAvailabilityEditor({ date, entry, onClose }: DayAvailabilityE
   }
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-neutral-700 bg-neutral-950 p-4">
+    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-surface-border bg-surface-page p-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-medium">{dateFormatter.format(parseIsoDate(date))}</h3>
-        <button type="button" onClick={onClose} className="text-xs text-neutral-500 hover:text-neutral-300">
+        <button type="button" onClick={onClose} className="text-xs text-text-subtle hover:text-text-muted">
           Zamknij
         </button>
       </div>
@@ -108,7 +108,7 @@ export function DayAvailabilityEditor({ date, entry, onClose }: DayAvailabilityE
           className={`rounded-md border px-3 py-1 text-xs transition ${
             isAvailable
               ? 'border-success-700 bg-success-950 text-success-300'
-              : 'border-neutral-700 text-neutral-400 hover:border-neutral-500'
+              : 'border-surface-border text-text-muted hover:border-control-border'
           }`}
         >
           Dostępny
@@ -116,7 +116,7 @@ export function DayAvailabilityEditor({ date, entry, onClose }: DayAvailabilityE
 
         <label
           title={status === 'Off' ? 'Niedostępne, gdy nie grasz tego dnia' : undefined}
-          className="flex items-center gap-1.5 text-xs text-neutral-300 has-[:disabled]:opacity-50"
+          className="flex items-center gap-1.5 text-xs text-text-muted has-[:disabled]:opacity-50"
         >
           <input
             type="checkbox"
@@ -128,17 +128,15 @@ export function DayAvailabilityEditor({ date, entry, onClose }: DayAvailabilityE
         </label>
       </div>
 
-      {!fullDay && status !== 'Off' && (
-        <TimeRangePicker from={from} to={to} onChange={handleRangeChange} />
-      )}
+      {!fullDay && status !== 'Off' && <TimeRangePicker from={from} to={to} onChange={handleRangeChange} />}
 
       <button
         type="button"
         onClick={handleOffClick}
         className={`self-start rounded-md border px-3 py-1 text-xs transition ${
           status === 'Off'
-            ? 'border-neutral-400 bg-neutral-800 text-neutral-100'
-            : 'border-neutral-700 text-neutral-500 hover:border-neutral-500'
+            ? 'border-control-border bg-surface-raised text-text'
+            : 'border-surface-border text-text-subtle hover:border-control-border'
         }`}
       >
         Nie gram tego dnia
@@ -171,7 +169,7 @@ export function DayAvailabilityEditor({ date, entry, onClose }: DayAvailabilityE
                 setNote('')
                 saveNote(null)
               }}
-              className="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 transition hover:border-neutral-500 disabled:opacity-50"
+              className="rounded-md border border-surface-border px-3 py-1.5 text-xs text-text-muted transition hover:border-control-border disabled:opacity-50"
             >
               Usuń notatkę
             </button>

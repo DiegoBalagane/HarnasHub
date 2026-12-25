@@ -35,17 +35,17 @@ function Column({
     <div
       ref={setNodeRef}
       className={`flex min-h-[120px] flex-1 flex-col gap-2 rounded-md border p-3 transition ${
-        isOver ? 'border-primary-500 bg-neutral-900' : 'border-neutral-800'
+        isOver ? 'border-primary-500 bg-surface-card' : 'border-surface-border'
       } ${isFull ? 'opacity-60' : ''}`}
     >
-      <h3 className="text-xs font-medium text-neutral-400">
+      <h3 className="text-xs font-medium text-text-muted">
         {title}
-        {isFull && <span className="ml-1 text-neutral-600">— pełny</span>}
+        {isFull && <span className="ml-1 text-text-subtle">— pełny</span>}
       </h3>
       {members.map((member) => (
         <MemberCard key={member.id} member={member} />
       ))}
-      {members.length === 0 && <p className="text-xs text-neutral-600">Przeciągnij tu zawodnika</p>}
+      {members.length === 0 && <p className="text-xs text-text-subtle">Przeciągnij tu zawodnika</p>}
     </div>
   )
 }
@@ -63,12 +63,12 @@ function MemberCard({ member }: { member: TeamMember }) {
       style={
         transform ? { transform: `translate(${transform.x}px, ${transform.y}px)`, zIndex: 10 } : undefined
       }
-      className={`cursor-grab touch-none rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm active:cursor-grabbing ${
+      className={`cursor-grab touch-none rounded-md border border-surface-border bg-surface-page px-3 py-2 text-sm active:cursor-grabbing ${
         isDragging ? 'opacity-50' : ''
       }`}
     >
       {name}
-      {member.rosterSlot === 'StandIn' && <span className="ml-2 text-xs text-neutral-500">(stand-in)</span>}
+      {member.rosterSlot === 'StandIn' && <span className="ml-2 text-xs text-text-subtle">(stand-in)</span>}
     </div>
   )
 }
@@ -96,7 +96,9 @@ export function RosterBoard() {
 
   return (
     <div className="flex w-full flex-col gap-2">
-      {updateRosterSlot.isError && <p className="text-sm text-danger-400">{updateRosterSlot.error.message}</p>}
+      {updateRosterSlot.isError && (
+        <p className="text-sm text-danger-400">{updateRosterSlot.error.message}</p>
+      )}
       <DndContext onDragEnd={handleDragEnd}>
         <div className="flex flex-col gap-3 sm:flex-row">
           {columns.map((column) => (

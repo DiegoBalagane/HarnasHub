@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { MemberWeek } from '../../../../services/availabilityApi'
 import { gridColumns, summarizeWeek } from '../../weekModel'
 import { MemberRow, type RowShared } from './MemberRow'
+import { Icon } from '../../../../components/ui/Icon'
 
 interface RosterFooterProps extends RowShared {
   coaches: MemberWeek[]
@@ -21,14 +22,16 @@ export function RosterFooter({ coaches, weekDates, ...rowProps }: RosterFooterPr
     .join('; ')
 
   return (
-    <div className="flex flex-col gap-1 border-t border-neutral-800 pt-1.5">
+    <div className="flex flex-col gap-1 border-t border-surface-border pt-1.5">
       <button
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
-        className="flex items-center gap-1.5 truncate text-left text-xs text-neutral-400 hover:text-neutral-200"
+        className="flex items-center gap-1.5 truncate text-left text-xs text-text-muted hover:text-text"
       >
-        <span aria-hidden>{expanded ? '▾' : '▸'}</span>
+        <span aria-hidden>
+          <Icon name={expanded ? 'chevronDown' : 'chevronRight'} className="h-4 w-4" />
+        </span>
         <span className="truncate">
           {label}: {summary}
         </span>

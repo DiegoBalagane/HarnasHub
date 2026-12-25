@@ -9,13 +9,17 @@ import { opponentProfilePath, opponentReportPath } from '../../opponents/paths'
 import { useTeamTrend } from '../../stats/hooks/useStats'
 import { useDashboard } from '../hooks/useDashboard'
 import { DailyStatusCard } from './DailyStatusCard'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })
 
 function Tile({ to, title, children }: { to: string; title: string; children: React.ReactNode }) {
   return (
-    <Link to={to} className="rounded-md border border-neutral-800 p-4 transition hover:border-primary-500/60">
-      <p className="text-sm text-neutral-400">{title}</p>
+    <Link
+      to={to}
+      className="rounded-md border border-surface-border p-4 transition hover:border-primary-500/60"
+    >
+      <p className="text-sm text-text-muted">{title}</p>
       {children}
     </Link>
   )
@@ -47,16 +51,20 @@ function NextMatchBanner({ match }: { match: NonNullable<DashboardData['nextMatc
 
 function NextEventTile({ data }: { data: DashboardData | undefined }) {
   return (
-    <Tile to={data?.nextEvent ? `/calendar?event=${data.nextEvent.id}` : '/calendar'} title="Najbliższe wydarzenie">
+    <Tile
+      to={data?.nextEvent ? `/calendar?event=${data.nextEvent.id}` : '/calendar'}
+      title="Najbliższe wydarzenie"
+    >
       {data?.nextEvent ? (
         <>
           <p className="mt-1 font-medium">{data.nextEvent.title}</p>
-          <p className="text-sm text-neutral-400">
-            {eventTypeLabels[data.nextEvent.type]} · {dateFormatter.format(new Date(data.nextEvent.startsAtUtc))}
+          <p className="text-sm text-text-muted">
+            {eventTypeLabels[data.nextEvent.type]} ·{' '}
+            {dateFormatter.format(new Date(data.nextEvent.startsAtUtc))}
           </p>
         </>
       ) : (
-        <p className="mt-1 text-neutral-500">Brak zaplanowanych wydarzeń</p>
+        <p className="mt-1 text-text-subtle">Brak zaplanowanych wydarzeń</p>
       )}
     </Tile>
   )
@@ -76,12 +84,10 @@ function TeamFormTile({ latest }: { latest: TeamTrendPoint | null }) {
       {latest ? (
         <>
           <p className="mt-1 text-2xl font-semibold">{latest.winRatePercentage.toFixed(0)}%</p>
-          <p className="text-sm text-neutral-400">
-            {recordLabel(latest)}
-          </p>
+          <p className="text-sm text-text-muted">{recordLabel(latest)}</p>
         </>
       ) : (
-        <p className="mt-1 text-neutral-500">Brak danych — dodaj wynik w Wynikach</p>
+        <p className="mt-1 text-text-subtle">Brak danych — dodaj wynik w Wynikach</p>
       )}
     </Tile>
   )
@@ -93,10 +99,10 @@ function MyFormTile({ data }: { data: DashboardData | undefined }) {
       {data?.myRecentPerformance ? (
         <>
           <p className="mt-1 text-2xl font-semibold">{data.myRecentPerformance.avgRating.toFixed(2)}</p>
-          <p className="text-sm text-neutral-400">Ostatnie {data.myRecentPerformance.matchesCounted} mecze</p>
+          <p className="text-sm text-text-muted">Ostatnie {data.myRecentPerformance.matchesCounted} mecze</p>
         </>
       ) : (
-        <p className="mt-1 text-neutral-500">Brak statystyk — pojawią się po imporcie demki</p>
+        <p className="mt-1 text-text-subtle">Brak statystyk — pojawią się po imporcie demki</p>
       )}
     </Tile>
   )
@@ -114,13 +120,13 @@ function LastMatchTile({ data }: { data: DashboardData | undefined }) {
               {last.ourScore}:{last.opponentScore}
             </span>
           </p>
-          <p className="text-sm text-neutral-400">
+          <p className="text-sm text-text-muted">
             {last.mapName ? `${last.mapName} · ` : ''}
             {dateFormatter.format(new Date(last.playedAtUtc))}
           </p>
         </>
       ) : (
-        <p className="mt-1 text-neutral-500">Brak wyników</p>
+        <p className="mt-1 text-text-subtle">Brak wyników</p>
       )}
     </Tile>
   )
@@ -132,7 +138,7 @@ function AttendanceTile({ data }: { data: DashboardData | undefined }) {
       <p className="mt-1 text-2xl font-semibold">
         {data?.attendance.lateCount ?? 0} / {data?.attendance.absentCount ?? 0}
       </p>
-      <p className="text-sm text-neutral-400">Ostatnie 30 dni</p>
+      <p className="text-sm text-text-muted">Ostatnie 30 dni</p>
     </Tile>
   )
 }
@@ -145,11 +151,11 @@ export function DashboardSummary() {
   const latestTrend = trend && trend.length > 0 ? trend[trend.length - 1] : null
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie…</p>
+    return <SectionLoading label="Ładowanie…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać podsumowania.</p>
+    return <SectionError message="Nie udało się pobrać podsumowania." />
   }
 
   const availability = data && (

@@ -5,6 +5,7 @@ import type { MapName } from '../../../services/nadesApi'
 import { BoardCanvas } from '../canvas/BoardCanvas'
 import type { Stroke } from '../canvas/types'
 import { useCreateBoard, useUpdateBoard } from '../hooks/useAnalysisBoards'
+import { confirmAction } from '../../../components/confirmAction'
 
 const brushColors = ['#ff2d2d', '#ffd42d', '#2dff6b', '#2dcfff', '#ffffff', '#000000']
 
@@ -21,7 +22,9 @@ interface BoardEditorProps {
 export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps) {
   const [mapName] = useState<MapName>(board?.mapName ?? defaultMapName)
   const [title, setTitle] = useState(board?.title ?? '')
-  const [strokes, setStrokes] = useState<Stroke[]>(() => (board ? (JSON.parse(board.strokesJson) as Stroke[]) : []))
+  const [strokes, setStrokes] = useState<Stroke[]>(() =>
+    board ? (JSON.parse(board.strokesJson) as Stroke[]) : [],
+  )
   const [color, setColor] = useState(brushColors[0])
   const [width, setWidth] = useState(6)
   // Local object URL for an image just pasted/picked but not yet uploaded — shown immediately, uploaded on save.
@@ -37,7 +40,9 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
   // Ctrl+V anywhere while the editor is open sets a pasted screenshot as the background.
   useEffect(() => {
     function handlePaste(event: ClipboardEvent) {
-      const item = [...(event.clipboardData?.items ?? [])].find((candidate) => candidate.type.startsWith('image/'))
+      const item = [...(event.clipboardData?.items ?? [])].find((candidate) =>
+        candidate.type.startsWith('image/'),
+      )
       const file = item?.getAsFile()
       if (!file) return
       event.preventDefault()
@@ -73,14 +78,24 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
   }
 
   const backgroundSrc =
-    pendingImagePreview ?? (backgroundCleared ? null : board?.backgroundImageUrl) ?? `/maps/${mapName.toLowerCase()}.webp`
+    pendingImagePreview ??
+    (backgroundCleared ? null : board?.backgroundImageUrl) ??
+    `/maps/${mapName.toLowerCase()}.webp`
 
   function handleUndo() {
     setStrokes((current) => current.slice(0, -1))
   }
 
-  function handleClear() {
-    if (strokes.length > 0 && !window.confirm('Wyczyścić cały rysunek?')) return
+  async function handleClear() {
+    if (
+      strokes.length > 0 &&
+      !(await confirmAction({
+        title: 'Wyczyścić cały rysunek?',
+        message: 'Wszystkie kreski znikną.',
+        confirmLabel: 'Wyczyść',
+      }))
+    )
+      return
     setStrokes([])
   }
 
@@ -91,7 +106,8 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
       // Defaults to the board's current key unchanged; only a clear or a fresh upload actually changes it.
       let backgroundImageObjectKey: string | null = board?.backgroundImageObjectKey ?? null
       if (backgroundCleared) backgroundImageObjectKey = null
-      if (pendingImageFile) backgroundImageObjectKey = await analysisBoardsApi.uploadBackgroundImage(pendingImageFile)
+      if (pendingImageFile)
+        backgroundImageObjectKey = await analysisBoardsApi.uploadBackgroundImage(pendingImageFile)
 
       const strokesJson = JSON.stringify(strokes)
 
@@ -118,14 +134,16 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
           placeholder="Tytuł tablicy"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
         {!board && (
-          <span className="rounded-md border border-neutral-800 px-3 py-2 text-sm text-neutral-400">{mapName}</span>
+          <span className="rounded-md border border-surface-border px-3 py-2 text-sm text-text-muted">
+            {mapName}
+          </span>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-md border border-neutral-800 p-2">
+      <div className="flex flex-wrap items-center gap-3 rounded-md border border-surface-border p-2">
         <div className="flex items-center gap-1">
           {brushColors.map((option) => (
             <button
@@ -134,7 +152,7 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
               title={option}
               onClick={() => setColor(option)}
               style={{ backgroundColor: option }}
-              className={`h-6 w-6 rounded-full border-2 ${color === option ? 'border-white' : 'border-neutral-700'}`}
+              className={`h-6 w-6 rounded-full border-2 ${color === option ? 'border-white' : 'border-surface-border'}`}
             />
           ))}
           <input
@@ -142,11 +160,11 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
             value={color}
             onChange={(event) => setColor(event.target.value)}
             title="Własny kolor"
-            className="h-6 w-6 cursor-pointer rounded border border-neutral-700 bg-transparent"
+            className="h-6 w-6 cursor-pointer rounded border border-surface-border bg-transparent"
           />
         </div>
 
-        <label className="flex items-center gap-2 text-xs text-neutral-400">
+        <label className="flex items-center gap-2 text-xs text-text-muted">
           Grubość
           <input
             type="range"
@@ -162,7 +180,7 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
           type="button"
           onClick={handleUndo}
           disabled={strokes.length === 0}
-          className="rounded-md border border-neutral-700 px-2 py-1 text-xs hover:border-neutral-500 disabled:opacity-40"
+          className="rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border disabled:opacity-40"
         >
           ↶ Cofnij
         </button>
@@ -170,12 +188,12 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
           type="button"
           onClick={handleClear}
           disabled={strokes.length === 0}
-          className="rounded-md border border-neutral-700 px-2 py-1 text-xs hover:border-neutral-500 disabled:opacity-40"
+          className="rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border disabled:opacity-40"
         >
           Wyczyść
         </button>
 
-        <label className="cursor-pointer rounded-md border border-neutral-700 px-2 py-1 text-xs hover:border-neutral-500">
+        <label className="cursor-pointer rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border">
           + Wgraj obraz
           <input type="file" accept="image/*" onChange={handleFileInput} className="hidden" />
         </label>
@@ -183,12 +201,12 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
           <button
             type="button"
             onClick={useMapRadarInstead}
-            className="rounded-md border border-neutral-700 px-2 py-1 text-xs hover:border-neutral-500"
+            className="rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border"
           >
             Użyj mapy
           </button>
         )}
-        <span className="text-xs text-neutral-600">albo wklej zrzut ekranu (Ctrl+V)</span>
+        <span className="text-xs text-text-subtle">albo wklej zrzut ekranu (Ctrl+V)</span>
       </div>
 
       <BoardCanvas
@@ -213,7 +231,7 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
         <button
           type="button"
           onClick={onClose}
-          className="self-start rounded-md border border-neutral-700 px-4 py-2 text-sm text-neutral-300 transition hover:border-neutral-500"
+          className="self-start rounded-md border border-surface-border px-4 py-2 text-sm text-text-muted transition hover:border-control-border"
         >
           Anuluj
         </button>

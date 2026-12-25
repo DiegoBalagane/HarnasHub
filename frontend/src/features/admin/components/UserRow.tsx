@@ -29,7 +29,7 @@ export const userGridColumns =
 const faceitNicknameMaxLength = 64
 
 const selectClass =
-  'w-full rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-sm outline-none focus:border-neutral-500'
+  'w-full rounded-md border border-surface-border bg-surface-card px-2 py-1 text-sm outline-none focus:border-control-border'
 
 interface UserRowProps {
   member: TeamMember
@@ -58,7 +58,7 @@ export const UserRow = memo(function UserRow({ member, isSelf, onDelete }: UserR
               {primaryName}
             </span>
             {showsDiscordName && (
-              <span className="truncate text-xs text-neutral-500" title="Nazwa z Discorda">
+              <span className="truncate text-xs text-text-subtle" title="Nazwa z Discorda">
                 {member.displayName}
               </span>
             )}
@@ -66,7 +66,7 @@ export const UserRow = memo(function UserRow({ member, isSelf, onDelete }: UserR
         </span>
 
         {isSelf ? (
-          <span title={accessLevelDescriptions[member.role]} className="text-sm text-neutral-400">
+          <span title={accessLevelDescriptions[member.role]} className="text-sm text-text-muted">
             {accessLevelLabels[member.role]}
           </span>
         ) : (
@@ -90,7 +90,7 @@ export const UserRow = memo(function UserRow({ member, isSelf, onDelete }: UserR
 
         <label
           title={member.role === 'Guest' ? 'Najpierw nadaj poziom uprawnień' : isCoachDescription}
-          className="flex items-center gap-1 text-xs text-neutral-300"
+          className="flex items-center gap-1 text-xs text-text-muted"
         >
           <input
             type="checkbox"
@@ -133,7 +133,7 @@ export const UserRow = memo(function UserRow({ member, isSelf, onDelete }: UserR
             <button
               type="button"
               onClick={() => onDelete(member)}
-              className="shrink-0 rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-400 transition hover:border-danger-500 hover:text-danger-400"
+              className="shrink-0 rounded-md border border-surface-border px-2 py-1 text-xs text-text-muted transition hover:border-danger-500 hover:text-danger-400"
             >
               Usuń konto
             </button>
@@ -183,8 +183,8 @@ function SteamIdField({ member }: { member: TeamMember }) {
             updateSteamId64.reset()
             setDraft(event.target.value.replace(/[^0-9]/g, ''))
           }}
-          className={`min-w-0 flex-1 rounded-md border bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500 ${
-            isValid ? 'border-neutral-800' : 'border-danger-500'
+          className={`min-w-0 flex-1 rounded-md border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border ${
+            isValid ? 'border-surface-border' : 'border-danger-500'
           }`}
         />
         <Button
@@ -196,7 +196,7 @@ function SteamIdField({ member }: { member: TeamMember }) {
         </Button>
       </div>
       {member.steamId64 && (
-        <span className={`text-xs ${member.steamLinkedAtUtc ? 'text-success-400' : 'text-neutral-500'}`}>
+        <span className={`text-xs ${member.steamLinkedAtUtc ? 'text-success-400' : 'text-text-subtle'}`}>
           {member.steamLinkedAtUtc ? 'Potwierdzone przez Steam' : 'Wpis ręczny'}
         </span>
       )}
@@ -239,7 +239,7 @@ function VisibilityCheckbox({
           ? `${label}: widoczny — odznacz, aby ukryć (dane zostają)`
           : `${label}: ukryty — zaznacz, aby pokazać`
       }
-      className="flex flex-col gap-0.5 text-xs text-neutral-300"
+      className="flex flex-col gap-0.5 text-xs text-text-muted"
     >
       <span className="flex items-center gap-1">
         <input
@@ -292,8 +292,8 @@ function FaceitNicknameField({ member }: { member: TeamMember }) {
             setNickname.reset()
             setDraft(event.target.value)
           }}
-          className={`min-w-0 flex-1 rounded-md border bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500 ${
-            isValid ? 'border-neutral-800' : 'border-danger-500'
+          className={`min-w-0 flex-1 rounded-md border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border ${
+            isValid ? 'border-surface-border' : 'border-danger-500'
           }`}
         />
         <Button size="sm" disabled={!isDirty || !isValid || setNickname.isPending} onClick={save}>

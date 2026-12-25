@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useMyStatsHistory } from '../hooks/useStats'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 
@@ -8,18 +9,21 @@ export function MyStatsHistory() {
   const { data: history, isLoading, isError } = useMyStatsHistory()
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie Twoich statystyk…</p>
+    return <SectionLoading label="Ładowanie Twoich statystyk…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać statystyk.</p>
+    return <SectionError message="Nie udało się pobrać statystyk." />
   }
 
   if (history?.length === 0) {
     return (
-      <p className="text-neutral-400">
+      <p className="text-text-muted">
         Nie masz jeszcze statystyk w żadnym meczu — pojawią się po zaimportowaniu demki w{' '}
-        <Link to="/results" className="text-primary-400 hover:underline">Wynikach</Link>.
+        <Link to="/results" className="text-primary-400 hover:underline">
+          Wynikach
+        </Link>
+        .
       </p>
     )
   }
@@ -28,14 +32,14 @@ export function MyStatsHistory() {
 
   return (
     <div className="w-full">
-      <p className="mb-2 text-sm text-neutral-400">
-        Średni rating: <span className="font-medium text-neutral-200">{avgRating.toFixed(2)}</span> z{' '}
+      <p className="mb-2 text-sm text-text-muted">
+        Średni rating: <span className="font-medium text-text">{avgRating.toFixed(2)}</span> z{' '}
         {history?.length} meczów
       </p>
 
-      <div className="overflow-x-auto rounded-md border border-neutral-800">
+      <div className="overflow-x-auto rounded-md border border-surface-border">
         <table className="w-full text-left text-sm">
-          <thead className="text-neutral-500">
+          <thead className="text-text-subtle">
             <tr>
               <th className="p-2 font-normal">Data</th>
               <th className="p-2 font-normal">Przeciwnik</th>
@@ -49,7 +53,7 @@ export function MyStatsHistory() {
           </thead>
           <tbody>
             {history?.map((entry) => (
-              <tr key={entry.matchResultId} className="border-t border-neutral-800 text-neutral-300">
+              <tr key={entry.matchResultId} className="border-t border-surface-border text-text-muted">
                 <td className="p-2">{dateFormatter.format(new Date(entry.playedAtUtc))}</td>
                 <td className="p-2">{entry.opponent}</td>
                 <td className="p-2">{entry.kills}</td>

@@ -22,7 +22,7 @@ export const GrenadeClusterList = memo(function GrenadeClusterList({
   const addNade = useAddClusterToLibrary()
 
   if (clusters.length === 0) {
-    return <p className="text-xs text-neutral-500">Brak powtarzających się granatów.</p>
+    return <p className="text-xs text-text-subtle">Brak powtarzających się granatów.</p>
   }
 
   return (
@@ -57,7 +57,7 @@ export const GrenadeClusterList = memo(function GrenadeClusterList({
           type="button"
           disabled={saveBoard.isPending}
           onClick={() => saveBoard.mutate({ opponentName, mapName, clusters })}
-          className="self-start rounded-md border border-neutral-800 px-3 py-1 text-xs text-primary-400 hover:border-neutral-600 disabled:opacity-50"
+          className="self-start rounded-md border border-surface-border px-3 py-1 text-xs text-primary-400 hover:border-control-border disabled:opacity-50"
         >
           Zapisz klastry granatów jako tablicę
         </button>

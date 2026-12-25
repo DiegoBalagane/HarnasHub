@@ -6,7 +6,7 @@ import { defaultCategories, sortCategories } from '../entryValue'
 import { useCreateTeamInfo, useUpdateTeamInfo } from '../hooks/useTeamInfo'
 
 const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm text-text outline-none focus:border-control-border'
 const NEW_CATEGORY = '__new__'
 
 interface TeamInfoFormProps {
@@ -47,7 +47,7 @@ export function TeamInfoForm({ entry, existingCategories, onDone }: TeamInfoForm
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-text-muted">
         Kategoria
         <select value={category} onChange={(event) => setCategory(event.target.value)} className={inputClass}>
           {options.map((option) => (
@@ -71,7 +71,7 @@ export function TeamInfoForm({ entry, existingCategories, onDone }: TeamInfoForm
         />
       )}
 
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-text-muted">
         Tytuł
         <input
           required
@@ -83,7 +83,7 @@ export function TeamInfoForm({ entry, existingCategories, onDone }: TeamInfoForm
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-text-muted">
         Wartość
         <textarea
           required
@@ -96,7 +96,7 @@ export function TeamInfoForm({ entry, existingCategories, onDone }: TeamInfoForm
         />
       </label>
 
-      <label className="flex items-center gap-2 text-sm text-neutral-300">
+      <label className="flex items-center gap-2 text-sm text-text-muted">
         <input type="checkbox" checked={isSecret} onChange={(event) => setIsSecret(event.target.checked)} />
         Ukryj wartość (np. hasło) — odsłaniana przyciskiem „Pokaż”
       </label>

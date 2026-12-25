@@ -1,5 +1,6 @@
 import type { PinColor } from '../../../services/rosterApi'
 import { pinColorLabels, pinColorSwatch, pinColors } from '../labels'
+import { Icon } from '../../../components/ui/Icon'
 
 interface PinColorPickerProps {
   value: PinColor | null
@@ -37,9 +38,9 @@ export function PinColorPicker({ value, onChange, disabled, size = 'md' }: PinCo
         tabIndex={value ? 0 : -1}
         disabled={disabled || !value}
         onClick={() => onChange(null)}
-        className={`text-xs text-neutral-500 transition hover:text-neutral-300 disabled:opacity-50 ${value ? '' : 'invisible'}`}
+        className={`text-xs text-text-subtle transition hover:text-text-muted disabled:opacity-50 ${value ? '' : 'invisible'}`}
       >
-        ✕
+        <Icon name="close" className="h-4 w-4" />
       </button>
     </div>
   )

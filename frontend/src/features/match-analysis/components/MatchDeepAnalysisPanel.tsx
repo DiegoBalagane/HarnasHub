@@ -4,6 +4,7 @@ import type { MapName } from '../../../services/nadesApi'
 import { isMissingTimeline, useMatchDeepAnalysis } from '../hooks/useMatchAnalysis'
 import { GrenadeLibrarySection } from './GrenadeLibrarySection'
 import { OpeningDuelsMap } from './OpeningDuelsMap'
+import { SectionLoading } from '../../../components/ui/SectionStates'
 
 interface MatchDeepAnalysisPanelProps {
   matchResultId: string
@@ -13,10 +14,10 @@ const percent = (part: number, total: number) => (total === 0 ? '—' : `${Math.
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-md border border-neutral-800 p-3">
-      <p className="text-xs text-neutral-500">{label}</p>
+    <div className="rounded-md border border-surface-border p-3">
+      <p className="text-xs text-text-subtle">{label}</p>
       <p className="text-xl font-semibold">{value}</p>
-      {hint && <p className="text-xs text-neutral-500">{hint}</p>}
+      {hint && <p className="text-xs text-text-subtle">{hint}</p>}
     </div>
   )
 }
@@ -32,7 +33,11 @@ function SummarySection({ analysis }: { analysis: MatchAnalysis }) {
           value={percent(trades.ourTradedDeaths, trades.ourDeaths)}
           hint={`${trades.ourTradedDeaths} z ${trades.ourDeaths} naszych zgonów kolega zabił zabójcę w ≤ 5 s (rywale: ${percent(trades.opponentTradedDeaths, trades.opponentDeaths)})`}
         />
-        <Stat label="Pomszczenia (trade)" value={String(trades.ourTradeKills)} hint="zabity rywal, który chwilę wcześniej (≤ 5 s) zabił naszego" />
+        <Stat
+          label="Pomszczenia (trade)"
+          value={String(trades.ourTradeKills)}
+          hint="zabity rywal, który chwilę wcześniej (≤ 5 s) zabił naszego"
+        />
         <Stat
           label="Clutche"
           value={`${clutches.ourWon}/${clutches.ourAttempts}`}
@@ -41,7 +46,11 @@ function SummarySection({ analysis }: { analysis: MatchAnalysis }) {
         <Stat
           label="Flashe"
           value={flashes.hasData ? String(flashes.enemiesFlashed) : '—'}
-          hint={flashes.hasData ? `wrogów oślepionych, swoich: ${flashes.teamFlashes}` : 'brak danych — podmień demkę'}
+          hint={
+            flashes.hasData
+              ? `wrogów oślepionych, swoich: ${flashes.teamFlashes}`
+              : 'brak danych — podmień demkę'
+          }
         />
       </div>
       {clutches.clutches.some((clutch) => clutch.isOurs) && (
@@ -52,10 +61,13 @@ function SummarySection({ analysis }: { analysis: MatchAnalysis }) {
               <li
                 key={`${clutch.roundNumber}-${clutch.steamId64}`}
                 className={`rounded-md border px-2 py-1 ${
-                  clutch.won ? 'border-success-900/60 text-success-300' : 'border-danger-900/60 text-danger-300'
+                  clutch.won
+                    ? 'border-success-900/60 text-success-300'
+                    : 'border-danger-900/60 text-danger-300'
                 }`}
               >
-                R{clutch.roundNumber}: {clutch.name} 1v{clutch.versus} — {clutch.won ? 'wygrany' : 'przegrany'}
+                R{clutch.roundNumber}: {clutch.name} 1v{clutch.versus} —{' '}
+                {clutch.won ? 'wygrany' : 'przegrany'}
               </li>
             ))}
         </ul>
@@ -77,28 +89,35 @@ function OpeningsSection({ analysis }: { analysis: MatchAnalysis }) {
         {mapName && <OpeningDuelsMap mapName={mapName} duels={openings.duels} />}
         <ul className="flex flex-col gap-1 text-sm">
           {openings.buckets.map((bucket) => (
-            <li key={`${bucket.side}-${bucket.zone}`} className="flex justify-between rounded-md border border-neutral-800 px-3 py-1.5">
+            <li
+              key={`${bucket.side}-${bucket.zone}`}
+              className="flex justify-between rounded-md border border-surface-border px-3 py-1.5"
+            >
               <span>
                 {bucket.side} · {bucket.zone ?? 'poza strefami'}
               </span>
-              <span className="text-neutral-300">
+              <span className="text-text-muted">
                 {bucket.won}–{bucket.lost} ({percent(bucket.won, bucket.won + bucket.lost)})
               </span>
             </li>
           ))}
         </ul>
       </div>
-      <p className="text-xs text-neutral-500">Zielone punkty — wygrane otwarcia, czerwone — przegrane (miejsce śmierci ofiary).</p>
+      <p className="text-xs text-text-subtle">
+        Zielone punkty — wygrane otwarcia, czerwone — przegrane (miejsce śmierci ofiary).
+      </p>
     </section>
   )
 }
 
 /** Deep match analysis shown under the insights: trades, clutches, flashes, opening-duel mini-radar and grenades vs library. */
-export const MatchDeepAnalysisPanel = memo(function MatchDeepAnalysisPanel({ matchResultId }: MatchDeepAnalysisPanelProps) {
+export const MatchDeepAnalysisPanel = memo(function MatchDeepAnalysisPanel({
+  matchResultId,
+}: MatchDeepAnalysisPanelProps) {
   const { data: analysis, isLoading, error } = useMatchDeepAnalysis(matchResultId)
 
   if (isLoading) {
-    return <p className="text-sm text-neutral-400">Ładowanie analizy…</p>
+    return <SectionLoading label="Ładowanie analizy…" compact />
   }
 
   if (isMissingTimeline(error)) {

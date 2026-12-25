@@ -35,7 +35,7 @@ export const TendencyRadar = memo(function TendencyRadar({ tendencies }: Tendenc
             key={key}
             type="button"
             onClick={() => setLayer(key)}
-            className={`rounded px-2 py-0.5 text-xs ${layer === key ? 'bg-primary-500 text-primary-950' : 'bg-neutral-800 text-neutral-300'}`}
+            className={`rounded px-2 py-0.5 text-xs ${layer === key ? 'bg-primary-500 text-primary-950' : 'bg-surface-raised text-text-muted'}`}
           >
             {layerLabels[key]}
           </button>
@@ -108,7 +108,7 @@ export const TendencyRadar = memo(function TendencyRadar({ tendencies }: Tendenc
         </svg>
       </div>
       {layer === 't' && !spawn && (
-        <span className="text-xs text-neutral-500">Ta mapa nie ma jeszcze stref — brak strzałek wejść.</span>
+        <span className="text-xs text-text-subtle">Ta mapa nie ma jeszcze stref — brak strzałek wejść.</span>
       )}
     </div>
   )

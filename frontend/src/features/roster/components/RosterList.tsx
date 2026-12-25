@@ -3,6 +3,7 @@ import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { isCoachLabel, rosterSlotLabels } from '../labels'
 import { useRoster } from '../hooks/useRoster'
 import { TeamRoleBadges, TeamRolesEditor } from './TeamRolesEditor'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 /** Team view of every member: nickname, in-game roles (editable by Coach/Manager), roster slot and Coach badge. Account administration lives in the admin panel. */
 export function RosterList() {
@@ -10,26 +11,28 @@ export function RosterList() {
   const canManageTeamRoles = useIsCoachOrManager()
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie składu…</p>
+    return <SectionLoading label="Ładowanie składu…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać składu drużyny.</p>
+    return <SectionError message="Nie udało się pobrać składu drużyny." />
   }
 
   // Fixed column widths keep every row aligned regardless of nickname/badge length — no per-row layout shifting.
   const gridColumns = 'grid-cols-[minmax(140px,1fr)_minmax(150px,260px)_140px_90px]'
 
   return (
-    <div className="w-full overflow-x-auto rounded-md border border-neutral-800">
-      <div className={`grid min-w-[620px] ${gridColumns} gap-x-3 border-b border-neutral-800 px-4 py-2 text-xs text-neutral-500`}>
+    <div className="w-full overflow-x-auto rounded-md border border-surface-border">
+      <div
+        className={`grid min-w-[620px] ${gridColumns} gap-x-3 border-b border-surface-border px-4 py-2 text-xs text-text-subtle`}
+      >
         <span>Zawodnik</span>
         <span>Role w grze</span>
         <span>Skład</span>
         <span>Trener</span>
       </div>
 
-      <ul className="flex min-w-[620px] flex-col divide-y divide-neutral-800">
+      <ul className="flex min-w-[620px] flex-col divide-y divide-surface-border">
         {roster
           ?.filter((member) => member.role !== 'Guest')
           .map((member) => (
@@ -38,7 +41,11 @@ export function RosterList() {
                 <MemberName member={member} />
 
                 <div className="flex min-w-0 flex-wrap items-center gap-1">
-                  {canManageTeamRoles ? <TeamRolesEditor member={member} /> : <TeamRoleBadges member={member} />}
+                  {canManageTeamRoles ? (
+                    <TeamRolesEditor member={member} />
+                  ) : (
+                    <TeamRoleBadges member={member} />
+                  )}
                 </div>
 
                 <div className="min-w-0">
@@ -55,7 +62,11 @@ export function RosterList() {
 }
 
 function Badge({ children }: { children: string }) {
-  return <span className="rounded-full border border-neutral-700 px-2 py-0.5 text-xs text-neutral-300">{children}</span>
+  return (
+    <span className="rounded-full border border-surface-border px-2 py-0.5 text-xs text-text-muted">
+      {children}
+    </span>
+  )
 }
 
 /** Shows the in-game nickname as the primary name, keeping the Discord name as a secondary hint. */
@@ -71,7 +82,7 @@ function MemberName({ member }: { member: TeamMember }) {
           {primaryName}
         </span>
         {showsDiscordName && (
-          <span className="truncate text-xs text-neutral-500" title="Nazwa z Discorda">
+          <span className="truncate text-xs text-text-subtle" title="Nazwa z Discorda">
             {member.displayName}
           </span>
         )}

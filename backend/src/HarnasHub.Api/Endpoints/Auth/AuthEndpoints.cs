@@ -66,7 +66,9 @@ public class AuthEndpoints : IEndpoint
 
 			if (error is not null || code is null)
 			{
-				return Results.Redirect($"{frontendUrl}/login?error=discord_denied");
+				// Only "access_denied" means the person refused; anything else is a failure.
+				var reason = error is null or "access_denied" ? "discord_denied" : "discord_failed";
+				return Results.Redirect($"{frontendUrl}/login?error={reason}");
 			}
 
 			if (!IsStateValid(expectedState, state))

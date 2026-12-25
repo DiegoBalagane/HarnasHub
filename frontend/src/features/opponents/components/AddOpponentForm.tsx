@@ -11,7 +11,7 @@ import { useOpponents } from '../hooks/useOpponents'
 import { OpponentNameInput } from './OpponentNameInput'
 
 const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 /** Props of {@link AddOpponentForm}. */
 interface AddOpponentFormProps {
@@ -94,7 +94,11 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
         {existing && !submitted && (
           <p className="text-xs text-warning-300">
             Przeciwnik „{existing.name}" już istnieje — dane zostaną do niego dodane.{' '}
-            <Link to={opponentReportPath(existing.name)} onClick={onDone} className="underline hover:text-white">
+            <Link
+              to={opponentReportPath(existing.name)}
+              onClick={onDone}
+              className="underline hover:text-white"
+            >
               Przejdź do raportu
             </Link>
           </p>
@@ -132,7 +136,7 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="self-start rounded-md border border-neutral-800 px-3 py-1.5 text-sm text-primary-400 hover:border-neutral-600"
+            className="self-start rounded-md border border-surface-border px-3 py-1.5 text-sm text-primary-400 hover:border-control-border"
           >
             Wybierz pliki .dem
           </button>
@@ -142,14 +146,14 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
             {files.map((file) => (
               <li
                 key={`${file.name}:${file.size}`}
-                className="flex justify-between gap-3 rounded-md bg-neutral-900 px-3 py-1.5"
+                className="flex justify-between gap-3 rounded-md bg-surface-card px-3 py-1.5"
               >
                 <span className="truncate">{file.name}</span>
                 <button
                   type="button"
                   aria-label={`Usuń ${file.name}`}
                   onClick={() => setFiles((current) => current.filter((f) => f !== file))}
-                  className="text-neutral-400 hover:text-white"
+                  className="text-text-muted hover:text-white"
                 >
                   ×
                 </button>
@@ -171,9 +175,9 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
       )}
 
       {!submitted && !wantsLink && !wantsDemos && (
-        <p className="text-xs text-neutral-500">
-          Podaj FACEIT lub dodaj demkę — przeciwnik pojawia się na liście, gdy ma jakieś dane. Samą notatkę dodasz z
-          profilu przeciwnika.
+        <p className="text-xs text-text-subtle">
+          Podaj FACEIT lub dodaj demkę — przeciwnik pojawia się na liście, gdy ma jakieś dane. Samą notatkę
+          dodasz z profilu przeciwnika.
         </p>
       )}
 
@@ -189,7 +193,7 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
           <button
             type="button"
             onClick={() => navigate(opponentReportPath(trimmedName))}
-            className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:border-neutral-500"
+            className="rounded-md border border-surface-border px-4 py-2 text-sm hover:border-control-border"
           >
             Przejdź do raportu
           </button>

@@ -61,12 +61,13 @@ export const PlayerPin = memo(function PlayerPin({
       {position.note && (
         <span
           title="Ta pozycja ma notatkę"
+          data-compact
           className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-black/40 bg-amber-400"
         />
       )}
 
       {position.label && (
-        <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-1 text-[9px] text-neutral-200">
+        <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-1 text-[9px] text-text">
           {position.label}
         </span>
       )}
@@ -76,7 +77,7 @@ export const PlayerPin = memo(function PlayerPin({
           type="button"
           title="Usuń pozycję"
           onClick={() => onRemove(position.id)}
-          className="absolute -right-2 -top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-neutral-900 text-[10px] leading-none text-neutral-300 hover:text-red-400 group-hover:flex"
+          className="absolute -right-2 -top-2 hidden h-4 w-4 items-center justify-center rounded-full bg-surface-card text-[10px] leading-none text-text-muted hover:text-red-400 group-hover:flex"
         >
           ×
         </button>

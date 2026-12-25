@@ -15,6 +15,7 @@ import { VetoPlanSection } from '../../features/opponentReport/components/VetoPl
 import { useOpponentReport } from '../../features/opponentReport/hooks/useOpponentReport'
 import { opponentProfilePath } from '../../features/opponents/paths'
 import type { VetoFormat } from '../../services/opponentReportApi'
+import { SectionLoading, SectionError } from '../../components/ui/SectionStates'
 
 /** Opponent report: FACEIT "them vs us" (TL;DR, map matrix, veto, players, form, individual form) plus tendencies from their demos. */
 export function OpponentReportPage() {
@@ -27,13 +28,13 @@ export function OpponentReportPage() {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <Link to={opponentProfilePath(name)} className="self-start text-sm text-neutral-400 hover:text-white">
+      <Link to={opponentProfilePath(name)} className="self-start text-sm text-text-muted hover:text-white">
         ← Profil przeciwnika
       </Link>
 
-      {name.trim() === '' && <p className="text-neutral-400">Nie wybrano przeciwnika.</p>}
-      {isLoading && <p className="text-neutral-400">Ładowanie raportu…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać raportu przeciwnika.</p>}
+      {name.trim() === '' && <p className="text-text-muted">Nie wybrano przeciwnika.</p>}
+      {isLoading && <SectionLoading label="Ładowanie raportu…" />}
+      {isError && <SectionError message="Nie udało się pobrać raportu przeciwnika." />}
 
       {report && (
         <>
@@ -43,7 +44,7 @@ export function OpponentReportPage() {
               <ActiveLineupSection lineup={report.activeLineup} />
             ) : (
               report.link && (
-                <p className="text-sm text-neutral-400">
+                <p className="text-sm text-text-muted">
                   FACEIT: {report.link.players.map((player) => player.nickname).join(', ')}
                 </p>
               )
@@ -54,12 +55,18 @@ export function OpponentReportPage() {
             <FaceitLinkForm opponentName={report.opponentName} link={report.link} />
           )}
           {!report.link && !canManage && (
-            <p className="text-neutral-400">Przeciwnik nie jest jeszcze powiązany z FACEIT — poproś trenera o wklejenie linku.</p>
+            <p className="text-text-muted">
+              Przeciwnik nie jest jeszcze powiązany z FACEIT — poproś trenera o wklejenie linku.
+            </p>
           )}
 
           <ReportToolbar report={report} canManage={canManage} format={format} />
           <InsightList insights={report.insights} />
-          <MapMatrix maps={report.maps} comfort={report.individualForm?.theirs.mapComfort} lineup={report.activeLineup} />
+          <MapMatrix
+            maps={report.maps}
+            comfort={report.individualForm?.theirs.mapComfort}
+            lineup={report.activeLineup}
+          />
           <VetoPlanSection plans={report.vetoPlans} format={format} onFormatChange={setFormat} />
           <PlayersToWatch maps={report.playersToWatch} />
           <TeamFormSection form={report.form} />
@@ -68,7 +75,11 @@ export function OpponentReportPage() {
             unresolved={report.unresolvedOurPlayers}
             canSetNickname={isManager}
           />
-          <MapTendenciesSection opponentName={report.opponentName} tendencies={report.tendencies ?? []} canManage={canManage} />
+          <MapTendenciesSection
+            opponentName={report.opponentName}
+            tendencies={report.tendencies ?? []}
+            canManage={canManage}
+          />
           <OpponentDemosSection
             opponentName={report.opponentName}
             canManage={canManage}

@@ -8,7 +8,7 @@ export const taskStatusLabels: Record<TaskStatus, string> = {
 }
 
 export const taskStatusColors: Record<TaskStatus, string> = {
-  Todo: 'text-neutral-400',
+  Todo: 'text-text-muted',
   PendingReview: 'text-warning-400',
   Done: 'text-success-400',
   NeedsRework: 'text-danger-400',

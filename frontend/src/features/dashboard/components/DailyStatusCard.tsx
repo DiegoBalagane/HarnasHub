@@ -22,7 +22,7 @@ function isPlaying(member: MemberDayStatus): boolean {
 const MemberRow = React.memo(function MemberRow({ member }: { member: MemberDayStatus }) {
   return (
     <li className="flex items-center justify-between gap-2">
-      <span className="truncate text-sm text-neutral-200">{member.inGameNickname ?? member.displayName}</span>
+      <span className="truncate text-sm text-text">{member.inGameNickname ?? member.displayName}</span>
       <span className="w-28 shrink-0">
         <DayStatusBadge entry={member} />
       </span>
@@ -43,7 +43,9 @@ function GroupedMemberList({ members }: { members: MemberDayStatus[] }) {
         return (
           <React.Fragment key={member.userId}>
             {section === 'Coach' && section !== previousSection && (
-              <li className="mt-1 border-t border-neutral-800 pt-1 text-[10px] text-neutral-500">Trener</li>
+              <li className="mt-1 border-t border-surface-border pt-1 text-[10px] text-text-subtle">
+                Trener
+              </li>
             )}
             <MemberRow member={member} />
           </React.Fragment>
@@ -70,35 +72,35 @@ export const DailyStatusCard = React.memo(function DailyStatusCard({
   )
 
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-neutral-800 p-4">
+    <section className="flex flex-col gap-2 rounded-md border border-surface-border p-4">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-medium">{title}</h2>
-        <p className="truncate text-xs text-neutral-500">{dateFormatter.format(parseIsoDate(day.date))}</p>
+        <p className="truncate text-xs text-text-subtle">{dateFormatter.format(parseIsoDate(day.date))}</p>
       </div>
 
       {day.event ? (
         <Link
           to={`/calendar?event=${day.event.id}`}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 transition hover:border-neutral-600"
+          className="rounded-md border border-surface-border bg-surface-card px-2 py-1 transition hover:border-control-border"
         >
           <p className="truncate text-sm font-medium">{day.event.title}</p>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-text-muted">
             {eventTypeLabels[day.event.type]} · {timeFormatter.format(new Date(day.event.startsAtUtc))}
           </p>
         </Link>
       ) : (
-        <p className="text-xs text-neutral-500">Brak wydarzeń tego dnia</p>
+        <p className="text-xs text-text-subtle">Brak wydarzeń tego dnia</p>
       )}
 
       {playing.length === 0 ? (
-        <p className="text-sm text-neutral-500">Nikt nie zgłosił dostępności.</p>
+        <p className="text-sm text-text-subtle">Nikt nie zgłosił dostępności.</p>
       ) : (
         <GroupedMemberList members={playing} />
       )}
 
       {absent.length > 0 && (
-        <div className="border-t border-neutral-800 pt-2 opacity-60">
-          <p className="mb-1 text-xs text-neutral-500">Nie gra</p>
+        <div className="border-t border-surface-border pt-2 opacity-60">
+          <p className="mb-1 text-xs text-text-subtle">Nie gra</p>
           <GroupedMemberList members={absent} />
         </div>
       )}

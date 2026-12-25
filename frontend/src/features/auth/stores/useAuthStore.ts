@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { STORAGE_KEYS } from '../../../constants'
 import { decodeSessionFromToken } from '../../../services/jwt'
+import { SESSION_EXPIRED_KEY } from '../constants'
 
 interface AuthState {
   userId: string | null
@@ -53,6 +54,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       return false
     }
 
+    localStorage.removeItem(SESSION_EXPIRED_KEY)
     localStorage.setItem(STORAGE_KEYS.accessToken, token)
     set((state) => ({
       userId: session.userId,
@@ -71,10 +73,13 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   setInGameNickname: (nickname) => set({ inGameNickname: nickname }),
   clearSession: () => {
+    localStorage.removeItem(SESSION_EXPIRED_KEY)
     localStorage.removeItem(STORAGE_KEYS.accessToken)
     set(signedOut)
   },
   expireSession: () => {
+    // Written before the token is removed, so other tabs can tell why it disappeared.
+    localStorage.setItem(SESSION_EXPIRED_KEY, '1')
     localStorage.removeItem(STORAGE_KEYS.accessToken)
     set({ ...signedOut, sessionExpired: true })
   },
@@ -86,6 +91,9 @@ window.addEventListener('storage', (event) => {
 
   const token = localStorage.getItem(STORAGE_KEYS.accessToken)
   if (!token || !useAuthStore.getState().loginWithToken(token)) {
-    useAuthStore.setState(signedOut)
+    useAuthStore.setState({
+      ...signedOut,
+      sessionExpired: localStorage.getItem(SESSION_EXPIRED_KEY) !== null,
+    })
   }
 })

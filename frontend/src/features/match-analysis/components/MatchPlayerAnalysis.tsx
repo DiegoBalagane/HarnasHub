@@ -39,7 +39,9 @@ function emptyRow(steamId64: string, name: string): PlayerRow {
 }
 
 /** Per-player table from the match analysis: trades, clutches, opening duels and flashes of our players. */
-export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({ matchResultId }: MatchPlayerAnalysisProps) {
+export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({
+  matchResultId,
+}: MatchPlayerAnalysisProps) {
   const { data: analysis } = useMatchDeepAnalysis(matchResultId)
 
   const rows = useMemo(() => {
@@ -54,7 +56,11 @@ export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({ matchResu
     }
 
     analysis.trades.players.forEach((p) =>
-      Object.assign(row(p.steamId64, p.name), { tradeKills: p.tradeKills, tradedDeaths: p.tradedDeaths, deaths: p.deaths }),
+      Object.assign(row(p.steamId64, p.name), {
+        tradeKills: p.tradeKills,
+        tradedDeaths: p.tradedDeaths,
+        deaths: p.deaths,
+      }),
     )
     analysis.clutches.players.forEach((p) =>
       Object.assign(row(p.steamId64, p.name), { clutchWon: p.won, clutchAttempts: p.attempts }),
@@ -81,13 +87,23 @@ export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({ matchResu
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Analiza graczy z demki</h2>
-      <div className="overflow-x-auto rounded-md border border-neutral-800">
+      <div className="overflow-x-auto rounded-md border border-surface-border">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-neutral-500">
+          <thead className="text-xs text-text-subtle">
             <tr>
               <th className="px-3 py-2">Gracz</th>
-              <th className="px-3 py-2" title="Ile razy gracz zabił rywala, który w ciągu 5 s wcześniej zabił jego kolegę">Pomszczenia</th>
-              <th className="px-3 py-2" title="Z ilu swoich zgonów gracz został pomszczony — kolega zabił jego zabójcę w ciągu 5 s (np. 4/19 = 4 z 19 zgonów)">Zgony pomszczone</th>
+              <th
+                className="px-3 py-2"
+                title="Ile razy gracz zabił rywala, który w ciągu 5 s wcześniej zabił jego kolegę"
+              >
+                Pomszczenia
+              </th>
+              <th
+                className="px-3 py-2"
+                title="Z ilu swoich zgonów gracz został pomszczony — kolega zabił jego zabójcę w ciągu 5 s (np. 4/19 = 4 z 19 zgonów)"
+              >
+                Zgony pomszczone
+              </th>
               <th className="px-3 py-2">Clutche</th>
               <th className="px-3 py-2">Otwarcia</th>
               <th className="px-3 py-2">Wrogowie oślepieni</th>
@@ -97,10 +113,14 @@ export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({ matchResu
           </thead>
           <tbody>
             {rows.map((player) => (
-              <tr key={player.steamId64} className="border-t border-neutral-800">
+              <tr key={player.steamId64} className="border-t border-surface-border">
                 <td className="px-3 py-1.5 font-medium">
                   {player.name}
-                  <ExcludePlayerButton matchResultId={matchResultId} steamId64={player.steamId64} name={player.name} />
+                  <ExcludePlayerButton
+                    matchResultId={matchResultId}
+                    steamId64={player.steamId64}
+                    name={player.name}
+                  />
                 </td>
                 <td className="px-3 py-1.5">{player.tradeKills}</td>
                 <td className="px-3 py-1.5">

@@ -10,6 +10,7 @@ import { pinColorSwatch, teamRoleLabels } from '../../roster/labels'
 import { AddPositionControl } from './AddPositionControl'
 import { AddTextAnnotationControl } from './AddTextAnnotationControl'
 import { MapRadar } from './MapRadar'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface MapRadarViewProps {
   /** Map chosen by the host page (Playbook); when set, the built-in map selector is hidden. */
@@ -34,7 +35,7 @@ export function MapRadarView({ mapName: controlledMapName }: MapRadarViewProps) 
           <select
             value={mapName}
             onChange={(event) => setMapName(event.target.value as MapName)}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+            className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
           >
             {mapNames.map((map) => (
               <option key={map} value={map}>
@@ -66,8 +67,8 @@ export function MapRadarView({ mapName: controlledMapName }: MapRadarViewProps) 
         </div>
       )}
 
-      {isLoading && <p className="text-neutral-400">Ładowanie…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać pozycji na mapie.</p>}
+      {isLoading && <SectionLoading label="Ładowanie…" />}
+      {isError && <SectionError message="Nie udało się pobrać pozycji na mapie." />}
 
       {positions && (
         <>
@@ -75,7 +76,7 @@ export function MapRadarView({ mapName: controlledMapName }: MapRadarViewProps) 
 
           <MapLegend positions={sidePositions} />
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-text-subtle">
             {sidePositions.length === 0
               ? `Nikt nie ma jeszcze pozycji na stronie ${editSide} na tej mapie.`
               : canEdit
@@ -111,10 +112,10 @@ function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       title={title}
-      className="flex items-center gap-2 text-sm text-neutral-400"
+      className="flex items-center gap-2 text-sm text-text-muted"
     >
       <span>{label}:</span>
-      <div className="flex overflow-hidden rounded-md border border-neutral-800">
+      <div className="flex overflow-hidden rounded-md border border-surface-border">
         {options.map((option) => (
           <button
             key={option.value}
@@ -123,7 +124,7 @@ function SegmentedControl<T extends string>({
             aria-checked={value === option.value}
             onClick={() => onChange(option.value)}
             className={`px-3 py-2 ${
-              value === option.value ? 'bg-primary-500 text-primary-950' : 'text-neutral-400 hover:text-white'
+              value === option.value ? 'bg-primary-500 text-primary-950' : 'text-text-muted hover:text-white'
             }`}
           >
             {option.label}
@@ -140,10 +141,7 @@ function MapLegend({ positions }: { positions: SidedMapPosition[] }) {
   for (const position of positions) players.set(position.userId, players.get(position.userId) ?? position)
 
   return (
-    <div
-      aria-label="Legenda"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-neutral-300"
-    >
+    <div aria-label="Legenda" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-muted">
       {mapSides.map((side) => (
         <span key={side} className="flex items-center gap-1.5">
           <span className={`h-3.5 w-3.5 rounded-full ring-2 ${sideStyles[side].ring}`} />
@@ -173,15 +171,13 @@ function PositionNotesList({ positions }: { positions: SidedMapPosition[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {withNotes.map((position) => (
-        <li key={position.id} className="rounded-md border border-neutral-800 px-3 py-2 text-sm">
+        <li key={position.id} className="rounded-md border border-surface-border px-3 py-2 text-sm">
           <span className={`mr-2 text-xs font-bold ${sideStyles[position.side].text}`}>{position.side}</span>
-          <span className="font-medium text-neutral-200">
-            {position.inGameNickname ?? position.displayName}
-          </span>
+          <span className="font-medium text-text">{position.inGameNickname ?? position.displayName}</span>
           {position.teamRole && (
-            <span className="ml-2 text-xs text-neutral-500">({teamRoleLabels[position.teamRole]})</span>
+            <span className="ml-2 text-xs text-text-subtle">({teamRoleLabels[position.teamRole]})</span>
           )}
-          <p className="mt-0.5 text-neutral-400">{position.note}</p>
+          <p className="mt-0.5 text-text-muted">{position.note}</p>
         </li>
       ))}
     </ul>
