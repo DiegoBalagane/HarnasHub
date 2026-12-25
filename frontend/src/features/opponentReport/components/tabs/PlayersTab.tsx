@@ -30,11 +30,13 @@ export function PlayersTab({ report }: { report: OpponentReport }) {
         />
       )}
       <PlayersToWatch maps={report.playersToWatch} />
-      <IndividualFormSection
-        form={report.individualForm}
-        unresolved={report.unresolvedOurPlayers}
-        canSetNickname={isManager}
-      />
+      {hasOpponentData(report) && (
+        <IndividualFormSection
+          form={report.individualForm}
+          unresolved={report.unresolvedOurPlayers}
+          canSetNickname={isManager}
+        />
+      )}
       {!hasOpponentData(report) && <ConnectFaceit report={report} />}
     </>
   )

@@ -4,6 +4,10 @@ import { inactiveSummary, inactiveTitle, lineupHeading, lineupPlayerLabel } from
 
 /** Report header line: the lineup the numbers are based on (current ESEA season when known), why, and the other team members collapsed below. */
 export const ActiveLineupSection = memo(function ActiveLineupSection({ lineup }: { lineup: ActiveLineup }) {
+  if (lineup.active.length === 0 && lineup.inactive.length === 0) {
+    return null
+  }
+
   return (
     <div className="flex flex-col gap-1 text-sm text-text-muted">
       <p>

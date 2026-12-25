@@ -30,6 +30,12 @@ describe('ActiveLineupSection', () => {
     expect(screen.getByText(/ostatnich 10 meczów drużynowych/)).toBeInTheDocument()
   })
 
+  it('renders nothing when no player is known', () => {
+    const { container } = render(<ActiveLineupSection lineup={{ ...lineup, active: [], inactive: [] }} />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
   it('keeps ex-members and subs collapsed until expanded', async () => {
     render(<ActiveLineupSection lineup={lineup} />)
 
