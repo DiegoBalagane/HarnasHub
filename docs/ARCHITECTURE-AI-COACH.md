@@ -11,7 +11,7 @@ Po meczu z przeanalizowaną demką każdy nasz zawodnik dostaje:
 - **Do zachowania** — najwyżej 3 wnioski,
 - **Trend** — zmiana względem wcześniejszych meczów.
 
-**Decyzja: reguły są podstawą, Claude API opcjonalnym dodatkiem.** Metryki liczy nasz kod; bez klucza API albo przy błędzie aplikacja działa na samych regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Nazwa „AI trener” jest robocza: nie trenujemy własnego modelu.
+**Decyzja: reguły są podstawą, a płatne Claude API jest domyślnie wyłączone** (2026-12-25, `AiInsights:PaidRequestsEnabled = false`). Kierunek to własny model, nie stałe wysyłanie danych do zewnętrznego AI. Metryki liczy nasz kod; bez zewnętrznego modelu aplikacja działa na samych regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Nazwa „AI trener” jest robocza: własnego modelu jeszcze nie ma, a jego zakres i dane wymagają osobnego planu (etap 4).
 
 ## 2. Inwentaryzacja danych
 
@@ -148,7 +148,7 @@ dotnet run --project backend/tools/HarnasHub.Benchmarks -c Release -- <folder de
 | Praca | średnia | średnia, plus integracja i kontrola odpowiedzi | największa |
 | Dane na zewnątrz | brak | pseudonimizowane metryki | brak, jeśli liczymy u siebie |
 
-**Historia:** pierwotnie API odrzucono (opłaty, model poprawiałby głównie język). Potem dodano je jako opcję włączaną kluczem; metryki i tak liczy nasz kod.
+**Historia:** pierwotnie API odrzucono (opłaty, model poprawiałby głównie język). Potem dodano je jako opcję włączaną kluczem. Od 2026-12-25 sam klucz nie wystarcza: płatne zapytania są domyślnie wyłączone.
 
 ### Koszt API (dla porównania)
 
@@ -232,9 +232,10 @@ Priorytety trener zapisuje **przed** obejrzeniem raportu, żeby raport ich nie p
 
 ## 7. RODO i prywatność
 
-- **Bez `ANTHROPIC_API_KEY` do dostawcy AI nie wysyłamy nic.** Z kluczem, po kliknięciu trenera, idą dane opisane niżej; przed włączeniem trzeba poinformować graczy. Dane nadal leżą u obecnych dostawców hostingu i storage, opisanych w [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Domyślnie do dostawcy AI nie wysyłamy nic**, nawet gdy ustawiono `ANTHROPIC_API_KEY`. Dopiero z kluczem i `AiInsights:PaidRequestsEnabled = true`, po kliknięciu trenera, idą dane opisane niżej; przed włączeniem trzeba poinformować graczy. Dane nadal leżą u obecnych dostawców hostingu i storage, opisanych w [DEPLOYMENT.md](DEPLOYMENT.md).
 - **Dostęp:** gracz widzi swój raport, trener i Manager widzą wszystkie. Raportów nie wysyłamy na kanał Discorda.
-- **Zakres:** raporty tylko dla naszych zawodników, bez profilowania rywali.
+- **Zakres:** raporty o graczach tylko dla naszych zawodników. Rywala AI opisuje wyłącznie jako drużynę, bez danych o pojedynczych graczach.
+- **Podsumowanie rywala — do Claude API trafia tylko:** mapa, strona, liczniki i mianowniki z pewnością: cele i tempo rund T, cele na pistolówkach, powtarzalne granaty (typ i obszar), ustawienia i stacki CT, obszary fragów AWP, wczesne fragi, retake i save oraz wygrane według zakupu i zakup po przegranej pistolówce. **Nigdy:** nazwa rywala, nicki, SteamID, notatki, nazwy plików, daty i identyfikatory meczów (pilnuje tego test `AiOpponentPrivacyTests`).
 - **Informacja i wyłączenie:** gracz wie, co liczymy i po co, i może wyłączyć swój raport.
 - **Usuwanie:** usunięcie meczu lub konta kasuje powiązane metryki, raporty i oceny. Okres przechowywania ustalamy przed etapem 1.
 - **Raport to pomoc dla trenera**, nie automatyczna decyzja o składzie.
@@ -267,7 +268,7 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 - **Zapis:** `matches/{id}/ai-insights.json` w storage, z odciskiem danych, modelu i wersji promptu. Niezmienione dane nie są generowane drugi raz; po zmianie demki, wykluczeń, modelu lub promptu raport liczy się jako niewygenerowany. Usunięcie meczu go kasuje.
 - **Statusy:** `Ready`, `NotGenerated`, `NotConfigured`, `CostLimitExceeded`, `Failed`, `TeamUnknown`. Poza `Ready` obowiązują reguły.
 - **UI:** sekcja „Raport AI o graczach” w zakładce „Raport AI” meczu (tylko Coach/Manager), pod podsumowaniem. Na każdego gracza z meczu: „Do poprawy”, „Do zachowania” (albo „za mało danych”) i trend; przy wniosku liczby metryk, pewność, przyciski rund otwierające odtwarzacz 2D i przyciski oceny. Bez gotowego raportu każdy gracz ma sam trend, bo liczy go nasz kod.
-- **Bez klucza (`NotConfigured`):** UI nie wspomina o Claude ani o AI graczy — sekcja nazywa się „Trendy graczy” i nie ma przycisku ani komunikatu. Zapisany wcześniej raport nie jest zwracany; plik zostaje w storage i wraca po przywróceniu klucza.
+- **Bez klucza lub przy wyłączonych płatnych zapytaniach (`NotConfigured`, domyślnie):** UI nie wspomina o Claude ani o AI graczy — sekcja nazywa się „Trendy graczy” i nie ma przycisku ani komunikatu. Zapisany wcześniej raport nie jest zwracany; plik zostaje w storage i wraca po ponownym włączeniu.
 - **Oceny:** te same endpointy co przy wnioskach drużynowych, z kodem `ai-…` z pola `key` wniosku. Ocenić można tylko wniosek z aktualnego raportu. W bazie `RulesVersion = 0`, wersja modelu i promptu trafia do tytułu migawki, a eksport podaje kod `ai-finding`, bo kod zależy od SteamID.
 - **Trend:** `GET /api/results/{id}/insights/ai/trends`, liczony z `PlayerMatchMetrics`: ostatnie 10 meczów gracza (z tym włącznie) wobec 10 wcześniejszych, po sumie stron i wariantów osobno, tylko metryki będące udziałem i mające minimum próby w obu oknach. „Lepiej/gorzej” gdy przedział 95% różnicy nie obejmuje zera. Udział w otwarciach i metryki „na rundę / na flash” nie mają trendu; potwierdzania w kolejnym raporcie jeszcze nie ma.
 - **Brakuje:** historii z wcześniejszych meczów w danych dla modelu, widoku gracza i wyłączenia raportu przez gracza.

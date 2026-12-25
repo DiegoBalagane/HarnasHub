@@ -1,6 +1,5 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.OpponentNotes.Shared;
-using HarnasHub.Application.Features.OpponentReport.Tendencies;
 using HarnasHub.Application.Features.Veto.Shared;
 using Microsoft.EntityFrameworkCore;
 
@@ -93,7 +92,7 @@ public static class OpponentReportGenerator
 	}
 
 	/// <summary>Fills the fields that must reflect the present rather than the snapshot: whether FACEIT is configured and the next
-	/// scheduled event against the opponent, plus the demo tendencies.</summary>
+	/// scheduled event against the opponent.</summary>
 	public static async Task<OpponentReportDto> WithLiveFieldsAsync(
 		IApplicationDbContext dbContext,
 		OpponentReportDto report,
@@ -108,7 +107,6 @@ public static class OpponentReportGenerator
 			.Select(e => new { e.Id, e.StartsAtUtc })
 			.FirstOrDefaultAsync(cancellationToken);
 
-		var tendencies = await OpponentTendencyLoader.LoadAsync(dbContext, key, cancellationToken);
 		var unresolved = (await OurRosterFaceit.LoadCachedAsync(dbContext, cancellationToken)).Unresolved;
 
 		return report with
@@ -116,7 +114,6 @@ public static class OpponentReportGenerator
 			FaceitConfigured = faceitConfigured,
 			NextEventId = nextEvent?.Id,
 			NextEventAtUtc = nextEvent?.StartsAtUtc,
-			Tendencies = tendencies,
 			UnresolvedOurPlayers = unresolved
 		};
 	}

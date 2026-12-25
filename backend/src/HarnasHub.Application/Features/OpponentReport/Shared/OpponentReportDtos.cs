@@ -1,5 +1,3 @@
-using HarnasHub.Application.Features.OpponentReport.Tendencies;
-
 namespace HarnasHub.Application.Features.OpponentReport.Shared;
 
 /// <summary>A cached FACEIT player as shown on the report.</summary>
@@ -165,10 +163,6 @@ public record OpponentReportDto(
 	Guid? NextEventId,
 	DateTime? NextEventAtUtc)
 {
-	/// <summary>Tendencies from the opponent's analysed demos per map (filled live on every read, never stored in the
-	/// snapshot); empty without demos, so a FACEIT-only report is unchanged.</summary>
-	public List<MapTendenciesDto> Tendencies { get; init; } = [];
-
 	/// <summary>Individual form of both rosters (team and solo games) with per-map comfort; null in snapshots generated before
 	/// it existed, so old snapshots stay readable.</summary>
 	public IndividualFormDto? IndividualForm { get; init; }

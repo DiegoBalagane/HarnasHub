@@ -37,7 +37,7 @@ public static class DependencyInjection
 		services.Configure<FaceitOptions>(configuration.GetSection(FaceitOptions.SectionName));
 		services.Configure<AiInsightSettings>(configuration.GetSection(AiInsightSettings.SectionName));
 		services.Configure<SteamOpenIdSettings>(configuration.GetSection(SteamOpenIdSettings.SectionName));
-		// Without ANTHROPIC_API_KEY it reports IsConfigured = false and the rule-based insights are all there is.
+		// Unless AiInsights:PaidRequestsEnabled and ANTHROPIC_API_KEY are both set it reports IsConfigured = false: rules only.
 		services.AddSingleton<IInsightGenerator, ClaudeInsightGenerator>();
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();
 

@@ -1,6 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { API_SETTINGS, STORAGE_KEYS } from '../constants'
+import { AI_SUMMARY_KEY } from '../features/opponentReport/hooks/useOpponentAiSummary'
+import { DEMO_INSIGHTS_KEY } from '../features/opponentReport/hooks/useOpponentDemoInsights'
+
+/** Refetches the opponent demo insights and AI summaries. */
+function invalidateOpponentDemoData(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: [DEMO_INSIGHTS_KEY] })
+  queryClient.invalidateQueries({ queryKey: [AI_SUMMARY_KEY] })
+}
 
 /** Maps a server-pushed topic to the TanStack Query key(s) it should invalidate. */
 function invalidateForTopic(queryClient: QueryClient, topic: string) {
@@ -13,6 +21,7 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
   if (topic.startsWith('match-analysis:')) {
     const matchResultId = topic.split(':')[1]
     queryClient.invalidateQueries({ queryKey: ['match-analysis', matchResultId] })
+    invalidateOpponentDemoData(queryClient)
     return
   }
 
@@ -63,6 +72,11 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
   // Opponent profiles aggregate results and scheduled events, so those topics must refresh them too.
   if (topic === 'results' || topic === 'calendar') {
     queryClient.invalidateQueries({ queryKey: ['opponents'] })
+  }
+
+  // Opponent demo numbers count our matches: results, attached demos and excluded players change them.
+  if (topic === 'results') {
+    invalidateOpponentDemoData(queryClient)
   }
 
   // The map pool's per-map record is computed from logged results; tactic counts come from the tactics library.

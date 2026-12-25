@@ -66,6 +66,7 @@ public class EvalRunner(EvalWorkspace workspace, Func<AiInsightSettings, IInsigh
 			var prices = ModelPricing.For(model, Characters(input) / 2);
 			var generator = createGenerator(new AiInsightSettings
 			{
+				PaidRequestsEnabled = true, // "run" is started by hand and capped by --max-usd.
 				Model = model,
 				Effort = effort,
 				MaxCostUsdPerRequest = maxUsd - spent,

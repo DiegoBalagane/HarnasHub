@@ -6,6 +6,7 @@ using HarnasHub.Application.Features.MatchAnalysis.GenerateAiInsights;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
 using HarnasHub.Application.Features.OpponentReport.AnalyzeOpponentDemo;
 using HarnasHub.Application.Features.OpponentReport.DownloadOpponentDemos;
+using HarnasHub.Application.Features.OpponentReport.GenerateOpponentAiSummary;
 using HarnasHub.Application.Features.OpponentReport.LinkAndSyncOpponentFaceit;
 using HarnasHub.Application.Features.OpponentReport.Shared;
 using HarnasHub.Application.Features.OpponentReport.SyncOpponentFaceit;
@@ -48,7 +49,9 @@ public static class JobRegistry
 			JobKinds.RefreshOpponentFaceit, JobLane.Faceit, "Łączenie z FACEIT", TimeSpan.FromMinutes(10)),
 		// Network-bound like the FACEIT calls, so it shares that lane rather than blocking demo parsing.
 		new JobDefinition<GenerateAiInsightsCommand, AiInsightReportDto>(
-			JobKinds.GenerateAiInsights, JobLane.Faceit, "Generowanie wniosków AI", TimeSpan.FromMinutes(10))
+			JobKinds.GenerateAiInsights, JobLane.Faceit, "Generowanie wniosków AI", TimeSpan.FromMinutes(10)),
+		new JobDefinition<GenerateOpponentAiSummaryCommand, OpponentAiSummaryDto>(
+			JobKinds.OpponentAiSummary, JobLane.Faceit, "Generowanie podsumowania rywala", TimeSpan.FromMinutes(10))
 	];
 
 	private static readonly Dictionary<string, IJobDefinition> ByKindMap = Definitions.ToDictionary(d => d.Kind);
@@ -105,6 +108,9 @@ public static class JobKinds
 
 	/// <summary>Manual refresh of an opponent's FACEIT data.</summary>
 	public const string RefreshOpponentFaceit = "opponents.faceit-refresh";
+
+	/// <summary>Model-written summary of an opponent.</summary>
+	public const string OpponentAiSummary = "opponents.ai-summary";
 
 	#endregion
 }

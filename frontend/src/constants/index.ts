@@ -9,6 +9,10 @@ export const GAME_PLAN_NOTES_MAX_LENGTH = 4000
 /** Server-side cap on the pasted FACEIT link source (LinkOpponentFaceitCommandValidator). */
 export const FACEIT_LINK_SOURCE_MAX_LENGTH = 1000
 
+/** Public FACEIT profile page of a player. */
+export const faceitProfileUrl = (nickname: string) =>
+  `https://www.faceit.com/en/players/${encodeURIComponent(nickname)}`
+
 /** Opponent demos: default and server-side max (DownloadOpponentDemosCommand.MaxCount) demos per FACEIT download run. */
 export const OPPONENT_DEMO_DOWNLOAD = { defaultCount: 3, maxCount: 5 } as const
 
@@ -189,6 +193,9 @@ export const API_ENDPOINTS = {
     demoReplay: (demoId: string, roundNumber: number) =>
       `/api/opponents/report/demos/${demoId}/rounds/${roundNumber}/replay`,
     faceitDemoDownload: '/api/opponents/report/demos/faceit-download',
+    demoInsights: (name: string) => `/api/opponents/report/demo-insights?name=${encodeURIComponent(name)}`,
+    faceitPlayerLookup: '/api/opponents/report/players/faceit-lookup',
+    aiSummary: (name: string) => `/api/opponents/report/ai-summary?name=${encodeURIComponent(name)}`,
   },
   teamInfo: {
     list: '/api/team-info',

@@ -3,6 +3,7 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.ExportInsightRatings;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
+using HarnasHub.Application.Features.OpponentReport.Ai;
 using HarnasHub.InsightEval;
 using Xunit;
 
@@ -257,6 +258,11 @@ public sealed class InsightEvalTests : IDisposable
 		public bool IsConfigured => true;
 
 		public string Version => "fake";
+
+		public string OpponentSummaryVersion => "fake";
+
+		public Task<OpponentSummaryResult> SummarizeOpponentAsync(AiOpponentInput input, CancellationToken cancellationToken) =>
+			throw new NotSupportedException("The eval only asks about matches.");
 
 		public Task<InsightGeneratorResult> GenerateAsync(AiMatchInput input, CancellationToken cancellationToken)
 		{

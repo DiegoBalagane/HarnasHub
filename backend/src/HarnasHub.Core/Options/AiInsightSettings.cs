@@ -6,6 +6,9 @@ public class AiInsightSettings
 {
 	public const string SectionName = "AiInsights";
 
+	/// <summary>Allows billed requests to the external model. Off by default: a key alone never sends or pays for anything.</summary>
+	public bool PaidRequestsEnabled { get; set; }
+
 	/// <summary>Claude model ID.</summary>
 	public string Model { get; set; } = "claude-opus-5-6";
 

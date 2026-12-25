@@ -1,5 +1,6 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.OpponentManagement.DeleteOpponent;
+using HarnasHub.Application.Features.OpponentReport.Ai;
 using HarnasHub.Core.Entities;
 using HarnasHub.Tests.Common;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,7 @@ public class DeleteOpponentHandlerTests
 		await using var dbContext = TestApplicationDbContext.Create();
 		var storage = new TestFileStorage();
 		storage.Objects["opponents/team-x/a.json.gz"] = [1];
+		storage.Objects[OpponentAiSummaryStore.Key("team x")] = [1];
 		dbContext.OpponentNotes.Add(Note("TEAM X", DateTime.UtcNow));
 		dbContext.OpponentNotes.Add(Note("Other", DateTime.UtcNow));
 		dbContext.OpponentFaceitLinks.Add(new OpponentFaceitLink { Id = Guid.NewGuid(), OpponentKey = "team x", DisplayName = "Team X" });
@@ -36,7 +38,8 @@ public class DeleteOpponentHandlerTests
 		Assert.Empty(dbContext.OpponentReportSnapshots);
 		Assert.Empty(dbContext.OpponentDemoAnalyses);
 		Assert.Empty(dbContext.HiddenOpponents);
-		Assert.Equal(["opponents/team-x/a.json.gz"], storage.DeletedKeys);
+		Assert.Equal(["opponents/team-x/a.json.gz", OpponentAiSummaryStore.Key("team x")], storage.DeletedKeys);
+		Assert.DoesNotContain(OpponentAiSummaryStore.Key("team x"), storage.Objects.Keys);
 	}
 
 	[Fact]

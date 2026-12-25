@@ -57,7 +57,7 @@ public class AnalyzeOpponentDemoHandler(
 		{
 			var key = OpponentNames.ToKey(request.OpponentName);
 			var input = await BuildInputAsync(key, request.FileName, cancellationToken);
-			var analysis = await OpponentDemoProcessor.StoreAsync(dbContext, fileStorage, input, timeline, DateTime.UtcNow, cancellationToken);
+			var analysis = await OpponentDemoProcessor.StoreAsync(dbContext, fileStorage, logger, input, timeline, DateTime.UtcNow, cancellationToken);
 			await OpponentRevival.ReviveAsync(dbContext, request.OpponentName, cancellationToken);
 			await dbContext.SaveChangesAsync(cancellationToken);
 

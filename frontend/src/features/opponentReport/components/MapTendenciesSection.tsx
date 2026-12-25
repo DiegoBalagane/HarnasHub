@@ -20,7 +20,7 @@ export const MapTendenciesSection = memo(function MapTendenciesSection({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Jak grają — tendencje z demek</h2>
+      <h2 className="text-lg font-semibold">Szczegóły map z demek</h2>
       {tendencies.map((map) => (
         <MapTendencyCard
           key={map.mapName}

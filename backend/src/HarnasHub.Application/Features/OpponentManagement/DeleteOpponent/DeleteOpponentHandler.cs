@@ -3,6 +3,7 @@ using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Calendar.Shared;
 using HarnasHub.Application.Features.OpponentManagement.Shared;
 using HarnasHub.Application.Features.OpponentNotes.Shared;
+using HarnasHub.Application.Features.OpponentReport.Ai;
 using HarnasHub.Application.Features.Results.Shared;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
@@ -78,6 +79,7 @@ public class DeleteOpponentHandler(
 
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await DeleteTimelinesAsync(analyses, cancellationToken);
+		await DeleteAiSummaryAsync(key, cancellationToken);
 		if (request.IncludeHistory)
 		{
 			await AnnounceHistoryRemovalAsync(matches, matchAnalyses, events, cancellationToken);
@@ -113,6 +115,24 @@ public class DeleteOpponentHandler(
 		if (matches.Count + events.Count > 0)
 		{
 			await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
+		}
+	}
+
+	/// <summary>Removes the stored AI summary (absent is fine); a failure is logged and never fails the delete.</summary>
+	private async Task DeleteAiSummaryAsync(string opponentKey, CancellationToken cancellationToken)
+	{
+		if (!fileStorage.IsConfigured)
+		{
+			return;
+		}
+
+		try
+		{
+			await fileStorage.DeleteAsync(OpponentAiSummaryStore.Key(opponentKey), cancellationToken);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			logger.LogWarning(ex, "Nie udało się usunąć podsumowania AI przeciwnika");
 		}
 	}
 

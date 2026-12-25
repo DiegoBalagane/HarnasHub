@@ -96,7 +96,10 @@ public static class OpponentTendencyAggregator
 				TendencyConfidence.Percent(p.AwpKills, teamAwpKills),
 				p.ClutchAttempts,
 				p.ClutchWins,
-				p == awper ? "AWP" : p == entry ? "Entry" : p == clutcher ? "Clutch" : null))
+				p == awper ? "AWP" : p == entry ? "Entry" : p == clutcher ? "Clutch" : null)
+			{
+				OpeningDuels = p.OpeningKills + p.OpeningDeaths
+			})
 			.ToList();
 	}
 

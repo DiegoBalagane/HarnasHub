@@ -139,7 +139,7 @@ public class DownloadOpponentDemosHandler(
 			}
 
 			var input = new OpponentDemoInput(key, OpponentDemoSource.FaceitDownload, match.FaceitMatchId, match.MapNumber, match.PlayedAtUtc, currentUser.UserId);
-			var analysis = await OpponentDemoProcessor.StoreAsync(dbContext, fileStorage, input, timeline, DateTime.UtcNow, cancellationToken);
+			var analysis = await OpponentDemoProcessor.StoreAsync(dbContext, fileStorage, logger, input, timeline, DateTime.UtcNow, cancellationToken);
 			await dbContext.SaveChangesAsync(cancellationToken);
 			return analysis;
 		}

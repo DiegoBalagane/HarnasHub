@@ -2,7 +2,7 @@ import { memo } from 'react'
 import type { OpponentInsight } from '../../../services/opponentReportApi'
 import { severityClasses } from '../labels'
 
-/** The report's TL;DR: 3–5 short points, each with the numbers behind it on hover. */
+/** The report's FACEIT TL;DR: 3–5 short points, each with the numbers behind it on hover. */
 export const InsightList = memo(function InsightList({ insights }: { insights: OpponentInsight[] }) {
   if (insights.length === 0) {
     return null
@@ -10,7 +10,7 @@ export const InsightList = memo(function InsightList({ insights }: { insights: O
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-medium">Najważniejsze</h2>
+      <h2 className="text-lg font-medium">Z FACEIT</h2>
       <ul className="flex flex-col gap-1.5">
         {insights.map((insight) => (
           <li

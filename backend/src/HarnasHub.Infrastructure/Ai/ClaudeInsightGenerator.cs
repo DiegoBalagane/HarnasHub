@@ -1,9 +1,11 @@
 #region Usings
 
+using System.Text.Json;
 using Anthropic;
 using Anthropic.Models.Messages;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
+using HarnasHub.Application.Features.OpponentReport.Ai;
 using HarnasHub.Core.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -27,10 +29,13 @@ public class ClaudeInsightGenerator(IOptions<AiInsightSettings> options, ILogger
 	#region Public Properties
 
 	/// <inheritdoc />
-	public bool IsConfigured => !string.IsNullOrWhiteSpace(_apiKey);
+	public bool IsConfigured => _settings.PaidRequestsEnabled && !string.IsNullOrWhiteSpace(_apiKey);
 
 	/// <inheritdoc />
 	public string Version => $"{_settings.Model}/{_settings.Effort}/v{ClaudeInsightPrompt.Version}";
+
+	/// <inheritdoc />
+	public string OpponentSummaryVersion => $"{_settings.Model}/{_settings.Effort}/opponent-v{ClaudeOpponentPrompt.Version}";
 
 	#endregion
 
@@ -39,20 +44,53 @@ public class ClaudeInsightGenerator(IOptions<AiInsightSettings> options, ILogger
 	/// <inheritdoc />
 	public async Task<InsightGeneratorResult> GenerateAsync(AiMatchInput input, CancellationToken cancellationToken)
 	{
+		var message = ClaudeInsightPrompt.UserMessage(input);
+		var (status, json, usage) = await SendAsync(
+			ClaudeInsightPrompt.System, ClaudeInsightPrompt.Schema, message, ClaudeInsightPrompt.CharacterCount(message), cancellationToken);
+		var findings = json is null ? null : ClaudeInsightPrompt.Parse(json);
+
+		return new InsightGeneratorResult(
+			status == InsightGeneratorStatus.Generated && findings is null ? InsightGeneratorStatus.Failed : status, findings ?? [])
+		{ Usage = usage };
+	}
+
+	/// <inheritdoc />
+	public async Task<OpponentSummaryResult> SummarizeOpponentAsync(AiOpponentInput input, CancellationToken cancellationToken)
+	{
+		var message = ClaudeOpponentPrompt.UserMessage(input);
+		var (status, json, usage) = await SendAsync(
+			ClaudeOpponentPrompt.System, ClaudeOpponentPrompt.Schema, message, ClaudeOpponentPrompt.CharacterCount(message), cancellationToken);
+		var points = json is null ? null : ClaudeOpponentPrompt.Parse(json);
+
+		return new OpponentSummaryResult(
+			status == InsightGeneratorStatus.Generated && points is null ? InsightGeneratorStatus.Failed : status, points ?? [])
+		{ Usage = usage };
+	}
+
+	#endregion
+
+	#region Private Methods
+
+	/// <summary>One request within the cost limit; the text is set only when the model finished normally.</summary>
+	private async Task<(InsightGeneratorStatus Status, string? Json, InsightUsage? Usage)> SendAsync(
+		string system,
+		IReadOnlyDictionary<string, JsonElement> schema,
+		string message,
+		int characters,
+		CancellationToken cancellationToken)
+	{
 		if (!IsConfigured)
 		{
-			return Result(InsightGeneratorStatus.NotConfigured);
+			return (InsightGeneratorStatus.NotConfigured, null, null);
 		}
 
-		var message = ClaudeInsightPrompt.UserMessage(input);
-		var characters = ClaudeInsightPrompt.CharacterCount(message);
 		var worstCase = ClaudeInsightPrompt.WorstCaseUsd(
 			characters, _settings.MaxOutputTokens, _settings.InputUsdPerMillionTokens, _settings.OutputUsdPerMillionTokens);
 		if (worstCase > _settings.MaxCostUsdPerRequest)
 		{
 			logger.LogWarning("Pominięto wnioski AI: koszt do {WorstCase} USD przekracza limit {Limit} USD",
 				worstCase, _settings.MaxCostUsdPerRequest);
-			return Result(InsightGeneratorStatus.CostLimitExceeded);
+			return (InsightGeneratorStatus.CostLimitExceeded, null, null);
 		}
 
 		try
@@ -63,12 +101,12 @@ public class ClaudeInsightGenerator(IOptions<AiInsightSettings> options, ILogger
 			{
 				Model = _settings.Model,
 				MaxTokens = _settings.MaxOutputTokens,
-				System = ClaudeInsightPrompt.System,
+				System = system,
 				Messages = [new UserMessageParam { Content = message }],
 				OutputConfig = new OutputConfig
 				{
 					Effort = Enum.Parse<Effort>(_settings.Effort, ignoreCase: true),
-					Format = new JsonOutputFormat { Schema = ClaudeInsightPrompt.Schema }
+					Format = new JsonOutputFormat { Schema = schema }
 				}
 			}, cancellationToken);
 
@@ -80,28 +118,19 @@ public class ClaudeInsightGenerator(IOptions<AiInsightSettings> options, ILogger
 			// Anything else (refusal, max_tokens, schema failure) may not match the schema.
 			if (response.StopReason != "end_turn")
 			{
-				return Result(InsightGeneratorStatus.Failed) with { Usage = usage };
+				return (InsightGeneratorStatus.Failed, null, usage);
 			}
 
 			var json = response.Content.Select(block => block.Value).OfType<TextBlock>().LastOrDefault()?.Text;
-			var findings = json is null ? null : ClaudeInsightPrompt.Parse(json);
 
-			return new InsightGeneratorResult(
-				findings is null ? InsightGeneratorStatus.Failed : InsightGeneratorStatus.Generated, findings ?? [])
-			{ Usage = usage };
+			return (json is null ? InsightGeneratorStatus.Failed : InsightGeneratorStatus.Generated, json, usage);
 		}
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{
 			logger.LogWarning(ex, "Nie udało się wygenerować wniosków AI");
-			return Result(InsightGeneratorStatus.Failed);
+			return (InsightGeneratorStatus.Failed, null, null);
 		}
 	}
-
-	#endregion
-
-	#region Private Methods
-
-	private static InsightGeneratorResult Result(InsightGeneratorStatus status) => new(status, []);
 
 	#endregion
 }

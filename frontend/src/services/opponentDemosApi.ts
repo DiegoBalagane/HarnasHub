@@ -121,6 +121,7 @@ export interface PlayerTendency {
   rounds: number
   kills: number
   entryRate: number
+  openingDuels: number
   openingWinRate: number | null
   awpKills: number
   awpKillShare: number
@@ -135,6 +136,9 @@ export interface AntiStratSuggestion {
   text: string
   evidence: string
   confidence: ConfidenceLevel
+  count: number
+  sample: number
+  unit: string
 }
 
 /** Everything learnt from the opponent's demos on one map. */

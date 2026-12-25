@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import type { OpponentFinding } from '../../../services/opponentDemoInsightsApi'
 import type { OpponentReport, VetoFormat } from '../../../services/opponentReportApi'
 import { Button } from '../../../components/ui/Button'
 import { JobProgress } from '../../jobs/components/JobProgress'
@@ -11,25 +12,31 @@ interface ReportToolbarProps {
   report: OpponentReport
   canManage: boolean
   format: VetoFormat
+  /** Demo findings written into the match plan. */
+  findings: OpponentFinding[]
 }
 
-/** Data freshness, "Odśwież dane" and "Utwórz plan meczu" (only when a match against them is scheduled). */
-export function ReportToolbar({ report, canManage, format }: ReportToolbarProps) {
+/** FACEIT data freshness and "Odśwież dane" for a linked opponent, "Utwórz plan meczu" when a match is scheduled. */
+export function ReportToolbar({ report, canManage, format, findings }: ReportToolbarProps) {
   const refresh = useRefreshOpponentReport(report.opponentName)
   const createPlan = useCreateMatchPlan()
   const syncedAt = report.dataSyncedAtUtc
 
+  if (!report.link && !(canManage && report.nextEventId)) return null
+
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-xl bg-surface-card p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-text-muted">
-          {syncedAt
-            ? `Dane z FACEIT: ${dateFormatter.format(new Date(syncedAt))}`
-            : 'Dane z FACEIT nie były jeszcze pobrane'}
-          {' · '}
-          {report.theirTeamGames} meczów drużynowych rywala, {report.theirSoloGames} solo · nas na FACEIT:{' '}
-          {report.ourLinkedPlayers}
-        </p>
+        {report.link && (
+          <p className="text-text-muted">
+            {syncedAt
+              ? `Dane z FACEIT: ${dateFormatter.format(new Date(syncedAt))}`
+              : 'Dane z FACEIT nie były jeszcze pobrane'}
+            {' · '}
+            {report.theirTeamGames} meczów drużynowych rywala, {report.theirSoloGames} solo · nas na FACEIT:{' '}
+            {report.ourLinkedPlayers}
+          </p>
+        )}
         {canManage && (
           <div className="flex flex-wrap gap-2">
             {report.link && report.faceitConfigured && (
@@ -39,9 +46,9 @@ export function ReportToolbar({ report, canManage, format }: ReportToolbarProps)
             )}
             {report.nextEventId && (
               <Button
-                onClick={() => createPlan.mutate({ report, format })}
+                onClick={() => createPlan.mutate({ report, format, findings })}
                 disabled={createPlan.isPending}
-                title={`Dopisze TL;DR i veto ${format.toUpperCase()} do planu meczu z ${dateFormatter.format(new Date(report.nextEventAtUtc ?? ''))}`}
+                title={`Dopisze wnioski do planu meczu z ${dateFormatter.format(new Date(report.nextEventAtUtc ?? ''))}`}
               >
                 Utwórz plan meczu
               </Button>
@@ -49,7 +56,7 @@ export function ReportToolbar({ report, canManage, format }: ReportToolbarProps)
           </div>
         )}
       </div>
-      {!report.faceitConfigured && (
+      {report.link && !report.faceitConfigured && (
         <p className="text-warning-300">
           Integracja z FACEIT nie jest skonfigurowana na serwerze — raport pokazuje tylko wcześniej zapisane
           dane.
