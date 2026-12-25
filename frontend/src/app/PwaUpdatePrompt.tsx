@@ -60,12 +60,12 @@ export function PwaUpdatePrompt() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3 border-t border-neutral-700 bg-neutral-900 px-4 py-3 text-sm text-neutral-200 shadow-lg">
+    <div className="fixed inset-x-0 bottom-(--bottom-offset) z-50 flex items-center justify-between gap-3 border-t border-surface-border bg-surface-raised px-4 py-2 text-sm text-text shadow-layer">
       <span>Dostępna nowa wersja — wczyta się sama przy przejściu na inną stronę.</span>
       <button
         type="button"
         onClick={() => updateServiceWorker(true)}
-        className="shrink-0 rounded-md bg-primary-500 px-3 py-1.5 text-xs font-medium text-primary-950 transition hover:bg-primary-400"
+        className="min-h-11 shrink-0 rounded-lg bg-primary-500 px-3 text-sm font-medium text-primary-950 transition-colors hover:bg-primary-400"
       >
         Odśwież teraz
       </button>

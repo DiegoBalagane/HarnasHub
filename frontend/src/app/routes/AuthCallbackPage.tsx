@@ -18,5 +18,9 @@ export function AuthCallbackPage() {
     navigate(ok ? '/dashboard' : '/login?error=discord_failed', { replace: true })
   }, [loginWithToken, navigate])
 
-  return <p className="text-center text-neutral-400">Logowanie…</p>
+  return (
+    <p role="status" className="text-center text-text-muted">
+      Logowanie…
+    </p>
+  )
 }

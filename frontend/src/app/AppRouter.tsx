@@ -1,25 +1,12 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import type { ComponentType } from 'react'
+import { AuthLayout } from './AuthLayout'
 import { Layout } from './Layout'
+import { Pages } from './lazyPages'
 import { ProtectedRoute } from './ProtectedRoute'
-import { AdminPage } from './routes/AdminPage'
-import { AttendancePage } from './routes/AttendancePage'
 import { AuthCallbackPage } from './routes/AuthCallbackPage'
-import { CalendarPage } from './routes/CalendarPage'
-import { DashboardPage } from './routes/DashboardPage'
 import { LoginPage } from './routes/LoginPage'
-import { MatchDetailPage } from './routes/MatchDetailPage'
-import { OpponentProfilePage } from './routes/OpponentProfilePage'
-import { OpponentReportPage } from './routes/OpponentReportPage'
-import { OpponentsPage } from './routes/OpponentsPage'
-import { PlaybookPage } from './routes/PlaybookPage'
-import { ResultsPage } from './routes/ResultsPage'
-import { RosterPage } from './routes/RosterPage'
-import { SettingsPage } from './routes/SettingsPage'
-import { StatsPage } from './routes/StatsPage'
 import { SteamCallbackPage } from './routes/SteamCallbackPage'
-import { TeamInfoPage } from './routes/TeamInfoPage'
-import { TasksPage } from './routes/TasksPage'
 
 /** Old route → Playbook tab, so bookmarks and deep links (?map=, ?tactic=, ?board=) keep working. */
 const legacyPlaybookRoutes: Record<string, string> = {
@@ -33,21 +20,21 @@ const legacyPlaybookRoutes: Record<string, string> = {
 
 /** Every authenticated page, keyed by path. */
 const protectedRoutes: [string, ComponentType][] = [
-  ['/dashboard', DashboardPage],
-  ['/calendar', CalendarPage],
-  ['/tasks', TasksPage],
-  ['/results', ResultsPage],
-  ['/results/:id', MatchDetailPage],
-  ['/playbook', PlaybookPage],
-  ['/stats', StatsPage],
-  ['/opponents', OpponentsPage],
-  ['/opponents/profile', OpponentProfilePage],
-  ['/opponents/report', OpponentReportPage],
-  ['/roster', RosterPage],
-  ['/attendance', AttendancePage],
-  ['/info', TeamInfoPage],
-  ['/settings', SettingsPage],
-  ['/admin', AdminPage],
+  ['/dashboard', Pages.Dashboard],
+  ['/calendar', Pages.Calendar],
+  ['/tasks', Pages.Tasks],
+  ['/results', Pages.Results],
+  ['/results/:id', Pages.MatchDetail],
+  ['/playbook', Pages.Playbook],
+  ['/stats', Pages.Stats],
+  ['/opponents', Pages.Opponents],
+  ['/opponents/profile', Pages.OpponentProfile],
+  ['/opponents/report', Pages.OpponentReport],
+  ['/roster', Pages.Roster],
+  ['/attendance', Pages.Attendance],
+  ['/info', Pages.TeamInfo],
+  ['/settings', Pages.Settings],
+  ['/admin', Pages.Admin],
 ]
 
 /** Redirects a retired route to its new home, carrying the original query string over. */
@@ -59,14 +46,17 @@ function LegacyRedirect({ to, tab }: { to: string; tab?: string }) {
   return <Navigate to={query ? `${to}?${query}` : to} replace />
 }
 
+/** All routes. Pages that must not remount when the session changes live outside {@link Layout}. */
 export function AppRouter() {
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+    <Routes>
+      <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/settings/steam" element={<SteamCallbackPage />} />
+      </Route>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         {protectedRoutes.map(([path, Page]) => (
           <Route
             key={path}
@@ -82,7 +72,8 @@ export function AppRouter() {
         {Object.entries(legacyPlaybookRoutes).map(([path, tab]) => (
           <Route key={path} path={path} element={<LegacyRedirect to="/playbook" tab={tab} />} />
         ))}
-      </Routes>
-    </Layout>
+        <Route path="*" element={<Pages.NotFound />} />
+      </Route>
+    </Routes>
   )
 }

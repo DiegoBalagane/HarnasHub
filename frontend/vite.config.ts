@@ -44,8 +44,8 @@ export default defineConfig({
         name: 'HarnasHub',
         short_name: 'HarnasHub',
         description: 'Team management platform for HArnasiESport',
-        theme_color: '#0a0a0a',
-        background_color: '#0a0a0a',
+        theme_color: '#11151b',
+        background_color: '#11151b',
         display: 'standalone',
         start_url: '/',
         icons: [

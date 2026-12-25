@@ -1,0 +1,120 @@
+/* Motion tokens live in index.css; only transform, opacity and colours are ever animated. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@layer components {
+  .anim-sheet {
+    animation: sheet-up 280ms var(--ease-drawer);
+  }
+
+  .anim-pop {
+    animation: pop-in 160ms var(--ease-out);
+  }
+
+  .anim-toast {
+    animation: rise-in 200ms var(--ease-out);
+  }
+
+  .anim-check {
+    animation: pop-in 160ms var(--ease-out);
+  }
+
+  .anim-skeleton {
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+
+  .anim-bar {
+    transform-origin: bottom;
+    animation: bar-grow 300ms var(--ease-out) backwards;
+  }
+
+  /* Bottom sheet on phones, centred dialog from 640px. */
+  .anim-modal {
+    animation: sheet-up 280ms var(--ease-drawer);
+  }
+
+  @media (min-width: 640px) {
+    .anim-modal {
+      animation: pop-in 160ms var(--ease-out);
+    }
+  }
+
+  /* Bottom sheet below 1024px, side panel from there. */
+  @media (min-width: 1024px) {
+    .anim-side {
+      animation: panel-in 240ms var(--ease-drawer);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-sheet,
+  .anim-side,
+  .anim-modal,
+  .anim-pop,
+  .anim-toast,
+  .anim-check,
+  .anim-bar {
+    animation: fade-in 120ms linear !important;
+  }
+
+  .anim-skeleton,
+  .animate-pulse,
+  .animate-spin,
+  .animate-bounce {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+}

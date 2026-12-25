@@ -15,10 +15,14 @@ export function ListLimitNotice() {
   return (
     <div
       role="status"
-      className="flex items-center justify-between gap-3 rounded-md border border-neutral-700 bg-neutral-900 px-4 py-2 text-sm text-neutral-300"
+      className="flex items-center justify-between gap-3 rounded-xl bg-surface-card py-1 pr-1 pl-4 text-sm text-text-muted"
     >
       <span>Lista osiągnęła limit {limit} pozycji — starsze lub dalsze mogą nie być widoczne.</span>
-      <button type="button" onClick={dismiss} className="shrink-0 text-neutral-400 hover:text-white">
+      <button
+        type="button"
+        onClick={dismiss}
+        className="min-h-11 shrink-0 rounded-lg px-3 hover:bg-surface-raised hover:text-text"
+      >
         Zamknij
       </button>
     </div>

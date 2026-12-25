@@ -1,4 +1,5 @@
 import { BrowserRouter } from 'react-router-dom'
+import { ToastViewport } from './components/ui/ToastViewport'
 import { AppRouter } from './app/AppRouter'
 import { PwaUpdatePrompt } from './app/PwaUpdatePrompt'
 import { QueryProvider } from './app/QueryProvider'
@@ -14,6 +15,7 @@ export function App() {
         {/* Inside the router so a waiting update can be applied on the next navigation. */}
         <PwaUpdatePrompt />
         <AppRouter />
+        <ToastViewport />
       </BrowserRouter>
     </QueryProvider>
   )

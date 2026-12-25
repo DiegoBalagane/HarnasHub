@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ModalGuardContext, type ModalGuardState } from './ModalGuardContext'
+import { IconButton } from './ui/IconButton'
+import { useDialog } from './useDialog'
 
 interface ModalProps {
   title: string
@@ -12,11 +14,13 @@ interface ModalProps {
   extraWide?: boolean
 }
 
-/** Generic popup overlay for a form/content block — click outside, Escape or ✕ close it, unless a form inside reports
- * (via `useModalGuard`) that it is busy or dirty: then closing first asks for confirmation instead of losing the work. */
+/** Popup for a form/content block (a bottom sheet on phones) — click outside, Escape or ✕ close it, unless a form inside
+ * reports (via `useModalGuard`) that it is busy or dirty: then closing first asks for confirmation. */
 export function Modal({ title, onClose, children, wide, extraWide }: ModalProps) {
   const [guards, setGuards] = useState<Record<string, ModalGuardState>>({})
   const [isConfirming, setIsConfirming] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
   const reporters = Object.values(guards)
   const isBusy = reporters.some((state) => state.isBusy)
   const needsConfirm = isBusy || reporters.some((state) => state.isDirty)
@@ -32,14 +36,7 @@ export function Modal({ title, onClose, children, wide, extraWide }: ModalProps)
     else onClose()
   }, [needsConfirm, onClose])
 
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !isConfirming) requestClose()
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [requestClose, isConfirming])
+  useDialog(dialogRef, requestClose)
 
   function confirmClose() {
     if (!isBusy) reporters.forEach((state) => state.onDiscard?.())
@@ -49,35 +46,35 @@ export function Modal({ title, onClose, children, wide, extraWide }: ModalProps)
 
   return (
     <ModalGuardContext.Provider value={report}>
-      <div
-        role="presentation"
-        className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4"
-        onClick={requestClose}
-      >
+      <dialog ref={dialogRef} className="overlay" aria-labelledby={titleId}>
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-title"
-          onClick={(event) => event.stopPropagation()}
-          className={`w-full ${extraWide ? 'max-w-7xl' : wide ? 'max-w-4xl' : 'max-w-xl'} rounded-lg border border-neutral-800 bg-neutral-950 p-5 shadow-xl`}
+          role="presentation"
+          className="flex h-full flex-col items-stretch justify-end overflow-y-auto sm:block sm:p-4"
+          onClick={requestClose}
         >
-          <div className="mb-4 flex items-center justify-between">
-            <h2 id="modal-title" className="text-base font-semibold text-white">
-              {title}
-            </h2>
-            <button
-              type="button"
-              onClick={requestClose}
-              title="Zamknij"
-              className="text-neutral-500 transition hover:text-neutral-200"
+          <div className="sm:flex sm:min-h-full sm:items-center sm:justify-center">
+            <div
+              data-dialog-panel
+              tabIndex={-1}
+              onClick={(event) => event.stopPropagation()}
+              className={`anim-modal flex max-h-[90dvh] w-full flex-col rounded-t-2xl bg-surface-card shadow-layer outline-none sm:max-h-none sm:rounded-xl ${
+                extraWide ? 'sm:max-w-7xl' : wide ? 'sm:max-w-4xl' : 'sm:max-w-xl'
+              }`}
             >
-              ✕
-            </button>
-          </div>
+              <div className="flex shrink-0 items-center justify-between gap-2 py-2 pr-2 pl-4 sm:pl-5">
+                <h2 id={titleId} className="min-w-0 text-lg font-semibold break-words text-text">
+                  {title}
+                </h2>
+                <IconButton icon="close" label="Zamknij" onClick={requestClose} />
+              </div>
 
-          {children}
+              <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:overflow-visible sm:px-5 sm:pb-5">
+                {children}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </dialog>
 
       {isConfirming && (
         <ConfirmDialog
