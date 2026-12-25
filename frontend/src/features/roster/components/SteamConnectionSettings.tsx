@@ -132,7 +132,7 @@ function ConnectionStatus({ member }: { member: TeamMember }) {
         href={steamProfileUrl(member.steamId64)}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-fit text-text-muted underline hover:text-text"
+        className="inline-flex min-h-11 w-fit items-center text-text-muted underline hover:text-text"
       >
         Zobacz profil Steam
       </a>

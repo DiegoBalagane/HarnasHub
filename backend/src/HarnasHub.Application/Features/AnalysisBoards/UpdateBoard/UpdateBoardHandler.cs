@@ -21,6 +21,12 @@ public class UpdateBoardHandler(IApplicationDbContext dbContext, IFileStorage fi
 			return AnalysisBoardErrors.BoardNotFound;
 		}
 
+		if (request.BackgroundImageObjectKey is { } newKey && newKey != board.BackgroundImageObjectKey && fileStorage.IsConfigured
+			&& !await BoardBackgroundContent.IsImageAsync(dbContext, fileStorage, board.Id, newKey, cancellationToken))
+		{
+			return AnalysisBoardErrors.BackgroundNotAnImage;
+		}
+
 		// A replacement or a clear leaves the old background orphaned in the bucket unless another board still uses it.
 		if (board.BackgroundImageObjectKey is { } oldKey && oldKey != request.BackgroundImageObjectKey && fileStorage.IsConfigured)
 		{

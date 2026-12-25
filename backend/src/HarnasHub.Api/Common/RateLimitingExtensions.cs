@@ -70,7 +70,7 @@ public static class RateLimitingExtensions
 
 	/// <summary>
 	/// Answers a rejected request with a readable problem body and, when the window is known, Retry-After. Discord
-	/// sign-in is a page navigation, so it is sent back to the login page instead.
+	/// sign-in and the return from Steam are page navigations, so they are sent back into the app instead.
 	/// </summary>
 	private static async ValueTask WriteRejectionAsync(OnRejectedContext context, CancellationToken cancellationToken)
 	{
@@ -84,6 +84,13 @@ public static class RateLimitingExtensions
 		{
 			var settings = context.HttpContext.RequestServices.GetRequiredService<IOptions<DiscordOAuthSettings>>().Value;
 			response.Redirect($"{settings.FrontendCallbackUrl}/login?error=too_many");
+			return;
+		}
+
+		if (context.HttpContext.Request.Path.StartsWithSegments(SteamOpenIdSettings.CallbackPath))
+		{
+			var settings = context.HttpContext.RequestServices.GetRequiredService<IOptions<SteamOpenIdSettings>>().Value;
+			response.Redirect($"{settings.FrontendUrl.TrimEnd('/')}/settings/steam#error=too_many");
 			return;
 		}
 

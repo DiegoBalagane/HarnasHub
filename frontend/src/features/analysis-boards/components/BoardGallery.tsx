@@ -63,6 +63,7 @@ export function BoardGallery({ mapFilter, onEdit }: BoardGalleryProps) {
                 <button
                   type="button"
                   onClick={() => onEdit(board)}
+                  aria-label={`Otwórz tablicę: ${board.title}`}
                   className="overflow-hidden rounded-xl border border-surface-border hover:border-control-border"
                 >
                   <BoardCanvas

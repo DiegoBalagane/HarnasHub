@@ -18,6 +18,12 @@ public class LinkOpponentFaceitHandler(
 	ILogger<LinkOpponentFaceitHandler> logger)
 	: IRequestHandler<LinkOpponentFaceitCommand, ErrorOr<OpponentFaceitLinkDto>>
 {
+	#region Private Fields
+
+	private const int ParallelLookups = 4;
+
+	#endregion
+
 	#region Public Methods
 
 	public async Task<ErrorOr<OpponentFaceitLinkDto>> Handle(LinkOpponentFaceitCommand request, CancellationToken cancellationToken)
@@ -154,16 +160,21 @@ public class LinkOpponentFaceitHandler(
 	{
 		var found = new List<FaceitPlayerInfo>();
 		var missing = new List<string>();
-		foreach (var nickname in nicknames)
+
+		// A few at a time: ten in a row keeps the coach waiting, ten at once invites FACEIT's rate limit.
+		foreach (var batch in nicknames.Chunk(ParallelLookups))
 		{
-			var player = await faceitClient.GetPlayerByNicknameAsync(nickname, cancellationToken);
-			if (player is null)
+			var players = await Task.WhenAll(batch.Select(n => faceitClient.GetPlayerByNicknameAsync(n, cancellationToken)));
+			for (var i = 0; i < batch.Length; i++)
 			{
-				missing.Add(nickname);
-			}
-			else
-			{
-				found.Add(player);
+				if (players[i] is { } player)
+				{
+					found.Add(player);
+				}
+				else
+				{
+					missing.Add(batch[i]);
+				}
 			}
 		}
 

@@ -85,7 +85,7 @@ export function PickerCalendar({ selected, focused, today, onFocusedChange, onSe
         onKeyDown={handleKeyDown}
         className="flex flex-col gap-0.5"
       >
-        <div role="row" className="grid grid-cols-7 text-center text-[11px] text-text-subtle">
+        <div role="row" className="grid grid-cols-7 text-center text-xs text-text-subtle">
           {weekdayHeaders.map((header) => (
             <span key={header} role="columnheader" className="py-1">
               {header}

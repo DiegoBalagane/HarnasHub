@@ -6,7 +6,7 @@ import { Icon } from '../../../../components/ui/Icon'
 const kindClass: Record<PillKind, string> = {
   available: 'border-success-700 bg-success-950 text-success-300',
   partial: 'border-warning-700 bg-warning-950 text-warning-300',
-  vacation: 'border-status-vacation bg-status-vacation text-status-vacation',
+  vacation: 'border-status-vacation bg-status-vacation/15 text-status-vacation',
   off: 'border-surface-border bg-surface-card text-text-subtle',
   none: 'border-dashed border-surface-border text-text-subtle',
 }

@@ -14,9 +14,17 @@ public class CreateBoardHandler(IApplicationDbContext dbContext, ICurrentUserSer
 
 	public async Task<ErrorOr<AnalysisBoardDto>> Handle(CreateBoardCommand request, CancellationToken cancellationToken)
 	{
+		var boardId = Guid.NewGuid();
+
+		if (request.BackgroundImageObjectKey is { } newKey && fileStorage.IsConfigured
+			&& !await BoardBackgroundContent.IsImageAsync(dbContext, fileStorage, boardId, newKey, cancellationToken))
+		{
+			return AnalysisBoardErrors.BackgroundNotAnImage;
+		}
+
 		var board = new AnalysisBoard
 		{
-			Id = Guid.NewGuid(),
+			Id = boardId,
 			MapName = request.MapName,
 			Title = request.Title,
 			BackgroundImageObjectKey = request.BackgroundImageObjectKey,

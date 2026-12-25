@@ -15,7 +15,7 @@ export const dayStatusColors: Record<DayStatus, string> = {
   NotSet: 'border-surface-border bg-surface-page text-text-subtle',
 }
 
-export const vacationColor = 'border-status-vacation bg-status-vacation text-status-vacation'
+export const vacationColor = 'border-status-vacation bg-status-vacation/15 text-status-vacation'
 export const vacationLabel = 'Urlop'
 
 export const weekdayLabels = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd']
