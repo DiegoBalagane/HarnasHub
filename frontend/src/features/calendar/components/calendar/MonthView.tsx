@@ -34,7 +34,7 @@ export const MonthView = memo(function MonthView({
 
   return (
     <div className="flex min-h-[26rem] flex-1 flex-col overflow-hidden rounded-md border border-surface-border">
-      <div className="grid grid-cols-7 border-b border-surface-border bg-surface-card text-center text-[11px] text-text-muted">
+      <div className="grid grid-cols-7 border-b border-surface-border bg-surface-card text-center text-xs text-text-muted">
         {weekdayLabels.map((label) => (
           <div key={label} className="py-1.5">
             {label}
@@ -62,7 +62,7 @@ export const MonthView = memo(function MonthView({
               } ${onCreateOnDay ? 'cursor-pointer hover:bg-surface-card' : ''}`}
             >
               <span
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${
                   isToday
                     ? 'bg-primary-500 font-semibold text-primary-950'
                     : inMonth
@@ -82,7 +82,7 @@ export const MonthView = memo(function MonthView({
                     clickEvent.stopPropagation()
                     onOpenDay(date)
                   }}
-                  className="truncate text-left text-[10px] text-text-muted hover:text-white"
+                  className="truncate text-left text-xs text-text-muted hover:text-white"
                 >
                   +{hidden} więcej
                 </button>

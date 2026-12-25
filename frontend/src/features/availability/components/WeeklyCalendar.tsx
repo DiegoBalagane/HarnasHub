@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { IconButton } from '../../../components/ui/IconButton'
 import type { CalendarEvent } from '../../../services/calendarApi'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useUpcomingEvents } from '../../calendar/hooks/useCalendar'
@@ -16,8 +18,6 @@ import { WeekToolbar, type AvailabilityTab } from './week/WeekToolbar'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const rangeFormatter = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: '2-digit' })
-const dayArrowClass =
-  'rounded-md border border-surface-border px-3 py-1 text-sm text-text-muted hover:border-control-border'
 
 /** Weekly availability: compact day headers with fill bars, slim status pills, a cell popover editor and a one-line coach footer. On phones it shows a single day with prev/next arrows. */
 export function WeeklyCalendar() {
@@ -26,8 +26,11 @@ export function WeeklyCalendar() {
   // A rolling window starting today, not the Monday of the calendar week — otherwise "Upcoming" on a
   // Sunday would show mostly days that already passed instead of what's actually coming up.
   const currentWeekStart = useMemo(() => toIsoDate(new Date()), [])
-  const [tab, setTab] = useState<AvailabilityTab>('upcoming')
-  const [weekStart, setWeekStart] = useState(currentWeekStart)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab: AvailabilityTab = searchParams.get('range') === 'history' ? 'history' : 'upcoming'
+  const [weekStart, setWeekStart] = useState(() =>
+    tab === 'history' ? addDaysIso(currentWeekStart, -7) : currentWeekStart,
+  )
   const [dayIndex, setDayIndex] = useState(0)
   const [cell, setCell] = useState<{ date: string; rect: DOMRect } | null>(null)
   const [isBulkOpen, setIsBulkOpen] = useState(false)
@@ -80,7 +83,14 @@ export function WeeklyCalendar() {
   }
 
   function switchTab(next: AvailabilityTab) {
-    setTab(next)
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current)
+        params.set('range', next)
+        return params
+      },
+      { replace: true },
+    )
     goToWeek(next === 'history' ? addDaysIso(currentWeekStart, -7) : currentWeekStart)
   }
 
@@ -111,7 +121,13 @@ export function WeeklyCalendar() {
   }
 
   return (
-    <section className="flex w-full flex-col gap-2 rounded-md border border-surface-border p-3 lg:h-[calc(100dvh-13rem)]">
+    <section
+      aria-labelledby="team-week-title"
+      className="flex w-full min-w-0 flex-col gap-2 rounded-xl bg-surface-card p-3"
+    >
+      <h2 id="team-week-title" className="text-lg font-semibold">
+        Drużyna
+      </h2>
       <WeekToolbar
         tab={tab}
         onTabChange={switchTab}
@@ -136,23 +152,9 @@ export function WeeklyCalendar() {
 
       {hasData && !isDesktop && (
         <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            aria-label="Poprzedni dzień"
-            className={dayArrowClass}
-            onClick={() => stepDay(-1)}
-          >
-            ‹
-          </button>
+          <IconButton icon="chevronLeft" label="Poprzedni dzień" onClick={() => stepDay(-1)} />
           <span className="text-xs text-text-muted">Dzień {dayIndex + 1} z 7</span>
-          <button
-            type="button"
-            aria-label="Następny dzień"
-            className={dayArrowClass}
-            onClick={() => stepDay(1)}
-          >
-            ›
-          </button>
+          <IconButton icon="chevronRight" label="Następny dzień" onClick={() => stepDay(1)} />
         </div>
       )}
 

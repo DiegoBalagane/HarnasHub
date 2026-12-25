@@ -75,7 +75,7 @@ describe('TeamInfoEntryRow', () => {
 
   it('shows management controls only for Coach/Manager', async () => {
     const readonly = renderRow(makeEntry({ title: 'A' }), false)
-    expect(screen.queryByRole('button', { name: /Edytuj/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Więcej/ })).not.toBeInTheDocument()
     expect(readonly.onEdit).not.toHaveBeenCalled()
   })
 
@@ -83,8 +83,10 @@ describe('TeamInfoEntryRow', () => {
     const entry = makeEntry({ title: 'A' })
     const handlers = renderRow(entry, true)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Edytuj: A' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Usuń: A' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Więcej: A' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Edytuj' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Więcej: A' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Usuń' }))
 
     expect(handlers.onEdit).toHaveBeenCalledWith(entry)
     expect(handlers.onDelete).toHaveBeenCalledWith(entry)

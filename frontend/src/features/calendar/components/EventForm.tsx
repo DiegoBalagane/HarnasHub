@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { Button } from '../../../components/ui/Button'
 import { DateTimePicker } from '../../../components/ui/DateTimePicker'
+import { Field } from '../../../components/ui/Field'
+import { Input, Select } from '../../../components/ui/Input'
 import { useModalGuard } from '../../../components/ModalGuardContext'
 import { isoUtcToLocalValue, localValueToIsoUtc } from '../../../components/ui/dateTime'
 import type { CreateEventPayload, EventType } from '../../../services/calendarApi'
@@ -9,8 +12,8 @@ import { eventTypeLabels } from '../labels'
 const eventTypes: EventType[] = ['Training', 'PickupGame', 'Match', 'Tournament', 'Scrim']
 /** Event types played against a specific opposing team — only these get an opponent field. */
 const opponentEventTypes: EventType[] = ['Match', 'Tournament', 'Scrim']
-const inputClass =
-  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
+const opponentClass =
+  'min-h-11 w-full rounded-lg border border-control-border bg-surface-raised px-3 text-base text-text lg:text-sm'
 
 export interface EventFormInitialValues {
   title: string
@@ -68,39 +71,34 @@ export function EventForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full max-w-xl flex-col gap-3">
-      <div className="flex gap-3">
-        <input
-          required
-          placeholder="Tytuł"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          className={`flex-1 ${inputClass}`}
-        />
-        <select
-          value={type}
-          onChange={(event) => setType(event.target.value as EventType)}
-          className={inputClass}
-        >
-          {eventTypes.map((eventType) => (
-            <option key={eventType} value={eventType}>
-              {eventTypeLabels[eventType]}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Field label="Tytuł">
+        {(control) => (
+          <Input {...control} required value={title} onChange={(e) => setTitle(e.target.value)} />
+        )}
+      </Field>
+      <Field label="Rodzaj">
+        {(control) => (
+          <Select {...control} value={type} onChange={(e) => setType(e.target.value as EventType)}>
+            {eventTypes.map((eventType) => (
+              <option key={eventType} value={eventType}>
+                {eventTypeLabels[eventType]}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
 
       <div className="flex flex-wrap gap-3">
-        <label className="flex flex-1 flex-col gap-1 text-xs text-text-subtle">
+        <div className="flex flex-1 flex-col gap-1 text-sm font-medium">
           Początek
           <DateTimePicker
             label="Początek"
             placeholder="Wybierz termin"
             value={startsAt}
             onChange={setStartsAt}
-            className={inputClass}
           />
-        </label>
-        <label className="flex flex-1 flex-col gap-1 text-xs text-text-subtle">
+        </div>
+        <div className="flex flex-1 flex-col gap-1 text-sm font-medium">
           Koniec (opcjonalnie)
           <DateTimePicker
             label="Koniec"
@@ -108,9 +106,8 @@ export function EventForm({
             clearable
             value={endsAt}
             onChange={setEndsAt}
-            className={inputClass}
           />
-        </label>
+        </div>
       </div>
 
       {hasOpponent && (
@@ -118,43 +115,27 @@ export function EventForm({
           value={opponent}
           onChange={setOpponent}
           placeholder="Przeciwnik (opcjonalnie) — podepnie profil przeciwnika"
-          className={inputClass}
+          className={opponentClass}
         />
       )}
 
-      <input
-        placeholder="Lokalizacja (opcjonalnie)"
-        value={location}
-        onChange={(event) => setLocation(event.target.value)}
-        className={inputClass}
-      />
-
-      <input
-        type="url"
-        placeholder="Link do meczu/streamu (opcjonalnie)"
-        value={url}
-        onChange={(event) => setUrl(event.target.value)}
-        className={inputClass}
-      />
+      <Field label="Lokalizacja (opcjonalnie)">
+        {(control) => <Input {...control} value={location} onChange={(e) => setLocation(e.target.value)} />}
+      </Field>
+      <Field label="Link do meczu lub streamu (opcjonalnie)">
+        {(control) => <Input {...control} type="url" value={url} onChange={(e) => setUrl(e.target.value)} />}
+      </Field>
 
       {isError && <p className="text-sm text-danger-400">Nie udało się zapisać wydarzenia.</p>}
 
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={isPending || startsAt === ''}
-          className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-        >
-          {isPending ? 'Zapisywanie…' : submitLabel}
-        </button>
+        <Button type="submit" isLoading={isPending} disabled={startsAt === ''}>
+          {submitLabel}
+        </Button>
         {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="self-start rounded-md border border-surface-border px-4 py-2 text-sm text-text-muted transition hover:border-control-border"
-          >
+          <Button variant="secondary" onClick={onCancel}>
             Anuluj
-          </button>
+          </Button>
         )}
       </div>
     </form>

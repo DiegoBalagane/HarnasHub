@@ -19,7 +19,7 @@ export const eventTypeColors: Record<EventType, string> = {
 
 /** Left-border accent per event type, for list rows/chips. */
 export const eventTypeBorderColors: Record<EventType, string> = {
-  Training: 'border-l-purple-400',
+  Training: 'border-l-status-vacation',
   PickupGame: 'border-l-info-400',
   Match: 'border-l-primary-400',
   Tournament: 'border-l-warning-400',

@@ -166,9 +166,7 @@ Porównanie wyników z HarnasHuba z zaufanym serwisem statystyk na tych samych d
 - Do potwierdzenia na prawdziwych plikach: który numer w nazwie pliku FACEIT to numer mapy (przyjęto ostatni), pole `voting.map.pick` w szczegółach meczu, zachowanie kolejki przy kilku jednoczesnych parsowaniach dużych demek (domyślnie `Jobs:DemoConcurrency` = 2).
 
 ## Propozycje UX (do rozważenia, nie tylko dla powyższego)
-- **Zablokowana pierwsza kolumna kalendarza** — `WeeklyCalendar` przewija się w poziomie (`overflow-x-auto`) na wąskich ekranach, a kolumna z nickiem gracza ucieka razem z resztą tabeli, więc po przewinięciu nie widać, czyj to wiersz. `position: sticky; left: 0` na komórce z nickiem (z tłem, żeby nie prześwitywały komórki pod spodem) rozwiązuje to bez zmiany layoutu.
-- **Widok kartowy na telefonie** zamiast tabeli 7 kolumn poniżej ok. 640px — dziś `min-w-[900px]` wymusza poziomy scroll na każdym telefonie; dzień-po-dniu lista kart (jak już częściowo robi dashboard) czytałoby się wygodniej niż przewijanie tabeli kciukiem.
-- **Baner "nie zadeklarowałeś dostępności"** na dashboardzie, jeśli najbliższe wydarzenie jest za <48h a gracz nie kliknął jeszcze statusu — dziś trzeba wejść w kalendarz, żeby to zauważyć.
+- [x] Zablokowana pierwsza kolumna siatki dostępności, własny tydzień jako lista „Mój tydzień” na telefonie i baner o braku odpowiedzi na wydarzenie za mniej niż 48 h — zrobione w przebudowie ekranu „Dzisiaj” i kalendarza.
 - Reszta (ranking/ELO, prawdziwe push, upload demek do R2) — patrz niżej, bez zmian względem poprzednich faz.
 
 ## Rozważane później (bez zmian priorytetu)

@@ -2,7 +2,8 @@ import { memo, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import type { TeamInfoEntry } from '../../../services/teamInfoApi'
 import { classifyValue, containsPassword } from '../entryValue'
-import { Icon } from '../../../components/ui/Icon'
+import { buttonBase, variantClasses } from '../../../components/ui/buttonStyles'
+import { Menu } from '../../../components/ui/Menu'
 
 const FEEDBACK_MS = 1500
 const SECRET_MASK = '••••••'
@@ -47,46 +48,29 @@ export const TeamInfoEntryRow = memo(function TeamInfoEntryRow({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-surface-border bg-surface-page/40 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-medium">{entry.title}</h3>
+    <div className="flex flex-col gap-2 rounded-lg bg-surface-raised p-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="min-w-0 font-medium">{entry.title}</h3>
         {canManage && (
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={isFirst}
-              onClick={() => onMoveUp(entry)}
-              aria-label={`Przenieś wyżej: ${entry.title}`}
-            >
-              <Icon name="arrowUp" className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={isLast}
-              onClick={() => onMoveDown(entry)}
-              aria-label={`Przenieś niżej: ${entry.title}`}
-            >
-              <Icon name="arrowDown" className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onEdit(entry)}
-              aria-label={`Edytuj: ${entry.title}`}
-            >
-              Edytuj
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onDelete(entry)}
-              aria-label={`Usuń: ${entry.title}`}
-            >
-              Usuń
-            </Button>
-          </div>
+          <Menu
+            label={`Więcej: ${entry.title}`}
+            items={[
+              {
+                label: 'Przenieś wyżej',
+                icon: 'arrowUp',
+                disabled: isFirst,
+                onSelect: () => onMoveUp(entry),
+              },
+              {
+                label: 'Przenieś niżej',
+                icon: 'arrowDown',
+                disabled: isLast,
+                onSelect: () => onMoveDown(entry),
+              },
+              { label: 'Edytuj', icon: 'edit', onSelect: () => onEdit(entry) },
+              { label: 'Usuń', icon: 'trash', danger: true, onSelect: () => onDelete(entry) },
+            ]}
+          />
         )}
       </div>
 
@@ -95,7 +79,7 @@ export const TeamInfoEntryRow = memo(function TeamInfoEntryRow({
           {SECRET_MASK}
         </p>
       ) : kind.type === 'code' ? (
-        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-surface-card p-3 font-mono text-xs text-text">
+        <pre className="max-h-64 overflow-auto rounded-md bg-surface-card p-3 font-mono text-xs whitespace-pre-wrap text-text">
           {kind.text}
         </pre>
       ) : kind.type === 'link' ? (
@@ -103,28 +87,25 @@ export const TeamInfoEntryRow = memo(function TeamInfoEntryRow({
           href={kind.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="break-all text-sm text-primary-400 hover:underline"
+          className="text-sm break-all text-primary-400 hover:underline"
         >
           {entry.value}
         </a>
       ) : (
-        <p className="break-all font-mono text-sm text-text">{entry.value}</p>
+        <p className="font-mono text-sm break-all text-text">{entry.value}</p>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
         {kind.type === 'connect' && !isMasked && (
-          <a
-            href={kind.href}
-            className="rounded-md bg-primary-500 px-3 py-1.5 text-xs font-medium text-primary-950 transition hover:bg-primary-400"
-          >
+          <a href={kind.href} className={`${buttonBase} ${variantClasses.primary} min-h-11 px-4 text-sm`}>
             Połącz
           </a>
         )}
-        <Button variant="secondary" size="sm" onClick={handleCopy}>
+        <Button variant="secondary" onClick={handleCopy}>
           {copyState === 'copied' ? 'Skopiowano' : copyState === 'failed' ? 'Nie udało się' : 'Kopiuj'}
         </Button>
         {isSecret && (
-          <Button variant="ghost" size="sm" onClick={() => setIsRevealed((current) => !current)}>
+          <Button variant="ghost" onClick={() => setIsRevealed((current) => !current)}>
             {isRevealed ? 'Ukryj' : 'Pokaż'}
           </Button>
         )}
