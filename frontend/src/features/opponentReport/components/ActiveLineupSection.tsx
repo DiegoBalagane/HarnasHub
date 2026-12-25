@@ -5,18 +5,18 @@ import { inactiveSummary, inactiveTitle, lineupHeading, lineupPlayerLabel } from
 /** Report header line: the lineup the numbers are based on (current ESEA season when known), why, and the other team members collapsed below. */
 export const ActiveLineupSection = memo(function ActiveLineupSection({ lineup }: { lineup: ActiveLineup }) {
   return (
-    <div className="flex flex-col gap-1 text-sm text-neutral-400">
+    <div className="flex flex-col gap-1 text-sm text-text-muted">
       <p>
-        <span className="text-neutral-300">{lineupHeading(lineup)}:</span>{' '}
+        <span className="text-text-muted">{lineupHeading(lineup)}:</span>{' '}
         {lineup.active.map((player) => lineupPlayerLabel(player, lineup.windowGames)).join(', ') || '—'}
       </p>
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         {lineup.seasonCompetition ? `${lineup.seasonCompetition} · ` : ''}
         {lineup.basis}
       </p>
       {lineup.inactive.length > 0 && (
         <details className="text-xs">
-          <summary className="cursor-pointer select-none text-neutral-400 hover:text-white">
+          <summary className="cursor-pointer select-none text-text-muted hover:text-white">
             {inactiveSummary(lineup)}
           </summary>
           <ul className="mt-1 flex flex-wrap gap-2">
@@ -24,7 +24,7 @@ export const ActiveLineupSection = memo(function ActiveLineupSection({ lineup }:
               <li
                 key={player.playerId}
                 title={inactiveTitle(player, lineup)}
-                className="rounded-full border border-neutral-800 px-2 py-0.5 text-neutral-500"
+                className="rounded-full border border-surface-border px-2 py-0.5 text-text-subtle"
               >
                 {player.nickname}
               </li>

@@ -7,6 +7,9 @@ import { opponentProfilePath } from '../../opponents/paths'
 import { useDeleteResult, useResults } from '../hooks/useResults'
 import { leagueTypeLabels, matchCategoryLabels } from '../labels'
 import { EditResultForm } from './EditResultForm'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { Icon } from '../../../components/ui/Icon'
+import { confirmAction } from '../../../components/confirmAction'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 
@@ -58,22 +61,27 @@ export function ResultList() {
   const groups = useMemo(() => groupResults(results ?? []), [results])
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie wyników…</p>
+    return <SectionLoading label="Ładowanie wyników…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać wyników.</p>
+    return <SectionError message="Nie udało się pobrać wyników." />
   }
 
   if (results?.length === 0) {
-    return <p className="text-neutral-400">Brak zapisanych wyników. Dodaj pierwszy przyciskiem „+ Dodaj wynik” — statystyki graczy pojawią się po zaimportowaniu demki.</p>
+    return (
+      <p className="text-text-muted">
+        Brak zapisanych wyników. Dodaj pierwszy przyciskiem „+ Dodaj wynik” — statystyki graczy pojawią się po
+        zaimportowaniu demki.
+      </p>
+    )
   }
 
   return (
     <div className="flex w-full flex-col gap-5">
       {groups.map((group) => (
         <section key={group.key} className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-neutral-300">{group.label}</h3>
+          <h3 className="text-sm font-semibold text-text-muted">{group.label}</h3>
           <ul className="flex flex-col gap-3">
             {group.results.map((result) => (
               <ResultCard key={result.id} result={result} />
@@ -94,9 +102,14 @@ function ResultCard({ result }: ResultCardProps) {
   const deleteResult = useDeleteResult()
   const [isEditing, setIsEditing] = useState(false)
 
-  function handleDelete(event: React.MouseEvent) {
+  async function handleDelete(event: React.MouseEvent) {
     event.stopPropagation()
-    if (window.confirm(`Usunąć wynik meczu vs ${result.opponent}? Tej operacji nie można cofnąć.`)) {
+    if (
+      await confirmAction({
+        title: 'Usunąć wynik?',
+        message: `Wynik meczu vs ${result.opponent} zniknie. Tej operacji nie można cofnąć.`,
+      })
+    ) {
       deleteResult.mutate(result.id)
     }
   }
@@ -107,23 +120,29 @@ function ResultCard({ result }: ResultCardProps) {
   }
 
   return (
-    <li className="rounded-md border border-neutral-800 p-4">
+    <li className="rounded-md border border-surface-border p-4">
       <div className="flex w-full items-center justify-between gap-2">
-        <Link to={`/results/${result.id}`} className="flex flex-1 items-center justify-between text-left hover:text-white">
+        <Link
+          to={`/results/${result.id}`}
+          className="flex flex-1 items-center justify-between text-left hover:text-white"
+        >
           <p className="font-medium">
             vs {result.opponent}{' '}
             <span className={scoreToneClass(result.ourScore, result.opponentScore)}>
               {result.ourScore}:{result.opponentScore}
             </span>
           </p>
-          <span className="text-sm text-neutral-500">{dateFormatter.format(new Date(result.playedAtUtc))}</span>
+          <span className="text-sm text-text-subtle">
+            {dateFormatter.format(new Date(result.playedAtUtc))}
+          </span>
         </Link>
         <Link
           to={opponentProfilePath(result.opponent)}
           title="Profil przeciwnika"
-          className="shrink-0 rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-neutral-800 hover:text-primary-400"
+          aria-label="Profil przeciwnika"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center lg:min-h-0 lg:min-w-0 rounded-md px-2 py-1 text-sm text-text-subtle transition hover:bg-surface-raised hover:text-primary-400"
         >
-          🎯
+          <Icon name="opponents" className="h-4 w-4" />
         </Link>
         {canManage && (
           <>
@@ -131,24 +150,24 @@ function ResultCard({ result }: ResultCardProps) {
               type="button"
               title="Edytuj wynik"
               onClick={handleEdit}
-              className="shrink-0 rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-neutral-800 hover:text-neutral-200"
+              className="shrink-0 rounded-md px-2 py-1 text-sm text-text-subtle transition hover:bg-surface-raised hover:text-text"
             >
-              ✎
+              <Icon name="edit" className="h-4 w-4" />
             </button>
             <button
               type="button"
               title="Usuń wynik"
               onClick={handleDelete}
               disabled={deleteResult.isPending}
-              className="shrink-0 rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-danger-950/40 hover:text-danger-400 disabled:opacity-50"
+              className="shrink-0 rounded-md px-2 py-1 text-sm text-text-subtle transition hover:bg-danger-950/40 hover:text-danger-400 disabled:opacity-50"
             >
-              ✕
+              <Icon name="close" className="h-4 w-4" />
             </button>
           </>
         )}
       </div>
-      {result.mapName && <p className="text-sm text-neutral-400">Mapa: {result.mapName}</p>}
-      {result.notes && <p className="mt-1 text-sm text-neutral-400">{result.notes}</p>}
+      {result.mapName && <p className="text-sm text-text-muted">Mapa: {result.mapName}</p>}
+      {result.notes && <p className="mt-1 text-sm text-text-muted">{result.notes}</p>}
 
       {isEditing && <EditResultForm result={result} onClose={() => setIsEditing(false)} />}
     </li>

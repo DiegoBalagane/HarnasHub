@@ -61,7 +61,7 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full max-w-xl flex-col gap-3 rounded-md border border-neutral-800 p-4"
+      className="flex w-full max-w-xl flex-col gap-3 rounded-md border border-surface-border p-4"
     >
       <h2 className="font-medium">Przydziel zadanie</h2>
 
@@ -70,14 +70,17 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
         placeholder="Tytuł zadania"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-neutral-400">Zawodnicy (można zaznaczyć kilku)</p>
-        <div className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-neutral-800 bg-neutral-900 p-2">
+        <p className="text-sm text-text-muted">Zawodnicy (można zaznaczyć kilku)</p>
+        <div className="flex max-h-40 flex-col gap-1 overflow-y-auto rounded-md border border-surface-border bg-surface-card p-2">
           {roster?.map((member) => (
-            <label key={member.id} className="flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-neutral-800">
+            <label
+              key={member.id}
+              className="flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-surface-raised"
+            >
               <input
                 type="checkbox"
                 checked={assignedToUserIds.includes(member.id)}
@@ -93,14 +96,14 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
         placeholder="Opis (opcjonalnie)"
         value={description}
         onChange={(event) => setDescription(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       <div className="flex gap-3">
         <select
           value={trainingMaterialId}
           onChange={(event) => setTrainingMaterialId(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         >
           <option value="">Bez materiału do obejrzenia</option>
           {materials?.map((material) => (
@@ -109,9 +112,15 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-neutral-400">
+        <label className="flex items-center gap-2 text-sm text-text-muted">
           Termin (opcjonalnie)
-          <DatePicker label="Termin" placeholder="Brak terminu" clearable value={dueAtUtc} onChange={setDueAtUtc} />
+          <DatePicker
+            label="Termin"
+            placeholder="Brak terminu"
+            clearable
+            value={dueAtUtc}
+            onChange={setDueAtUtc}
+          />
         </label>
       </div>
 

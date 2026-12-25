@@ -44,7 +44,7 @@ export function MissedInsightsSection({ findings, addMissed, remove }: MissedIns
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3">
+    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
       <h3 className="text-sm font-medium">Czego system nie zauważył</h3>
       <ul className="flex flex-col gap-1 text-sm">
         {findings.map((finding) => (
@@ -52,14 +52,14 @@ export function MissedInsightsSection({ findings, addMissed, remove }: MissedIns
             <span>
               {finding.comment}
               {finding.importance && (
-                <span className="ml-2 text-xs text-neutral-500">ważność {finding.importance}</span>
+                <span className="ml-2 text-xs text-text-subtle">ważność {finding.importance}</span>
               )}
             </span>
             {finding.isMine && (
               <button
                 type="button"
                 onClick={() => remove.mutate(finding.id)}
-                className="text-xs text-neutral-500 hover:text-danger-400"
+                className="text-xs text-text-subtle hover:text-danger-400"
               >
                 Usuń
               </button>
@@ -75,18 +75,18 @@ export function MissedInsightsSection({ findings, addMissed, remove }: MissedIns
           rows={2}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          className="rounded-md border border-neutral-700 bg-surface-card px-2 py-1 text-sm"
+          className="rounded-md border border-surface-border bg-surface-card px-2 py-1 text-sm"
         />
         <div className="flex flex-wrap items-center gap-2">
           <ImportanceSelect value={importance} onChange={setImportance} />
           <button
             type="submit"
             disabled={!text.trim() || addMissed.isPending}
-            className="rounded-md border border-neutral-700 px-2 py-1 text-xs disabled:opacity-40"
+            className="rounded-md border border-surface-border px-2 py-1 text-xs disabled:opacity-40"
           >
             Dodaj wniosek
           </button>
-          <button type="button" onClick={exportAll} className="ml-auto text-xs text-neutral-400 underline">
+          <button type="button" onClick={exportAll} className="ml-auto text-xs text-text-muted underline">
             Eksportuj oceny ze wszystkich meczów
           </button>
         </div>

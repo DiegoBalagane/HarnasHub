@@ -4,6 +4,7 @@ import { useOpponentDemos } from '../hooks/useOpponentDemos'
 import { DemoUploadPanel } from './DemoUploadPanel'
 import { FaceitMatchLinks } from './FaceitMatchLinks'
 import { OpponentDemoList } from './OpponentDemoList'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface OpponentDemosSectionProps {
   opponentName: string
@@ -27,15 +28,15 @@ export const OpponentDemosSection = memo(function OpponentDemosSection({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">Demki rywala</h2>
-      {isLoading && <p className="text-sm text-neutral-400">Ładowanie demek…</p>}
-      {isError && <p className="text-sm text-danger-400">Nie udało się pobrać listy demek.</p>}
+      {isLoading && <SectionLoading label="Ładowanie demek…" compact />}
+      {isError && <SectionError message="Nie udało się pobrać listy demek." compact />}
       {data && (
         <>
           {canManage && data.storageConfigured && (
             <DemoUploadPanel opponentName={opponentName} autoDownloadAvailable={data.autoDownloadAvailable} />
           )}
           {canManage && !data.storageConfigured && (
-            <p className="text-sm text-neutral-400">
+            <p className="text-sm text-text-muted">
               Magazyn plików nie jest skonfigurowany — wgrywanie demek jest niedostępne.
             </p>
           )}

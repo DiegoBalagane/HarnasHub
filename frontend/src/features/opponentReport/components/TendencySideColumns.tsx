@@ -22,7 +22,7 @@ function SideHeader({
   return (
     <div className="flex items-center justify-between">
       <span className="font-medium">{title}</span>
-      <span className="rounded bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
+      <span className="rounded bg-surface-raised px-2 py-0.5 text-xs text-text-muted">
         {rounds} rund · pewność {confidenceLabels[confidence]}
       </span>
     </div>
@@ -40,11 +40,11 @@ export const TendencySideColumns = memo(function TendencySideColumns({ t, ct }: 
         <ShareBars title="Cel rundy (plant / pierwszy kontakt)" shares={t.targets} />
         <ShareBars title="Tempo rozegrania" shares={t.execTiming} labels={timingLabels} />
         {t.averageExecSecond !== null && (
-          <span className="text-xs text-neutral-400">
+          <span className="text-xs text-text-muted">
             Średnio rozgrywają rundę w {formatRoundTime(t.averageExecSecond)} od startu.
           </span>
         )}
-        <span className="text-xs text-neutral-400">
+        <span className="text-xs text-text-muted">
           Pistolówki: {pistol.pistolWins}/{pistol.pistolRounds} wygranych
           {pistol.tPistolTargets.length > 0 &&
             ` · na T idą: ${pistol.tPistolTargets.map((s) => `${s.label} ${Math.round(s.percent)}%`).join(', ')}`}
@@ -63,12 +63,12 @@ export const TendencySideColumns = memo(function TendencySideColumns({ t, ct }: 
         <ShareBars title="Ustawienie w 0:20" shares={ct.setups} />
         <ShareBars title="Stacki" shares={ct.stacks} />
         <ShareBars title="Zabójstwa z AWP (strefa)" shares={ct.awpAreas} />
-        <span className="text-xs text-neutral-400">
+        <span className="text-xs text-text-muted">
           Agresja: zabójstwo przed 0:25 w {Math.round(ct.earlyKillPercent)}% rund ({ct.earlyKillRounds}/
           {ct.rounds}).
         </span>
         {ct.postPlantRounds > 0 && (
-          <span className="text-xs text-neutral-400">
+          <span className="text-xs text-text-muted">
             Po plancie: retake {ct.retakes} (wygrane {ct.retakesWon}), save {ct.saves} z {ct.postPlantRounds}{' '}
             rund.
           </span>

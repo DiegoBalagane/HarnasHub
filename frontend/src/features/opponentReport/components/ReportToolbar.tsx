@@ -19,12 +19,15 @@ export function ReportToolbar({ report, canManage, format }: ReportToolbarProps)
   const syncedAt = report.dataSyncedAtUtc
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3 text-sm">
+    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-neutral-400">
-          {syncedAt ? `Dane z FACEIT: ${dateFormatter.format(new Date(syncedAt))}` : 'Dane z FACEIT nie były jeszcze pobrane'}
+        <p className="text-text-muted">
+          {syncedAt
+            ? `Dane z FACEIT: ${dateFormatter.format(new Date(syncedAt))}`
+            : 'Dane z FACEIT nie były jeszcze pobrane'}
           {' · '}
-          {report.theirTeamGames} meczów drużynowych rywala, {report.theirSoloGames} solo · nas na FACEIT: {report.ourLinkedPlayers}
+          {report.theirTeamGames} meczów drużynowych rywala, {report.theirSoloGames} solo · nas na FACEIT:{' '}
+          {report.ourLinkedPlayers}
         </p>
         {canManage && (
           <div className="flex gap-2">
@@ -33,7 +36,7 @@ export function ReportToolbar({ report, canManage, format }: ReportToolbarProps)
                 type="button"
                 onClick={() => refresh.start()}
                 disabled={refresh.isBusy}
-                className="rounded-md border border-neutral-700 px-3 py-1 hover:border-neutral-500 disabled:opacity-50"
+                className="rounded-md border border-surface-border px-3 py-1 hover:border-control-border disabled:opacity-50"
               >
                 {refresh.isBusy ? 'Pobieranie…' : 'Odśwież dane'}
               </button>
@@ -53,13 +56,20 @@ export function ReportToolbar({ report, canManage, format }: ReportToolbarProps)
         )}
       </div>
       {!report.faceitConfigured && (
-        <p className="text-warning-300">Integracja z FACEIT nie jest skonfigurowana na serwerze — raport pokazuje tylko wcześniej zapisane dane.</p>
+        <p className="text-warning-300">
+          Integracja z FACEIT nie jest skonfigurowana na serwerze — raport pokazuje tylko wcześniej zapisane
+          dane.
+        </p>
       )}
       <JobProgress job={refresh.job} isStarting={refresh.isStarting} error={refresh.error} />
       {createPlan.isError && <p className="text-danger-400">{createPlan.error.message}</p>}
       {createPlan.isSuccess && (
         <p className="text-success-400">
-          Zapisano w planie meczu — <Link to={`/calendar?event=${createPlan.data.eventId}`} className="underline">otwórz wydarzenie</Link>.
+          Zapisano w planie meczu —{' '}
+          <Link to={`/calendar?event=${createPlan.data.eventId}`} className="underline">
+            otwórz wydarzenie
+          </Link>
+          .
         </p>
       )}
     </div>

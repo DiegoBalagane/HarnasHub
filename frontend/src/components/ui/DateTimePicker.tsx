@@ -15,6 +15,7 @@ import {
   todayIso,
 } from './dateTime'
 import { addDaysIso } from '../../features/availability/weekDates'
+import { Icon } from './Icon'
 
 type PickerMode = 'datetime' | 'date' | 'time'
 
@@ -127,7 +128,7 @@ function PickerPopover({
   const canConfirm =
     (!showDate || mode === 'datetime' || date !== '') && (mode !== 'time' || parseTimeText(time) !== null)
   const shortcutClass =
-    'rounded-full border border-neutral-700 px-3 py-1 text-xs text-neutral-300 hover:border-neutral-500'
+    'rounded-full border border-surface-border px-3 py-1 text-xs text-text-muted hover:border-control-border'
 
   return createPortal(
     <div
@@ -140,7 +141,7 @@ function PickerPopover({
         aria-label={label}
         onClick={(event) => event.stopPropagation()}
         style={style}
-        className="flex max-h-[92vh] w-full flex-col gap-3 overflow-y-auto rounded-t-xl border border-neutral-700 bg-neutral-950 p-4 shadow-2xl sm:fixed sm:w-80 sm:rounded-lg"
+        className="flex max-h-[92vh] w-full flex-col gap-3 overflow-y-auto rounded-t-xl border border-surface-border bg-surface-page p-4 shadow-2xl sm:fixed sm:w-80 sm:rounded-lg"
       >
         <div className="flex flex-wrap gap-2">
           {showDate && (
@@ -175,12 +176,12 @@ function PickerPopover({
         )}
         {showTime && <PickerTimeSelector value={parseTimeText(time) ?? ''} step={step} onChange={setTime} />}
 
-        <div className="flex items-center justify-between gap-2 border-t border-neutral-800 pt-3">
+        <div className="flex items-center justify-between gap-2 border-t border-surface-border pt-3">
           {clearable ? (
             <button
               type="button"
               onClick={() => onCommit('')}
-              className="text-xs text-neutral-400 hover:text-neutral-200"
+              className="text-xs text-text-muted hover:text-text"
             >
               Wyczyść
             </button>
@@ -191,7 +192,7 @@ function PickerPopover({
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 hover:border-neutral-500"
+              className="rounded-md border border-surface-border px-3 py-1.5 text-sm text-text-muted hover:border-control-border"
             >
               Anuluj
             </button>
@@ -257,13 +258,13 @@ function PickerField({
         aria-expanded={isOpen}
         aria-controls={isOpen ? popupId : undefined}
         onClick={open}
-        className={`flex items-center justify-between gap-2 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-left text-sm outline-none transition hover:border-neutral-600 focus:border-neutral-500 disabled:opacity-50 ${
-          display ? 'text-neutral-100' : 'text-neutral-500'
+        className={`flex items-center justify-between gap-2 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-left text-sm outline-none transition hover:border-control-border focus:border-control-border disabled:opacity-50 ${
+          display ? 'text-text' : 'text-text-subtle'
         } ${className ?? ''}`}
       >
         <span className="truncate">{display || placeholder || 'Wybierz'}</span>
-        <span aria-hidden="true" className="text-neutral-500">
-          {mode === 'time' ? '◷' : '▾'}
+        <span aria-hidden="true" className="text-text-subtle">
+          <Icon name={mode === 'time' ? 'clock' : 'chevronDown'} className="h-4 w-4" />
         </span>
       </button>
 
@@ -322,7 +323,7 @@ export function TimeRangePicker({ from, to, onChange, className }: TimeRangePick
         className="flex-1"
         onChange={(next) => onChange({ from: next, to })}
       />
-      <span className="text-xs text-neutral-500">–</span>
+      <span className="text-xs text-text-subtle">–</span>
       <TimePicker
         label="Do godziny"
         value={to}

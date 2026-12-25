@@ -32,7 +32,7 @@ export function SteamConnectionSettings() {
     : 'Połącz ze Steam'
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-neutral-800 p-4">
+    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-surface-border p-4">
       <h2 className="font-medium">Konto Steam</h2>
       <ConnectionStatus member={me} />
 
@@ -62,7 +62,7 @@ export function SteamConnectionSettings() {
           </Button>
         )}
       </div>
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         Zalogujesz się na stronie Steam. HarnasHub nie widzi Twojego hasła.
       </p>
 
@@ -92,7 +92,7 @@ export function SteamConnectionSettings() {
 function ConnectionStatus({ member }: { member: TeamMember }) {
   if (!member.steamId64) {
     return (
-      <p className="text-sm text-neutral-400">
+      <p className="text-sm text-text-muted">
         Połącz konto, aby automatycznie dopasować Cię do statystyk z demek.
       </p>
     )
@@ -105,13 +105,13 @@ function ConnectionStatus({ member }: { member: TeamMember }) {
           Połączono · {new Date(member.steamLinkedAtUtc).toLocaleDateString('pl-PL')}
         </p>
       ) : (
-        <p className="text-neutral-300">Połączono ręcznie, niepotwierdzone przez Steam</p>
+        <p className="text-text-muted">Połączono ręcznie, niepotwierdzone przez Steam</p>
       )}
       <a
         href={steamProfileUrl(member.steamId64)}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-fit text-neutral-400 underline hover:text-white"
+        className="w-fit text-text-muted underline hover:text-white"
       >
         Zobacz profil Steam
       </a>

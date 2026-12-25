@@ -17,7 +17,7 @@ export const grenadeTypeMarks: Record<GrenadeType, string> = {
 
 /** Tailwind background class per grenade type, used for both the radar pin and the type-filter chip. */
 export const grenadeTypeColors: Record<GrenadeType, string> = {
-  Smoke: 'bg-neutral-400',
+  Smoke: 'bg-control-border',
   Flash: 'bg-yellow-400',
   Molotov: 'bg-orange-600',
   Frag: 'bg-red-700',

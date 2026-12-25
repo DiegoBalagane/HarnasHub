@@ -7,7 +7,7 @@ import { NadeMapView } from './NadeMapView'
 
 const tabButtonClass = (isActive: boolean) =>
   `rounded px-3 py-1 text-sm transition ${
-    isActive ? 'bg-neutral-800 text-neutral-100' : 'text-neutral-500 hover:text-neutral-300'
+    isActive ? 'bg-surface-raised text-text' : 'text-text-subtle hover:text-text-muted'
   }`
 
 interface NadesTabProps {
@@ -22,7 +22,7 @@ export function NadesTab({ mapName }: NadesTabProps) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 rounded-md border border-neutral-800 p-0.5">
+        <div className="flex gap-1 rounded-md border border-surface-border p-0.5">
           <button type="button" onClick={() => setView('list')} className={tabButtonClass(view === 'list')}>
             Lista
           </button>

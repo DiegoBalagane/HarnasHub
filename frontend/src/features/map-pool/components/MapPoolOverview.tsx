@@ -8,6 +8,7 @@ import { matchCategories, matchCategoryLabels } from '../../results/labels'
 import { useMapPool } from '../hooks/useMapPool'
 import { MapPoolCard } from './MapPoolCard'
 import { MapPoolEntryForm } from './MapPoolEntryForm'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface MapPoolOverviewProps {
   /** When set, only this map's card is shown; otherwise the whole pool. */
@@ -27,24 +28,33 @@ export function MapPoolOverview({ mapName }: MapPoolOverviewProps) {
     `rounded-full border px-3 py-1 text-sm transition ${
       active
         ? 'border-primary-500 bg-primary-950/40 text-white'
-        : 'border-neutral-800 text-neutral-400 hover:border-neutral-600'
+        : 'border-surface-border text-text-muted hover:border-control-border'
     }`
 
   return (
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtr typu meczu">
-        <button type="button" onClick={() => setCategory(undefined)} className={chipClass(category === undefined)}>
+        <button
+          type="button"
+          onClick={() => setCategory(undefined)}
+          className={chipClass(category === undefined)}
+        >
           Wszystkie mecze
         </button>
         {matchCategories.map((option) => (
-          <button key={option} type="button" onClick={() => setCategory(option)} className={chipClass(category === option)}>
+          <button
+            key={option}
+            type="button"
+            onClick={() => setCategory(option)}
+            className={chipClass(category === option)}
+          >
             {matchCategoryLabels[option]}
           </button>
         ))}
       </div>
 
-      {isLoading && <p className="text-neutral-400">Ładowanie puli map…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać puli map.</p>}
+      {isLoading && <SectionLoading label="Ładowanie puli map…" />}
+      {isError && <SectionError message="Nie udało się pobrać puli map." />}
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visibleMaps?.map((map) => (

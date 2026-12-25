@@ -4,9 +4,10 @@ import type { VetoAction, VetoActor, VetoStep, VetoStepInput } from '../../../se
 import { mapNames } from '../../nades/labels'
 import { useSetEventVeto } from '../hooks/useVeto'
 import { vetoActionLabels, vetoActions, vetoActorLabels, vetoActors } from '../labels'
+import { Icon } from '../../../components/ui/Icon'
 
 const selectClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-sm outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-2 py-1.5 text-sm outline-none focus:border-control-border'
 
 interface EventVetoEditorProps {
   eventId: string
@@ -38,12 +39,12 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
 
   return (
     <div className="flex flex-col gap-3">
-      {steps.length === 0 && <p className="text-sm text-neutral-500">Brak kroków — dodaj pierwszy ban.</p>}
+      {steps.length === 0 && <p className="text-sm text-text-subtle">Brak kroków — dodaj pierwszy ban.</p>}
 
       <ol className="flex flex-col gap-2">
         {steps.map((step, index) => (
           <li key={index} className="flex flex-wrap items-center gap-2">
-            <span className="w-5 text-right text-sm tabular-nums text-neutral-500">{index + 1}.</span>
+            <span className="w-5 text-right text-sm tabular-nums text-text-subtle">{index + 1}.</span>
             <select
               aria-label="Kto"
               value={step.actor}
@@ -84,9 +85,9 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
               type="button"
               title="Usuń krok"
               onClick={() => setSteps((current) => current.filter((_, i) => i !== index))}
-              className="rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-neutral-800 hover:text-danger-400"
+              className="rounded-md px-2 py-1 text-sm text-text-subtle transition hover:bg-surface-raised hover:text-danger-400"
             >
-              ✕
+              <Icon name="close" className="h-4 w-4" />
             </button>
           </li>
         ))}
@@ -96,7 +97,7 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
         <button
           type="button"
           onClick={addStep}
-          className="self-start rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 transition hover:border-neutral-500"
+          className="self-start rounded-md border border-surface-border px-3 py-1.5 text-sm text-text-muted transition hover:border-control-border"
         >
           + Dodaj krok
         </button>

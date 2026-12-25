@@ -16,10 +16,10 @@ export function PinColorSettings() {
   const isMain = me.rosterSlot === 'Main'
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-neutral-800 p-4">
+    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-surface-border p-4">
       <div>
         <h2 className="font-medium">Kolor pinezki na mapie</h2>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-text-subtle">
           {isMain
             ? 'Twój kolor na radarze pozycji — widoczny tylko dla głównego składu.'
             : 'Dostępne tylko dla głównego składu.'}

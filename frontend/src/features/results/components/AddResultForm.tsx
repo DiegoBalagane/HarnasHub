@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MapName } from '../../../services/nadesApi'
-import type { AnalyzeDemoResult, FaceitMatchPrefill, MatchCategory, MatchResult } from '../../../services/resultsApi'
+import type {
+  AnalyzeDemoResult,
+  FaceitMatchPrefill,
+  MatchCategory,
+  MatchResult,
+} from '../../../services/resultsApi'
 import { ApiError } from '../../../services/apiClient'
 import { DateTimePicker } from '../../../components/ui/DateTimePicker'
 import { useModalGuard } from '../../../components/ModalGuardContext'
@@ -24,7 +29,7 @@ import { LeaguePicker } from './LeaguePicker'
 import { TournamentPicker } from './TournamentPicker'
 
 const inputClass =
-  'flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 /** Coach/Manager-only form for logging a scrim/match/tournament result, grouped under a tournament or league when relevant.
  * A demo upload is a separate "analyse" step (a background job with inline progress), done before the result is submitted —
@@ -155,7 +160,10 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
         leagueId: category === 'League' ? leagueId || undefined : undefined,
         demoRoundsPlayed: analysis?.roundsPlayed,
         demoPlayers: analysis?.players,
-        ourTeamSteamIds: selectedTeam && analysis ? (selectedTeam === 'A' ? analysis.teamA : analysis.teamB).steamIds : undefined,
+        ourTeamSteamIds:
+          selectedTeam && analysis
+            ? (selectedTeam === 'A' ? analysis.teamA : analysis.teamB).steamIds
+            : undefined,
         pendingTimelineKey: analysis?.pendingTimelineKey ?? undefined,
       },
       {
@@ -191,19 +199,27 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
 
   useModalGuard({
     isBusy: analyzeDemo.isBusy || addResult.isPending,
-    isDirty: [opponent, ourScore, opponentScore, mapName, notes, playedAt].some((value) => value !== '') || analysis !== null,
+    isDirty:
+      [opponent, ourScore, opponentScore, mapName, notes, playedAt].some((value) => value !== '') ||
+      analysis !== null,
     onDiscard: analyzeDemo.reset,
   })
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full max-w-xl flex-col gap-3 rounded-md border border-neutral-800 p-4"
+      className="flex w-full max-w-xl flex-col gap-3 rounded-md border border-surface-border p-4"
     >
       <h2 className="font-medium">Dodaj wynik</h2>
 
-      <div className="flex gap-3">
-        <OpponentNameInput required placeholder="Przeciwnik" value={opponent} onChange={handleOpponentChange} className={inputClass} />
+      <div className="flex flex-wrap gap-3">
+        <OpponentNameInput
+          required
+          placeholder="Przeciwnik"
+          value={opponent}
+          onChange={handleOpponentChange}
+          className={inputClass}
+        />
         <input
           type="number"
           min={0}
@@ -213,7 +229,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
             touch('score')
             setOurScore(event.target.value)
           }}
-          className="w-28 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="w-28 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
         <input
           type="number"
@@ -224,7 +240,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
             touch('score')
             setOpponentScore(event.target.value)
           }}
-          className="w-28 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="w-28 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
       </div>
 
@@ -237,7 +253,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
             setTournamentId('')
             setLeagueId('')
           }}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         >
           {matchCategories.map((option) => (
             <option key={option} value={option}>
@@ -313,7 +329,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
         placeholder="Notatki pomeczowe (opcjonalnie)"
         value={notes}
         onChange={(event) => setNotes(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       {addResult.isError && (

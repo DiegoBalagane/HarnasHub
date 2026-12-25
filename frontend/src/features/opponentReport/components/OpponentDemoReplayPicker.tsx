@@ -23,7 +23,7 @@ export const OpponentDemoReplayPicker = memo(function OpponentDemoReplayPicker({
         value={round}
         onChange={(event) => setRound(Number(event.target.value))}
         aria-label="Runda do odtworzenia"
-        className="rounded border border-neutral-800 bg-neutral-950 px-1 py-0.5 text-xs"
+        className="rounded border border-surface-border bg-surface-page px-1 py-0.5 text-xs"
       >
         {Array.from({ length: demo.roundsCount }, (_, index) => index + 1).map((number) => (
           <option key={number} value={number}>

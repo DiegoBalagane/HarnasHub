@@ -38,13 +38,13 @@ export const IndividualFormSection = memo(function IndividualFormSection({
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-medium">Forma indywidualna</h2>
-      <p className="text-xs text-neutral-500">
-        Wszystkie mecze graczy z ostatnich 120 dni — drużynowe (≥ 3 graczy z listy w jednej drużynie) i solo. Strzałka: K/D z
-        ostatnich 10 meczów vs wcześniejsze.
+      <p className="text-xs text-text-subtle">
+        Wszystkie mecze graczy z ostatnich 120 dni — drużynowe (≥ 3 graczy z listy w jednej drużynie) i solo.
+        Strzałka: K/D z ostatnich 10 meczów vs wcześniejsze.
       </p>
       <Tabs tabs={tabs} value={side} onChange={setSide} />
       {players.length === 0 ? (
-        <p className="text-sm text-neutral-400">Brak powiązanych graczy FACEIT.</p>
+        <p className="text-sm text-text-muted">Brak powiązanych graczy FACEIT.</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {players.map((player) => (
@@ -52,17 +52,25 @@ export const IndividualFormSection = memo(function IndividualFormSection({
           ))}
         </div>
       )}
-      {side === 'ours' && missing.length > 0 && <UnresolvedPlayers players={missing} canSetNickname={canSetNickname} />}
+      {side === 'ours' && missing.length > 0 && (
+        <UnresolvedPlayers players={missing} canSetNickname={canSetNickname} />
+      )}
     </section>
   )
 })
 
 /** Roster players that could not be matched to a FACEIT account, each with the reason and (for Managers) a link to fix it. */
-function UnresolvedPlayers({ players, canSetNickname }: { players: UnresolvedRosterPlayer[]; canSetNickname: boolean }) {
+function UnresolvedPlayers({
+  players,
+  canSetNickname,
+}: {
+  players: UnresolvedRosterPlayer[]
+  canSetNickname: boolean
+}) {
   return (
     <div className="flex flex-col gap-1 rounded-md border border-warning-500/40 bg-warning-500/5 p-3">
       <h3 className="text-sm font-medium">Nie znaleziono konta FACEIT</h3>
-      <ul aria-label="Gracze bez konta FACEIT" className="flex flex-col gap-0.5 text-sm text-neutral-300">
+      <ul aria-label="Gracze bez konta FACEIT" className="flex flex-col gap-0.5 text-sm text-text-muted">
         {players.map((player) => (
           <li key={player.userId}>
             <span className="font-medium">{player.displayName}</span> — {player.reason}

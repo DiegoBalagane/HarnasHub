@@ -43,18 +43,18 @@ export function DeathMapView({ mapName, players }: DeathMapViewProps) {
   const isNarrowed = playerFilter !== '' || sideFilter !== ''
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3">
+    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">Mapa śmierci — {mapName}</h3>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="flex items-center gap-1 rounded-md border border-neutral-800 p-0.5">
+          <div className="flex items-center gap-1 rounded-md border border-surface-border p-0.5">
             {(['', 'CT', 'T'] as const).map((side) => (
               <button
                 key={side || 'all'}
                 type="button"
                 onClick={() => setSideFilter(side)}
                 className={`flex items-center gap-1 rounded px-2 py-1 transition ${
-                  sideFilter === side ? 'bg-neutral-700 text-neutral-100' : 'text-neutral-400 hover:text-neutral-200'
+                  sideFilter === side ? 'bg-surface-border text-text' : 'text-text-muted hover:text-text'
                 }`}
               >
                 {side !== '' && <span className={`h-2 w-2 rounded-full ${sideColor[side]}`} />}
@@ -65,7 +65,7 @@ export function DeathMapView({ mapName, players }: DeathMapViewProps) {
           <select
             value={playerFilter}
             onChange={(event) => setPlayerFilter(event.target.value)}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500"
+            className="rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
           >
             <option value="">Wszyscy gracze</option>
             {playersWithDeaths.map((player) => (
@@ -77,7 +77,7 @@ export function DeathMapView({ mapName, players }: DeathMapViewProps) {
         </div>
       </div>
 
-      <div className="relative w-full max-w-md select-none overflow-hidden rounded-md border border-neutral-800 bg-neutral-950">
+      <div className="relative w-full max-w-md select-none overflow-hidden rounded-md border border-surface-border bg-surface-page">
         <img
           src={`/maps/${mapName.toLowerCase()}.webp`}
           alt={`Radar mapy ${mapName}`}
@@ -96,7 +96,7 @@ export function DeathMapView({ mapName, players }: DeathMapViewProps) {
         ))}
       </div>
 
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         {isNarrowed
           ? 'Zawężony widok — pomaga zauważyć powtarzające się złe pozycje.'
           : 'Zgony wszystkich graczy naraz — wybierz stronę i/albo gracza z listy, żeby zawęzić widok.'}

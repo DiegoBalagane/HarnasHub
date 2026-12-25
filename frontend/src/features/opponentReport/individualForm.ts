@@ -1,13 +1,25 @@
-import type { FormDirection, MapComfort, PlayerForm, PlayerMapForm, PlayerRecentForm } from '../../services/opponentReportApi'
+import type {
+  FormDirection,
+  MapComfort,
+  PlayerForm,
+  PlayerMapForm,
+  PlayerRecentForm,
+} from '../../services/opponentReportApi'
 
 /** How many map chips a player card shows. */
 export const TOP_MAP_CHIPS = 3
 
 /** Arrow, colour and Polish label of a form direction (semantic success/danger tokens). */
-export const formArrows: Record<FormDirection, { symbol: string; className: string; label: string }> = {
-  Up: { symbol: '↑', className: 'text-success-400', label: 'forma w górę' },
-  Down: { symbol: '↓', className: 'text-danger-400', label: 'forma w dół' },
-  Flat: { symbol: '→', className: 'text-neutral-400', label: 'forma stabilna' },
+export const formArrows: Record<
+  FormDirection,
+  ({ icon: 'arrowUp' | 'arrowDown'; symbol?: never } | { icon?: never; symbol: string }) & {
+    className: string
+    label: string
+  }
+> = {
+  Up: { icon: 'arrowUp', className: 'text-success-400', label: 'forma w górę' },
+  Down: { icon: 'arrowDown', className: 'text-danger-400', label: 'forma w dół' },
+  Flat: { symbol: '→', className: 'text-text-muted', label: 'forma stabilna' },
 }
 
 /** A K/D ratio with two decimals, "—" when unknown. */
@@ -39,16 +51,20 @@ export function topMaps(player: PlayerForm, count = TOP_MAP_CHIPS): PlayerMapFor
 export function comfortLabel(comfort: MapComfort | undefined): string | null {
   if (!comfort || comfort.ratedPlayers === 0) return null
   const parts = [`${comfort.regularPlayers}/${comfort.ratedPlayers} grają solo`]
-  if (comfort.avoidingPlayers > 0) parts.push(`${comfort.avoidingPlayers} ${comfort.avoidingPlayers === 1 ? 'unika' : 'unikają'}`)
+  if (comfort.avoidingPlayers > 0)
+    parts.push(`${comfort.avoidingPlayers} ${comfort.avoidingPlayers === 1 ? 'unika' : 'unikają'}`)
   return parts.join(' · ')
 }
 
 /** Tooltip of the comfort cell: who plays the map regularly, who avoids it, and the regulars' averages. */
 export function comfortTitle(comfort: MapComfort): string {
   const lines = [`Ocenieni gracze (≥ 10 meczów solo): ${comfort.ratedPlayers}`]
-  if (comfort.regularNicknames.length > 0) lines.push(`Regularnie (≥ 3 mecze): ${comfort.regularNicknames.join(', ')}`)
-  if (comfort.avoidingNicknames.length > 0) lines.push(`Unikają (0–1 mecz): ${comfort.avoidingNicknames.join(', ')}`)
-  if (comfort.avgWinRate !== null) lines.push(`Śr. WR solo: ${Math.round(comfort.avgWinRate)}%, K/D ${formatKd(comfort.avgKdRatio)}`)
+  if (comfort.regularNicknames.length > 0)
+    lines.push(`Regularnie (≥ 3 mecze): ${comfort.regularNicknames.join(', ')}`)
+  if (comfort.avoidingNicknames.length > 0)
+    lines.push(`Unikają (0–1 mecz): ${comfort.avoidingNicknames.join(', ')}`)
+  if (comfort.avgWinRate !== null)
+    lines.push(`Śr. WR solo: ${Math.round(comfort.avgWinRate)}%, K/D ${formatKd(comfort.avgKdRatio)}`)
   return lines.join('\n')
 }
 

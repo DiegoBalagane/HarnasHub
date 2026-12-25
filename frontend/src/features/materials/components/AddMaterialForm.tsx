@@ -35,7 +35,7 @@ export function AddMaterialForm({ onDone }: AddMaterialFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full max-w-xl flex-col gap-3 rounded-md border border-neutral-800 p-4"
+      className="flex w-full max-w-xl flex-col gap-3 rounded-md border border-surface-border p-4"
     >
       <h2 className="font-medium">Dodaj materiał</h2>
 
@@ -45,12 +45,12 @@ export function AddMaterialForm({ onDone }: AddMaterialFormProps) {
           placeholder="Tytuł"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
         <select
           value={category}
           onChange={(event) => setCategory(event.target.value as MaterialCategory | '')}
-          className="w-48 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="w-48 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         >
           <option value="">Kategoria (opcjonalnie)</option>
           {materialCategories.map((value) => (
@@ -66,14 +66,14 @@ export function AddMaterialForm({ onDone }: AddMaterialFormProps) {
         placeholder="Link"
         value={url}
         onChange={(event) => setUrl(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       <textarea
         placeholder="Opis (opcjonalnie)"
         value={description}
         onChange={(event) => setDescription(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       {addMaterial.isError && <p className="text-sm text-danger-400">Nie udało się dodać materiału.</p>}

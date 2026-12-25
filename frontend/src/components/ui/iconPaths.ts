@@ -28,6 +28,19 @@ export type IconName =
   | 'trash'
   | 'copy'
   | 'inbox'
+  | 'eyeOff'
+  | 'chevronUp'
+  | 'arrowUp'
+  | 'arrowDown'
+  | 'play'
+  | 'pause'
+  | 'star'
+  | 'link'
+  | 'clock'
+  | 'note'
+  | 'suitcase'
+  | 'map'
+  | 'external'
 
 /** Stroke paths on a 24x24 grid, keyed by icon name. */
 export const iconPaths: Record<IconName, string[]> = {
@@ -100,4 +113,24 @@ export const iconPaths: Record<IconName, string[]> = {
     'M22 12h-6l-2 3h-4l-2-3H2',
     'M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
   ],
+  eyeOff: [
+    'M2 2l20 20',
+    'M10.6 5.1A10 10 0 0 1 22 12a15 15 0 0 1-2.4 3',
+    'M6.6 6.6A15 15 0 0 0 2 12s3.5 7 10 7a9.700 9.700 0 0 0 4-.9',
+  ],
+  chevronUp: ['M18 15l-6-6-6 6'],
+  arrowUp: ['M12 19V5', 'M5 12l7-7 7 7'],
+  arrowDown: ['M12 5v14', 'M19 12l-7 7-7-7'],
+  play: ['M7 4l13 8-13 8z'],
+  pause: ['M7 4h3v16H7z', 'M14 4h3v16h-3z'],
+  star: ['M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'],
+  link: [
+    'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71',
+    'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+  ],
+  clock: ['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z', 'M12 6v6l4 2'],
+  note: ['M21 11.5a8.4 8.4 0 0 1-12 7.6L3 21l1.9-6a8.4 8.4 0 1 1 16.1-3.5z'],
+  suitcase: ['M4 7h16v13H4z', 'M9 7V4h6v3'],
+  map: ['M9 3L3 6v15l6-3 6 3 6-3V3l-6 3z', 'M9 3v15', 'M15 6v15'],
+  external: ['M14 3h7v7', 'M21 3l-9 9', 'M19 14v7H3V5h7'],
 }

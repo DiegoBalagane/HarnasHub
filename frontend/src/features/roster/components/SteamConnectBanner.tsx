@@ -39,7 +39,7 @@ function Reminder({ userId }: { userId: string }) {
       className="flex flex-col gap-3 rounded-md border border-primary-500/40 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-neutral-200">
+        <p className="text-sm text-text">
           Połącz konto Steam, aby Twoje statystyki z demek trafiały do Ciebie automatycznie.
         </p>
         {error && (

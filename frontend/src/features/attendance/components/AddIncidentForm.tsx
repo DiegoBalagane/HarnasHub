@@ -36,14 +36,17 @@ export function AddIncidentForm({ onDone }: AddIncidentFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-2 rounded-md border border-neutral-800 p-3">
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-wrap items-end gap-2 rounded-md border border-surface-border p-3"
+    >
+      <label className="flex flex-col gap-1 text-xs text-text-muted">
         Zawodnik
         <select
           required
           value={userId}
           onChange={(event) => setUserId(event.target.value)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm text-text outline-none focus:border-control-border"
         >
           <option value="" disabled>
             Wybierz…
@@ -56,30 +59,30 @@ export function AddIncidentForm({ onDone }: AddIncidentFormProps) {
         </select>
       </label>
 
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-text-muted">
         Rodzaj
         <select
           value={type}
           onChange={(event) => setType(event.target.value as AttendanceIncidentType)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm text-text outline-none focus:border-control-border"
         >
           <option value="Late">Spóźnienie</option>
           <option value="Absent">Nieobecność</option>
         </select>
       </label>
 
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-col gap-1 text-xs text-text-muted">
         Data
         <DatePicker label="Data" value={occurredOn} onChange={setOccurredOn} />
       </label>
 
-      <label className="flex flex-1 min-w-[10rem] flex-col gap-1 text-xs text-neutral-400">
+      <label className="flex flex-1 min-w-[10rem] flex-col gap-1 text-xs text-text-muted">
         Notatka (opcjonalnie)
         <input
           value={note}
           onChange={(event) => setNote(event.target.value)}
           maxLength={300}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm text-text outline-none focus:border-control-border"
         />
       </label>
 

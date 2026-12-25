@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { TeamMember, TeamRole } from '../../../services/rosterApi'
 import { useUpdateSecondaryTeamRoles, useUpdateTeamRole } from '../hooks/useRoster'
 import { teamRoleLabels, teamRoles } from '../labels'
+import { Icon } from '../../../components/ui/Icon'
 
 /** Read-only badges for a member's roles: the primary one first, then any backups (e.g. "second AWPer"). */
 export function TeamRoleBadges({ member }: { member: TeamMember }) {
@@ -14,7 +15,7 @@ export function TeamRoleBadges({ member }: { member: TeamMember }) {
       {member.teamRole && (
         <span
           title="Rola główna"
-          className="rounded-full border border-neutral-700 px-2 py-0.5 text-[11px] text-neutral-300"
+          className="rounded-full border border-surface-border px-2 py-0.5 text-[11px] text-text-muted"
         >
           {teamRoleLabels[member.teamRole]}
         </span>
@@ -23,7 +24,7 @@ export function TeamRoleBadges({ member }: { member: TeamMember }) {
         <span
           key={role}
           title="Rola dodatkowa"
-          className="rounded-full border border-neutral-800 px-2 py-0.5 text-[11px] text-neutral-500"
+          className="rounded-full border border-surface-border px-2 py-0.5 text-[11px] text-text-subtle"
         >
           +{teamRoleLabels[role]}
         </span>
@@ -87,20 +88,20 @@ export function TeamRolesEditor({ member }: { member: TeamMember }) {
         type="button"
         title={summaryText}
         onClick={() => setIsOpen((open) => !open)}
-        className="max-w-[160px] truncate rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs text-neutral-300 hover:border-neutral-500"
+        className="max-w-[160px] truncate rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs text-text-muted hover:border-control-border"
       >
         {summaryText}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-10 mt-1 flex w-56 flex-col gap-1 rounded-md border border-neutral-800 bg-neutral-950 p-2 shadow-lg">
-          <p className="px-1 pb-1 text-[10px] text-neutral-500">Zaznacz role, gwiazdką ustaw główną</p>
+        <div className="absolute right-0 z-10 mt-1 flex w-56 flex-col gap-1 rounded-md border border-surface-border bg-surface-page p-2 shadow-lg">
+          <p className="px-1 pb-1 text-[10px] text-text-subtle">Zaznacz role, gwiazdką ustaw główną</p>
           {teamRoles.map((role) => {
             const isActive = role === member.teamRole || member.secondaryTeamRoles.includes(role)
             const isPrimary = role === member.teamRole
 
             return (
-              <div key={role} className="flex items-center gap-2 text-xs text-neutral-300">
+              <div key={role} className="flex items-center gap-2 text-xs text-text-muted">
                 <input
                   type="checkbox"
                   checked={isActive}
@@ -114,10 +115,10 @@ export function TeamRolesEditor({ member }: { member: TeamMember }) {
                   disabled={isPending}
                   onClick={() => setPrimary(role)}
                   className={`text-sm transition disabled:opacity-40 ${
-                    isPrimary ? 'text-primary-400' : 'text-neutral-700 hover:text-neutral-400'
+                    isPrimary ? 'text-primary-400' : 'text-control-border hover:text-text-muted'
                   }`}
                 >
-                  ★
+                  <Icon name="star" className={`h-5 w-5 ${isPrimary ? 'fill-current' : ''}`} />
                 </button>
               </div>
             )

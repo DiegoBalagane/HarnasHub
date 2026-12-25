@@ -37,7 +37,7 @@ export const EventChip = memo(function EventChip({
       className={`flex w-full min-w-0 items-center gap-1 truncate rounded border px-1.5 py-0.5 text-left text-[11px] leading-tight transition ${eventTypeBlockColors[event.type]} ${className}`}
     >
       {showTime && <span className={`shrink-0 font-medium ${eventTypeColors[event.type]}`}>{time}</span>}
-      <span className="truncate text-neutral-100">{eventCaption(event)}</span>
+      <span className="truncate text-text">{eventCaption(event)}</span>
     </button>
   )
 })

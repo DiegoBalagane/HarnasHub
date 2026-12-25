@@ -27,15 +27,15 @@ export function DemoImportWizard({ onImported }: DemoImportWizardProps) {
   const round = demo?.rounds.find((candidate) => candidate.number === roundNumber)
   const grenades = useMemo(() => grenadesForSide(round, side), [round, side])
 
-  const selectRoundAndSide = useCallback(
-    (nextDemo: DemoNades, nextRound: number, nextSide: MapSide) => {
-      setRoundNumber(nextRound)
-      setSide(nextSide)
-      const nextGrenades = grenadesForSide(nextDemo.rounds.find((r) => r.number === nextRound), nextSide)
-      setSelectedIds(new Set(nextGrenades.map((grenade) => grenade.id)))
-    },
-    [],
-  )
+  const selectRoundAndSide = useCallback((nextDemo: DemoNades, nextRound: number, nextSide: MapSide) => {
+    setRoundNumber(nextRound)
+    setSide(nextSide)
+    const nextGrenades = grenadesForSide(
+      nextDemo.rounds.find((r) => r.number === nextRound),
+      nextSide,
+    )
+    setSelectedIds(new Set(nextGrenades.map((grenade) => grenade.id)))
+  }, [])
 
   const toggle = useCallback((ids: number[], selected: boolean) => {
     setSelectedIds((current) => {
@@ -60,7 +60,7 @@ export function DemoImportWizard({ onImported }: DemoImportWizardProps) {
   }
 
   if (demo.rounds.length === 0) {
-    return <p className="text-sm text-neutral-400">W tej demce nie znaleziono żadnej rundy meczowej.</p>
+    return <p className="text-sm text-text-muted">W tej demce nie znaleziono żadnej rundy meczowej.</p>
   }
 
   if (isSaving) {

@@ -5,7 +5,14 @@ import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { computeDaySummary } from '../../availability/daySummary'
 import { useWeekAvailability } from '../../availability/hooks/useAvailability'
 import { toIsoDate } from '../../availability/weekDates'
-import { formatRangeLabel, shiftAnchor, startOfWeekIso, toStartsAtUtc, weekDaysOf, type CalendarView } from '../calendarGrid'
+import {
+  formatRangeLabel,
+  shiftAnchor,
+  startOfWeekIso,
+  toStartsAtUtc,
+  weekDaysOf,
+  type CalendarView,
+} from '../calendarGrid'
 import { useUpcomingEvents } from '../hooks/useCalendar'
 import { useIsDesktop } from '../hooks/useIsDesktop'
 import { AgendaView } from './calendar/AgendaView'
@@ -14,6 +21,7 @@ import { EventDetailsPanel } from './calendar/EventDetailsPanel'
 import { MonthView } from './calendar/MonthView'
 import { WeekView, type DayAvailabilityCounts } from './calendar/WeekView'
 import { CreateEventForm } from './CreateEventForm'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 /** Default start hour for an event created by clicking a whole day in the month view. */
 const defaultNewEventHour = 18
@@ -61,8 +69,12 @@ export function EventCalendar() {
   }, [weekData, weekStart])
 
   const closeDetails = useCallback(() => setSelectedEventId(null), [])
-  const createOnDay = canManage ? (date: string) => setCreateStart(toStartsAtUtc(date, defaultNewEventHour)) : undefined
-  const createAt = canManage ? (date: string, hour: number) => setCreateStart(toStartsAtUtc(date, hour)) : undefined
+  const createOnDay = canManage
+    ? (date: string) => setCreateStart(toStartsAtUtc(date, defaultNewEventHour))
+    : undefined
+  const createAt = canManage
+    ? (date: string, hour: number) => setCreateStart(toStartsAtUtc(date, hour))
+    : undefined
   const openDay = (date: string) => {
     setAnchorIso(date)
     setViewOverride('week')
@@ -79,8 +91,8 @@ export function EventCalendar() {
         onToday={() => setAnchorIso(todayIso)}
       />
 
-      {isLoading && <p className="text-neutral-400">Ładowanie kalendarza…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać wydarzeń.</p>}
+      {isLoading && <SectionLoading label="Ładowanie kalendarza…" />}
+      {isError && <SectionError message="Nie udało się pobrać wydarzeń." />}
 
       {view === 'month' && (
         <MonthView
@@ -103,10 +115,17 @@ export function EventCalendar() {
         />
       )}
       {view === 'agenda' && (
-        <AgendaView anchorIso={anchorIso} todayIso={todayIso} events={events} onSelectEvent={setSelectedEventId} />
+        <AgendaView
+          anchorIso={anchorIso}
+          todayIso={todayIso}
+          events={events}
+          onSelectEvent={setSelectedEventId}
+        />
       )}
 
-      {selectedEvent && <EventDetailsPanel key={selectedEvent.id} event={selectedEvent} onClose={closeDetails} />}
+      {selectedEvent && (
+        <EventDetailsPanel key={selectedEvent.id} event={selectedEvent} onClose={closeDetails} />
+      )}
 
       {createStart && (
         <Modal title="Dodaj wydarzenie" onClose={() => setCreateStart(null)}>

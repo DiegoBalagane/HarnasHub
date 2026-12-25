@@ -39,7 +39,7 @@ export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps)
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full max-w-3xl flex-col gap-3 rounded-md border border-neutral-800 p-4"
+      className="flex w-full max-w-3xl flex-col gap-3 rounded-md border border-surface-border p-4"
     >
       <h2 className="font-medium">Nowa taktyka</h2>
 
@@ -47,7 +47,7 @@ export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps)
         <select
           value={mapName}
           onChange={(event) => setMapName(event.target.value as MapName)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         >
           {mapNames.map((map) => (
             <option key={map} value={map}>
@@ -56,14 +56,14 @@ export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps)
           ))}
         </select>
 
-        <div className="flex overflow-hidden rounded-md border border-neutral-800">
+        <div className="flex overflow-hidden rounded-md border border-surface-border">
           {mapSides.map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => setSide(option)}
               className={`px-3 py-2 text-sm ${
-                side === option ? 'bg-primary-500 text-primary-950' : 'text-neutral-400 hover:text-white'
+                side === option ? 'bg-primary-500 text-primary-950' : 'text-text-muted hover:text-white'
               }`}
             >
               {mapSideLabels[option]}
@@ -74,7 +74,7 @@ export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps)
         <select
           value={economy}
           onChange={(event) => setEconomy(event.target.value as EconomyType)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         >
           {economyTypes.map((type) => (
             <option key={type} value={type}>
@@ -88,7 +88,7 @@ export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps)
           placeholder="Nazwa taktyki (np. Eco rush B)"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
       </div>
 
@@ -96,7 +96,7 @@ export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps)
         placeholder="Notatka ogólna (opcjonalnie)"
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       {createTactic.isError && <p className="text-sm text-danger-400">Nie udało się utworzyć taktyki.</p>}

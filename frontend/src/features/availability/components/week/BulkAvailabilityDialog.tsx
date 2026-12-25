@@ -13,7 +13,7 @@ const chips: { id: BulkChip; label: string }[] = [
   { id: 'weekend', label: 'Weekend' },
 ]
 const chipClass =
-  'rounded-full border border-neutral-700 px-2.5 py-0.5 text-xs text-neutral-300 transition hover:border-neutral-500'
+  'rounded-full border border-surface-border px-2.5 py-0.5 text-xs text-text-muted transition hover:border-control-border'
 
 interface BulkAvailabilityDialogProps {
   member: MemberWeek
@@ -38,7 +38,9 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
   const isPartial = status === 'Available' && !fullDay
 
   function toggle(date: string) {
-    setSelected((current) => (current.includes(date) ? current.filter((value) => value !== date) : [...current, date]))
+    setSelected((current) =>
+      current.includes(date) ? current.filter((value) => value !== date) : [...current, date],
+    )
   }
 
   async function apply() {
@@ -82,7 +84,12 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-1.5" aria-label="Szybki wybór dni">
           {chips.map((chip) => (
-            <button key={chip.id} type="button" className={chipClass} onClick={() => setSelected(chipSelection(chip.id, eligible))}>
+            <button
+              key={chip.id}
+              type="button"
+              className={chipClass}
+              onClick={() => setSelected(chipSelection(chip.id, eligible))}
+            >
               {chip.label}
             </button>
           ))}
@@ -95,7 +102,7 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
 
             return (
               <li key={date}>
-                <label className="flex items-center gap-1.5 text-xs text-neutral-300 has-[:disabled]:text-neutral-600">
+                <label className="flex items-center gap-1.5 text-xs text-text-muted has-[:disabled]:text-text-subtle">
                   <input
                     type="checkbox"
                     disabled={!isEligible}
@@ -116,7 +123,9 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
             type="button"
             onClick={() => setStatus('Available')}
             className={`rounded-md border px-3 py-1 text-xs ${
-              status === 'Available' ? 'border-success-700 bg-success-950 text-success-300' : 'border-neutral-700 text-neutral-400'
+              status === 'Available'
+                ? 'border-success-700 bg-success-950 text-success-300'
+                : 'border-surface-border text-text-muted'
             }`}
           >
             Dostępny
@@ -125,18 +134,34 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
             type="button"
             onClick={() => setStatus('Off')}
             className={`rounded-md border px-3 py-1 text-xs ${
-              status === 'Off' ? 'border-neutral-400 bg-neutral-800 text-neutral-100' : 'border-neutral-700 text-neutral-400'
+              status === 'Off'
+                ? 'border-control-border bg-surface-raised text-text'
+                : 'border-surface-border text-text-muted'
             }`}
           >
             Nie gram
           </button>
-          <label className="flex items-center gap-1.5 text-xs text-neutral-300 has-[:disabled]:opacity-50">
-            <input type="checkbox" checked={fullDay} disabled={status === 'Off'} onChange={(e) => setFullDay(e.target.checked)} />
+          <label className="flex items-center gap-1.5 text-xs text-text-muted has-[:disabled]:opacity-50">
+            <input
+              type="checkbox"
+              checked={fullDay}
+              disabled={status === 'Off'}
+              onChange={(e) => setFullDay(e.target.checked)}
+            />
             Cały dzień
           </label>
         </div>
 
-        {isPartial && <TimeRangePicker from={from} to={to} onChange={(range) => { setFrom(range.from); setTo(range.to) }} />}
+        {isPartial && (
+          <TimeRangePicker
+            from={from}
+            to={to}
+            onChange={(range) => {
+              setFrom(range.from)
+              setTo(range.to)
+            }}
+          />
+        )}
 
         {error !== null && <p className="text-sm text-danger-400">{error}</p>}
 
@@ -149,7 +174,11 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
           >
             Zastosuj
           </button>
-          <button type="button" onClick={onClose} className="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md border border-surface-border px-3 py-1.5 text-xs text-text-muted"
+          >
             Anuluj
           </button>
         </div>

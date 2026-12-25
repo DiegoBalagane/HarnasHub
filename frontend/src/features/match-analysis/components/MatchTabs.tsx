@@ -9,6 +9,7 @@ import { MatchDeepAnalysisPanel } from './MatchDeepAnalysisPanel'
 import { MatchInsightsPanel } from './MatchInsightsPanel'
 import { MatchPlayerAnalysis } from './MatchPlayerAnalysis'
 import { RoundTimeline } from './RoundTimeline'
+import { SectionLoading } from '../../../components/ui/SectionStates'
 
 type MatchTab = 'overview' | 'rounds' | 'players'
 
@@ -34,7 +35,7 @@ export function MatchTabs({ matchResultId, overview, players }: MatchTabsProps) 
   const missing = isMissingTimeline(error)
 
   const noTimeline = (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3 text-sm text-neutral-400">
+    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3 text-sm text-text-muted">
       <p>
         Ten mecz nie ma jeszcze osi czasu z demki — rundy, ekonomia i wnioski pojawią się po jej dołączeniu.
       </p>
@@ -57,7 +58,7 @@ export function MatchTabs({ matchResultId, overview, players }: MatchTabsProps) 
 
       {tab === 'rounds' && (
         <>
-          {isLoading && <p className="text-sm text-neutral-400">Ładowanie osi czasu…</p>}
+          {isLoading && <SectionLoading label="Ładowanie osi czasu…" compact />}
           {missing && noTimeline}
           {error && !missing && <p className="text-sm text-danger-400">{error.message}</p>}
           {timeline && <RoundTimeline matchResultId={matchResultId} timeline={timeline} />}

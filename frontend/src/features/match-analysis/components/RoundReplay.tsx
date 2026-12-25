@@ -9,6 +9,7 @@ import { endReasonLabels } from '../labels'
 import { ReplayCanvas } from './ReplayCanvas'
 import { ReplayControls } from './ReplayControls'
 import { ReplayKillFeed } from './ReplayKillFeed'
+import { SectionLoading } from '../../../components/ui/SectionStates'
 
 interface RoundReplayProps {
   source: ReplaySource
@@ -45,7 +46,7 @@ export function RoundReplay({ source, sourceId, roundNumber, onRoundChange }: Ro
             type="button"
             disabled={roundNumber <= 1}
             onClick={() => onRoundChange(roundNumber - 1)}
-            className="rounded border border-neutral-800 px-2 py-1 text-neutral-300 hover:border-neutral-500 disabled:opacity-40"
+            className="rounded border border-surface-border px-2 py-1 text-text-muted hover:border-control-border disabled:opacity-40"
           >
             ← Poprzednia
           </button>
@@ -54,13 +55,13 @@ export function RoundReplay({ source, sourceId, roundNumber, onRoundChange }: Ro
             type="button"
             disabled={data !== undefined && roundNumber >= data.roundsCount}
             onClick={() => onRoundChange(roundNumber + 1)}
-            className="rounded border border-neutral-800 px-2 py-1 text-neutral-300 hover:border-neutral-500 disabled:opacity-40"
+            className="rounded border border-surface-border px-2 py-1 text-text-muted hover:border-control-border disabled:opacity-40"
           >
             Następna →
           </button>
         </div>
       )}
-      {isLoading && <p className="text-sm text-neutral-400">Ładowanie rundy…</p>}
+      {isLoading && <SectionLoading label="Ładowanie rundy…" compact />}
       {error && <p className="text-sm text-danger-400">{error.message}</p>}
       {data && (
         <ReplayPlayer
@@ -110,7 +111,7 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         {replay.mapName ?? 'nieznana mapa'} · wygrana {replay.winnerSide ?? '?'} (
         {endReasonLabels[replay.endReason]}){replay.ourSide ? ` · my: ${replay.ourSide}` : ''} · skróty:
         spacja, ←/→ (Shift = 5 s)
@@ -143,7 +144,7 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
             type="button"
             disabled={createBoard.isPending}
             onClick={() => createBoard.mutate(Math.floor(timeRef.current))}
-            className="rounded-md border border-neutral-700 px-3 py-1.5 text-neutral-200 transition hover:border-neutral-400 disabled:opacity-50"
+            className="rounded-md border border-surface-border px-3 py-1.5 text-text transition hover:border-control-border disabled:opacity-50"
           >
             Utwórz tablicę analizy z tej rundy
           </button>

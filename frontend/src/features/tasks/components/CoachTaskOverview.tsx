@@ -4,6 +4,8 @@ import { useMaterials } from '../../materials/hooks/useMaterials'
 import type { TeamTaskWithAssignee } from '../../../services/tasksApi'
 import { taskStatusColors, taskStatusLabels } from '../labels'
 import { useAllTasks, useApproveTask, useDeleteTask, useRejectTask, useUpdateTask } from '../hooks/useTasks'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { confirmAction } from '../../../components/confirmAction'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 
@@ -32,15 +34,15 @@ export function CoachTaskOverview() {
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie zadań zespołu…</p>
+    return <SectionLoading label="Ładowanie zadań zespołu…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać zadań zespołu.</p>
+    return <SectionError message="Nie udało się pobrać zadań zespołu." />
   }
 
   if (tasks?.length === 0) {
-    return <p className="text-neutral-400">Brak przydzielonych zadań.</p>
+    return <p className="text-text-muted">Brak przydzielonych zadań.</p>
   }
 
   const groups = groupByPlayer(tasks ?? [])
@@ -49,7 +51,7 @@ export function CoachTaskOverview() {
     <div className="flex w-full flex-col gap-4">
       <h2 className="font-medium">Zadania zawodników</h2>
       {groups.map((group) => (
-        <div key={group.name} className="rounded-md border border-neutral-800 p-4">
+        <div key={group.name} className="rounded-md border border-surface-border p-4">
           <p className="mb-2 font-medium">{group.name}</p>
           <ul className="flex flex-col gap-2">
             {group.tasks.map((task) =>
@@ -58,14 +60,16 @@ export function CoachTaskOverview() {
               ) : (
                 <li
                   key={task.id}
-                  className="flex items-start justify-between gap-3 rounded-md border border-neutral-800 p-3"
+                  className="flex items-start justify-between gap-3 rounded-md border border-surface-border p-3"
                 >
                   <div>
                     <p className="text-sm font-medium">{task.title}</p>
-                    <p className={`text-xs ${taskStatusColors[task.status]}`}>{taskStatusLabels[task.status]}</p>
-                    {task.description && <p className="text-sm text-neutral-400">{task.description}</p>}
+                    <p className={`text-xs ${taskStatusColors[task.status]}`}>
+                      {taskStatusLabels[task.status]}
+                    </p>
+                    {task.description && <p className="text-sm text-text-muted">{task.description}</p>}
                     {task.dueAtUtc && (
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-text-subtle">
                         Termin: {dateFormatter.format(new Date(task.dueAtUtc))}
                       </p>
                     )}
@@ -92,18 +96,23 @@ export function CoachTaskOverview() {
                     )}
                     <button
                       onClick={() => setEditingTaskId(task.id)}
-                      className="rounded-md border border-neutral-700 px-2 py-1 text-xs hover:border-neutral-500"
+                      className="rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border"
                     >
                       Edytuj
                     </button>
                     <button
-                      onClick={() => {
-                        if (window.confirm('Usunąć to zadanie?')) {
+                      onClick={async () => {
+                        if (
+                          await confirmAction({
+                            title: 'Usunąć to zadanie?',
+                            message: `„${task.title}” zniknie z listy zawodnika.`,
+                          })
+                        ) {
                           deleteTask.mutate(task.id)
                         }
                       }}
                       disabled={deleteTask.isPending}
-                      className="rounded-md border border-neutral-700 px-2 py-1 text-xs hover:border-neutral-500 disabled:opacity-50"
+                      className="rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border disabled:opacity-50"
                     >
                       Usuń
                     </button>
@@ -149,25 +158,25 @@ function TaskEditRow({ task, onDone }: TaskEditRowProps) {
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-md border border-neutral-700 bg-neutral-950 p-3">
+    <li className="flex flex-col gap-2 rounded-md border border-surface-border bg-surface-page p-3">
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <input
           required
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
         <textarea
           placeholder="Opis (opcjonalnie)"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
         <div className="flex gap-2">
           <select
             value={trainingMaterialId}
             onChange={(event) => setTrainingMaterialId(event.target.value)}
-            className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+            className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
           >
             <option value="">Bez materiału do obejrzenia</option>
             {materials?.map((material) => (
@@ -176,7 +185,13 @@ function TaskEditRow({ task, onDone }: TaskEditRowProps) {
               </option>
             ))}
           </select>
-          <DatePicker label="Termin" placeholder="Brak terminu" clearable value={dueAtUtc} onChange={setDueAtUtc} />
+          <DatePicker
+            label="Termin"
+            placeholder="Brak terminu"
+            clearable
+            value={dueAtUtc}
+            onChange={setDueAtUtc}
+          />
         </div>
 
         {updateTask.isError && <p className="text-sm text-danger-400">Nie udało się zapisać zmian.</p>}
@@ -192,7 +207,7 @@ function TaskEditRow({ task, onDone }: TaskEditRowProps) {
           <button
             type="button"
             onClick={onDone}
-            className="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 transition hover:border-neutral-500"
+            className="rounded-md border border-surface-border px-3 py-1.5 text-xs text-text-muted transition hover:border-control-border"
           >
             Anuluj
           </button>

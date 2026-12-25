@@ -19,7 +19,7 @@ export const DemoNadeSelectionList = memo(function DemoNadeSelectionList({
   const groups = useMemo(() => groupByThrower(grenades), [grenades])
 
   if (groups.length === 0) {
-    return <p className="text-sm text-neutral-500">Ta strona nie rzuciła w tej rundzie żadnego granatu.</p>
+    return <p className="text-sm text-text-subtle">Ta strona nie rzuciła w tej rundzie żadnego granatu.</p>
   }
 
   return (
@@ -28,8 +28,8 @@ export const DemoNadeSelectionList = memo(function DemoNadeSelectionList({
         const ids = group.grenades.map((grenade) => grenade.id)
         const selectedCount = ids.filter((id) => selectedIds.has(id)).length
         return (
-          <li key={group.key} className="rounded-md border border-neutral-800 p-2">
-            <label className="flex items-center gap-2 text-sm font-medium text-neutral-100">
+          <li key={group.key} className="rounded-md border border-surface-border p-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-text">
               <input
                 type="checkbox"
                 checked={selectedCount === ids.length}
@@ -39,7 +39,7 @@ export const DemoNadeSelectionList = memo(function DemoNadeSelectionList({
                 onChange={(event) => onToggle(ids, event.target.checked)}
               />
               {group.throwerName}
-              <span className="text-xs font-normal text-neutral-500">
+              <span className="text-xs font-normal text-text-subtle">
                 {selectedCount}/{ids.length}
               </span>
             </label>
@@ -47,19 +47,21 @@ export const DemoNadeSelectionList = memo(function DemoNadeSelectionList({
             <ul className="mt-1 flex flex-col gap-0.5 pl-6">
               {group.grenades.map((grenade) => (
                 <li key={grenade.id}>
-                  <label className="flex items-center gap-2 text-xs text-neutral-300">
+                  <label className="flex items-center gap-2 text-xs text-text-muted">
                     <input
                       type="checkbox"
                       checked={selectedIds.has(grenade.id)}
                       onChange={(event) => onToggle([grenade.id], event.target.checked)}
                     />
                     <span
-                      className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-neutral-950 ${grenadeTypeColors[grenade.type]}`}
+                      className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-surface-page ${grenadeTypeColors[grenade.type]}`}
                     >
                       {grenadeTypeMarks[grenade.type]}
                     </span>
                     {grenadeTypeLabels[grenade.type]}
-                    <span className="tabular-nums text-neutral-500">{formatRoundTime(grenade.secondsIntoRound)}</span>
+                    <span className="tabular-nums text-text-subtle">
+                      {formatRoundTime(grenade.secondsIntoRound)}
+                    </span>
                   </label>
                 </li>
               ))}

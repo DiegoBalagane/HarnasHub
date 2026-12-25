@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { dialogCount, pushDialog, topDialog } from './dialogStack'
 
-/** Open overlays, oldest first: only the last one reacts to Escape. */
-const stack: symbol[] = []
 let previousOverflow = ''
 
 /** Runs a native `<dialog>` as a modal: focus moves in and back, the page stops scrolling, Escape asks to close. */
@@ -22,15 +21,14 @@ export function useDialog(ref: RefObject<HTMLDialogElement | null>, onEscape: ()
     else if (!dialog.open) dialog.showModal()
     dialog.querySelector<HTMLElement>('[data-dialog-panel]')?.focus()
 
-    const id = Symbol('dialog')
-    if (stack.length === 0) {
+    if (dialogCount() === 0) {
       previousOverflow = document.body.style.overflow
       document.body.style.overflow = 'hidden'
     }
-    stack.push(id)
+    const remove = pushDialog(dialog)
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || stack.at(-1) !== id) return
+      if (event.key !== 'Escape' || topDialog() !== dialog) return
       // Stops the browser from closing the dialog on its own: the caller decides.
       event.preventDefault()
       onEscapeRef.current()
@@ -42,8 +40,8 @@ export function useDialog(ref: RefObject<HTMLDialogElement | null>, onEscape: ()
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       dialog.removeEventListener('cancel', handleCancel)
-      stack.splice(stack.indexOf(id), 1)
-      if (stack.length === 0) document.body.style.overflow = previousOverflow
+      remove()
+      if (dialogCount() === 0) document.body.style.overflow = previousOverflow
       if (typeof dialog.close === 'function') dialog.close()
       opener?.focus()
     }

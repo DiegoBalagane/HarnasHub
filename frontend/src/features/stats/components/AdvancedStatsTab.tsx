@@ -8,9 +8,10 @@ import { useAdvancedStats } from '../hooks/useAdvancedStats'
 import { AdvancedStatsTable } from './AdvancedStatsTable'
 import { MapRatingHeatmap } from './MapRatingHeatmap'
 import { PlayerFormChart } from './PlayerFormChart'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const selectClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 /** "Zaawansowane" tab of the Rozwoj page: filters, per-player metrics table, per-map rating heatmap and form chart,
  * all computed from the stored match timelines (demos). */
@@ -67,11 +68,11 @@ export function AdvancedStatsTab() {
         </select>
       </div>
 
-      {isLoading && <p className="text-neutral-400">Ładowanie statystyk z demek…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać zaawansowanych statystyk.</p>}
+      {isLoading && <SectionLoading label="Ładowanie statystyk z demek…" />}
+      {isError && <SectionError message="Nie udało się pobrać zaawansowanych statystyk." />}
 
       {data && data.players.length === 0 && data.matchesAnalyzed > 0 && (
-        <p className="text-neutral-400">
+        <p className="text-text-muted">
           Przeanalizowano {data.matchesAnalyzed} mecz(e) z demką, ale nikogo z widocznego składu nie
           rozpoznano po koncie Steam — poproś graczy o połączenie konta Steam w{' '}
           <Link to="/settings" className="text-primary-400 hover:underline">
@@ -82,7 +83,7 @@ export function AdvancedStatsTab() {
       )}
 
       {data && data.players.length === 0 && data.matchesAnalyzed === 0 && (
-        <p className="text-neutral-400">
+        <p className="text-text-muted">
           Brak meczów z demką w tym filtrze — dołącz demkę do wyniku w{' '}
           <Link to="/results" className="text-primary-400 hover:underline">
             Wynikach
@@ -93,7 +94,7 @@ export function AdvancedStatsTab() {
 
       {data && data.players.length > 0 && (
         <>
-          <p className="text-sm text-neutral-400">
+          <p className="text-sm text-text-muted">
             Na podstawie {data.matchesAnalyzed} meczów z demką
             {data.matchesSkipped > 0 && ` (pominięto ${data.matchesSkipped} z nieczytelną osią czasu)`}.
           </p>
