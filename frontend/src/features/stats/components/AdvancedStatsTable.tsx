@@ -31,7 +31,7 @@ function AdvancedStatsTableInner({ players }: AdvancedStatsTableProps) {
       <table className="w-full text-left text-sm">
         <thead className="text-text-subtle">
           <tr>
-            <th className="pb-2 pr-3 font-normal">Gracz</th>
+            <th className="sticky left-0 z-10 bg-surface-page pb-2 pr-3 font-normal">Gracz</th>
             {advancedColumns.map((column) => (
               <th
                 key={column.key}
@@ -44,7 +44,7 @@ function AdvancedStatsTableInner({ players }: AdvancedStatsTableProps) {
                   event.preventDefault()
                   handleSort(column.key)
                 }}
-                className={`cursor-pointer select-none whitespace-nowrap pb-2 pr-3 font-normal hover:text-text-muted ${
+                className={`h-11 cursor-pointer select-none whitespace-nowrap pr-3 font-normal hover:text-text-muted ${
                   sortKey === column.key ? 'text-text' : ''
                 }`}
               >
@@ -59,7 +59,9 @@ function AdvancedStatsTableInner({ players }: AdvancedStatsTableProps) {
         <tbody>
           {sorted.map((player) => (
             <tr key={player.userId} className="border-t border-surface-card text-text-muted">
-              <td className="py-1.5 pr-3 font-medium">{player.name}</td>
+              <td className="sticky left-0 z-10 bg-surface-page py-2 pr-3 font-medium whitespace-nowrap">
+                {player.name}
+              </td>
               {advancedColumns.map((column) => (
                 <td key={column.key} className="whitespace-nowrap pr-3">
                   {column.format(player)}

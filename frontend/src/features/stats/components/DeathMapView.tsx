@@ -1,3 +1,4 @@
+import { Select } from '../../../components/ui/Input'
 import { useState } from 'react'
 import type { DeathPosition, MapSide } from '../../../services/statsApi'
 
@@ -10,6 +11,9 @@ interface DeathMapPlayer {
 interface DeathMapViewProps {
   mapName: string
   players: DeathMapPlayer[]
+  /** Chosen player key ('' for all); leave out to let the component keep it itself. */
+  selectedPlayer?: string
+  onSelectPlayer?: (key: string) => void
 }
 
 const sideColor: Record<MapSide, string> = {
@@ -22,11 +26,16 @@ type SideFilter = MapSide | ''
 /** Shows where every player died on the match's map, colour-coded by side (CT/T). The player and side pickers
  * combine (AND) — e.g. one player + "T" shows only that player's T-side deaths — so a coach can isolate exactly
  * "this player's bad CT positions" instead of only per-player or only per-side. */
-export function DeathMapView({ mapName, players }: DeathMapViewProps) {
-  const [playerFilter, setPlayerFilter] = useState('')
+export function DeathMapView({ mapName, players, selectedPlayer, onSelectPlayer }: DeathMapViewProps) {
+  const [ownFilter, setOwnFilter] = useState('')
+  const wanted = selectedPlayer ?? ownFilter
+  const setPlayerFilter = onSelectPlayer ?? setOwnFilter
   const [sideFilter, setSideFilter] = useState<SideFilter>('')
 
   const playersWithDeaths = players.filter((player) => player.deathPositions.length > 0)
+
+  // An unknown key from a stale link means "all players".
+  const playerFilter = playersWithDeaths.some((player) => player.key === wanted) ? wanted : ''
 
   const visibleDeaths = playersWithDeaths
     .filter((player) => playerFilter === '' || player.key === playerFilter)
@@ -43,17 +52,17 @@ export function DeathMapView({ mapName, players }: DeathMapViewProps) {
   const isNarrowed = playerFilter !== '' || sideFilter !== ''
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
+    <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-card p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">Mapa śmierci — {mapName}</h3>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="flex items-center gap-1 rounded-md border border-surface-border p-0.5">
+          <div className="flex items-center gap-1 rounded-lg border border-control-border p-0.5">
             {(['', 'CT', 'T'] as const).map((side) => (
               <button
                 key={side || 'all'}
                 type="button"
                 onClick={() => setSideFilter(side)}
-                className={`flex items-center gap-1 rounded px-2 py-1 transition ${
+                className={`flex min-h-9 items-center gap-1 rounded px-2 py-1 transition ${
                   sideFilter === side ? 'bg-surface-border text-text' : 'text-text-muted hover:text-text'
                 }`}
               >
@@ -62,10 +71,10 @@ export function DeathMapView({ mapName, players }: DeathMapViewProps) {
               </button>
             ))}
           </div>
-          <select
+          <Select
             value={playerFilter}
             onChange={(event) => setPlayerFilter(event.target.value)}
-            className="rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
+            aria-label="Gracz na mapie"
           >
             <option value="">Wszyscy gracze</option>
             {playersWithDeaths.map((player) => (
@@ -73,11 +82,11 @@ export function DeathMapView({ mapName, players }: DeathMapViewProps) {
                 {player.name} ({player.deathPositions.length})
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
-      <div className="relative w-full max-w-md select-none overflow-hidden rounded-md border border-surface-border bg-surface-page">
+      <div className="relative w-full max-w-md select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page">
         <img
           src={`/maps/${mapName.toLowerCase()}.webp`}
           alt={`Radar mapy ${mapName}`}

@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/Button'
 import { useMemo, useRef, useState, type PointerEvent } from 'react'
 import type { SidedMapPosition, SidedMapTextAnnotation } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
@@ -81,7 +82,7 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative w-full select-none overflow-hidden rounded-md border border-surface-border bg-surface-page"
+        className="relative w-full select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page"
       >
         <div
           ref={contentRef}
@@ -128,13 +129,9 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
         </div>
 
         {zoom.isZoomed && (
-          <button
-            type="button"
-            onClick={zoom.resetZoom}
-            className="absolute right-2 top-2 rounded-md border border-surface-border bg-surface-page/80 px-2 py-1 text-xs text-text hover:border-control-border"
-          >
+          <Button variant="secondary" type="button" onClick={zoom.resetZoom}>
             Resetuj powiększenie
-          </button>
+          </Button>
         )}
       </div>
 
@@ -186,17 +183,13 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
       )}
 
       {deletedNote && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-surface-border bg-surface-page px-3 py-2 text-xs text-text-muted">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-surface-border bg-surface-page px-3 py-2 text-xs text-text-muted">
           <span>
             Usunięto notatkę dla {deletedNote.position.inGameNickname ?? deletedNote.position.displayName}.
           </span>
-          <button
-            type="button"
-            onClick={undoDelete}
-            className="shrink-0 rounded-md border border-control-border px-2 py-1 font-medium text-text transition hover:border-control-border"
-          >
+          <Button variant="secondary" type="button" onClick={undoDelete}>
             Cofnij
-          </button>
+          </Button>
         </div>
       )}
     </div>

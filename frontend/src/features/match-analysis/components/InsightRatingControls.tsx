@@ -31,10 +31,10 @@ export function InsightRatingControls({ insightCode, rating, saving, onRate }: I
             aria-pressed={rating?.verdict === verdict}
             disabled={saving}
             onClick={() => save(verdict, rating?.importance ?? null)}
-            className={`rounded-md border px-2 py-1 text-xs ${
+            className={`min-h-9 rounded-lg border px-2 py-1 text-xs ${
               rating?.verdict === verdict
                 ? 'border-text bg-text text-surface-page'
-                : 'border-surface-border text-text-muted hover:border-control-border'
+                : 'border-control-border text-text-muted hover:text-text'
             }`}
           >
             {verdictLabels[verdict]}
@@ -55,13 +55,13 @@ export function InsightRatingControls({ insightCode, rating, saving, onRate }: I
             maxLength={1000}
             value={comment}
             onChange={(event) => setDraft(event.target.value)}
-            className="min-w-0 flex-1 rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs"
+            className="min-h-11 min-w-0 flex-1 rounded-lg border border-control-border bg-surface-raised px-2 py-1 text-base lg:text-sm"
           />
           <button
             type="button"
             disabled={saving || comment.trim() === (rating.comment ?? '')}
             onClick={() => save(rating.verdict!, rating.importance)}
-            className="rounded-md border border-surface-border px-2 py-1 text-xs disabled:opacity-40"
+            className="min-h-11 rounded-lg border border-control-border px-3 text-sm disabled:opacity-40"
           >
             Zapisz
           </button>

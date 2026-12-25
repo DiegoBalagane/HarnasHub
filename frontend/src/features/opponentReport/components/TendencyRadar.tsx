@@ -45,7 +45,7 @@ export const TendencyRadar = memo(function TendencyRadar({ tendencies }: Tendenc
         <img
           src={`/maps/${tendencies.mapName.toLowerCase()}.webp`}
           alt={tendencies.mapName}
-          className="w-full rounded-md opacity-80"
+          className="w-full rounded-lg opacity-80"
         />
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <defs>

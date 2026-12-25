@@ -1,7 +1,10 @@
-import type { AdminStatus } from '../../../services/adminApi'
-import { DiscordChannelsCard } from './DiscordChannelsCard'
-import { useAdminStatus } from '../hooks/useAdminStatus'
+import { Badge } from '../../../components/ui/Badge'
+import { Card } from '../../../components/ui/Card'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import type { AdminStatus } from '../../../services/adminApi'
+import { useAdminStatus } from '../hooks/useAdminStatus'
+import { DiscordChannelsCard } from './DiscordChannelsCard'
+import { TechnicalDetails } from './TechnicalDetails'
 
 interface IntegrationCard {
   key: Exclude<keyof AdminStatus, 'discordChannels'>
@@ -44,7 +47,7 @@ const cards: IntegrationCard[] = [
   },
 ]
 
-/** "Integracje" tab: read-only cards showing which optional integrations are configured (flags only, never secrets). */
+/** "Integracje" tab: read-only cards showing which optional integrations are switched on (flags only, never secrets). */
 export function IntegrationsTab() {
   const { data: status, isLoading, isError } = useAdminStatus()
 
@@ -61,21 +64,22 @@ export function IntegrationsTab() {
       {cards.map((card) => {
         const configured = status[card.key]
         return (
-          <li key={card.key} className="flex flex-col gap-1 rounded-md border border-surface-border p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-medium text-text">{card.title}</h2>
-              <span
-                className={`rounded-full border px-2 py-0.5 text-xs ${
-                  configured
-                    ? 'border-success-500/50 text-success-400'
-                    : 'border-danger-500/50 text-danger-400'
-                }`}
-              >
-                {configured ? 'Skonfigurowano' : 'Brak konfiguracji'}
-              </span>
-            </div>
-            <p className="text-xs text-text-muted">{card.enables}</p>
-            {!configured && <p className="text-xs text-text-subtle">{card.setup}</p>}
+          <li key={card.key}>
+            <Card className="flex h-full flex-col gap-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-medium text-text">{card.title}</h2>
+                <Badge tone={configured ? 'success' : 'danger'}>
+                  {configured ? 'Włączone' : 'Nie działa'}
+                </Badge>
+              </div>
+              <p className="text-xs text-text-muted">{card.enables}</p>
+              {!configured && (
+                <>
+                  <p className="text-xs text-text">Poproś osobę od serwera.</p>
+                  <TechnicalDetails>{card.setup}</TechnicalDetails>
+                </>
+              )}
+            </Card>
           </li>
         )
       })}

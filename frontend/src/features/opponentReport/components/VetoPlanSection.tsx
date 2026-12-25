@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { SegmentedControl } from '../../../components/ui/SegmentedControl'
 import type { VetoFormat, VetoPlan } from '../../../services/opponentReportApi'
 import { vetoActionClasses, vetoActionLabels, vetoActorLabels } from '../../veto/labels'
 
@@ -23,20 +24,12 @@ export const VetoPlanSection = memo(function VetoPlanSection({
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-medium">Rekomendowane veto</h2>
-        <div className="flex gap-1" role="tablist">
-          {formats.map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="tab"
-              aria-selected={option === format}
-              onClick={() => onFormatChange(option)}
-              className={`rounded-md px-3 py-1 text-sm ${option === format ? 'bg-surface-border text-white' : 'text-text-muted hover:text-white'}`}
-            >
-              {option.toUpperCase()}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Format meczu"
+          options={formats.map((option) => ({ id: option, label: option.toUpperCase() }))}
+          value={format}
+          onChange={onFormatChange}
+        />
       </div>
       <p className="text-xs text-text-subtle">
         FACEIT nie podaje kolejności banów — ruchy rywala są przewidywane z tego, co grają. Zakładamy, że
@@ -47,7 +40,7 @@ export const VetoPlanSection = memo(function VetoPlanSection({
           {plan.steps.map((step) => (
             <li
               key={step.order}
-              className="flex gap-3 rounded-md border border-surface-border px-3 py-2 text-sm"
+              className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-surface-card px-3 py-2 text-sm"
             >
               <span className="w-5 text-text-subtle tabular-nums">{step.order}.</span>
               <span className="w-24 text-text-muted">{vetoActorLabels[step.actor]}</span>
@@ -57,7 +50,7 @@ export const VetoPlanSection = memo(function VetoPlanSection({
                 {vetoActionLabels[step.action]}
               </span>
               <span className="w-20 font-medium">{step.mapName}</span>
-              <span className="flex-1 text-xs text-text-muted">{step.reason}</span>
+              <span className="w-full min-w-0 text-xs break-words text-text-muted">{step.reason}</span>
             </li>
           ))}
         </ol>

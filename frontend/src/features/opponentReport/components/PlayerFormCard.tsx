@@ -9,7 +9,7 @@ export const PlayerFormCard = memo(function PlayerFormCard({ player }: { player:
 
   return (
     <article
-      className="flex flex-col gap-2 rounded-md border border-surface-border p-3"
+      className="flex flex-col gap-2 rounded-lg border border-surface-border p-3"
       aria-label={player.nickname}
     >
       <header className="flex items-baseline justify-between gap-2">

@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
+import { Field } from '../../../components/ui/Field'
+import { Input } from '../../../components/ui/Input'
 import type { TeamMember } from '../../../services/rosterApi'
 import { useFindFaceitNickname, useSetFaceitNickname } from '../../roster/hooks/useRoster'
 
 /** Longest FACEIT nickname the backend accepts. */
 const faceitNicknameMaxLength = 64
 
-/** Manual FACEIT nickname input (fallback when the SteamID64 isn't linked on FACEIT) with an explicit per-row save; empty clears it. */
+/** Manual FACEIT nickname input (fallback when the SteamID64 isn't linked on FACEIT) with an explicit save; empty clears it. */
 export function FaceitNicknameField({ member }: { member: TeamMember }) {
   const setNickname = useSetFaceitNickname()
   const lookup = useFindFaceitNickname()
@@ -30,41 +32,43 @@ export function FaceitNicknameField({ member }: { member: TeamMember }) {
     lookup.mutate(member.id, { onSuccess: ({ nickname }) => setDraft(nickname) })
   }
 
+  const error = !isValid ? 'Nick nie może być pusty' : (lookup.error?.message ?? setNickname.error?.message)
+
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <div className="flex items-center gap-2">
-        <input
-          maxLength={faceitNicknameMaxLength}
-          placeholder="Nick FACEIT"
-          value={value}
-          aria-label={`Nick FACEIT: ${member.inGameNickname ?? member.displayName}`}
-          aria-invalid={!isValid}
-          onChange={(event) => {
-            setNickname.reset()
-            setDraft(event.target.value)
-          }}
-          className={`min-w-0 flex-1 rounded-md border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border ${
-            isValid ? 'border-surface-border' : 'border-danger-500'
-          }`}
-        />
-        <Button size="sm" disabled={!isDirty || !isValid || setNickname.isPending} onClick={save}>
-          Zapisz
+    <div className="flex min-w-0 flex-col gap-2">
+      <Field
+        label="Nick FACEIT"
+        hint={
+          lookup.data && isDirty
+            ? 'Znaleziono na FACEIT: sprawdź nick i kliknij „Zapisz nick”.'
+            : 'Potrzebny tylko, gdy gracza nie da się znaleźć po SteamID.'
+        }
+        error={error}
+      >
+        {(control) => (
+          <Input
+            {...control}
+            maxLength={faceitNicknameMaxLength}
+            value={value}
+            autoComplete="off"
+            onChange={(event) => {
+              setNickname.reset()
+              setDraft(event.target.value)
+            }}
+          />
+        )}
+      </Field>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" disabled={!isDirty || !isValid || setNickname.isPending} onClick={save}>
+          Zapisz nick
         </Button>
         {member.steamId64 && !saved && (
-          <Button size="sm" variant="ghost" disabled={lookup.isPending} onClick={find}>
+          <Button variant="ghost" disabled={lookup.isPending} onClick={find}>
             Znajdź po Steam
           </Button>
         )}
+        {setNickname.isSuccess && <span className="text-xs text-success-400">Zapisano</span>}
       </div>
-      {lookup.isError && <span className="text-xs text-danger-400">{lookup.error.message}</span>}
-      {lookup.data && isDirty && (
-        <span className="text-xs text-text-muted">
-          Znaleziono na FACEIT: sprawdź nick i kliknij „Zapisz”.
-        </span>
-      )}
-      {!isValid && <span className="text-xs text-danger-400">Nick nie może być pusty</span>}
-      {setNickname.isError && <span className="text-xs text-danger-400">{setNickname.error.message}</span>}
-      {setNickname.isSuccess && <span className="text-xs text-success-400">Zapisano</span>}
     </div>
   )
 }

@@ -17,7 +17,7 @@ export const TacticEffectivenessSection = memo(function TacticEffectivenessSecti
   const { data, isLoading, error } = useTacticEffectiveness(mapName)
 
   return (
-    <div className="rounded-md border border-surface-border p-3">
+    <div className="rounded-xl bg-surface-card p-3">
       <h3 className="text-sm font-medium">Skuteczność taktyk (automatyczne dopasowanie rund)</h3>
       {isLoading && <p className="mt-1 text-sm text-text-muted">Dopasowywanie rund do taktyk…</p>}
       {error && <p className="mt-1 text-sm text-danger-400">{error.message}</p>}

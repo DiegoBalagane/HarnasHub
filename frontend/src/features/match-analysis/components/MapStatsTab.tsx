@@ -7,14 +7,14 @@ import { TacticEffectivenessSection } from '../../tactics/components/TacticEffec
 import { SectionLoading } from '../../../components/ui/SectionStates'
 
 interface MapStatsTabProps {
-  mapName: MapName | undefined
+  mapName: MapName
 }
 
 const percent = (part: number, total: number) => (total === 0 ? '—' : `${Math.round((100 * part) / total)}%`)
 
 function RateCard({ label, rate }: { label: string; rate: WinRate }) {
   return (
-    <div className="rounded-md border border-surface-border p-3">
+    <div className="rounded-xl bg-surface-card p-3">
       <p className="text-xs text-text-subtle">{label}</p>
       <p className="text-xl font-semibold">{percent(rate.won, rate.total)}</p>
       <p className="text-xs text-text-subtle">
@@ -27,7 +27,7 @@ function RateCard({ label, rate }: { label: string; rate: WinRate }) {
 function SiteList({ title, sites, unit }: { title: string; sites: SiteStat[]; unit: string }) {
   const total = sites.reduce((sum, site) => sum + site.total, 0)
   return (
-    <div className="rounded-md border border-surface-border p-3">
+    <div className="rounded-xl bg-surface-card p-3">
       <h3 className="text-sm font-medium">{title}</h3>
       {sites.length === 0 ? (
         <p className="mt-1 text-sm text-text-subtle">Brak danych.</p>
@@ -60,7 +60,7 @@ function Content({ data }: { data: MapAnalytics }) {
       {data.insights.length > 0 && (
         <ul className="grid gap-2 md:grid-cols-2">
           {data.insights.map((insight) => (
-            <li key={insight.code} className={`rounded-md border p-3 ${insightToneStyles[insight.tone]}`}>
+            <li key={insight.code} className={`rounded-xl border p-3 ${insightToneStyles[insight.tone]}`}>
               <p className="font-medium">{insight.title}</p>
               <p className="mt-1 text-sm text-text-muted">{insight.detail}</p>
             </li>
@@ -80,7 +80,7 @@ function Content({ data }: { data: MapAnalytics }) {
       </div>
 
       <div className="grid gap-2 md:grid-cols-2">
-        <div className="rounded-md border border-surface-border p-3">
+        <div className="rounded-xl bg-surface-card p-3">
           <h3 className="text-sm font-medium">Skuteczność wg zakupu</h3>
           <ul className="mt-1 flex flex-col gap-1 text-sm text-text-muted">
             {data.buyTypes.map((buy) => (
@@ -93,7 +93,7 @@ function Content({ data }: { data: MapAnalytics }) {
             ))}
           </ul>
         </div>
-        <div className="rounded-md border border-surface-border p-3">
+        <div className="rounded-xl bg-surface-card p-3">
           <h3 className="text-sm font-medium">Trade’y i clutche</h3>
           <p className="mt-1 text-sm text-text-muted">
             Zgony pomszczone przez kolegę (≤ 5 s): {data.trades.ourTradedDeaths}/{data.trades.ourDeaths} (
@@ -110,7 +110,7 @@ function Content({ data }: { data: MapAnalytics }) {
       </div>
 
       {data.openings.length > 0 && (
-        <div className="rounded-md border border-surface-border p-3">
+        <div className="rounded-xl bg-surface-card p-3">
           <h3 className="text-sm font-medium">Otwierające pojedynki wg strefy</h3>
           <ul className="mt-1 grid gap-1 text-sm text-text-muted md:grid-cols-2">
             {data.openings.map((zone) => (
@@ -130,16 +130,8 @@ function Content({ data }: { data: MapAnalytics }) {
   )
 }
 
-/** Playbook "Statystyki" tab: multi-match aggregates and insights for the selected map; asks for a map when none is selected. */
+/** Playbook "Statystyki" tab: multi-match aggregates and insights for the selected map. */
 export const MapStatsTab = memo(function MapStatsTab({ mapName }: MapStatsTabProps) {
-  if (!mapName) {
-    return (
-      <p className="text-sm text-text-muted">
-        Wybierz mapę powyżej, aby zobaczyć statystyki z analizowanych demek.
-      </p>
-    )
-  }
-
   return (
     <div className="flex flex-col gap-4">
       <MapAnalyticsBody mapName={mapName} />

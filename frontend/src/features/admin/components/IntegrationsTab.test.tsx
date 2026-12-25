@@ -17,19 +17,17 @@ describe('IntegrationsTab', () => {
     mockFetch(status)
     renderWithProviders(<IntegrationsTab />)
 
-    const card = (await screen.findByRole('heading', { name: 'Webhook Discorda' })).closest(
-      'li',
-    ) as HTMLElement
+    const card = (await screen.findByRole('heading', { name: 'Discord' })).closest('li') as HTMLElement
     const channel = (name: string) => within(card).getByRole('heading', { name }).closest('li') as HTMLElement
 
-    expect(within(channel('Ogłoszenia')).getByText('Skonfigurowano')).toBeInTheDocument()
-    expect(within(channel('Terminarz meczów')).getByText('Brak konfiguracji')).toBeInTheDocument()
-    expect(within(channel('Analiza demek')).getByText('Skonfigurowano')).toBeInTheDocument()
+    expect(within(channel('Ogłoszenia')).getByText('Włączone')).toBeInTheDocument()
+    expect(within(channel('Terminarz meczów')).getByText('Nie działa')).toBeInTheDocument()
+    expect(within(channel('Analiza demek')).getByText('Włączone')).toBeInTheDocument()
     expect(
-      within(channel('Scouting rywali')).getByText('Discord__Webhooks__OpponentScouting'),
+      within(channel('Scouting rywali')).getByText(/Discord__Webhooks__OpponentScouting/),
     ).toBeInTheDocument()
     expect(
-      within(channel('Terminarz meczów')).getByText('Discord__Webhooks__MatchSchedule'),
+      within(channel('Terminarz meczów')).getByText(/Discord__Webhooks__MatchSchedule/),
     ).toBeInTheDocument()
   })
 })

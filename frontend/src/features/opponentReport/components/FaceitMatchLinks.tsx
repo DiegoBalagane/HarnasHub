@@ -24,7 +24,7 @@ export const FaceitMatchLinks = memo(function FaceitMatchLinks({
   const missing = games.filter((game) => !analysedMatchIds.has(game.faceitMatchId)).length
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-surface-border bg-surface-card p-4">
+    <div className="flex flex-col gap-2 rounded-lg border border-surface-border bg-surface-card p-4">
       <div>
         <h3 className="text-sm font-medium">Ich ostatnie mecze na FACEIT</h3>
         <p className="mt-1 text-xs text-text-muted">

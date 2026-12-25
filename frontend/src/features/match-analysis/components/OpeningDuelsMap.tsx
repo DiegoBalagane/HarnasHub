@@ -34,7 +34,7 @@ export const OpeningDuelsMap = memo(function OpeningDuelsMap({ mapName, duels }:
           </button>
         ))}
       </div>
-      <div className="relative w-full max-w-md select-none overflow-hidden rounded-md border border-surface-border bg-surface-page">
+      <div className="relative w-full max-w-md select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page">
         <img
           src={`/maps/${mapName.toLowerCase()}.webp`}
           alt={`Radar mapy ${mapName}`}

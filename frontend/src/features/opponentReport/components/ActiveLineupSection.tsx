@@ -16,7 +16,7 @@ export const ActiveLineupSection = memo(function ActiveLineupSection({ lineup }:
       </p>
       {lineup.inactive.length > 0 && (
         <details className="text-xs">
-          <summary className="cursor-pointer select-none text-text-muted hover:text-white">
+          <summary className="flex min-h-11 cursor-pointer items-center select-none text-text-muted hover:text-text">
             {inactiveSummary(lineup)}
           </summary>
           <ul className="mt-1 flex flex-wrap gap-2">

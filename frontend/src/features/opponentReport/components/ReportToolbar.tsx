@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { OpponentReport, VetoFormat } from '../../../services/opponentReportApi'
+import { Button } from '../../../components/ui/Button'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { useCreateMatchPlan, useRefreshOpponentReport } from '../hooks/useOpponentReport'
 
@@ -19,7 +20,7 @@ export function ReportToolbar({ report, canManage, format }: ReportToolbarProps)
   const syncedAt = report.dataSyncedAtUtc
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3 text-sm">
+    <div className="flex min-w-0 flex-col gap-3 rounded-xl bg-surface-card p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-text-muted">
           {syncedAt
@@ -30,27 +31,20 @@ export function ReportToolbar({ report, canManage, format }: ReportToolbarProps)
           {report.ourLinkedPlayers}
         </p>
         {canManage && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {report.link && report.faceitConfigured && (
-              <button
-                type="button"
-                onClick={() => refresh.start()}
-                disabled={refresh.isBusy}
-                className="rounded-md border border-surface-border px-3 py-1 hover:border-control-border disabled:opacity-50"
-              >
+              <Button variant="secondary" onClick={() => refresh.start()} disabled={refresh.isBusy}>
                 {refresh.isBusy ? 'Pobieranie…' : 'Odśwież dane'}
-              </button>
+              </Button>
             )}
             {report.nextEventId && (
-              <button
-                type="button"
+              <Button
                 onClick={() => createPlan.mutate({ report, format })}
                 disabled={createPlan.isPending}
-                className="rounded-md bg-primary-500 px-3 py-1 font-medium text-primary-950 hover:bg-primary-400 disabled:opacity-50"
                 title={`Dopisze TL;DR i veto ${format.toUpperCase()} do planu meczu z ${dateFormatter.format(new Date(report.nextEventAtUtc ?? ''))}`}
               >
                 Utwórz plan meczu
-              </button>
+              </Button>
             )}
           </div>
         )}

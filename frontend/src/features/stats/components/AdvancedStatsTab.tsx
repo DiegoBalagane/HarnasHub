@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import type { MatchCategory } from '../../../services/resultsApi'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Select } from '../../../components/ui/Input'
+import { AddDemoEmptyState } from './AddDemoEmptyState'
 import { mapNames } from '../../nades/labels'
 import { matchCategories, matchCategoryLabels } from '../../results/labels'
 import { lastOptions } from '../advancedStats'
@@ -10,15 +10,20 @@ import { MapRatingHeatmap } from './MapRatingHeatmap'
 import { PlayerFormChart } from './PlayerFormChart'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
-const selectClass =
-  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
-
 /** "Zaawansowane" tab of the Rozwoj page: filters, per-player metrics table, per-map rating heatmap and form chart,
  * all computed from the stored match timelines (demos). */
 export function AdvancedStatsTab() {
-  const [category, setCategory] = useState<MatchCategory | 'all'>('all')
-  const [map, setMap] = useState('all')
-  const [last, setLast] = useState('all')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const category = matchCategories.find((value) => value === searchParams.get('category')) ?? 'all'
+  const map = mapNames.find((name) => name === searchParams.get('map')) ?? 'all'
+  const last = lastOptions.find((option) => String(option.value) === searchParams.get('last'))?.value ?? 'all'
+
+  function setFilter(key: 'category' | 'map' | 'last', value: string) {
+    const next = new URLSearchParams(searchParams)
+    if (value === 'all') next.delete(key)
+    else next.set(key, value)
+    setSearchParams(next, { replace: true })
+  }
   const { data, isLoading, isError } = useAdvancedStats(
     category === 'all' ? undefined : category,
     map === 'all' ? undefined : map,
@@ -27,12 +32,11 @@ export function AdvancedStatsTab() {
 
   return (
     <section className="flex w-full flex-col gap-6">
-      <div className="flex flex-wrap gap-2">
-        <select
+      <div className="grid gap-2 sm:grid-cols-3">
+        <Select
           aria-label="Kategoria"
           value={category}
-          onChange={(e) => setCategory(e.target.value as MatchCategory | 'all')}
-          className={selectClass}
+          onChange={(e) => setFilter('category', e.target.value)}
         >
           <option value="all">Wszystkie kategorie</option>
           {matchCategories.map((value) => (
@@ -40,32 +44,22 @@ export function AdvancedStatsTab() {
               {matchCategoryLabels[value]}
             </option>
           ))}
-        </select>
-        <select
-          aria-label="Mapa"
-          value={map}
-          onChange={(e) => setMap(e.target.value)}
-          className={selectClass}
-        >
+        </Select>
+        <Select aria-label="Mapa" value={map} onChange={(e) => setFilter('map', e.target.value)}>
           <option value="all">Wszystkie mapy</option>
           {mapNames.map((name) => (
             <option key={name} value={name}>
               {name}
             </option>
           ))}
-        </select>
-        <select
-          aria-label="Liczba meczów"
-          value={last}
-          onChange={(e) => setLast(e.target.value)}
-          className={selectClass}
-        >
+        </Select>
+        <Select aria-label="Liczba meczów" value={last} onChange={(e) => setFilter('last', e.target.value)}>
           {lastOptions.map((option) => (
             <option key={option.label} value={option.value ?? 'all'}>
               {option.label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       {isLoading && <SectionLoading label="Ładowanie statystyk z demek…" />}
@@ -83,13 +77,10 @@ export function AdvancedStatsTab() {
       )}
 
       {data && data.players.length === 0 && data.matchesAnalyzed === 0 && (
-        <p className="text-text-muted">
-          Brak meczów z demką w tym filtrze — dołącz demkę do wyniku w{' '}
-          <Link to="/results" className="text-primary-400 hover:underline">
-            Wynikach
-          </Link>
-          .
-        </p>
+        <AddDemoEmptyState
+          title="Brak meczów z demką w tym filtrze."
+          description="Zmień filtry albo dołącz demkę do wyniku."
+        />
       )}
 
       {data && data.players.length > 0 && (

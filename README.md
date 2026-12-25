@@ -39,6 +39,7 @@ It doubles as a hands-on playground for practicing AI-assisted software developm
 - **Discord notifications** — four channels (announcements, match schedule, demo review, opponent scouting) with per-channel webhooks and a shared fallback: events, tasks, reminders, match results, demo analysis digests and opponent scouting briefings.
 - **Live updates** — SignalR pushes changes (availability, tasks, results, ...) to every connected client, no polling.
 - **Background jobs with live progress** — demo parsing, FACEIT syncs and demo downloads run on an in-process job queue (`System.Threading.Channels` + a hosted worker with bounded concurrency); the API answers `202 { jobId }` and the UI shows a progress bar driven by SignalR (bytes-read progress for demos), so nobody waits on a blocking request. A FACEIT demo's original file name (`1-<uuid>-1-2.dem`) is recognised and pre-fills the opponent, map, date and category.
+- **Linkable views** — tabs, filters, the chosen map and the open round, tactic or board live in the address, so a link shows the same view to a teammate (`/results/<id>?tab=rounds&round=17`, `/playbook?tab=tactics&map=Mirage`).
 - **Installable PWA** — add-to-homescreen on mobile, no app store needed.
 
 ## Tech stack

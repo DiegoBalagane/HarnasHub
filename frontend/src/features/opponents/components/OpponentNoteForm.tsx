@@ -1,10 +1,12 @@
+import { Input, Textarea } from '../../../components/ui/Input'
+import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
 import type { OpponentNote } from '../../../services/opponentsApi'
 import { useAddOpponentNote, useUpdateOpponentNote } from '../hooks/useOpponents'
 import { OpponentNameInput } from './OpponentNameInput'
 
 const inputClass =
-  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
+  'min-h-11 w-full rounded-lg border border-control-border bg-surface-raised px-3 text-base text-text lg:text-sm'
 
 interface OpponentNoteFormProps {
   /** Note being edited; omitted when adding a new one. */
@@ -40,32 +42,28 @@ export function OpponentNoteForm({ note, defaultOpponentName, onDone }: Opponent
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
       <OpponentNameInput required value={opponentName} onChange={setOpponentName} className={inputClass} />
 
-      <textarea
+      <Textarea
+        aria-label="Notatka (styl gry, tendencje, słabe strony...)"
         required
         rows={5}
         placeholder="Notatka (styl gry, tendencje, słabe strony...)"
         value={content}
         onChange={(event) => setContent(event.target.value)}
-        className={inputClass}
       />
 
-      <input
+      <Input
+        aria-label="Link do materiału/demki (opcjonalnie)"
         type="url"
         placeholder="Link do materiału/demki (opcjonalnie)"
         value={materialUrl}
         onChange={(event) => setMaterialUrl(event.target.value)}
-        className={inputClass}
       />
 
       {mutation.isError && <p className="text-sm text-danger-400">Nie udało się zapisać notatki.</p>}
 
-      <button
-        type="submit"
-        disabled={mutation.isPending}
-        className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
+      <Button type="submit" disabled={mutation.isPending}>
         {mutation.isPending ? 'Zapisywanie…' : note ? 'Zapisz zmiany' : 'Dodaj notatkę'}
-      </button>
+      </Button>
     </form>
   )
 }

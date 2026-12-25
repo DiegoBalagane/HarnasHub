@@ -25,7 +25,7 @@ export const OpponentDemoList = memo(function OpponentDemoList({
   return (
     <ul className="flex flex-col gap-2">
       {demos.map((demo) => (
-        <li key={demo.id} className="flex flex-col gap-2 rounded-md bg-surface-card px-3 py-2 text-sm">
+        <li key={demo.id} className="flex flex-col gap-2 rounded-lg bg-surface-card px-3 py-2 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>
               <span className="font-medium">{demo.mapName ?? demo.rawMapName ?? 'nieznana mapa'}</span>
@@ -63,7 +63,7 @@ export const OpponentDemoList = memo(function OpponentDemoList({
                   type="button"
                   disabled={setTeam.isPending}
                   onClick={() => setTeam.mutate({ demoId: demo.id, team: team.team })}
-                  className={`rounded-md border px-2 py-1 text-left text-xs transition hover:border-primary-500 ${
+                  className={`rounded-lg border px-2 py-1 text-left text-xs transition hover:border-primary-500 ${
                     demo.opponentTeam === team.team ? 'border-primary-500' : 'border-surface-border'
                   }`}
                 >

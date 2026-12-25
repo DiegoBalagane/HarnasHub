@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/Button'
 import { memo } from 'react'
 import type { MapName } from '../../../services/nadesApi'
 import type { GrenadeCluster } from '../../../services/opponentDemosApi'
@@ -40,27 +41,27 @@ export const GrenadeClusterList = memo(function GrenadeClusterList({
               {cluster.rounds})
             </span>
             {canManage && libraryGrenadeType(cluster.type) && (
-              <button
+              <Button
+                variant="ghost"
                 type="button"
                 disabled={addNade.isPending}
                 onClick={() => addNade.mutate({ opponentName, mapName, cluster })}
-                className="text-primary-400 hover:underline disabled:opacity-50"
               >
                 Dodaj do biblioteki jako ich granat
-              </button>
+              </Button>
             )}
           </li>
         ))}
       </ul>
       {canManage && (
-        <button
+        <Button
+          variant="secondary"
           type="button"
           disabled={saveBoard.isPending}
           onClick={() => saveBoard.mutate({ opponentName, mapName, clusters })}
-          className="self-start rounded-md border border-surface-border px-3 py-1 text-xs text-primary-400 hover:border-control-border disabled:opacity-50"
         >
           Zapisz klastry granatów jako tablicę
-        </button>
+        </Button>
       )}
       {saveBoard.isSuccess && (
         <span className="text-xs text-success-400">Zapisano tablicę „{saveBoard.data.title}”.</span>

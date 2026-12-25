@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/Button'
 import type { MapSide } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
 import { useAddTextAnnotation } from '../hooks/useMapStrategy'
@@ -12,7 +13,8 @@ export function AddTextAnnotationControl({ mapName, side }: AddTextAnnotationCon
   const addTextAnnotation = useAddTextAnnotation()
 
   return (
-    <button
+    <Button
+      variant="secondary"
       type="button"
       onClick={() =>
         addTextAnnotation.mutate({
@@ -26,9 +28,8 @@ export function AddTextAnnotationControl({ mapName, side }: AddTextAnnotationCon
         })
       }
       disabled={addTextAnnotation.isPending}
-      className="rounded-md border border-surface-border px-3 py-2 text-sm font-medium text-text transition hover:border-control-border disabled:opacity-40"
     >
       + Dodaj tekst na mapie
-    </button>
+    </Button>
   )
 }

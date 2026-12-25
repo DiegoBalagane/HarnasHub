@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/Button'
 import { memo } from 'react'
 import type { AiFinding } from '../../../services/aiInsightsApi'
 import type { InsightRating, RateInsightInput } from '../../../services/insightRatingsApi'
@@ -27,7 +28,7 @@ export const AiFindingCard = memo(function AiFindingCard({
   const tone = finding.type === 'improve' ? 'Negative' : 'Positive'
 
   return (
-    <li className={`min-w-0 rounded-md border p-3 ${insightToneStyles[tone]}`}>
+    <li className={`min-w-0 rounded-lg border p-3 ${insightToneStyles[tone]}`}>
       <p className="text-sm break-words">{finding.text}</p>
       <ul className="mt-2 text-xs text-text-muted">
         {finding.metrics.map((metric) => (
@@ -41,15 +42,15 @@ export const AiFindingCard = memo(function AiFindingCard({
       <div className="mt-2 flex flex-wrap items-center gap-1 text-xs">
         <span className="text-text-subtle">Rundy:</span>
         {finding.rounds.map((round) => (
-          <button
+          <Button
+            variant="secondary"
             key={round}
             type="button"
             aria-label={`Odtwórz rundę ${round}`}
             onClick={() => onOpenRound(round)}
-            className="min-w-8 rounded-md border border-surface-border px-2 py-1 text-primary-400 hover:border-control-border"
           >
             {round}
-          </button>
+          </Button>
         ))}
       </div>
       {canRate && (

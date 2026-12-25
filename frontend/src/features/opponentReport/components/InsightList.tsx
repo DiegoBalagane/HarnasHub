@@ -16,7 +16,7 @@ export const InsightList = memo(function InsightList({ insights }: { insights: O
           <li
             key={`${insight.kind}-${insight.text}`}
             title={insight.evidence}
-            className={`rounded-md border px-3 py-2 text-sm ${severityClasses[insight.severity]}`}
+            className={`min-w-0 rounded-xl border px-3 py-2 text-sm break-words ${severityClasses[insight.severity]}`}
           >
             {insight.text}
             <span className="ml-2 text-xs opacity-60">({insight.evidence})</span>

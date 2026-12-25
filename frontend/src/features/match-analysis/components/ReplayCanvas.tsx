@@ -64,7 +64,7 @@ export const ReplayCanvas = memo(function ReplayCanvas({ replay, mapName, subscr
   return (
     <div
       ref={containerRef}
-      className="relative w-full select-none overflow-hidden rounded-md border border-surface-border bg-surface-page"
+      className="relative w-full select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page"
     >
       <img
         src={`/maps/${mapName.toLowerCase()}.webp`}

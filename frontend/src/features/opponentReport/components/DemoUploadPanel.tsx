@@ -1,6 +1,7 @@
 import { memo, useRef, useState } from 'react'
 import { OPPONENT_DEMO_DOWNLOAD } from '../../../constants'
 import type { MapName } from '../../../services/nadesApi'
+import { Button } from '../../../components/ui/Button'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { mapNames } from '../../nades/labels'
 import { useFaceitDemoDownload, useUploadOpponentDemos } from '../hooks/useOpponentDemos'
@@ -35,20 +36,23 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex min-w-0 flex-col gap-3">
+      <div
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault()
+          const files = Array.from(event.dataTransfer.files).filter((file) => file.name.endsWith('.dem'))
+          if (files.length > 0 && !busy) void upload(files)
+        }}
+        className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-control-border p-4"
+      >
         <input ref={inputRef} type="file" accept=".dem" multiple className="hidden" onChange={handleFiles} />
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => inputRef.current?.click()}
-          className="rounded-md border border-surface-border px-3 py-1.5 text-sm text-primary-400 transition hover:border-control-border disabled:opacity-50"
-        >
+        <Button variant="secondary" disabled={busy} onClick={() => inputRef.current?.click()}>
           {busy ? 'Trwa wgrywanie…' : 'Wgraj demki ręcznie'}
-        </button>
+        </Button>
         <span className="text-xs text-text-subtle">
-          Ich mecze z FACEIT albo nasze mecze przeciw nim — można wybrać kilka plików. Oryginalna nazwa pliku
-          z FACEIT pozwala rozpoznać mecz i stronę rywala.
+          Można też upuścić tu kilka plików. Ich mecze z FACEIT albo nasze mecze przeciw nim. Oryginalna nazwa
+          pliku z FACEIT pozwala rozpoznać mecz i stronę rywala.
         </span>
       </div>
 
@@ -61,17 +65,22 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
       )}
 
       {autoDownloadAvailable && (
-        <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
+        <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-card p-3">
           <span className="text-sm font-medium">Pobierz z FACEIT (ostatnie mecze drużynowe)</span>
           <div className="flex flex-wrap gap-2">
             {mapNames.map((map) => (
-              <label key={map} className="flex items-center gap-1 text-xs text-text-muted">
-                <input type="checkbox" checked={maps.includes(map)} onChange={() => toggleMap(map)} />
+              <label key={map} className="flex min-h-11 items-center gap-2 text-sm text-text-muted">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-primary-500"
+                  checked={maps.includes(map)}
+                  onChange={() => toggleMap(map)}
+                />
                 {map}
               </label>
             ))}
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
             <label className="text-text-muted" htmlFor="faceit-demo-count">
               Liczba demek
             </label>
@@ -82,16 +91,15 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
               max={OPPONENT_DEMO_DOWNLOAD.maxCount}
               value={count}
               onChange={(event) => setCount(Number(event.target.value))}
-              className="w-16 rounded-md border border-surface-border bg-surface-page px-2 py-1"
+              className="min-h-11 w-20 rounded-lg border border-control-border bg-surface-raised px-2 text-base lg:text-sm"
             />
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               disabled={download.isBusy}
               onClick={() => download.start({ maps, count })}
-              className="rounded-md border border-surface-border px-3 py-1 text-primary-400 hover:border-control-border disabled:opacity-50"
             >
               {download.isBusy ? 'Pobieranie i analiza…' : 'Pobierz automatycznie'}
-            </button>
+            </Button>
           </div>
           <JobProgress job={download.job} isStarting={download.isStarting} error={download.error} />
           {download.isSucceeded && download.result && (

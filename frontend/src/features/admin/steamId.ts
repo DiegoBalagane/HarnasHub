@@ -10,3 +10,10 @@ export function isValidSteamId64(value: string): boolean {
   const id = BigInt(trimmed)
   return id >= minSteamId64 && id <= maxSteamId64
 }
+
+/** What a Manager typed or pasted: the SteamID64 it stands for, or a custom-URL link that carries no number. */
+export function readSteamIdInput(input: string): { value: string; isVanityLink: boolean } {
+  const profile = /steamcommunity\.com\/profiles\/(\d{17})(?!\d)/i.exec(input)
+  if (profile) return { value: profile[1], isVanityLink: false }
+  return { value: input, isVanityLink: /steamcommunity\.com\/id\//i.test(input) }
+}

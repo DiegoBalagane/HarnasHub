@@ -1,10 +1,5 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AddFormModal } from '../../../components/AddFormModal'
 import type { MapName } from '../../../services/nadesApi'
-import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
-import { AddTacticForm } from './AddTacticForm'
-import { ImportTacticFromDemoButton } from './import/ImportTacticFromDemoButton'
 import { TacticEditor } from './TacticEditor'
 import { TacticList } from './TacticList'
 
@@ -13,46 +8,21 @@ interface TacticsTabProps {
   mapName?: MapName
 }
 
-/** Playbook "Taktyki" tab — the single place where the tactics UI is composed (list, add button, editor, deep link). */
+/** Playbook "Taktyki" tab: the list, or the tactic named by the `tactic` query parameter. */
 export function TacticsTab({ mapName }: TacticsTabProps) {
-  const [pickedTacticId, setSelectedTacticId] = useState<string | null>(null)
-  const canEdit = useIsCoachOrManager()
   const [searchParams, setSearchParams] = useSearchParams()
-  // A ?tactic= deep link (e.g. from an event's game plan) opens that tactic until the user picks or closes one.
-  const selectedTacticId = pickedTacticId ?? searchParams.get('tactic')
+  const selectedId = searchParams.get('tactic')
 
-  function closeTactic() {
-    setSelectedTacticId(null)
-    if (searchParams.has('tactic')) {
-      const nextParams = new URLSearchParams(searchParams)
-      nextParams.delete('tactic')
-      setSearchParams(nextParams, { replace: true })
-    }
+  function select(tacticId: string | null) {
+    const next = new URLSearchParams(searchParams)
+    if (tacticId) next.set('tactic', tacticId)
+    else next.delete('tactic')
+    setSearchParams(next, { replace: tacticId === null })
   }
 
-  if (selectedTacticId) {
-    return <TacticEditor key={selectedTacticId} tacticId={selectedTacticId} onClose={closeTactic} />
+  if (selectedId) {
+    return <TacticEditor key={selectedId} tacticId={selectedId} onClose={() => select(null)} />
   }
 
-  return (
-    <>
-      {canEdit && (
-        <div className="flex flex-wrap gap-2">
-          <AddFormModal buttonLabel="+ Nowa taktyka" title="Nowa taktyka">
-            {(close) => (
-              <AddTacticForm
-                defaultMapName={mapName}
-                onCreated={(tacticId) => {
-                  close()
-                  setSelectedTacticId(tacticId)
-                }}
-              />
-            )}
-          </AddFormModal>
-          <ImportTacticFromDemoButton onImported={setSelectedTacticId} />
-        </div>
-      )}
-      <TacticList onSelect={setSelectedTacticId} mapName={mapName} />
-    </>
-  )
+  return <TacticList onSelect={select} mapName={mapName} />
 }

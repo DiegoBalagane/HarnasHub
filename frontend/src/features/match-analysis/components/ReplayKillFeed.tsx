@@ -27,7 +27,7 @@ export const ReplayKillFeed = memo(function ReplayKillFeed({ replay, second, onS
           <button
             type="button"
             onClick={() => onSeek(Math.max(0, Math.floor(kill.second) - 2))}
-            className={`w-full text-left transition hover:text-white ${kill.second < second + 1 ? '' : 'opacity-40'}`}
+            className={`min-h-9 w-full break-words text-left transition hover:text-white ${kill.second < second + 1 ? '' : 'opacity-40'}`}
           >
             <span className="mr-2 font-mono text-text-subtle">{formatRoundTime(kill.second)}</span>
             <PlayerName player={kill.killer === null ? undefined : replay.players[kill.killer]} />

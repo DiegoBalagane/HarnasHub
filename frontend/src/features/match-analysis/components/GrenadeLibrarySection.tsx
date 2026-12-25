@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/Button'
 import { memo } from 'react'
 import { grenadeTypeLabels } from '../../nades/labels'
 import { useAddNade, useUpdateNadePosition } from '../../nades/hooks/useNades'
@@ -38,7 +39,7 @@ export const GrenadeLibrarySection = memo(function GrenadeLibrarySection({
       </p>
       <ul className="flex flex-wrap gap-2 text-xs">
         {comparison.byType.map((type) => (
-          <li key={type.type} className="rounded-md border border-surface-border px-2 py-1 text-text-muted">
+          <li key={type.type} className="rounded-lg border border-surface-border px-2 py-1 text-text-muted">
             {grenadeTypeLabels[type.type]}: {type.thrown}/{type.total}
           </li>
         ))}
@@ -64,20 +65,20 @@ export const GrenadeLibrarySection = memo(function GrenadeLibrarySection({
             {comparison.candidates.map((candidate) => (
               <li
                 key={`${candidate.type}-${candidate.landingX}-${candidate.landingY}`}
-                className="flex items-center justify-between gap-2 rounded-md border border-surface-border px-3 py-2 text-sm"
+                className="flex items-center justify-between gap-2 rounded-lg border border-surface-border px-3 py-2 text-sm"
               >
                 <span>
                   {grenadeTypeLabels[candidate.type]}
                   {candidate.zone ? ` — ${candidate.zone}` : ''} · {candidate.count}×
                 </span>
-                <button
+                <Button
+                  variant="secondary"
                   type="button"
                   disabled={addNade.isPending || updatePosition.isPending}
                   onClick={() => addCandidate(candidate)}
-                  className="rounded-md border border-surface-border px-2 py-1 text-xs transition hover:bg-surface-raised disabled:opacity-50"
                 >
                   Dodaj do biblioteki
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

@@ -29,7 +29,7 @@ export const ReplayControls = memo(function ReplayControls({
         type="button"
         onClick={onTogglePlay}
         title="Spacja"
-        className="w-28 rounded-md whitespace-nowrap bg-primary-500 px-3 py-1.5 font-medium text-primary-950 transition hover:bg-primary-400"
+        className="min-h-11 w-28 rounded-lg whitespace-nowrap bg-primary-500 px-3 py-1.5 font-medium text-primary-950 transition hover:bg-primary-400"
       >
         <Icon name={playing ? 'pause' : 'play'} className="inline h-4 w-4 align-text-bottom" />{' '}
         {playing ? 'Pauza' : 'Odtwórz'}
@@ -47,13 +47,13 @@ export const ReplayControls = memo(function ReplayControls({
       <span className="w-24 text-center font-mono text-text-muted">
         {formatRoundTime(second)} / {formatRoundTime(durationSeconds)}
       </span>
-      <div className="flex overflow-hidden rounded-md border border-surface-border">
+      <div className="flex overflow-hidden rounded-lg border border-control-border">
         {REPLAY_SETTINGS.speeds.map((option) => (
           <button
             key={option}
             type="button"
             onClick={() => onSpeedChange(option)}
-            className={`max-lg:min-w-11 px-2 py-1 ${speed === option ? 'bg-text text-surface-page' : 'text-text-muted hover:text-white'}`}
+            className={`min-h-11 px-2 py-1 max-lg:min-w-11 lg:min-h-9 ${speed === option ? 'bg-text text-surface-page' : 'text-text-muted hover:text-white'}`}
           >
             {option}x
           </button>

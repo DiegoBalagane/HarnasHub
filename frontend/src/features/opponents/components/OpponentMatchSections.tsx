@@ -14,12 +14,15 @@ export const UpcomingGames = memo(function UpcomingGames({ events }: { events: C
   if (events.length === 0) return null
 
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-primary-700/60 bg-primary-950/20 p-4">
+    <section className="flex flex-col gap-2 rounded-xl border border-primary-700/60 bg-primary-950/20 p-4">
       <h2 className="text-sm font-medium text-primary-300">Nadchodzące mecze</h2>
       <ul className="flex flex-col gap-1">
         {events.map((event) => (
           <li key={event.id}>
-            <Link to={`/calendar?event=${event.id}`} className="text-sm hover:underline">
+            <Link
+              to={`/calendar?event=${event.id}`}
+              className="flex min-h-11 items-center text-sm hover:underline"
+            >
               {event.title} · {eventTypeLabels[event.type]} ·{' '}
               {dateTimeFormatter.format(new Date(event.startsAtUtc))}
             </Link>
@@ -42,7 +45,7 @@ export const MapRecords = memo(function MapRecords({ maps }: { maps: OpponentMap
           {maps.map((map) => (
             <li
               key={map.mapName}
-              className="flex items-center justify-between rounded-md border border-surface-border px-3 py-2"
+              className="flex items-center justify-between rounded-xl bg-surface-card px-3 py-2"
             >
               <span className="text-sm">{map.mapName}</span>
               <RecordBadge wins={map.wins} losses={map.losses} draws={map.draws} />
@@ -70,7 +73,7 @@ export const MatchHistory = memo(function MatchHistory({ matches }: { matches: O
                 : 'text-text-muted'
 
           return (
-            <li key={match.matchResultId} className="rounded-md border border-surface-border px-3 py-2">
+            <li key={match.matchResultId} className="rounded-xl bg-surface-card px-3 py-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span>
                   <span className={`score font-medium tabular-nums ${outcomeClass}`}>

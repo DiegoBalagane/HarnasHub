@@ -20,7 +20,7 @@ export const MapPoolCard = memo(function MapPoolCard({ map, canManage, onEdit }:
 
   return (
     <li
-      className={`flex flex-col overflow-hidden rounded-md border border-surface-border ${isBanned ? 'opacity-60' : ''}`}
+      className={`flex flex-col overflow-hidden rounded-xl bg-surface-card ${isBanned ? 'opacity-60' : ''}`}
     >
       <div className="relative h-24 bg-surface-card">
         <img
@@ -80,16 +80,19 @@ export const MapPoolCard = memo(function MapPoolCard({ map, canManage, onEdit }:
         {map.note && <p className="text-sm text-text-muted">{map.note}</p>}
 
         <div className="mt-auto flex items-center justify-between pt-1 text-sm">
-          <Link to={`/playbook?tab=tactics&map=${map.mapName}`} className="text-text-muted hover:text-white">
+          <Link
+            to={`/playbook?tab=tactics&map=${map.mapName}`}
+            className="inline-flex min-h-11 items-center text-text-muted hover:text-text"
+          >
             Taktyki ({map.tacticCount}) →
           </Link>
           {canManage && (
             <button
               type="button"
               onClick={() => onEdit(map)}
-              className="rounded-md px-2 py-1 text-text-subtle transition hover:bg-surface-raised hover:text-text"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-text-muted hover:bg-surface-raised hover:text-text"
             >
-              <Icon name="edit" className="inline h-4 w-4 align-text-bottom" /> Status
+              <Icon name="edit" className="h-4 w-4" /> Status
             </button>
           )}
         </div>

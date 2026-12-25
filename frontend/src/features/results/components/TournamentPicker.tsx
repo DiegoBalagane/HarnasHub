@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useCreateTournament, useDeleteTournament } from '../hooks/useTournaments'
-import { Icon } from '../../../components/ui/Icon'
+import { Button } from '../../../components/ui/Button'
+import { Field } from '../../../components/ui/Field'
+import { IconButton } from '../../../components/ui/IconButton'
+import { Input, Select } from '../../../components/ui/Input'
 import { confirmAction } from '../../../components/confirmAction'
 
 interface TournamentPickerProps {
@@ -40,45 +43,45 @@ export function TournamentPicker({ tournaments, value, onChange }: TournamentPic
   }
 
   return (
-    <div className="flex gap-2">
-      <select
-        required
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-      >
-        <option value="">Wybierz turniej…</option>
-        {tournaments.map((tournament) => (
-          <option key={tournament.id} value={tournament.id}>
-            {tournament.name}
-          </option>
-        ))}
-      </select>
-      {value && (
-        <button
-          type="button"
-          title="Usuń wybrany turniej"
-          onClick={handleDelete}
-          disabled={deleteTournament.isPending}
-          className="shrink-0 rounded-md border border-surface-border px-2 py-2 text-sm text-text-muted transition hover:border-danger-500 hover:text-danger-400 disabled:opacity-50"
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-end gap-2">
+        <Field label="Turniej" className="flex-1">
+          {(control) => (
+            <Select {...control} required value={value} onChange={(event) => onChange(event.target.value)}>
+              <option value="">Wybierz turniej…</option>
+              {tournaments.map((tournament) => (
+                <option key={tournament.id} value={tournament.id}>
+                  {tournament.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        {value && (
+          <IconButton
+            icon="trash"
+            label="Usuń wybrany turniej"
+            onClick={handleDelete}
+            disabled={deleteTournament.isPending}
+          />
+        )}
+      </div>
+      <div className="flex gap-2">
+        <Input
+          aria-label="Nowy turniej"
+          placeholder="Nowy turniej"
+          value={newName}
+          onChange={(event) => setNewName(event.target.value)}
+        />
+        <Button
+          variant="secondary"
+          className="shrink-0"
+          onClick={handleCreate}
+          disabled={createTournament.isPending || !newName.trim()}
         >
-          <Icon name="close" className="h-4 w-4" />
-        </button>
-      )}
-      <input
-        placeholder="Nowy turniej"
-        value={newName}
-        onChange={(event) => setNewName(event.target.value)}
-        className="w-40 rounded-md border border-surface-border bg-surface-card px-2 py-2 text-sm outline-none focus:border-control-border"
-      />
-      <button
-        type="button"
-        onClick={handleCreate}
-        disabled={createTournament.isPending || !newName.trim()}
-        className="shrink-0 rounded-md border border-surface-border px-3 py-2 text-sm text-text-muted transition hover:border-control-border disabled:opacity-50"
-      >
-        + Dodaj
-      </button>
+          Dodaj
+        </Button>
+      </div>
     </div>
   )
 }

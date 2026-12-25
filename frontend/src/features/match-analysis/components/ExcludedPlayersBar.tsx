@@ -25,7 +25,8 @@ export const ExcludedPlayersBar = memo(function ExcludedPlayersBar({
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="self-start text-xs text-text-muted hover:text-white"
+        aria-expanded={open}
+        className="min-h-11 self-start text-sm text-text-muted hover:text-text"
       >
         {open ? 'Ukryj wykluczonych' : `Pokaż wykluczonych (${excluded.length})`}
       </button>
@@ -34,14 +35,14 @@ export const ExcludedPlayersBar = memo(function ExcludedPlayersBar({
           {excluded.map((player) => (
             <li
               key={player.steamId64}
-              className="flex items-center gap-3 rounded-md border border-surface-border px-3 py-1.5"
+              className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-surface-card py-1 pr-1 pl-3"
             >
-              <span className="text-text-muted">{player.name}</span>
+              <span className="min-w-0 truncate text-text-muted">{player.name}</span>
               <button
                 type="button"
                 onClick={() => include.mutate(player.steamId64)}
                 disabled={include.isPending}
-                className="text-xs text-primary-400 hover:underline disabled:opacity-50"
+                className="min-h-11 shrink-0 px-3 text-sm text-primary-400 hover:underline disabled:opacity-50"
               >
                 Przywróć
               </button>
