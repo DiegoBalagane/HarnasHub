@@ -9,6 +9,9 @@ public class TestRealtimeNotifier : IRealtimeNotifier
 
 	public List<string> Topics { get; } = [];
 
+	/// <summary>Users passed to <see cref="Disconnect"/>.</summary>
+	public List<Guid> Disconnected { get; } = [];
+
 	#endregion
 
 	#region Public Methods
@@ -18,6 +21,8 @@ public class TestRealtimeNotifier : IRealtimeNotifier
 		Topics.Add(topic);
 		return Task.CompletedTask;
 	}
+
+	public void Disconnect(Guid userId) => Disconnected.Add(userId);
 
 	#endregion
 }

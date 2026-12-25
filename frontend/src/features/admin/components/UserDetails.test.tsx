@@ -122,6 +122,21 @@ describe('UserDetails visibility, FACEIT nickname and SteamID', () => {
     })
   })
 
+  it('shows the coach tag as off and locked for a guest, whatever the stored value says', () => {
+    stubFetch()
+    renderWithProviders(
+      <UserDetails
+        member={{ ...member, role: 'Guest', isCoach: true }}
+        isSelf={false}
+        onDelete={() => undefined}
+      />,
+    )
+
+    const coach = screen.getByRole('checkbox', { name: /trener/i })
+    expect(coach).not.toBeChecked()
+    expect(coach).toBeDisabled()
+  })
+
   it('explains that a custom-URL link has no number', async () => {
     stubFetch()
     renderWithProviders(<UserDetails member={member} isSelf={false} onDelete={() => undefined} />)

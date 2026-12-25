@@ -1,6 +1,8 @@
 using FluentValidation;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Core.Enums;
+using HarnasHub.Application.Features.Roster.Shared;
 
 namespace HarnasHub.Application.Features.Results.AddResult;
 
@@ -30,12 +32,17 @@ public class AddResultCommandValidator : AbstractValidator<AddResultCommand>
 			.GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.").When(x => x.OpponentScore.HasValue, ApplyConditionTo.CurrentValidator);
 
 		RuleFor(x => x.DemoUrl)
-			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link do demki musi być poprawnym adresem URL.")
+			.Must(url => string.IsNullOrWhiteSpace(url) || LinkRules.IsWebLink(url))
+			.WithMessage("Link do demki musi być poprawnym adresem URL (http lub https).")
 			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 
 		RuleFor(x => x.DemoPlayers)
 			.Must(players => players is null || players.Count <= MaxDemoPlayers).WithMessage("Zbyt wielu graczy z demki.");
+
+		// The id is parsed as a number when stats are imported. "0" is what the demo analysis reports for bots.
+		RuleForEach(x => x.DemoPlayers)
+			.Must(player => player?.SteamId64 is { } id && (id == "0" || SteamId64Format.HasValidShape(id)))
+			.WithMessage("SteamID64 gracza z demki to 17-cyfrowy numer.");
 
 		RuleFor(x => x.Category).IsInEnum().WithMessage("Nieprawidłowa kategoria rozgrywki.");
 

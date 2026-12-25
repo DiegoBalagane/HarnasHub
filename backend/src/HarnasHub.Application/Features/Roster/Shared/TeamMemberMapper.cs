@@ -12,7 +12,7 @@ public static class TeamMemberMapper
 		user.Id,
 		user.DisplayName,
 		user.AccessLevel.ToString(),
-		user.IsCoach,
+		user.IsActiveCoach,
 		user.AvatarUrl,
 		user.TeamRole?.ToString(),
 		user.RosterSlot?.ToString(),

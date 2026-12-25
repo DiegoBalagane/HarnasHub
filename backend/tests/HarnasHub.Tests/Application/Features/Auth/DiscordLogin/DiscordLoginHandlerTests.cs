@@ -89,7 +89,7 @@ public class DiscordLoginHandlerTests
 	/// <summary>Produces a deterministic placeholder token so the handler can be exercised without signing keys.</summary>
 	private sealed class StubJwtTokenGenerator : IJwtTokenGenerator
 	{
-		public string GenerateToken(User user) => $"token-{user.Id}";
+		public string GenerateToken(User user, DateTime? sessionStartedAtUtc = null) => $"token-{user.Id}";
 	}
 
 	#endregion

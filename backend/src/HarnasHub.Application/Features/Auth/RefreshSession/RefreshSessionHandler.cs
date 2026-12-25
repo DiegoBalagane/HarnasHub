@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.Auth.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,11 @@ public class RefreshSessionHandler(
 
 	public async Task<ErrorOr<AuthResultDto>> Handle(RefreshSessionCommand request, CancellationToken cancellationToken)
 	{
+		if (currentUser.SessionStartedAtUtc is { } startedAt && DateTime.UtcNow - startedAt >= SessionRules.MaxLifetime)
+		{
+			return AuthErrors.SessionExpired;
+		}
+
 		var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == currentUser.UserId, cancellationToken);
 
 		if (user is null)
@@ -23,9 +29,9 @@ public class RefreshSessionHandler(
 			return AuthErrors.UserNotFound;
 		}
 
-		var token = jwtTokenGenerator.GenerateToken(user);
+		var token = jwtTokenGenerator.GenerateToken(user, currentUser.SessionStartedAtUtc);
 
-		return new AuthResultDto(token, user.Id, user.DisplayName, user.AccessLevel.ToString(), user.AvatarUrl, user.IsCoach);
+		return new AuthResultDto(token, user.Id, user.DisplayName, user.AccessLevel.ToString(), user.AvatarUrl, user.IsActiveCoach);
 	}
 
 	#endregion

@@ -43,6 +43,21 @@ public class AssignTaskHandlerTests
 	}
 
 	[Fact]
+	public async Task Should_escape_the_player_name_and_title_sent_to_discord()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var assignee = await AddUserAsync(dbContext, "<@&1>");
+		var discordNotifier = new TestDiscordNotifier();
+		var handler = new AssignTaskHandler(
+			dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), discordNotifier, new TestRealtimeNotifier());
+
+		await handler.Handle(new AssignTaskCommand("[tu](https://zly.example)", null, assignee, null, null), CancellationToken.None);
+
+		var message = Assert.Single(discordNotifier.Messages);
+		Assert.Contains(@"**\<@&1\>**: \[tu\](https://zly.example)", message);
+	}
+
+	[Fact]
 	public async Task Should_create_a_task_without_a_material_when_none_is_given()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();

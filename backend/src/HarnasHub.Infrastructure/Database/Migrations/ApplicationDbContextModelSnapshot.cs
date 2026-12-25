@@ -1545,6 +1545,11 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int>("SessionVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<bool>("ShowInCalendar")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")

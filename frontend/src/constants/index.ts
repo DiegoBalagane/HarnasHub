@@ -38,6 +38,7 @@ export const API_ENDPOINTS = {
     discordLogin: '/api/auth/discord/login',
     refresh: '/api/auth/refresh',
     logout: '/api/auth/logout',
+    logoutEverywhere: '/api/auth/logout-all',
   },
   roster: {
     list: '/api/roster',

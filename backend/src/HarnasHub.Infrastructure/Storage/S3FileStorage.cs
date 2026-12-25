@@ -151,7 +151,7 @@ public class S3FileStorage : IFileStorage
 		await _client.Value.PutObjectAsync(request, cancellationToken);
 	}
 
-	public async Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken)
+	public async Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null)
 	{
 		var deleted = 0;
 		var request = new ListObjectsV2Request { BucketName = _settings.BucketName, Prefix = keyPrefix };
@@ -162,7 +162,7 @@ public class S3FileStorage : IFileStorage
 			response = await _client.Value.ListObjectsV2Async(request, cancellationToken);
 
 			var stale = (response.S3Objects ?? [])
-				.Where(o => o.LastModified is { } modified && modified.ToUniversalTime() < olderThanUtc)
+				.Where(o => o.LastModified is { } modified && modified.ToUniversalTime() < olderThanUtc && keep?.Contains(o.Key) != true)
 				.ToList();
 
 			foreach (var staleObject in stale)

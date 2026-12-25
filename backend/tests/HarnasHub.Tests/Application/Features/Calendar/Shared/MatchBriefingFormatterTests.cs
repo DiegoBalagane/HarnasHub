@@ -42,6 +42,15 @@ public class MatchBriefingFormatterTests
 	}
 
 	[Fact]
+	public void Format_escapes_the_title_opponent_and_insights()
+	{
+		var text = MatchBriefingFormatter.Format("[t]", "a*b", Report([Insight("High", "x_y")], []), null);
+
+		Assert.Contains(@"\[t\]** (vs a\*b)", text);
+		Assert.Contains(@"• x\_y", text);
+	}
+
+	[Fact]
 	public void Format_omits_the_link_without_a_base_url()
 	{
 		var text = MatchBriefingFormatter.Format("Mecz", "Team X", Report([Insight("High", "i1")], []), null);

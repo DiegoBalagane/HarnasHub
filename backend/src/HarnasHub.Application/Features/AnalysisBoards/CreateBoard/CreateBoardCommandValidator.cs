@@ -1,4 +1,5 @@
 using FluentValidation;
+using HarnasHub.Application.Common;
 
 namespace HarnasHub.Application.Features.AnalysisBoards.CreateBoard;
 
@@ -20,6 +21,9 @@ public class CreateBoardCommandValidator : AbstractValidator<CreateBoardCommand>
 		RuleFor(x => x.Title)
 			.NotEmpty().WithMessage("Tytuł tablicy jest wymagany.")
 			.MaximumLength(150).WithMessage("Tytuł może mieć maksymalnie 150 znaków.");
+
+		RuleFor(x => x.BackgroundImageObjectKey)
+			.Must(key => key is null || StorageKeys.IsBoardImage(key)).WithMessage("Nieprawidłowy identyfikator tła tablicy.");
 
 		RuleFor(x => x.StrokesJson)
 			.NotEmpty().WithMessage("Brak danych rysunku.")

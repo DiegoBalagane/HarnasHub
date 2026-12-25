@@ -1,6 +1,6 @@
 #region Usings
 
-using System.Text.RegularExpressions;
+using HarnasHub.Application.Common;
 using FluentValidation;
 
 #endregion
@@ -8,7 +8,7 @@ using FluentValidation;
 namespace HarnasHub.Application.Features.OpponentReport.AnalyzeOpponentDemo;
 
 /// <summary>Validation rules for <see cref="AnalyzeOpponentDemoCommand"/>.</summary>
-public partial class AnalyzeOpponentDemoCommandValidator : AbstractValidator<AnalyzeOpponentDemoCommand>
+public class AnalyzeOpponentDemoCommandValidator : AbstractValidator<AnalyzeOpponentDemoCommand>
 {
 	#region Constructors
 
@@ -22,18 +22,11 @@ public partial class AnalyzeOpponentDemoCommandValidator : AbstractValidator<Ana
 
 		RuleFor(x => x.ObjectKey)
 			.NotEmpty().WithMessage("Brak identyfikatora wgranej demki.")
-			.Must(key => key is not null && DemoObjectKeyPattern().IsMatch(key)).WithMessage("Nieprawidłowy identyfikator demki.");
+			.Must(StorageKeys.IsDemo).WithMessage("Nieprawidłowy identyfikator demki.");
 
 		RuleFor(x => x.FileName)
 			.MaximumLength(260).WithMessage("Nazwa pliku demki może mieć maksymalnie 260 znaków.");
 	}
-
-	#endregion
-
-	#region Private Methods
-
-	[GeneratedRegex("^demos/[0-9a-f]{32}$")]
-	private static partial Regex DemoObjectKeyPattern();
 
 	#endregion
 }

@@ -21,6 +21,19 @@ public class LiveConnections
 	/// <summary>Ids of the users who have at least one connection open.</summary>
 	public IReadOnlyCollection<Guid> UserIds() => _connections.Values.Select(entry => entry.UserId).Distinct().ToList();
 
+	/// <summary>Closes every connection of one user.</summary>
+	public void CloseOf(Guid userId)
+	{
+		foreach (var (connectionId, entry) in _connections)
+		{
+			if (entry.UserId == userId)
+			{
+				Remove(connectionId);
+				entry.Context.Abort();
+			}
+		}
+	}
+
 	/// <summary>Closes every connection of users who are not in <paramref name="allowed"/>.</summary>
 	public void CloseAllExcept(IReadOnlySet<Guid> allowed)
 	{

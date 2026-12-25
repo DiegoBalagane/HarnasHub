@@ -1,4 +1,5 @@
 using FluentValidation;
+using HarnasHub.Application.Common;
 
 namespace HarnasHub.Application.Features.Calendar.UpdateEvent;
 
@@ -26,8 +27,8 @@ public class UpdateEventCommandValidator : AbstractValidator<UpdateEventCommand>
 		RuleFor(x => x.Opponent).MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
 
 		RuleFor(x => x.Url)
-			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link musi być poprawnym adresem URL.");
+			.Must(url => string.IsNullOrWhiteSpace(url) || LinkRules.IsEventLink(url))
+			.WithMessage("Link musi być poprawnym adresem URL (http, https lub steam).");
 	}
 
 	#endregion

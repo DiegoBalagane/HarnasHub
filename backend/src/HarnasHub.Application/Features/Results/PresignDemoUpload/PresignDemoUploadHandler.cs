@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.Results.Shared;
 using MediatR;
 
@@ -17,7 +18,7 @@ public class PresignDemoUploadHandler(IFileStorage fileStorage) : IRequestHandle
 			return ResultErrors.StorageNotConfigured;
 		}
 
-		var upload = await fileStorage.CreatePresignedUploadAsync("demos", request.SizeBytes, TimeSpan.FromMinutes(20), cancellationToken);
+		var upload = await fileStorage.CreatePresignedUploadAsync(StorageKeys.DemoPrefix, request.SizeBytes, TimeSpan.FromMinutes(20), cancellationToken);
 		return new PresignDemoUploadResultDto(upload.UploadUrl, upload.ObjectKey);
 	}
 

@@ -23,6 +23,9 @@ public static class RateLimitPolicies
 	/// <summary>FACEIT linking, syncing and demo downloads.</summary>
 	public const string Faceit = "faceit";
 
+	/// <summary>Single FACEIT lookups (link preview, match prefill): cheaper than a sync, so their own, wider window.</summary>
+	public const string FaceitLookup = "faceit-lookup";
+
 	/// <summary>Exports that read many timelines.</summary>
 	public const string Export = "export";
 

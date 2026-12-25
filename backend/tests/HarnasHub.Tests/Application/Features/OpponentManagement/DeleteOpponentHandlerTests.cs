@@ -155,7 +155,7 @@ public class DeleteOpponentHandlerTests
 
 		public Task UploadAsync(string objectKey, Stream content, string contentType, CancellationToken cancellationToken) => throw new NotImplementedException();
 
-		public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken) => throw new NotImplementedException();
+		public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null) => throw new NotImplementedException();
 	}
 
 	#endregion

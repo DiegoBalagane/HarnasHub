@@ -28,7 +28,7 @@ public class OpponentReportEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new PreviewFaceitLinkQuery(source), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.FaceitLookup);
 
 		group.MapPut("/link", async (LinkOpponentFaceitRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

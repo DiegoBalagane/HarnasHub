@@ -2,22 +2,34 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
+
+permissions:
+  contents: read
 
 jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: '10.0.x'
 
       - name: Restore
         run: dotnet restore HarnasHub.slnx
+
+      # "dotnet list" exits with 0 even when it finds something, so the report itself is checked.
+      - name: Audit NuGet packages
+        env:
+          DOTNET_CLI_UI_LANGUAGE: en
+        run: |
+          set -o pipefail
+          dotnet list HarnasHub.slnx package --vulnerable --include-transitive | tee nuget-audit.txt
+          ! grep -q "has the following vulnerable packages" nuget-audit.txt
 
       - name: Build
         run: dotnet build HarnasHub.slnx --no-restore --configuration Release
@@ -31,9 +43,9 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
           cache: 'npm'
@@ -41,6 +53,11 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      - name: Audit npm packages
+        run: |
+          npm audit
+          npm audit --prefix .. --package-lock-only
 
       - name: Lint
         run: npm run lint

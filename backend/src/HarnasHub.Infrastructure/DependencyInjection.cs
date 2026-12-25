@@ -54,10 +54,12 @@ public static class DependencyInjection
 			})
 			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
-		services.AddHttpClient<IDiscordNotifier, DiscordWebhookNotifier>(client => client.Timeout = TimeSpan.FromSeconds(10));
+		// No request logging for this client: the webhook token is part of the path, which the default loggers print.
+		services.AddHttpClient<IDiscordNotifier, DiscordWebhookNotifier>(client => client.Timeout = TimeSpan.FromSeconds(10))
+			.RemoveAllLoggers();
 		services.AddSingleton<IFrontendLinks, FrontendLinks>();
 		services.AddHostedService<EventReminderService>();
-		services.AddHostedService<PendingTimelineCleanupService>();
+		services.AddHostedService<StorageCleanupService>();
 		services.AddHostedService<PlayerMetricBackfillService>();
 
 		// Without Faceit:ApiKey the client reports IsConfigured = false and the sync service exits at once — the app still starts.

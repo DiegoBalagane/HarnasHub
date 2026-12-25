@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Common.Notifications;
 using HarnasHub.Application.Common.Time;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
@@ -30,19 +31,19 @@ public static class MatchEventFormatter
 
 	/// <summary>Text for a freshly created event of any type.</summary>
 	public static string Created(Event calendarEvent) =>
-		$"📅 Nowe wydarzenie: **{calendarEvent.Title}** ({TypeLabel(calendarEvent.Type)}){OpponentPart(calendarEvent)} — {When(calendarEvent)}";
+		$"📅 Nowe wydarzenie: **{DiscordMessage.Escape(calendarEvent.Title)}** ({TypeLabel(calendarEvent.Type)}){OpponentPart(calendarEvent)} — {When(calendarEvent)}";
 
 	/// <summary>Text for an edited match event.</summary>
 	public static string Updated(Event calendarEvent) =>
-		$"✏️ Zmiana w meczu: **{calendarEvent.Title}**{OpponentPart(calendarEvent)} — {When(calendarEvent)}{LocationPart(calendarEvent)}";
+		$"✏️ Zmiana w meczu: **{DiscordMessage.Escape(calendarEvent.Title)}**{OpponentPart(calendarEvent)} — {When(calendarEvent)}{LocationPart(calendarEvent)}";
 
 	/// <summary>Text for a deleted match event.</summary>
 	public static string Deleted(Event calendarEvent) =>
-		$"🗑️ Usunięto mecz z kalendarza: **{calendarEvent.Title}**{OpponentPart(calendarEvent)} — {When(calendarEvent)}";
+		$"🗑️ Usunięto mecz z kalendarza: **{DiscordMessage.Escape(calendarEvent.Title)}**{OpponentPart(calendarEvent)} — {When(calendarEvent)}";
 
 	/// <summary>Reminder text: "⏰ … zaczyna się za N min".</summary>
 	public static string Reminder(Event calendarEvent, int minutesUntil) =>
-		$"⏰ **{calendarEvent.Title}** zaczyna się za {minutesUntil} min{LocationPart(calendarEvent)}";
+		$"⏰ **{DiscordMessage.Escape(calendarEvent.Title)}** zaczyna się za {minutesUntil} min{LocationPart(calendarEvent)}";
 
 	/// <summary>True when an edit touched type, title, time, place or opponent — notes/link-only edits stay silent.</summary>
 	public static bool IsSignificantChange(Event before, Event after) =>
@@ -59,9 +60,9 @@ public static class MatchEventFormatter
 
 	private static string When(Event e) => TeamTime.ShortDateTime(e.StartsAtUtc);
 
-	private static string OpponentPart(Event e) => string.IsNullOrWhiteSpace(e.Opponent) ? "" : $" vs {e.Opponent}";
+	private static string OpponentPart(Event e) => string.IsNullOrWhiteSpace(e.Opponent) ? "" : $" vs {DiscordMessage.Escape(e.Opponent)}";
 
-	private static string LocationPart(Event e) => string.IsNullOrWhiteSpace(e.Location) ? "" : $" @ {e.Location}";
+	private static string LocationPart(Event e) => string.IsNullOrWhiteSpace(e.Location) ? "" : $" @ {DiscordMessage.Escape(e.Location)}";
 
 	#endregion
 }

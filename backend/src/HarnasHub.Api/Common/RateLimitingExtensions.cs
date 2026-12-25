@@ -24,6 +24,7 @@ public static class RateLimitingExtensions
 	private const int DemoPerWindow = 60;
 	private const int AiPerWindow = 10;
 	private const int FaceitPerWindow = 10;
+	private const int FaceitLookupPerWindow = 30;
 	private const int ExportPerWindow = 10;
 	private const int ConcurrentDemoUploads = 2;
 	private static readonly TimeSpan ExpensiveWindow = TimeSpan.FromMinutes(10);
@@ -50,6 +51,7 @@ public static class RateLimitingExtensions
 			options.AddExpensivePolicy(RateLimitPolicies.Demo, DemoPerWindow);
 			options.AddExpensivePolicy(RateLimitPolicies.Ai, AiPerWindow);
 			options.AddExpensivePolicy(RateLimitPolicies.Faceit, FaceitPerWindow);
+			options.AddExpensivePolicy(RateLimitPolicies.FaceitLookup, FaceitLookupPerWindow);
 			options.AddExpensivePolicy(RateLimitPolicies.Export, ExportPerWindow);
 			options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
 				PartitionedRateLimiter.Create<HttpContext, string>(context => RateLimitPartition.GetFixedWindowLimiter(
