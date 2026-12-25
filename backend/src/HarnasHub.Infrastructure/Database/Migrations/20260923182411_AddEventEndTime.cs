@@ -5,25 +5,25 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace HarnasHub.Infrastructure.Database.Migrations
 {
-    /// <inheritdoc />
-    public partial class AddEventEndTime : Migration
-    {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.AddColumn<DateTime>(
-                name: "EndsAtUtc",
-                table: "Events",
-                type: "timestamp with time zone",
-                nullable: true);
-        }
+	/// <inheritdoc />
+	public partial class AddEventEndTime : Migration
+	{
+		/// <inheritdoc />
+		protected override void Up(MigrationBuilder migrationBuilder)
+		{
+			migrationBuilder.AddColumn<DateTime>(
+				name: "EndsAtUtc",
+				table: "Events",
+				type: "timestamp with time zone",
+				nullable: true);
+		}
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropColumn(
-                name: "EndsAtUtc",
-                table: "Events");
-        }
-    }
+		/// <inheritdoc />
+		protected override void Down(MigrationBuilder migrationBuilder)
+		{
+			migrationBuilder.DropColumn(
+				name: "EndsAtUtc",
+				table: "Events");
+		}
+	}
 }
