@@ -45,7 +45,7 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `Reminders__CheckIntervalSeconds` | `60` |
    | `Reminders__MatchBriefingHoursBefore` | `24` — ile godzin przed meczem wysłać na Discorda odprawę z raportu rywala (`0` = wyłączone) |
    | `Frontend__BaseUrl` | publiczny adres aplikacji, np. `https://<twoja-domena-railway>` — używany do linku do raportu w odprawie (puste = bez linku) |
-   | `S3__Endpoint` | Adres API bucketa S3-compatible (np. Cloudflare R2). Bez konfiguracji `S3__*` `IFileStorage.IsConfigured` = false — funkcje oparte na storage (presigned upload demek, osie czasu meczów, demki rywala, tła tablic analiz) są niedostępne; status widać w Panelu admina → Integracje. Origin tego adresu trafia też do `connect-src` w CSP |
+   | `S3__Endpoint` | Adres API bucketa S3-compatible (np. Cloudflare R2). Bez konfiguracji `S3__*` `IFileStorage.IsConfigured` = false — funkcje oparte na storage (presigned upload demek, osie czasu meczów, demki rywala, tła tablic analiz) są niedostępne; status widać w Panelu admina → Integracje. Origin tego adresu trafia też do `connect-src` i `img-src` w CSP (CSP jest egzekwowane). Adres do presigned uploadu przyjmuje tylko plik o zgłoszonym rozmiarze (demka do 600 MB, tło tablicy do 10 MB) |
    | `S3__AccessKey` | Klucz dostępu do bucketa — **traktuj jak hasło** |
    | `S3__SecretKey` | Klucz tajny bucketa — **traktuj jak hasło** |
    | `S3__BucketName` | Nazwa bucketa (lokalnie `harnashub`) |
