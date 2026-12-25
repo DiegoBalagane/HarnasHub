@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ClampedText } from '../../../components/ClampedText'
 import { Badge, type BadgeTone } from '../../../components/ui/Badge'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
@@ -72,9 +73,11 @@ export function CoachTaskOverview() {
                 <TaskEditRow key={task.id} task={task} onDone={() => setEditingTaskId(null)} />
               ) : (
                 <li key={task.id} className="flex flex-wrap items-center gap-2 py-2">
-                  <div className="min-w-0 flex-1 basis-40">
-                    <p className="font-medium">{task.title}</p>
-                    {task.description && <p className="text-sm text-text-muted">{task.description}</p>}
+                  <div className="min-w-0 flex-1 basis-full sm:basis-40">
+                    <ClampedText text={task.title} className="font-medium" />
+                    {task.description && (
+                      <ClampedText text={task.description} className="text-sm text-text-muted" />
+                    )}
                     <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text-muted">
                       <Badge tone={statusTones[task.status]}>{taskStatusLabels[task.status]}</Badge>
                       {task.dueAtUtc && (

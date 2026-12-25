@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { ClampedText } from '../../../components/ClampedText'
 import { Badge } from '../../../components/ui/Badge'
 import { Icon } from '../../../components/ui/Icon'
 import type { TeamTask } from '../../../services/tasksApi'
@@ -39,8 +40,17 @@ export const TaskRow = memo(function TaskRow({ task, today, compact = false }: T
       )}
 
       <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
-        <p className={task.status === 'Done' ? 'text-text-muted line-through' : 'text-text'}>{task.title}</p>
-        {!compact && task.description && <p className="text-sm text-text-muted">{task.description}</p>}
+        {compact ? (
+          <p className="line-clamp-2 text-text">{task.title}</p>
+        ) : (
+          <ClampedText
+            text={task.title}
+            className={task.status === 'Done' ? 'text-text-muted line-through' : 'text-text'}
+          />
+        )}
+        {!compact && task.description && (
+          <ClampedText text={task.description} className="text-sm text-text-muted" />
+        )}
         {!compact && task.trainingMaterialUrl && (
           <a
             href={task.trainingMaterialUrl}

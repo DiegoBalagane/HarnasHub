@@ -1,5 +1,7 @@
+import { ClampedText } from '../../../components/ClampedText'
 import { Badge } from '../../../components/ui/Badge'
 import { Card, ListRow } from '../../../components/ui/Card'
+import { EmptyState } from '../../../components/ui/EmptyState'
 import { Menu } from '../../../components/ui/Menu'
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 import { attendanceApi } from '../../../services/attendanceApi'
@@ -27,7 +29,14 @@ export function IncidentList() {
   if (isError) return <SectionError message="Nie udało się pobrać wpisów." />
 
   const visible = incidents.filter((incident) => !hidden.has(incident.id))
-  if (visible.length === 0) return <p className="text-text-muted">Brak wpisów.</p>
+  if (visible.length === 0) {
+    return (
+      <EmptyState
+        title="Brak wpisów."
+        description="Trener lub manager dodaje tu spóźnienia i nieobecności."
+      />
+    )
+  }
 
   return (
     <Card>
@@ -39,15 +48,12 @@ export function IncidentList() {
               <ListRow
                 title={incident.playerName}
                 description={
-                  // Wraps: a long note must stay readable on a narrow phone.
-                  <span className="block break-words whitespace-normal">
-                    {incident.note ? `${date} · ${incident.note}` : date}
+                  <span className="flex flex-col items-start gap-1 whitespace-normal">
+                    <Badge tone={incident.type === 'Absent' ? 'danger' : 'warning'}>
+                      {typeLabels[incident.type]}
+                    </Badge>
+                    <ClampedText text={incident.note ? `${date} · ${incident.note}` : date} />
                   </span>
-                }
-                trailing={
-                  <Badge tone={incident.type === 'Absent' ? 'danger' : 'warning'}>
-                    {typeLabels[incident.type]}
-                  </Badge>
                 }
                 actions={
                   canManage && (

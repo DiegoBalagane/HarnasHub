@@ -18,7 +18,9 @@ export function LastMatchCard({ match }: { match: NonNullable<DashboardSummary['
         <span className="text-sm text-text-muted">Ostatni mecz</span>
         <span className="flex items-baseline justify-between gap-2">
           <span className="min-w-0 truncate font-semibold">vs {match.opponent}</span>
-          <span className={`score text-2xl ${scoreToneClass(match.ourScore, match.opponentScore)}`}>
+          <span
+            className={`score shrink-0 whitespace-nowrap text-2xl ${scoreToneClass(match.ourScore, match.opponentScore)}`}
+          >
             {match.ourScore}:{match.opponentScore}
           </span>
         </span>
