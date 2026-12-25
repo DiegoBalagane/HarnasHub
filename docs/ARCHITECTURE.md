@@ -4,8 +4,6 @@
 
 Monorepo: backend .NET oddzielony od frontendu React, komunikacja przez REST API + SignalR (live update dashboardu i dostępności).
 
-Poza realną funkcją (narzędzie dla drużyny CS2) projekt służy też jako poligon do ćwiczenia programowania z asystą AI — cały kod powstaje i jest rozwijany w [Claude Code](https://claude.com/claude-code), więc konwencje w tym pliku (Vertical Slices, `ErrorOr`, wzorce inwersji zależności) są egzekwowane świadomie i konsekwentnie, nie tylko "bo tak wyszło".
-
 ```
 HarnasHub/
 ├── backend/                    # ASP.NET Core Web API (.NET 10)

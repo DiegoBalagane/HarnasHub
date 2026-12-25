@@ -12,8 +12,6 @@
 
 HarnasHub is a full-stack web app built for a competitive Counter-Strike 2 team to run its day-to-day operations: who's available for practice, what the coach expects from each player, how the last scrim went, and whether the team is actually improving over time.
 
-It doubles as a hands-on playground for practicing AI-assisted software development — the entire codebase is built and iterated on with [Claude Code](https://claude.com/claude-code), used as a way to sharpen real engineering workflows (architecture decisions, code review, refactoring) rather than just prompting for snippets.
-
 ## Features
 
 - **Sign in with Discord** — OAuth2, no local passwords; the team already lives on Discord.
