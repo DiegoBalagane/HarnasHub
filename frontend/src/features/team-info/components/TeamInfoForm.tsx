@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useModalGuard } from '../../../components/ModalGuardContext'
 import { Button } from '../../../components/ui/Button'
+import { Field } from '../../../components/ui/Field'
+import { Input, Select, Textarea } from '../../../components/ui/Input'
+import { Checkbox } from '../../../components/ui/Toggle'
 import type { TeamInfoEntry } from '../../../services/teamInfoApi'
-import { defaultCategories, sortCategories } from '../entryValue'
+import { classifyValue, defaultCategories, sortCategories } from '../entryValue'
 import { useCreateTeamInfo, useUpdateTeamInfo } from '../hooks/useTeamInfo'
 
-const inputClass =
-  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm text-text outline-none focus:border-control-border'
 const NEW_CATEGORY = '__new__'
 
 interface TeamInfoFormProps {
@@ -45,66 +46,82 @@ export function TeamInfoForm({ entry, existingCategories, onDone }: TeamInfoForm
     else create.mutate(payload, { onSuccess: onDone })
   }
 
+  const preview = classifyValue(value)
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-xs text-text-muted">
-        Kategoria
-        <select value={category} onChange={(event) => setCategory(event.target.value)} className={inputClass}>
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-          <option value={NEW_CATEGORY}>+ Nowa kategoria…</option>
-        </select>
-      </label>
+      <Field label="Kategoria">
+        {(control) => (
+          <Select {...control} value={category} onChange={(event) => setCategory(event.target.value)}>
+            {options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+            <option value={NEW_CATEGORY}>+ Nowa kategoria…</option>
+          </Select>
+        )}
+      </Field>
 
       {category === NEW_CATEGORY && (
-        <input
+        <Input
           required
           maxLength={50}
           aria-label="Nazwa nowej kategorii"
           placeholder="Nazwa nowej kategorii"
           value={newCategory}
           onChange={(event) => setNewCategory(event.target.value)}
-          className={inputClass}
         />
       )}
 
-      <label className="flex flex-col gap-1 text-xs text-text-muted">
-        Tytuł
-        <input
-          required
-          maxLength={100}
-          placeholder="np. Serwer treningowy"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          className={inputClass}
-        />
-      </label>
+      <Field label="Tytuł">
+        {(control) => (
+          <Input
+            {...control}
+            required
+            maxLength={100}
+            placeholder="np. Serwer treningowy"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        )}
+      </Field>
 
-      <label className="flex flex-col gap-1 text-xs text-text-muted">
-        Wartość
-        <textarea
-          required
-          rows={4}
-          maxLength={2000}
-          placeholder="Adres, link, komenda connect lub fragment konfiguracji"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          className={`${inputClass} font-mono`}
-        />
-      </label>
+      <Field
+        label="Wartość"
+        hint="Adres, link, fragment konfiguracji albo komenda: connect 1.2.3.4:27015; password hasło"
+      >
+        {(control) => (
+          <Textarea
+            {...control}
+            required
+            rows={4}
+            maxLength={2000}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            className="font-mono"
+          />
+        )}
+      </Field>
+      {preview.type === 'connect' && (
+        <p className="text-sm text-success-400">Przy wpisie pojawi się przycisk „Połącz”.</p>
+      )}
 
-      <label className="flex items-center gap-2 text-sm text-text-muted">
-        <input type="checkbox" checked={isSecret} onChange={(event) => setIsSecret(event.target.checked)} />
-        Ukryj wartość (np. hasło) — odsłaniana przyciskiem „Pokaż”
-      </label>
+      <Checkbox
+        label="Ukryj wartość (np. hasło) — odsłaniana przyciskiem „Pokaż”"
+        checked={isSecret}
+        onChange={(event) => setIsSecret(event.target.checked)}
+      />
 
       {mutation.isError && <p className="text-sm text-danger-400">Nie udało się zapisać wpisu.</p>}
 
-      <Button type="submit" className="self-start" disabled={mutation.isPending || !resolvedCategory}>
-        {mutation.isPending ? 'Zapisywanie…' : 'Zapisz'}
+      <Button
+        type="submit"
+        className="self-start"
+        isLoading={mutation.isPending}
+        disabled={!resolvedCategory}
+      >
+        Zapisz
       </Button>
     </form>
   )

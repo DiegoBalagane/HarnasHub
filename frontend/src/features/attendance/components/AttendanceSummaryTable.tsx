@@ -1,42 +1,39 @@
+import { Badge } from '../../../components/ui/Badge'
+import { Card, ListRow } from '../../../components/ui/Card'
+import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 import { useAttendanceSummary } from '../hooks/useAttendance'
-import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
-/** Team-wide overview: every roster player's total lateness/absence counts — visible to everyone. */
+/** Every roster player's late and absent counts, visible to everyone. */
 export function AttendanceSummaryTable() {
-  const { data: entries, isLoading, isError } = useAttendanceSummary()
+  const { data: entries, isPending, isError } = useAttendanceSummary()
 
-  if (isLoading) {
-    return <SectionLoading label="Ładowanie…" />
-  }
-
-  if (isError) {
-    return <SectionError message="Nie udało się pobrać podsumowania." />
-  }
-
-  if (entries?.length === 0) {
-    return <p className="text-text-muted">Brak zawodników do pokazania.</p>
-  }
+  if (isPending) return <SectionLoading label="Ładowanie…" />
+  if (isError) return <SectionError message="Nie udało się pobrać podsumowania." />
+  if (entries.length === 0) return <p className="text-text-muted">Brak zawodników do pokazania.</p>
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="text-text-subtle">
-          <tr>
-            <th className="pb-2 pr-3 font-normal">Zawodnik</th>
-            <th className="pb-2 pr-3 font-normal">Spóźnienia</th>
-            <th className="pb-2 pr-3 font-normal">Nieobecności</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries?.map((entry) => (
-            <tr key={entry.userId} className="border-t border-surface-card text-text-muted">
-              <td className="py-1.5 pr-3 font-medium">{entry.playerName}</td>
-              <td className="pr-3">{entry.lateCount}</td>
-              <td className="pr-3">{entry.absentCount}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Card>
+      <ul>
+        {entries.map((entry) => (
+          <li key={entry.userId}>
+            <ListRow
+              title={entry.playerName}
+              trailing={
+                entry.lateCount === 0 && entry.absentCount === 0 ? (
+                  <Badge tone="success" icon="check">
+                    Bez wpisów
+                  </Badge>
+                ) : (
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <Badge tone="warning">Spóźnienia: {entry.lateCount}</Badge>
+                    <Badge tone="danger">Nieobecności: {entry.absentCount}</Badge>
+                  </span>
+                )
+              }
+            />
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }

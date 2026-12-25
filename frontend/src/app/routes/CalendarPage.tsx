@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Tabs, type TabItem } from '../../components/ui/Tabs'
 import { Modal } from '../../components/Modal'
+import { MyWeek } from '../../features/availability/components/MyWeek'
 import { VacationForm } from '../../features/availability/components/VacationForm'
 import { VacationList } from '../../features/availability/components/VacationList'
 import { WeeklyCalendar } from '../../features/availability/components/WeeklyCalendar'
@@ -31,7 +32,7 @@ export function CalendarPage() {
   function selectTab(next: CalendarTab) {
     const params = new URLSearchParams(searchParams)
     params.set('tab', next)
-    setSearchParams(params, { replace: true })
+    setSearchParams(params)
   }
 
   return (
@@ -54,7 +55,14 @@ export function CalendarPage() {
 
       <Tabs tabs={calendarTabs} value={tab} onChange={selectTab} />
 
-      {tab === 'events' ? <EventCalendar /> : <WeeklyCalendar />}
+      {tab === 'events' ? (
+        <EventCalendar />
+      ) : (
+        <div className="flex flex-col gap-4">
+          <MyWeek />
+          <WeeklyCalendar />
+        </div>
+      )}
 
       {isVacationsOpen && (
         <Modal title="Urlopy" onClose={() => setIsVacationsOpen(false)}>

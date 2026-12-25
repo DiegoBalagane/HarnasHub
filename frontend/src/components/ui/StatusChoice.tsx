@@ -66,12 +66,12 @@ export const StatusChoice = memo(function StatusChoice({
             tabIndex={checked || (value === null && index === 0) ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(choice.value)}
-            className={`flex min-w-0 touch-manipulation items-center justify-center gap-1 rounded-lg border px-1 text-sm font-medium transition-[color,background-color,border-color,scale] duration-[160ms] active:scale-[0.97] disabled:opacity-50 ${
+            className={`flex min-w-0 touch-manipulation flex-wrap content-center items-center justify-center gap-x-1 rounded-lg border px-0.5 text-sm font-medium transition-[color,background-color,border-color,scale] duration-[160ms] active:scale-[0.97] disabled:opacity-50 ${
               size === 'md' ? 'min-h-12' : 'min-h-11'
             } ${checked ? choice.checked : 'border-control-border text-text-muted hover:bg-surface-raised'}`}
           >
             <Icon name={choice.icon} className={`h-4 w-4 ${checked ? 'anim-check' : ''}`} />
-            <span className="truncate">{choice.label}</span>
+            <span className="max-w-full truncate">{choice.label}</span>
           </button>
         )
       })}

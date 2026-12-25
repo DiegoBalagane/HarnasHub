@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { Button } from '../../../components/ui/Button'
+import { Card } from '../../../components/ui/Card'
 import { steamProfileUrl } from '../../../constants'
 import type { TeamMember } from '../../../services/rosterApi'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
@@ -33,8 +34,8 @@ export function SteamConnectionSettings() {
     : 'Połącz ze Steam'
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-surface-border p-4">
-      <h2 className="font-medium">Konto Steam</h2>
+    <Card className="flex flex-col gap-3">
+      <h2 className="font-semibold">Konto Steam</h2>
       <ConnectionStatus member={me} />
 
       {justLinked && me.steamLinkedAtUtc && (
@@ -104,7 +105,7 @@ export function SteamConnectionSettings() {
           onCancel={cancelUnlink}
         />
       )}
-    </div>
+    </Card>
   )
 }
 
@@ -131,7 +132,7 @@ function ConnectionStatus({ member }: { member: TeamMember }) {
         href={steamProfileUrl(member.steamId64)}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-fit text-text-muted underline hover:text-white"
+        className="w-fit text-text-muted underline hover:text-text"
       >
         Zobacz profil Steam
       </a>

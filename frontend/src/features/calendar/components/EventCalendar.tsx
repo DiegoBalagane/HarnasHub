@@ -23,6 +23,8 @@ import { WeekView, type DayAvailabilityCounts } from './calendar/WeekView'
 import { CreateEventForm } from './CreateEventForm'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
+const calendarViews: readonly CalendarView[] = ['month', 'week', 'agenda']
+
 /** Default start hour for an event created by clicking a whole day in the month view. */
 const defaultNewEventHour = 18
 
@@ -33,7 +35,17 @@ export function EventCalendar() {
   const [searchParams, setSearchParams] = useSearchParams()
   const linkedEventId = searchParams.get('event')
   const todayIso = toIsoDate(new Date())
-  const [viewOverride, setViewOverride] = useState<CalendarView | null>(null)
+  const viewParam = searchParams.get('view')
+  const viewOverride = calendarViews.find((value) => value === viewParam) ?? null
+  const setViewOverride = (next: CalendarView) =>
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current)
+        params.set('view', next)
+        return params
+      },
+      { replace: true },
+    )
   const view: CalendarView = viewOverride ?? (isDesktop ? 'month' : 'agenda')
   const [anchorIso, setAnchorIso] = useState(todayIso)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(linkedEventId)

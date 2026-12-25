@@ -24,7 +24,7 @@ export function AttendancePage() {
 
       <AttendanceSummaryTable />
 
-      <h2 className="font-medium">Historia wpisów</h2>
+      <h2 className="text-lg font-semibold">Historia wpisów</h2>
       <IncidentList />
     </>
   )

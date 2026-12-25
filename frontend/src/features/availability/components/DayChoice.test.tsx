@@ -1,0 +1,83 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useToastStore } from '../../../components/ui/toastStore'
+import { renderWithProviders } from '../../../test/renderWithProviders'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
+import { useWeekAvailability } from '../hooks/useAvailability'
+import { entryFor } from '../weekDates'
+import { DayChoice } from './DayChoice'
+
+const date = '2026-10-07'
+const week = {
+  members: [
+    {
+      userId: 'me',
+      days: [{ date, status: 'Available', from: null, to: null, isVacation: false, note: null }],
+    },
+  ],
+}
+
+function Harness() {
+  const { data } = useWeekAvailability(date)
+  return data ? <DayChoice date={date} entry={entryFor(data.members[0], date)} label="Dzień" /> : null
+}
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+
+describe('DayChoice', () => {
+  afterEach(() => {
+    useToastStore.setState({ toasts: [] })
+    useAuthStore.setState({ userId: null })
+  })
+
+  it('shows the answer before the server replies and restores the old one when saving fails', async () => {
+    useAuthStore.setState({ userId: 'me' })
+    let answer: (response: Response) => void = () => {}
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: unknown, init?: RequestInit) =>
+        init?.method === 'POST'
+          ? new Promise<Response>((resolve) => (answer = resolve))
+          : Promise.resolve(json(week)),
+      ),
+    )
+    renderWithProviders(<Harness />)
+
+    const off = await screen.findByRole('radio', { name: 'Nie gram' })
+    await userEvent.click(off)
+    await waitFor(() => expect(off).toBeChecked())
+
+    answer(json({ title: 'boom' }, 500))
+
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Dostępny' })).toBeChecked())
+    expect(useToastStore.getState().toasts.at(-1)?.tone).toBe('error')
+  })
+
+  it('keeps the last of two quick answers when the first one fails', async () => {
+    useAuthStore.setState({ userId: 'me' })
+    const pending: ((response: Response) => void)[] = []
+    let saved = 'Available'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: unknown, init?: RequestInit) => {
+        if (init?.method === 'POST') return new Promise<Response>((resolve) => pending.push(resolve))
+        const day = { ...week.members[0].days[0], status: saved }
+        return Promise.resolve(json({ members: [{ userId: 'me', days: [day] }] }))
+      }),
+    )
+    renderWithProviders(<Harness />)
+
+    await userEvent.click(await screen.findByRole('radio', { name: 'Nie gram' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Częściowo' }))
+    await waitFor(() => expect(pending).toHaveLength(1))
+    pending[0](json({ title: 'boom' }, 500))
+    await waitFor(() => expect(pending).toHaveLength(2))
+    expect(screen.getByRole('radio', { name: 'Częściowo' })).toBeChecked()
+
+    saved = 'PartiallyAvailable'
+    pending[1](json({}))
+
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Częściowo' })).toBeChecked())
+  })
+})

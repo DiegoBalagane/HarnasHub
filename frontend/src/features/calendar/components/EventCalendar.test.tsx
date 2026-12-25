@@ -47,11 +47,11 @@ describe('EventCalendar', () => {
     await screen.findByText(/Trening taktyczny/)
     expect(screen.getAllByRole('gridcell').length).toBeGreaterThanOrEqual(28)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Tydzień' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Tydzień' }))
     expect(screen.queryAllByRole('gridcell')).toHaveLength(0)
     expect(screen.getByText('08:00')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Agenda' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Agenda' }))
     expect(screen.getByText(/Dziś ·/)).toBeInTheDocument()
   })
 

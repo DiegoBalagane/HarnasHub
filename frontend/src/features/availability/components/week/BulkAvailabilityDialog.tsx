@@ -1,19 +1,24 @@
 import { useState } from 'react'
 import { TimeRangePicker } from '../../../../components/ui/DateTimePicker'
 import { Modal } from '../../../../components/Modal'
+import { Button } from '../../../../components/ui/Button'
+import { SegmentedControl } from '../../../../components/ui/SegmentedControl'
+import { Checkbox } from '../../../../components/ui/Toggle'
 import type { MemberWeek } from '../../../../services/availabilityApi'
 import { chipSelection, type BulkChip } from '../../bulkDays'
 import { useSetDayAvailability } from '../../hooks/useAvailability'
 import { entryFor, parseIsoDate, weekdayLabelFor } from '../../weekDates'
 
 const dayFormatter = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: '2-digit' })
+const statusOptions = [
+  { id: 'Available', label: 'Dostępny' },
+  { id: 'Off', label: 'Nie gram' },
+] as const
 const chips: { id: BulkChip; label: string }[] = [
   { id: 'all', label: 'Wszystkie' },
   { id: 'workdays', label: 'Dni robocze' },
   { id: 'weekend', label: 'Weekend' },
 ]
-const chipClass =
-  'rounded-full border border-surface-border px-2.5 py-0.5 text-xs text-text-muted transition hover:border-control-border'
 
 interface BulkAvailabilityDialogProps {
   member: MemberWeek
@@ -84,14 +89,14 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-1.5" aria-label="Szybki wybór dni">
           {chips.map((chip) => (
-            <button
+            <Button
               key={chip.id}
-              type="button"
-              className={chipClass}
+              size="sm"
+              variant="secondary"
               onClick={() => setSelected(chipSelection(chip.id, eligible))}
             >
               {chip.label}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -102,7 +107,7 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
 
             return (
               <li key={date}>
-                <label className="flex items-center gap-1.5 text-xs text-text-muted has-[:disabled]:text-text-subtle">
+                <label className="flex min-h-11 items-center gap-1.5 text-sm text-text-muted has-[:disabled]:opacity-60">
                   <input
                     type="checkbox"
                     disabled={!isEligible}
@@ -110,8 +115,8 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
                     onChange={() => toggle(date)}
                   />
                   {weekdayLabelFor(date)} {dayFormatter.format(parseIsoDate(date))}
-                  {!isEligible && <span className="text-[10px]">({reason})</span>}
-                  {failedDays.includes(date) && <span className="text-[10px] text-danger-400">błąd</span>}
+                  {!isEligible && <span className="text-xs">({reason})</span>}
+                  {failedDays.includes(date) && <span className="text-xs text-danger-400">błąd</span>}
                 </label>
               </li>
             )
@@ -119,37 +124,13 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
         </ul>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setStatus('Available')}
-            className={`rounded-md border px-3 py-1 text-xs ${
-              status === 'Available'
-                ? 'border-success-700 bg-success-950 text-success-300'
-                : 'border-surface-border text-text-muted'
-            }`}
-          >
-            Dostępny
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatus('Off')}
-            className={`rounded-md border px-3 py-1 text-xs ${
-              status === 'Off'
-                ? 'border-control-border bg-surface-raised text-text'
-                : 'border-surface-border text-text-muted'
-            }`}
-          >
-            Nie gram
-          </button>
-          <label className="flex items-center gap-1.5 text-xs text-text-muted has-[:disabled]:opacity-50">
-            <input
-              type="checkbox"
-              checked={fullDay}
-              disabled={status === 'Off'}
-              onChange={(e) => setFullDay(e.target.checked)}
-            />
-            Cały dzień
-          </label>
+          <SegmentedControl label="Status" options={statusOptions} value={status} onChange={setStatus} />
+          <Checkbox
+            label="Cały dzień"
+            checked={fullDay}
+            disabled={status === 'Off'}
+            onChange={(e) => setFullDay(e.target.checked)}
+          />
         </div>
 
         {isPartial && (
@@ -166,21 +147,12 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
         {error !== null && <p className="text-sm text-danger-400">{error}</p>}
 
         <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={() => void apply()}
-            className="rounded-md bg-primary-500 px-3 py-1.5 text-xs font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-          >
+          <Button isLoading={isSaving} onClick={() => void apply()}>
             Zastosuj
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md border border-surface-border px-3 py-1.5 text-xs text-text-muted"
-          >
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
             Anuluj
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { Modal } from '../../../components/Modal'
+import { Card } from '../../../components/ui/Card'
 import type { TeamInfoEntry } from '../../../services/teamInfoApi'
 import { sortCategories } from '../entryValue'
 import { useDeleteTeamInfo, useReorderTeamInfo, useTeamInfo } from '../hooks/useTeamInfo'
@@ -55,13 +56,10 @@ export function TeamInfoBoard({ canManage, editing, isAdding, onCloseForm, onEdi
       {groups.length === 0 ? (
         <TeamInfoEmptyState canManage={canManage} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {groups.map(({ category, entries }) => (
-            <section
-              key={category}
-              className="flex flex-col gap-3 rounded-lg border border-surface-border bg-surface-card/50 p-4"
-            >
-              <h2 className="font-medium">{category}</h2>
+            <Card key={category} className="flex flex-col gap-3">
+              <h2 className="text-lg font-semibold">{category}</h2>
               {entries.map((entry, index) => (
                 <TeamInfoEntryRow
                   key={entry.id}
@@ -75,7 +73,7 @@ export function TeamInfoBoard({ canManage, editing, isAdding, onCloseForm, onEdi
                   onDelete={setPendingDelete}
                 />
               ))}
-            </section>
+            </Card>
           ))}
         </div>
       )}

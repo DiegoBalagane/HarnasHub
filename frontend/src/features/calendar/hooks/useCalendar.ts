@@ -5,6 +5,9 @@ import {
   type CreateEventPayload,
   type UpdateEventPayload,
 } from '../../../services/calendarApi'
+import { useOptimisticMutation } from '../../../services/optimistic'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
+import { eventAnswerPatches } from './eventAnswerPatches'
 
 /** Fetches every upcoming event, soonest first — or, with includePast, every event ever logged, most recent first. */
 export function useUpcomingEvents(includePast = false) {
@@ -63,14 +66,14 @@ export function useEventAvailability(eventId: string, enabled: boolean) {
   })
 }
 
-/** Declares the current user's availability for an event and refreshes that event's availability list. */
+/** Declares the current user's answer for an event: visible at once, rolled back if saving fails. */
 export function useSetAvailability(eventId: string) {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (status: AvailabilityStatus) => calendarApi.setAvailability(eventId, status),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['calendar', 'events', eventId, 'availability'] })
-    },
+  return useOptimisticMutation<AvailabilityStatus>({
+    name: `event-answer-${eventId}`,
+    mutationFn: (status) => calendarApi.setAvailability(eventId, status),
+    itemId: () => eventId,
+    patches: (status) => eventAnswerPatches(eventId, useAuthStore.getState().userId, status),
+    invalidate: [['calendar', 'events', eventId, 'availability']],
+    errorMessage: 'Nie udało się zapisać odpowiedzi. Przywrócono poprzednią.',
   })
 }

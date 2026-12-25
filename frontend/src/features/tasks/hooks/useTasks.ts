@@ -1,5 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { tasksApi, type AssignTaskPayload, type UpdateTaskPayload } from '../../../services/tasksApi'
+import { useDeferredDelete } from '../../../services/deferredDelete'
+import { useOptimisticMutation } from '../../../services/optimistic'
+import {
+  tasksApi,
+  type AssignTaskPayload,
+  type TeamTask,
+  type UpdateTaskPayload,
+} from '../../../services/tasksApi'
 
 /** Fetches the current user's tasks, open ones first. */
 export function useMyTasks() {
@@ -43,16 +50,25 @@ export function useUpdateTask() {
   })
 }
 
-/** Player: submits a task for the coach's review and refreshes task lists and the dashboard. */
+/** Player: submits a task for the coach's review; the row moves at once and returns if saving fails. */
 export function useSubmitTask() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (taskId: string) => tasksApi.submitTask(taskId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-    },
+  return useOptimisticMutation<string>({
+    name: 'task-submit',
+    mutationFn: (taskId) => tasksApi.submitTask(taskId),
+    itemId: (taskId) => taskId,
+    patches: (taskId) => [
+      {
+        queryKey: ['tasks', 'mine'],
+        apply: (tasks: TeamTask[]) =>
+          tasks.map((task) => (task.id === taskId ? { ...task, status: 'PendingReview' } : task)),
+        restore: (current: TeamTask[], base: TeamTask[]) =>
+          current.map((task) =>
+            task.id === taskId ? (base.find((old) => old.id === taskId) ?? task) : task,
+          ),
+      },
+    ],
+    invalidate: [['tasks'], ['dashboard']],
+    errorMessage: 'Nie udało się oznaczyć zadania. Przywrócono poprzedni stan.',
   })
 }
 
@@ -82,15 +98,11 @@ export function useRejectTask() {
   })
 }
 
-/** Coach/Manager: permanently removes a task, e.g. one assigned by mistake. */
-export function useDeleteTask() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (taskId: string) => tasksApi.deleteTask(taskId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-    },
+/** Coach/Manager: removes a task with a few seconds to undo, e.g. one assigned by mistake. */
+export function useDeleteTaskWithUndo() {
+  return useDeferredDelete({
+    remove: (taskId) => tasksApi.deleteTask(taskId),
+    invalidate: [['tasks'], ['dashboard']],
+    errorMessage: 'Nie udało się usunąć zadania.',
   })
 }

@@ -33,7 +33,7 @@ export const AvailabilityPill = React.memo(function AvailabilityPill({
   onOpen,
 }: AvailabilityPillProps) {
   const view = pillView(entry)
-  const className = `relative flex h-full max-h-9 min-h-5 w-full items-center justify-center truncate rounded-full border px-2 text-[11px] leading-none ${
+  const className = `relative flex h-full max-h-11 min-h-11 w-full items-center justify-center truncate rounded-full border px-2 text-xs leading-none ${
     kindClass[view.kind]
   } ${mine ? 'font-semibold' : ''} ${active ? 'ring-2 ring-text' : ''}`
   const title = entry?.note ? `${view.label} — ${entry.note}` : view.label

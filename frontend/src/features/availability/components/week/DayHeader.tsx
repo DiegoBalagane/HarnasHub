@@ -64,7 +64,7 @@ export const DayHeader = React.memo(function DayHeader({
           ))}
         </span>
       </div>
-      <div className="flex items-center gap-1.5 text-[11px]">
+      <div className="flex items-center gap-1.5 text-xs">
         <div
           role="progressbar"
           aria-label="Wypełnienie głównego składu"

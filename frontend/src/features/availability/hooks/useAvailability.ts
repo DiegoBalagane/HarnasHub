@@ -4,6 +4,9 @@ import {
   type CreateVacationPayload,
   type SetDayAvailabilityPayload,
 } from '../../../services/availabilityApi'
+import { useOptimisticMutation } from '../../../services/optimistic'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
+import { dayPatches } from '../dayPatches'
 
 /** Fetches the whole team's effective availability for the week starting at the given yyyy-MM-dd Monday. */
 export function useWeekAvailability(weekStartIso: string) {
@@ -13,16 +16,15 @@ export function useWeekAvailability(weekStartIso: string) {
   })
 }
 
-/** Declares the current user's availability for one day and refreshes the grid and dashboard. */
+/** Declares the current user's availability for one day: visible at once, rolled back if saving fails. */
 export function useSetDayAvailability() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (payload: SetDayAvailabilityPayload) => availabilityApi.setDay(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['availability'] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-    },
+  return useOptimisticMutation<SetDayAvailabilityPayload>({
+    name: 'availability-day',
+    mutationFn: (payload) => availabilityApi.setDay(payload),
+    itemId: (payload) => payload.date,
+    patches: (payload) => dayPatches(payload, useAuthStore.getState().userId),
+    invalidate: [['availability'], ['dashboard'], ['calendar']],
+    errorMessage: 'Nie udało się zapisać dostępności. Przywrócono poprzednią.',
   })
 }
 
@@ -54,19 +56,6 @@ export function useUpdateVacation() {
   return useMutation({
     mutationFn: ({ vacationId, payload }: { vacationId: string; payload: CreateVacationPayload }) =>
       availabilityApi.updateVacation(vacationId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['availability'] })
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-    },
-  })
-}
-
-/** Removes one of the current user's time-off ranges and refreshes availability and dashboard data. */
-export function useDeleteVacation() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (vacationId: string) => availabilityApi.deleteVacation(vacationId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['availability'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })

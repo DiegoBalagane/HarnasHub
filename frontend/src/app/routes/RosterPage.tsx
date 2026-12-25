@@ -15,7 +15,7 @@ export function RosterPage() {
         title="Skład drużyny"
         actions={
           isManager && (
-            <Link to="/admin" className="text-xs text-text-subtle transition hover:text-text-muted">
+            <Link to="/admin" className="inline-flex min-h-11 items-center text-sm text-text-muted underline">
               Zarządzaj kontami → Panel admina
             </Link>
           )

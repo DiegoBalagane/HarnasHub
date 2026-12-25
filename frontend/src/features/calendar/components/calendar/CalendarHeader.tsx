@@ -1,4 +1,5 @@
 import { Button } from '../../../../components/ui/Button'
+import { SegmentedControl } from '../../../../components/ui/SegmentedControl'
 import type { CalendarView } from '../../calendarGrid'
 import { Icon } from '../../../../components/ui/Icon'
 
@@ -33,25 +34,7 @@ export function CalendarHeader({ label, view, onViewChange, onPrev, onNext, onTo
         </Button>
         <h2 className="text-base font-semibold text-white first-letter:uppercase">{label}</h2>
       </div>
-      <div
-        role="group"
-        aria-label="Widok kalendarza"
-        className="flex gap-0.5 rounded-md border border-surface-border p-0.5 text-xs"
-      >
-        {viewOptions.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            aria-pressed={view === option.id}
-            onClick={() => onViewChange(option.id)}
-            className={`rounded px-3 py-1 transition ${
-              view === option.id ? 'bg-surface-raised text-white' : 'text-text-subtle hover:text-text'
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl label="Widok kalendarza" options={viewOptions} value={view} onChange={onViewChange} />
     </div>
   )
 }

@@ -1,7 +1,15 @@
+import { useState } from 'react'
+import { Button } from '../../../../components/ui/Button'
+import { IconButton } from '../../../../components/ui/IconButton'
+import { SegmentedControl } from '../../../../components/ui/SegmentedControl'
 import { dayStatusLabels } from '../../labels'
-import { Icon } from '../../../../components/ui/Icon'
 
 export type AvailabilityTab = 'upcoming' | 'history'
+
+const tabs = [
+  { id: 'upcoming', label: 'Nadchodzące' },
+  { id: 'history', label: 'Historia' },
+] as const
 
 const legendDots = [
   { label: dayStatusLabels.Available, className: 'bg-success-500' },
@@ -10,8 +18,6 @@ const legendDots = [
   { label: dayStatusLabels.Off, className: 'bg-control-border' },
   { label: dayStatusLabels.NotSet, className: 'border border-dashed border-control-border' },
 ]
-const navClass =
-  'max-lg:min-w-11 rounded-md border border-surface-border px-2 py-1 text-xs text-text-muted transition hover:border-control-border disabled:cursor-not-allowed disabled:opacity-30'
 
 interface WeekToolbarProps {
   tab: AvailabilityTab
@@ -24,7 +30,7 @@ interface WeekToolbarProps {
   onToday: () => void
 }
 
-/** Single compact line: Nadchodzące/Historia toggle, week navigation and a dot legend. */
+/** Upcoming/history switch, week navigation and the colour legend behind "?". */
 export function WeekToolbar({
   tab,
   onTabChange,
@@ -35,62 +41,43 @@ export function WeekToolbar({
   onNext,
   onToday,
 }: WeekToolbarProps) {
-  const tabClass = (active: boolean) =>
-    `rounded px-2 py-0.5 transition ${active ? 'bg-surface-raised text-text' : 'text-text-subtle hover:text-text-muted'}`
+  const [showLegend, setShowLegend] = useState(false)
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <div className="flex gap-1 rounded-md border border-surface-border p-0.5 text-xs">
-        <button
-          type="button"
-          className={tabClass(tab === 'upcoming')}
-          onClick={() => onTabChange('upcoming')}
-        >
-          Nadchodzące
-        </button>
-        <button type="button" className={tabClass(tab === 'history')} onClick={() => onTabChange('history')}>
-          Historia
-        </button>
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <SegmentedControl label="Zakres" options={tabs} value={tab} onChange={onTabChange} />
 
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          aria-label="Poprzedni tydzień"
-          disabled={!canGoBack}
-          className={navClass}
-          onClick={onPrev}
-        >
-          <Icon name="chevronLeft" className="h-4 w-4" />
-        </button>
-        <span className="min-w-24 text-center text-xs font-medium text-text">{rangeLabel}</span>
-        <button
-          type="button"
-          aria-label="Następny tydzień"
-          disabled={!canGoForward}
-          className={navClass}
-          onClick={onNext}
-        >
-          <Icon name="chevronRight" className="h-4 w-4" />
-        </button>
+      <div className="flex items-center">
+        <IconButton icon="chevronLeft" label="Poprzedni tydzień" disabled={!canGoBack} onClick={onPrev} />
+        <span className="min-w-24 text-center text-sm font-medium">{rangeLabel}</span>
+        <IconButton icon="chevronRight" label="Następny tydzień" disabled={!canGoForward} onClick={onNext} />
         {tab === 'upcoming' && (
-          <button type="button" className={navClass} onClick={onToday}>
+          <Button size="sm" variant="secondary" onClick={onToday}>
             Dziś
-          </button>
+          </Button>
         )}
       </div>
 
-      <ul
-        aria-label="Legenda"
-        className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-text-muted"
+      <Button
+        size="sm"
+        variant="ghost"
+        className="ml-auto"
+        aria-label="Legenda kolorów"
+        aria-expanded={showLegend}
+        onClick={() => setShowLegend((value) => !value)}
       >
-        {legendDots.map((item) => (
-          <li key={item.label} className="flex items-center gap-1">
-            <span className={`inline-block h-2.5 w-2.5 rounded-full ${item.className}`} />
-            {item.label}
-          </li>
-        ))}
-      </ul>
+        ?
+      </Button>
+      {showLegend && (
+        <ul aria-label="Legenda" className="flex w-full flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted">
+          {legendDots.map((item) => (
+            <li key={item.label} className="flex items-center gap-1">
+              <span className={`inline-block h-2.5 w-2.5 rounded-full ${item.className}`} />
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
