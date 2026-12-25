@@ -1,9 +1,10 @@
+using System.Text.RegularExpressions;
 using FluentValidation;
 
 namespace HarnasHub.Application.Features.SteamLink.CompleteSteamLink;
 
 /// <summary>Size limits of <see cref="CompleteSteamLinkCommand"/>; the meaning of the fields is checked by the handler.</summary>
-public class CompleteSteamLinkCommandValidator : AbstractValidator<CompleteSteamLinkCommand>
+public partial class CompleteSteamLinkCommandValidator : AbstractValidator<CompleteSteamLinkCommand>
 {
 	#region Public Fields
 
@@ -34,11 +35,19 @@ public class CompleteSteamLinkCommandValidator : AbstractValidator<CompleteSteam
 			.Cascade(CascadeMode.Stop)
 			.NotNull().WithMessage(InvalidMessage)
 			.Must(parameters => parameters.Count is > 0 and <= MaxParameters
-				&& parameters.All(p => p.Key.StartsWith("openid.", StringComparison.Ordinal)
+				&& parameters.All(p => FieldName().IsMatch(p.Key)
 					&& p.Key.Length <= MaxKeyLength
 					&& p.Value is { Length: <= MaxValueLength }))
 			.WithMessage(InvalidMessage);
 	}
+
+	#endregion
+
+	#region Private Methods
+
+	// Strict names, so no field Steam's parser could read as another one (e.g. "openid.claimed.id") is ever forwarded.
+	[GeneratedRegex(@"\Aopenid\.[a-z0-9_]+\z", RegexOptions.CultureInvariant)]
+	private static partial Regex FieldName();
 
 	#endregion
 }
