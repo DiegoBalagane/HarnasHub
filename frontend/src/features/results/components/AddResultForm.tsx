@@ -244,7 +244,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
         />
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <select
           value={category}
           onChange={(event) => {
@@ -268,7 +268,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
             touch('map')
             setMapName(event.target.value as MapName | '')
           }}
-          className={inputClass}
+          className={`${inputClass} basis-36`}
         >
           <option value="">Mapa (opcjonalnie)</option>
           {mapNames.map((map) => (

@@ -51,7 +51,7 @@ export function IncidentList() {
               type="button"
               onClick={() => deleteIncident.mutate(incident.id)}
               disabled={deleteIncident.isPending}
-              className="text-xs text-text-subtle transition hover:text-danger-400 disabled:opacity-50"
+              className="min-w-11 text-xs text-text-subtle transition hover:text-danger-400 disabled:opacity-50"
             >
               Usuń
             </button>

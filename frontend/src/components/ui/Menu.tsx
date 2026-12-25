@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useExitClose } from '../useExitClose'
 import { Icon } from './Icon'
 import { IconButton } from './IconButton'
 import type { IconName } from './iconPaths'
@@ -44,21 +45,31 @@ export function Menu({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const listId = useId()
+  const leave = useExitClose(
+    listRef,
+    () => setOpen(false),
+    () => ({ opacity: 0, transform: 'scale(0.96)' }),
+  )
+  const leaveRef = useRef(leave)
+  useEffect(() => {
+    leaveRef.current = leave
+  })
 
   useEffect(() => {
     if (!open) return
     listRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
 
     function handlePointerDown(event: Event) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+      if (!rootRef.current?.contains(event.target as Node)) leaveRef.current()
     }
     document.addEventListener('pointerdown', handlePointerDown)
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [open])
 
   function close() {
-    setOpen(false)
+    // Focus returns at once, so a dialog opened by the chosen action remembers the trigger.
     triggerRef.current?.focus()
+    leave()
   }
 
   const triggerProps = {
@@ -66,7 +77,7 @@ export function Menu({
     'aria-haspopup': 'menu' as const,
     'aria-expanded': open,
     'aria-controls': open ? listId : undefined,
-    onClick: () => setOpen((current) => !current),
+    onClick: () => (open ? leave() : setOpen(true)),
   }
 
   return (
@@ -79,7 +90,7 @@ export function Menu({
           event.preventDefault()
           event.stopPropagation()
           close()
-        } else if (event.key === 'Tab') setOpen(false)
+        } else if (event.key === 'Tab') leave()
         else moveFocusByKey(event, '[role="menuitem"]')
       }}
     >
@@ -115,7 +126,7 @@ export function Menu({
                 role="menuitem"
                 tabIndex={-1}
                 to={item.to}
-                onClick={() => setOpen(false)}
+                onClick={leave}
                 className={`${itemClass} ${tone}`}
               >
                 {content}

@@ -57,7 +57,8 @@ textarea {
     min-height: 2.75rem;
   }
 
-  button:not([role='switch'], [data-compact]) {
+  /* Width only for icon buttons: on a text button it would let flexbox squeeze it below its label. */
+  button:not([role='switch'], [data-compact]):has(> svg:only-child) {
     min-width: 2.75rem;
   }
 
@@ -70,5 +71,30 @@ textarea {
   input[type='radio'] {
     width: 1.25rem;
     height: 1.25rem;
+  }
+}
+
+/* User-entered names have no guaranteed break points; without this one long word widens the whole page. */
+@layer base {
+  body {
+    overflow-wrap: anywhere;
+  }
+
+  th,
+  td,
+  button {
+    overflow-wrap: normal;
+  }
+
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+/* Colour swatches and other empty buttons have no label to squeeze. */
+@media (max-width: 1023px), (pointer: coarse) {
+  button[role='radio'],
+  button:not([data-compact]):empty {
+    min-width: 2.75rem;
   }
 }

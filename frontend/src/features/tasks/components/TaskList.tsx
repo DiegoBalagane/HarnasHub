@@ -27,9 +27,9 @@ export function TaskList() {
       {tasks?.map((task) => (
         <li
           key={task.id}
-          className="flex items-start justify-between rounded-md border border-surface-border p-4"
+          className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-surface-border p-4"
         >
-          <div>
+          <div className="min-w-0 flex-1 basis-48">
             <p
               className={task.status === 'Done' ? 'font-medium line-through text-text-subtle' : 'font-medium'}
             >

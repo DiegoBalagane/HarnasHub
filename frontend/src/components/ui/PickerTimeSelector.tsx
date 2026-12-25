@@ -57,7 +57,7 @@ export function PickerTimeSelector({ value, step, onChange }: PickerTimeSelector
         <div
           role="listbox"
           aria-label="Godziny"
-          className="grid max-h-28 flex-1 grid-cols-6 gap-0.5 overflow-y-auto"
+          className="grid max-h-40 flex-1 grid-cols-4 gap-0.5 overflow-y-auto lg:max-h-28 lg:grid-cols-6"
         >
           {hours.map((option) => (
             <button
@@ -75,7 +75,7 @@ export function PickerTimeSelector({ value, step, onChange }: PickerTimeSelector
         <div
           role="listbox"
           aria-label="Minuty"
-          className="grid max-h-28 w-24 grid-cols-3 gap-0.5 overflow-y-auto"
+          className="grid max-h-40 w-24 grid-cols-2 gap-0.5 overflow-y-auto lg:max-h-28 lg:grid-cols-3"
         >
           {minutes.map((option) => (
             <button

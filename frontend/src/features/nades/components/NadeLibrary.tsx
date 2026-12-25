@@ -85,7 +85,7 @@ export function NadeLibrary({ mapName: controlledMapName }: NadeLibraryProps) {
                   <button
                     onClick={() => deleteNade.mutate(nade.id)}
                     disabled={deleteNade.isPending}
-                    className="text-xs text-text-subtle hover:text-danger-400"
+                    className="min-w-11 text-xs text-text-subtle hover:text-danger-400"
                   >
                     Usuń
                   </button>
