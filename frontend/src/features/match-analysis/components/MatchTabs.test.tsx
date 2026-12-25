@@ -10,6 +10,7 @@ vi.mock('./MatchInsightsPanel', () => ({ MatchInsightsPanel: () => <p>boczne wni
 vi.mock('./MatchSummaryPanel', () => ({ MatchSummaryPanel: () => <p>podsumowanie</p> }))
 vi.mock('./PlayerTrendsPanel', () => ({ PlayerTrendsPanel: () => <p>gracze</p> }))
 vi.mock('./MatchDeepAnalysisPanel', () => ({ MatchDeepAnalysisPanel: () => <p>analiza</p> }))
+vi.mock('./KeyMomentsPanel', () => ({ KeyMomentsPanel: () => <p>momenty</p> }))
 
 const render = (tab: MatchTab) =>
   renderWithProviders(
@@ -42,6 +43,20 @@ describe('MatchTabs', () => {
 
     expect(screen.getByText('boczne wnioski')).toBeInTheDocument()
     expect(screen.queryByText('podsumowanie')).toBeNull()
+  })
+
+  it('puts the key moments in the report for a coach', () => {
+    render('ai')
+
+    expect(screen.getByText('momenty')).toBeInTheDocument()
+  })
+
+  it('puts the key moments on the overview for a player', () => {
+    allowed = false
+
+    render('overview')
+
+    expect(screen.getByText('momenty')).toBeInTheDocument()
   })
 
   it('gives players no report tab', () => {

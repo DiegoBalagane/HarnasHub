@@ -172,7 +172,7 @@ Porównanie wyników z HarnasHuba z zaufanym serwisem statystyk na tych samych d
 ## Własny model: szansa na rundę
 - [x] Logika modelu i warunek włączenia (`Features/RoundModel`).
 - [x] Demki pro i wersje modelu w panelu admina (`/admin?tab=model`, migracja `AddRoundModelTables`).
-- [ ] Kluczowe momenty na stronie meczu z akceptacją trenera.
+- [x] Kluczowe momenty na stronie meczu z akceptacją trenera (`KeyMomentsPanel`, bez migracji).
 - [ ] Pierwszy prawdziwy trening: admin wgrywa ok. 105–140 demek pro (robota ręczna).
 
 ## Propozycje UX (do rozważenia, nie tylko dla powyższego)

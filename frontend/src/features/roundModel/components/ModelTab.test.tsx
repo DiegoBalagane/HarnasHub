@@ -87,8 +87,25 @@ describe('ModelTab', () => {
     expect(screen.getAllByText(/strona wygrywa rundę w 68%/)).toHaveLength(2)
 
     await userEvent.click(screen.getByRole('button', { name: 'Włącz wersję 1' }))
+    const dialog = screen.getByRole('alertdialog', { name: 'Włączyć wersję 1?' })
+    expect(within(dialog).getByText(/trener musi je udostępnić ponownie/)).toBeInTheDocument()
+    expect(activate).not.toHaveBeenCalled()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Włącz' }))
 
     expect(activate.mock.calls[0][0]).toBe('v1')
+  })
+
+  it('warns that approvals end before switching the model off, and can be cancelled', async () => {
+    const deactivate = vi.spyOn(modelApi, 'deactivate').mockResolvedValue()
+    mock({}, [version(1, { isActive: true })])
+    renderWithProviders(<ModelTab />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Wyłącz model' }))
+    const dialog = screen.getByRole('alertdialog', { name: 'Wyłączyć model?' })
+    expect(within(dialog).getByText(/akceptacje trenera przestaną obowiązywać/)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Anuluj' }))
+
+    expect(deactivate).not.toHaveBeenCalled()
   })
 
   it('asks once for the date and source of the picked demos', async () => {

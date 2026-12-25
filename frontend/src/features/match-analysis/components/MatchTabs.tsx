@@ -8,6 +8,7 @@ import { isMissingTimeline, useMatchTimeline } from '../hooks/useMatchAnalysis'
 import type { MatchTab } from '../matchUrl'
 import { AttachDemoButton } from './AttachDemoButton'
 import { ExcludedPlayersBar } from './ExcludedPlayersBar'
+import { KeyMomentsPanel } from './KeyMomentsPanel'
 import { MatchDeepAnalysisPanel } from './MatchDeepAnalysisPanel'
 import { MatchInsightsPanel } from './MatchInsightsPanel'
 import { MatchPlayerAnalysis } from './MatchPlayerAnalysis'
@@ -80,6 +81,9 @@ export function MatchTabs({
                   savedNote="Zapisano. Podmień demkę, żeby rozpoznała naszą drużynę."
                 />
               )}
+              {!canManage && !missing && (
+                <KeyMomentsPanel key={matchResultId} matchResultId={matchResultId} />
+              )}
               {missing ? noTimeline : <MatchDeepAnalysisPanel matchResultId={matchResultId} />}
             </>
           )}
@@ -116,6 +120,7 @@ export function MatchTabs({
               noTimeline
             ) : (
               <>
+                <KeyMomentsPanel key={`moments-${matchResultId}`} matchResultId={matchResultId} />
                 <MatchSummaryPanel key={matchResultId} matchResultId={matchResultId} />
                 <PlayerTrendsPanel matchResultId={matchResultId} />
               </>

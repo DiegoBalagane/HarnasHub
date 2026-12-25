@@ -1,19 +1,48 @@
-import { memo } from 'react'
+import { memo, useCallback, useState } from 'react'
 import { Badge } from '../../../components/ui/Badge'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
+import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { MODEL_PANEL } from '../../../constants'
 import type { ModelVersion } from '../../../services/modelApi'
 import { useSwitchVersion } from '../hooks/useRoundModel'
 import { beatsTable, calibrationSentence, formatDate, versionStatus } from '../labels'
 
+/** A switch waiting for confirmation: the version to turn on, or with a null id turning the model off. */
+interface PendingSwitch {
+  id: string | null
+  title: string
+  message: string
+  confirmLabel: string
+}
+
+function pendingSwitch(version: ModelVersion | null): PendingSwitch {
+  if (version === null) {
+    return {
+      id: null,
+      title: 'Wyłączyć model?',
+      message:
+        'Drużyna przestanie widzieć kluczowe momenty meczów, a akceptacje trenera przestaną obowiązywać.',
+      confirmLabel: 'Wyłącz',
+    }
+  }
+
+  return {
+    id: version.id,
+    title: `Włączyć wersję ${version.number}?`,
+    message:
+      'Akceptacje kluczowych momentów udzielone dla innej wersji przestaną obowiązywać — trener musi je udostępnić ponownie.',
+    confirmLabel: 'Włącz',
+  }
+}
+
 const loss = (value: number | null) => (value === null ? '—' : value.toFixed(4))
 
 interface VersionCardProps {
   version: ModelVersion
   busy: boolean
-  onSwitch: (id: string | null) => void
+  onSwitch: (version: ModelVersion | null) => void
 }
 
 const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: VersionCardProps) {
@@ -93,7 +122,7 @@ const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: Versi
         ) : (
           version.passed &&
           version.compatible && (
-            <Button size="sm" disabled={busy} onClick={() => onSwitch(version.id)}>
+            <Button size="sm" disabled={busy} onClick={() => onSwitch(version)}>
               Włącz wersję {version.number}
             </Button>
           )
@@ -107,6 +136,8 @@ const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: Versi
 export function VersionList({ versions }: { versions: ModelVersion[] }) {
   const change = useSwitchVersion()
   const { mutate } = change
+  const [pending, setPending] = useState<PendingSwitch | null>(null)
+  const askToSwitch = useCallback((version: ModelVersion | null) => setPending(pendingSwitch(version)), [])
 
   return (
     <Card className="flex flex-col gap-3">
@@ -131,10 +162,28 @@ export function VersionList({ versions }: { versions: ModelVersion[] }) {
           )}
           <ul className="flex flex-col gap-2">
             {versions.map((version) => (
-              <VersionCard key={version.id} version={version} busy={change.isPending} onSwitch={mutate} />
+              <VersionCard
+                key={version.id}
+                version={version}
+                busy={change.isPending}
+                onSwitch={askToSwitch}
+              />
             ))}
           </ul>
         </>
+      )}
+      {pending && (
+        <ConfirmDialog
+          title={pending.title}
+          message={pending.message}
+          confirmLabel={pending.confirmLabel}
+          isDanger={false}
+          onCancel={() => setPending(null)}
+          onConfirm={() => {
+            mutate(pending.id)
+            setPending(null)
+          }}
+        />
       )}
     </Card>
   )

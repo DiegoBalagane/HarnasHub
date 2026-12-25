@@ -40,7 +40,7 @@ public static class ResultRemoval
 		return analyses;
 	}
 
-	/// <summary>Deletes the stored timeline and old report of each removed analysis, best-effort.</summary>
+	/// <summary>Deletes the stored timeline, key moments approval and old report of each removed analysis, best-effort.</summary>
 	public static async Task DeleteFilesAsync(IFileStorage fileStorage, IEnumerable<MatchDemoAnalysis> analyses)
 	{
 		if (!fileStorage.IsConfigured)
@@ -54,6 +54,7 @@ public static class ResultRemoval
 			{
 				await fileStorage.DeleteAsync(analysis.ObjectKey, CancellationToken.None);
 				await fileStorage.DeleteAsync(StorageKeys.RetiredMatchReport(analysis.MatchResultId), CancellationToken.None);
+				await fileStorage.DeleteAsync(StorageKeys.KeyMomentsApproval(analysis.MatchResultId), CancellationToken.None);
 			}
 			catch (Exception)
 			{

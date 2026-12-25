@@ -11,7 +11,7 @@ Po meczu z przeanalizowaną demką każdy nasz zawodnik dostaje:
 - **Do zachowania** — najwyżej 3 wnioski,
 - **Trend** — zmiana względem wcześniejszych meczów.
 
-**Decyzja (2026-12-25): żadnego zewnętrznego AI**, płatnego ani darmowego. Metryki i wnioski liczy nasz kod, na regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Kierunek to własny model trenowany na naszych meczach i demkach pro; na razie istnieje tylko jego logika (sekcja „Model szansy na rundę”), bez danych i interfejsu.
+**Decyzja (2026-12-25): żadnego zewnętrznego AI**, płatnego ani darmowego. Metryki i wnioski liczy nasz kod, na regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Kierunek to własny model trenowany na naszych meczach i demkach pro; logika, panel admina i „Kluczowe momenty” są gotowe (sekcje „Model szansy na rundę” i „Kluczowe momenty”), ale modelu na prawdziwych danych jeszcze nie ma.
 
 ## 2. Inwentaryzacja danych
 
@@ -224,7 +224,7 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 
 ## Model szansy na rundę
 
-**Stan:** gotowe są logika (`Features/RoundModel/`), dwie tabele, endpointy `/api/admin/model` i zakładka „Model” w panelu admina. Wyników modelu nikt poza panelem jeszcze nie pokazuje, a jakości na prawdziwych danych nie znamy, bo nie wgrano jeszcze demek pro. Na osiach czasu naszych meczów z lokalnej bazy (3 pliki, 2 różne mecze, 2026-12-25) użytecznych było 59 z 62 rund.
+**Stan:** gotowe są logika (`Features/RoundModel/`), dwie tabele, endpointy `/api/admin/model` i zakładka „Model” w panelu admina. Włączony model zasila sekcję „Kluczowe momenty” na stronie meczu (niżej), ale jakości na prawdziwych danych nie znamy, bo nie wgrano jeszcze demek pro. Na osiach czasu naszych meczów z lokalnej bazy (3 pliki, 2 różne mecze, 2026-12-25) użytecznych było 59 z 62 rund.
 
 **Co liczy:** szansę, że strona T wygra rundę z danej sytuacji. Etykietą jest wynik rundy z demki. Model nie mówi, które zagranie było błędem.
 
@@ -267,6 +267,30 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 - **Włączona wersja:** najwyżej jedna (filtrowany indeks unikalny). Kod czytający model bierze ją przez `ActiveRoundModel.LoadAsync`; `null` oznacza funkcję wyłączoną.
 - **Wgrywanie w przeglądarce:** po 2 pliki naraz, najwyżej 8 niezakończonych; odmowę przez limit serwera kolejka ponawia sama. Kartę trzeba zostawić otwartą.
 - **Licencje:** warunki użycia demek admin sprawdza sam; aplikacja niczego nie pobiera.
+
+## Kluczowe momenty
+
+Sekcja na stronie meczu: trener i Manager widzą ją w „Raporcie”, drużyna w „Przeglądzie”. Liczy ją włączona wersja modelu z zapisanej osi czasu przy każdym odczycie (`Features/MatchAnalysis/Shared/KeyMoments`), bez nowych tabel.
+
+**Co pokazuje** (`KeyMomentsBuilder`, czysty), zawsze z perspektywy naszej drużyny, także po zmianie stron:
+- najwyżej 3 największe spadki szansy i 2 największe wzrosty, najwyżej jeden moment na rundę (spadki mają pierwszeństwo); momentem jest zabójstwo albo podłożenie bomby,
+- rundy przegrane, w których mieliśmy co najmniej 75% szans,
+- liczbę śmierci bez pomszczenia (`TradeAnalyzer.FindAvenger`, 5 s) i sumę straconej przez nie szansy.
+
+Teksty są z szablonów i mówią o zmianie szansy, nie o winie gracza. Nie zawierają nicków.
+
+| Endpoint | Kto | Działanie |
+|---|---|---|
+| `GET /api/results/{id}/key-moments` | drużyna | trener/Manager: momenty i stan akceptacji; pozostali: tylko to, co udostępniono |
+| `PUT …/key-moments/approval` | Coach/Manager | udostępnia zaznaczone momenty; wymaga odcisku z odczytu |
+| `DELETE …/key-moments/approval` | Coach/Manager | cofa |
+
+- **Akceptacja** to plik `matches/{id}/key-moments.json`: kto, kiedy, wybrane momenty i odcisk. Odcisk obejmuje zapisaną demkę, wykluczonych graczy, naszą drużynę, wersję modelu i policzoną treść. Niezgodny: zapis dostaje 409, a zawodnik nie dostaje nic. Nieczytelny plik = brak akceptacji. Usunięcie meczu kasuje plik.
+- **Przed akceptacją** zawodnik dostaje zawsze tę samą pustą odpowiedź (`Hidden`), także gdy nie ma modelu, demki, magazynu albo drużyny nie rozpoznano. Rozstrzyga to serwer.
+- **Odznaczone momenty** znikają też z podsumowań: ich rundy z listy „do wygrania”, a ich śmierci z sumy.
+- **Trener** widzi wyjaśnienie, gdy drużyny nie rozpoznano, oś czasu nie ma pozycji albo żadna runda nie nadaje się do oceny, oraz ostrzeżenie, gdy model sprawdzono na mniej niż 10 naszych meczach. Bez włączonego modelu, demki lub magazynu sekcji nie ma.
+- **Panel admina** pyta o potwierdzenie przed włączeniem, zmianą i wyłączeniem wersji, bo akceptacje dla innej wersji przestają obowiązywać. Ponowne włączenie tej samej wersji je przywraca.
+- **Na żywo:** udostępnienie i cofnięcie wysyłają temat `match-analysis:{id}`.
 
 ## 8. Etapy i kryteria akceptacji
 
