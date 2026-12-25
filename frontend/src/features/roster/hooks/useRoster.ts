@@ -179,6 +179,11 @@ export function useSetFaceitNickname() {
   })
 }
 
+/** Manager-only: proposes the FACEIT nickname found by the member's SteamID64. */
+export function useFindFaceitNickname() {
+  return useMutation({ mutationFn: (userId: string) => rosterApi.findFaceitNickname(userId) })
+}
+
 /** Permanently deletes a team member's account and personal data (Manager only); refreshes every view that could lose a row. */
 export function useDeleteMember() {
   const queryClient = useQueryClient()

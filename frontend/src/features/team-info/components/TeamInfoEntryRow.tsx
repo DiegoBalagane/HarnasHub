@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import type { TeamInfoEntry } from '../../../services/teamInfoApi'
-import { classifyValue } from '../entryValue'
+import { classifyValue, containsPassword } from '../entryValue'
 import { Icon } from '../../../components/ui/Icon'
 
 const FEEDBACK_MS = 1500
@@ -32,7 +32,8 @@ export const TeamInfoEntryRow = memo(function TeamInfoEntryRow({
 }: TeamInfoEntryRowProps) {
   const [isRevealed, setIsRevealed] = useState(false)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
-  const isMasked = entry.isSecret && !isRevealed
+  const isSecret = entry.isSecret || containsPassword(entry.value)
+  const isMasked = isSecret && !isRevealed
   const kind = classifyValue(entry.value)
 
   async function handleCopy() {
@@ -122,7 +123,7 @@ export const TeamInfoEntryRow = memo(function TeamInfoEntryRow({
         <Button variant="secondary" size="sm" onClick={handleCopy}>
           {copyState === 'copied' ? 'Skopiowano' : copyState === 'failed' ? 'Nie udało się' : 'Kopiuj'}
         </Button>
-        {entry.isSecret && (
+        {isSecret && (
           <Button variant="ghost" size="sm" onClick={() => setIsRevealed((current) => !current)}>
             {isRevealed ? 'Ukryj' : 'Pokaż'}
           </Button>

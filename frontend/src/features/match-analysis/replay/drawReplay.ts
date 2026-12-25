@@ -1,4 +1,5 @@
 import { REPLAY_SETTINGS } from '../../../constants'
+import { playerLabel } from './playerLabel'
 import type { DemoGrenadeType } from '../../../services/opponentDemosApi'
 import type { RoundReplay } from '../../../services/replayApi'
 import { grenadeStateAt, positionAt, type PlayerSeries } from './replayMath'
@@ -87,7 +88,7 @@ export function drawReplay(
     ctx.strokeStyle = player.team === 'Ours' ? '#ffffff' : 'rgba(0, 0, 0, 0.6)'
     ctx.stroke()
     ctx.fillStyle = '#f5f5f5'
-    ctx.fillText(player.name, x, y - REPLAY_SETTINGS.dotRadiusPx - 3)
+    ctx.fillText(playerLabel(player.name), x, y - REPLAY_SETTINGS.dotRadiusPx - 3)
   })
 }
 

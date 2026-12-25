@@ -37,6 +37,7 @@ export const API_ENDPOINTS = {
   auth: {
     discordLogin: '/api/auth/discord/login',
     refresh: '/api/auth/refresh',
+    logout: '/api/auth/logout',
   },
   roster: {
     list: '/api/roster',
@@ -50,6 +51,8 @@ export const API_ENDPOINTS = {
     steamId64: (userId: string) => `/api/roster/${userId}/steam-id`,
     visibility: (userId: string) => `/api/roster/${userId}/visibility`,
     faceitNickname: (userId: string) => `/api/roster/${userId}/faceit-nickname`,
+
+    faceitLookup: (userId: string) => `/api/roster/${userId}/faceit-lookup`,
     myNickname: '/api/roster/me/nickname',
     myPinColor: '/api/roster/me/pin-color',
     myPinMark: '/api/roster/me/pin-mark',
@@ -205,7 +208,12 @@ export const PWA_UPDATE_SETTINGS = { checkIntervalMs: 60_000, applyImmediatelyWi
 export const JOB_SETTINGS = { pollIntervalMs: 2_000, connectedPollIntervalMs: 10_000 } as const
 
 export const STORAGE_KEYS = {
+  /** Token kept by versions before the session cookie; removed once the cookie takes over. */
   accessToken: 'harnashub.accessToken',
+  /** Profile of the signed-in account (no secrets). */
+  session: 'harnashub.session',
+  /** Set while the server has not confirmed a sign-out. */
+  logoutPending: 'harnashub.logoutPending',
   steamBannerSnoozedUntil: (userId: string) => `harnashub.steamBannerSnoozedUntil.${userId}`,
 } as const
 

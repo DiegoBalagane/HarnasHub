@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const apiTarget = process.env.API_PROXY_TARGET ?? 'https://localhost:7165'
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -58,5 +60,10 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
+    // Same origin as in production, so the session cookie works in development too.
+    proxy: {
+      '/api': { target: apiTarget, secure: false },
+      '/hubs': { target: apiTarget, secure: false, ws: true },
+    },
   },
 })

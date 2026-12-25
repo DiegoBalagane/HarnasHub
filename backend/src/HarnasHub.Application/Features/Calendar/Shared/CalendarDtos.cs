@@ -12,5 +12,6 @@ public record EventDto(
 	string? Notes,
 	string? Opponent);
 
-/// <summary>One team member's availability for an event, or "NotSet" if they haven't declared one; <paramref name="InGameNickname"/> is their chosen display nickname, null when they haven't set one (fall back to <paramref name="DisplayName"/>, the Discord name).</summary>
-public record MemberAvailabilityDto(Guid UserId, string DisplayName, string? InGameNickname, string Status);
+/// <summary>One team member's availability for an event, or "NotSet" if they haven't declared one; <paramref name="InGameNickname"/> is their chosen display nickname, null when they haven't set one (fall back to <paramref name="DisplayName"/>, the Discord name). <paramref name="FromDay"/> marks a status taken from the
+/// member's day declaration or vacation because they haven't answered the event itself.</summary>
+public record MemberAvailabilityDto(Guid UserId, string DisplayName, string? InGameNickname, string Status, bool FromDay = false);

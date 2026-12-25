@@ -58,7 +58,9 @@ builder.Services
 			IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret))
 		};
 
-		// SignalR's browser transports can't set an Authorization header, so accept the JWT via query string for hub requests.
+		// The browser app authenticates with the session cookie. The hub query string is still accepted for tabs that hold
+		// a token from before the cookie existed.
+		var cookieOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 		options.Events = new JwtBearerEvents
 		{
 			OnTokenValidated = CurrentAccountValidation.ValidateAsync,
@@ -70,6 +72,8 @@ builder.Services
 				{
 					context.Token = accessToken;
 				}
+
+				SessionCookie.ReadInto(context, cookieOrigins);
 
 				return Task.CompletedTask;
 			}

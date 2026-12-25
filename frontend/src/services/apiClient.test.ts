@@ -4,13 +4,14 @@ import { mockFetch } from '../test/renderWithProviders'
 import { ApiError, apiClient } from './apiClient'
 
 describe('apiClient', () => {
-  it('parses JSON and sends the bearer token when present', async () => {
+  it('parses JSON, sends the cookie and the token of an older session while it lasts', async () => {
     localStorage.setItem(STORAGE_KEYS.accessToken, 'tok')
     const fetchMock = mockFetch({ ok: true })
 
     await expect(apiClient.get('/api/x')).resolves.toEqual({ ok: true })
 
     const init = fetchMock.mock.calls[0][1] as RequestInit
+    expect(init.credentials).toBe('include')
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok')
   })
 

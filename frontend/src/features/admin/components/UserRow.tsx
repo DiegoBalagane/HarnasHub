@@ -3,13 +3,13 @@ import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { Button } from '../../../components/ui/Button'
 import type { AccessLevel, RosterSlot, TeamMember } from '../../../services/rosterApi'
 import {
-  useSetFaceitNickname,
   useSetIsCoach,
   useSetVisibility,
   useUpdateRole,
   useUpdateRosterSlot,
   useUpdateSteamId64,
 } from '../../roster/hooks/useRoster'
+import { FaceitNicknameField } from './FaceitNicknameField'
 import {
   accessLevelDescriptions,
   accessLevelLabels,
@@ -24,9 +24,6 @@ import { isValidSteamId64 } from '../steamId'
 /** Grid template shared by the table header and every row so columns stay aligned. */
 export const userGridColumns =
   'grid-cols-[minmax(160px,1fr)_130px_90px_140px_80px_80px_minmax(240px,300px)_minmax(200px,260px)_90px]'
-
-/** Longest FACEIT nickname the backend accepts. */
-const faceitNicknameMaxLength = 64
 
 const selectClass =
   'w-full rounded-md border border-surface-border bg-surface-card px-2 py-1 text-sm outline-none focus:border-control-border'
@@ -280,50 +277,5 @@ function VisibilityCheckbox({
       </span>
       {setVisibility.isError && <span className="text-danger-400">{setVisibility.error.message}</span>}
     </label>
-  )
-}
-
-/** Manual FACEIT nickname input (fallback when the SteamID64 isn't linked on FACEIT) with an explicit per-row save; empty clears it. */
-function FaceitNicknameField({ member }: { member: TeamMember }) {
-  const setNickname = useSetFaceitNickname()
-  const [draft, setDraft] = useState<string | null>(null)
-  const saved = member.faceitNickname ?? ''
-  const value = draft ?? saved
-  const trimmed = value.trim()
-  const isDirty = trimmed !== saved
-  const isValid = trimmed.length <= faceitNicknameMaxLength && (value === '' || trimmed !== '')
-
-  function save() {
-    setNickname.mutate(
-      { userId: member.id, nickname: trimmed === '' ? null : trimmed },
-      { onSuccess: () => setDraft(null) },
-    )
-  }
-
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <div className="flex items-center gap-2">
-        <input
-          maxLength={faceitNicknameMaxLength}
-          placeholder="Nick FACEIT"
-          value={value}
-          aria-label={`Nick FACEIT: ${member.inGameNickname ?? member.displayName}`}
-          aria-invalid={!isValid}
-          onChange={(event) => {
-            setNickname.reset()
-            setDraft(event.target.value)
-          }}
-          className={`min-w-0 flex-1 rounded-md border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border ${
-            isValid ? 'border-surface-border' : 'border-danger-500'
-          }`}
-        />
-        <Button size="sm" disabled={!isDirty || !isValid || setNickname.isPending} onClick={save}>
-          Zapisz
-        </Button>
-      </div>
-      {!isValid && <span className="text-xs text-danger-400">Nick nie może być pusty</span>}
-      {setNickname.isError && <span className="text-xs text-danger-400">{setNickname.error.message}</span>}
-      {setNickname.isSuccess && <span className="text-xs text-success-400">Zapisano</span>}
-    </div>
   )
 }

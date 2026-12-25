@@ -1,4 +1,5 @@
 using HarnasHub.Api.Common;
+using HarnasHub.Application.Features.Roster.FindFaceitNickname;
 using HarnasHub.Application.Features.Roster.DeleteTeamMember;
 using HarnasHub.Application.Features.Roster.GetRoster;
 using HarnasHub.Application.Features.Roster.UpdateOwnNickname;
@@ -75,9 +76,9 @@ public class RosterEndpoints : IEndpoint
 				errors => errors.ToProblemResult());
 		});
 
-		group.MapDelete("/me/steam-id", async (ISender sender, CancellationToken cancellationToken) =>
+		group.MapDelete("/me/steam-id", async (bool? previousBelongedToMember, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new UnlinkOwnSteamCommand(), cancellationToken);
+			var result = await sender.Send(new UnlinkOwnSteamCommand(previousBelongedToMember ?? false), cancellationToken);
 
 			return result.Match(
 				success => Results.Ok(success),
@@ -175,6 +176,15 @@ public class RosterEndpoints : IEndpoint
 			CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new SetVisibilityCommand(userId, request.ShowInStats, request.ShowInCalendar), cancellationToken);
+
+			return result.Match(
+				success => Results.Ok(success),
+				errors => errors.ToProblemResult());
+		}).RequireAuthorization(policy => policy.RequireRole("Manager"));
+
+		group.MapGet("/{userId:guid}/faceit-lookup", async (Guid userId, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new FindFaceitNicknameQuery(userId), cancellationToken);
 
 			return result.Match(
 				success => Results.Ok(success),

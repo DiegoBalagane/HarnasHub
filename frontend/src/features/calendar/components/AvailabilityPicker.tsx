@@ -32,7 +32,10 @@ export function AvailabilityPicker({ eventId }: { eventId: string }) {
           {members?.map((member) => (
             <li key={member.userId} className="flex justify-between">
               <span className="text-text-muted">{member.inGameNickname ?? member.displayName}</span>
-              <span className={availabilityColors[member.status]}>{availabilityLabels[member.status]}</span>
+              <span className={availabilityColors[member.status]}>
+                {availabilityLabels[member.status]}
+                {member.fromDay && <span className="text-text-subtle"> (z dnia)</span>}
+              </span>
             </li>
           ))}
         </ul>

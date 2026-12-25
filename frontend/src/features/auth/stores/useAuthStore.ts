@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { STORAGE_KEYS } from '../../../constants'
-import { decodeSessionFromToken } from '../../../services/jwt'
+import { decodeSessionFromToken, type DecodedSession } from '../../../services/jwt'
+import { cancelPendingLogout, retryPendingLogout, sendLogout } from '../../../services/logout'
 import { SESSION_EXPIRED_KEY } from '../constants'
 
 interface AuthState {
@@ -11,20 +12,35 @@ interface AuthState {
   /** Whether this account is tagged as the team's Coach, independent of its access level. */
   isCoach: boolean
   avatarUrl: string | null
-  /** Not part of the JWT — loaded from the roster after sign-in, see useSyncOwnNickname. */
+  /** Not part of the session — loaded from the roster after sign-in, see useSyncOwnNickname. */
   inGameNickname: string | null
   isAuthenticated: boolean
   /** The last session ended because the server rejected it, not because the user signed out. */
   sessionExpired: boolean
-  loginWithToken: (token: string) => boolean
+  startSession: (session: DecodedSession) => boolean
   setInGameNickname: (nickname: string | null) => void
   clearSession: () => void
   /** Ends a session the server no longer accepts, so the login page can say why. */
   expireSession: () => void
 }
 
-const existingToken = localStorage.getItem(STORAGE_KEYS.accessToken)
-const restoredSession = existingToken ? decodeSessionFromToken(existingToken) : null
+/** The stored profile; before the first renewal after an update, the one inside the old token. */
+function readSession(): DecodedSession | null {
+  const legacyToken = localStorage.getItem(STORAGE_KEYS.accessToken)
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) ?? 'null') as DecodedSession | null
+    if (stored?.userId) return stored
+  } catch {
+    // A damaged entry counts as no session.
+  }
+
+  return legacyToken ? decodeSessionFromToken(legacyToken) : null
+}
+
+retryPendingLogout()
+
+const restoredSession = readSession()
 
 const signedOut = {
   userId: null,
@@ -37,7 +53,7 @@ const signedOut = {
   sessionExpired: false,
 }
 
-/** Holds the current session. The JWT (from Discord OAuth) is the source of truth in localStorage; every other field is decoded from it. */
+/** Holds the current session. The token lives in an HttpOnly cookie; localStorage only keeps the profile. */
 export const useAuthStore = create<AuthState>((set) => ({
   userId: restoredSession?.userId ?? null,
   displayName: restoredSession?.displayName ?? null,
@@ -47,22 +63,21 @@ export const useAuthStore = create<AuthState>((set) => ({
   inGameNickname: null,
   isAuthenticated: restoredSession !== null,
   sessionExpired: false,
-  loginWithToken: (token) => {
-    const session = decodeSessionFromToken(token)
-
-    if (!session) {
+  startSession: (session) => {
+    if (!session?.userId) {
       return false
     }
 
     localStorage.removeItem(SESSION_EXPIRED_KEY)
-    localStorage.setItem(STORAGE_KEYS.accessToken, token)
+    cancelPendingLogout()
+    localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session))
     set((state) => ({
       userId: session.userId,
       displayName: session.displayName,
       role: session.role,
       isCoach: session.isCoach,
       avatarUrl: session.avatarUrl,
-      // A token refresh (SessionRefresh runs this on every focus/visibility change) re-decodes the
+      // A session refresh (SessionRefresh runs this on every focus/visibility change) re-decodes the
       // same session — resetting this would wipe it before useSyncOwnNickname gets a chance to
       // re-populate it. Only a genuine sign-in as a different account should clear it.
       inGameNickname: state.userId === session.userId ? state.inGameNickname : null,
@@ -74,12 +89,15 @@ export const useAuthStore = create<AuthState>((set) => ({
   setInGameNickname: (nickname) => set({ inGameNickname: nickname }),
   clearSession: () => {
     localStorage.removeItem(SESSION_EXPIRED_KEY)
+    localStorage.removeItem(STORAGE_KEYS.session)
     localStorage.removeItem(STORAGE_KEYS.accessToken)
     set(signedOut)
+    sendLogout()
   },
   expireSession: () => {
-    // Written before the token is removed, so other tabs can tell why it disappeared.
+    // Written before the session is removed, so other tabs can tell why it disappeared.
     localStorage.setItem(SESSION_EXPIRED_KEY, '1')
+    localStorage.removeItem(STORAGE_KEYS.session)
     localStorage.removeItem(STORAGE_KEYS.accessToken)
     set({ ...signedOut, sessionExpired: true })
   },
@@ -87,10 +105,10 @@ export const useAuthStore = create<AuthState>((set) => ({
 
 // Signing in, out or renewing in one tab applies to the others. `key` is null when storage is cleared as a whole.
 window.addEventListener('storage', (event) => {
-  if (event.key !== null && event.key !== STORAGE_KEYS.accessToken) return
+  if (event.key !== null && event.key !== STORAGE_KEYS.session) return
 
-  const token = localStorage.getItem(STORAGE_KEYS.accessToken)
-  if (!token || !useAuthStore.getState().loginWithToken(token)) {
+  const session = readSession()
+  if (!session || !useAuthStore.getState().startSession(session)) {
     useAuthStore.setState({
       ...signedOut,
       sessionExpired: localStorage.getItem(SESSION_EXPIRED_KEY) !== null,
