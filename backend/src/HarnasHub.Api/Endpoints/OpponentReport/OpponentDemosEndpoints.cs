@@ -44,7 +44,7 @@ public class OpponentDemosEndpoints : IEndpoint
 			var command = new AnalyzeOpponentDemoCommand(request.OpponentName, request.ObjectKey, request.FileName);
 			var result = await sender.Send(new StartJobCommand(command), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager));
+		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager)).RequireRateLimiting(RateLimitPolicies.Demo);
 
 		group.MapPut("/{id:guid}/team", async (Guid id, SetOpponentDemoTeamRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{
@@ -63,7 +63,7 @@ public class OpponentDemosEndpoints : IEndpoint
 			var command = new DownloadOpponentDemosCommand(request.OpponentName, request.Maps, request.Count ?? 3);
 			var result = await sender.Send(new StartJobCommand(command), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager));
+		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager)).RequireRateLimiting(RateLimitPolicies.Faceit);
 	}
 
 	#endregion

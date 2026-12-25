@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Infrastructure.Storage;
 using System.IO.Compression;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -22,6 +23,9 @@ public class FaceitDemoDownloader(HttpClient httpClient, IOptions<FaceitOptions>
 	: IFaceitDemoDownloader
 {
 	#region Private Fields
+
+	// HttpClient.Timeout stops counting once the headers arrive, so the body has its own limit.
+	private static readonly TimeSpan DownloadTimeout = TimeSpan.FromMinutes(10);
 
 	private static readonly byte[] ZstdMagic = [0x28, 0xB5, 0x2F, 0xFD];
 	private static readonly byte[] GzipMagic = [0x1F, 0x8B];
@@ -50,12 +54,15 @@ public class FaceitDemoDownloader(HttpClient httpClient, IOptions<FaceitOptions>
 
 		try
 		{
-			using (var response = await httpClient.GetAsync(signedUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+			using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+			timeout.CancelAfter(DownloadTimeout);
+
+			using (var response = await httpClient.GetAsync(signedUrl, HttpCompletionOption.ResponseHeadersRead, timeout.Token))
 			{
 				response.EnsureSuccessStatusCode();
-				await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
+				await using var body = await response.Content.ReadAsStreamAsync(timeout.Token);
 				await using var file = new FileStream(compressedPath, FileMode.Create, FileAccess.Write, FileShare.None);
-				await body.CopyToAsync(file, cancellationToken);
+				await BoundedStreamCopy.CopyAsync(body, file, BoundedStreamCopy.MaxDemoBytes, timeout.Token);
 			}
 
 			await DecompressAsync(compressedPath, destinationPath, cancellationToken);
@@ -111,12 +118,12 @@ public class FaceitDemoDownloader(HttpClient httpClient, IOptions<FaceitOptions>
 		if (read >= 4 && header.AsSpan(0, 4).SequenceEqual(ZstdMagic))
 		{
 			await using var zstd = new DecompressionStream(source);
-			await zstd.CopyToAsync(destination, cancellationToken);
+			await BoundedStreamCopy.CopyAsync(zstd, destination, BoundedStreamCopy.MaxDecompressedDemoBytes, cancellationToken);
 		}
 		else if (read >= 2 && header.AsSpan(0, 2).SequenceEqual(GzipMagic))
 		{
 			await using var gzip = new GZipStream(source, CompressionMode.Decompress);
-			await gzip.CopyToAsync(destination, cancellationToken);
+			await BoundedStreamCopy.CopyAsync(gzip, destination, BoundedStreamCopy.MaxDecompressedDemoBytes, cancellationToken);
 		}
 		else
 		{

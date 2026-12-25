@@ -28,10 +28,12 @@ public class TacticsEndpoints : IEndpoint
 			MapName? mapName,
 			MapSide? side,
 			EconomyType? economy,
+			int? limit,
+			int? offset,
 			ISender sender,
 			CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetTacticsQuery(mapName, side, economy), cancellationToken);
+			var result = await sender.Send(new GetTacticsQuery(mapName, side, economy, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
@@ -79,7 +81,7 @@ public class TacticsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new StartJobCommand(new ExtractDemoNadesCommand(request.ObjectKey)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager));
+		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager)).RequireRateLimiting(RateLimitPolicies.Demo);
 
 		group.MapPost("/import-demo", async (
 			ImportTacticFromDemoRequest request,

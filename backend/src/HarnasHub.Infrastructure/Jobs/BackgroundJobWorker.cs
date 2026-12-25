@@ -28,6 +28,7 @@ public sealed class BackgroundJobWorker(
 {
 	#region Private Fields
 
+	private const int MaxLaneConcurrency = 4;
 	private const string UnknownKindMessage = "Nieznany rodzaj zadania — mogło pochodzić ze starszej wersji aplikacji.";
 
 	// Captured when the singleton is built (before the server accepts requests): recovery only touches older jobs.
@@ -46,7 +47,7 @@ public sealed class BackgroundJobWorker(
 		var consumers = new List<Task>();
 		foreach (var lane in Enum.GetValues<JobLane>())
 		{
-			var concurrency = Math.Max(1, lane == JobLane.Demo ? settings.DemoConcurrency : settings.FaceitConcurrency);
+			var concurrency = Math.Clamp(lane == JobLane.Demo ? settings.DemoConcurrency : settings.FaceitConcurrency, 1, MaxLaneConcurrency);
 			for (var i = 0; i < concurrency; i++)
 			{
 				consumers.Add(ConsumeAsync(lane, stoppingToken));

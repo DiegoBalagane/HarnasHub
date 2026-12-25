@@ -41,9 +41,9 @@ public static class DependencyInjection
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();
 
 		services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
-		services.AddHttpClient<IDiscordOAuthClient, DiscordOAuthClient>();
+		services.AddHttpClient<IDiscordOAuthClient, DiscordOAuthClient>(client => client.Timeout = TimeSpan.FromSeconds(15));
 
-		services.AddHttpClient<IDiscordNotifier, DiscordWebhookNotifier>();
+		services.AddHttpClient<IDiscordNotifier, DiscordWebhookNotifier>(client => client.Timeout = TimeSpan.FromSeconds(10));
 		services.AddSingleton<IFrontendLinks, FrontendLinks>();
 		services.AddHostedService<EventReminderService>();
 		services.AddHostedService<PendingTimelineCleanupService>();
