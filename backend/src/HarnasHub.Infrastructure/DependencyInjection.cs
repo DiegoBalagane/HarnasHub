@@ -36,12 +36,23 @@ public static class DependencyInjection
 		services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
 		services.Configure<FaceitOptions>(configuration.GetSection(FaceitOptions.SectionName));
 		services.Configure<AiInsightSettings>(configuration.GetSection(AiInsightSettings.SectionName));
+		services.Configure<SteamOpenIdSettings>(configuration.GetSection(SteamOpenIdSettings.SectionName));
 		// Without ANTHROPIC_API_KEY it reports IsConfigured = false and the rule-based insights are all there is.
 		services.AddSingleton<IInsightGenerator, ClaudeInsightGenerator>();
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();
 
 		services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 		services.AddHttpClient<IDiscordOAuthClient, DiscordOAuthClient>(client => client.Timeout = TimeSpan.FromSeconds(15));
+
+		services.AddSingleton(TimeProvider.System);
+		services.AddSingleton<ISteamLinkStateProtector, SteamLinkStateProtector>();
+		// Redirects off and a tiny response cap: the only legitimate answer is two short lines of text.
+		services.AddHttpClient<ISteamOpenIdClient, SteamOpenIdClient>(client =>
+			{
+				client.Timeout = TimeSpan.FromSeconds(10);
+				client.MaxResponseContentBufferSize = 16 * 1024;
+			})
+			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 
 		services.AddHttpClient<IDiscordNotifier, DiscordWebhookNotifier>(client => client.Timeout = TimeSpan.FromSeconds(10));
 		services.AddSingleton<IFrontendLinks, FrontendLinks>();

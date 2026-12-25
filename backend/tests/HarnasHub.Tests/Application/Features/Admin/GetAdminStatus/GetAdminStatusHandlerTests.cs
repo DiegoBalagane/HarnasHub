@@ -76,6 +76,8 @@ public class GetAdminStatusHandlerTests
 
 		public bool IsFrontendBaseUrlConfigured { get; } = frontend;
 
+		public bool IsSteamOpenIdConfigured => false;
+
 		public bool IsDiscordChannelConfigured(DiscordChannel channel) => channels.Contains(channel);
 	}
 }

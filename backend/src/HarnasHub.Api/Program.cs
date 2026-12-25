@@ -38,6 +38,10 @@ if (string.IsNullOrWhiteSpace(jwtSettings.Secret))
 		"(ta sama wartość na każdym środowisku/restarcie, inaczej wszystkie sesje wygasają przy każdym deployu).");
 }
 
+// An empty return address is allowed (linking stays off); a malformed one stops the start.
+(builder.Configuration.GetSection(SteamOpenIdSettings.SectionName).Get<SteamOpenIdSettings>() ?? new SteamOpenIdSettings())
+	.Validate(allowHttp: builder.Environment.IsDevelopment());
+
 builder.Services
 	.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 	.AddJwtBearer(options =>
