@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
-import { Sidebar } from './Sidebar'
+import { Link, useLocation } from 'react-router-dom'
+import { Sheet } from '../../components/ui/Sheet'
+import { useIsCoachOrManager } from '../../features/auth/hooks/useIsCoachOrManager'
+import { useAuthStore } from '../../features/auth/stores/useAuthStore'
+import { NavIcon } from './NavIcon'
+import { bottomNavItems, isNavItemActive, navSections, type NavItem } from './navItems'
 
 interface MobileDrawerProps {
   open: boolean
@@ -8,11 +12,15 @@ interface MobileDrawerProps {
   onLogout: () => void
 }
 
-/** Overlay drawer with the sidebar for small screens: closes on backdrop click, Escape and route change; locks body scroll. */
+const rowClass = 'flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-base hover:bg-surface-raised'
+const settingsItem: NavItem = { to: '/settings', label: 'Ustawienia', icon: 'settings' }
+
+/** The "Więcej" sheet of the bottom bar: every page not on the bar, settings and logout; closes on route change. */
 export function MobileDrawer({ open, onClose, onLogout }: MobileDrawerProps) {
-  const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   const { pathname } = useLocation()
+  const isManager = useAuthStore((state) => state.role === 'Manager')
+  const isCoach = useIsCoachOrManager()
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -22,39 +30,37 @@ export function MobileDrawer({ open, onClose, onLogout }: MobileDrawerProps) {
     onCloseRef.current()
   }, [pathname])
 
-  useEffect(() => {
-    if (!open) return
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    panelRef.current?.focus()
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onCloseRef.current()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [open])
-
   if (!open) return null
 
+  const onBar = new Set(bottomNavItems(isCoach).map((item) => item.to))
+  const items = navSections
+    .filter((section) => !section.managerOnly || isManager)
+    .flatMap((section) => section.items)
+    .filter((item) => !onBar.has(item.to))
+
   return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="presentation">
-      <div className="absolute inset-0 bg-black/70" onClick={onClose} aria-hidden="true" />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu"
-        tabIndex={-1}
-        className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-surface-border bg-surface-sidebar shadow-xl outline-none"
-      >
-        <Sidebar collapsed={false} onLogout={onLogout} onClose={onClose} />
-      </div>
-    </div>
+    <Sheet title="Menu" onClose={onClose} closeLabel="Zamknij menu">
+      <nav aria-label="Pozostałe strony" className="flex flex-col gap-1">
+        {[...items, settingsItem].map((item) => {
+          const active = isNavItemActive(item, pathname)
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={onClose}
+              aria-current={active ? 'page' : undefined}
+              className={`${rowClass} ${active ? 'bg-primary-500/15 text-primary-300' : 'text-text'}`}
+            >
+              <NavIcon name={item.icon} />
+              {item.label}
+            </Link>
+          )
+        })}
+        <button type="button" onClick={onLogout} className={`${rowClass} text-text-muted`}>
+          <NavIcon name="logout" />
+          Wyloguj
+        </button>
+      </nav>
+    </Sheet>
   )
 }
