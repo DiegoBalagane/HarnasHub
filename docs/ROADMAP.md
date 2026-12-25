@@ -165,6 +165,9 @@ Porównanie wyników z HarnasHuba z zaufanym serwisem statystyk na tych samych d
 - [x] **Mecz FACEIT z nazwy pliku demki** (`1-<uuid>-1-2.dem`): przy dodawaniu wyniku formularz dostaje rywala (nazwa już powiązanego rywala albo frakcji), mapę, datę i kategorię (championship → Liga/Turniej, reszta → Sparing) oraz checkbox „Powiąż przeciwnika z FACEIT” (domyślnie zaznaczony, gdy rywal nie jest jeszcze powiązany); przy demkach rywala pokój FACEIT potwierdza jego stronę i zapisuje mecz/mapę/datę (pobieranie z FACEIT pominie tę mapę). Bez klucza / przy błędzie FACEIT wszystko działa jak wcześniej, z dyskretną notką.
 - Do potwierdzenia na prawdziwych plikach: który numer w nazwie pliku FACEIT to numer mapy (przyjęto ostatni), pole `voting.map.pick` w szczegółach meczu, zachowanie kolejki przy kilku jednoczesnych parsowaniach dużych demek (domyślnie `Jobs:DemoConcurrency` = 2).
 
+## Podsumowanie meczu z ocenami trenera
+- [x] **Podsumowanie w zakładce „Raport AI”** (Coach/Manager): zdanie o rundach, do 3 ćwiczeń, „Co poszło źle / dobrze” z rundami; liczone z reguł od pierwszego meczu, bez zewnętrznego AI. Kolejność uczy się z ocen trenera z innych meczów (bez modelu ML i bez migracji). Bez klucza Claude API UI o nim nie wspomina.
+
 ## Propozycje UX (do rozważenia, nie tylko dla powyższego)
 - [x] Zablokowana pierwsza kolumna siatki dostępności, własny tydzień jako lista „Mój tydzień” na telefonie i baner o braku odpowiedzi na wydarzenie za mniej niż 48 h — zrobione w przebudowie ekranu „Dzisiaj” i kalendarza.
 - Reszta (ranking/ELO, prawdziwe push, upload demek do R2) — patrz niżej, bez zmian względem poprzednich faz.

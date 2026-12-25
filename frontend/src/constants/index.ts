@@ -92,6 +92,7 @@ export const API_ENDPOINTS = {
   resultById: (matchResultId: string) => `/api/results/${matchResultId}`,
   matchTimeline: (matchResultId: string) => `/api/results/${matchResultId}/timeline`,
   matchInsights: (matchResultId: string) => `/api/results/${matchResultId}/insights`,
+  matchSummary: (matchResultId: string) => `/api/results/${matchResultId}/insights/summary`,
   aiInsights: (matchResultId: string) => `/api/results/${matchResultId}/insights/ai`,
   aiTrends: (matchResultId: string) => `/api/results/${matchResultId}/insights/ai/trends`,
   matchAnalysis: (matchResultId: string) => `/api/results/${matchResultId}/analysis`,

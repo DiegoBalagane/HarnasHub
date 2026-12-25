@@ -100,6 +100,22 @@ public class AiInsightHandlerTests : IAsyncLifetime
 		Assert.Empty(generator.Inputs);
 	}
 
+	[Fact]
+	public async Task Should_hide_a_stored_report_without_a_key_and_show_it_again_with_one()
+	{
+		var generator = new TestInsightGenerator(input => [AiInsightSeed.Backed(input.Players[0])]);
+		await GenerateAsync(generator);
+
+		var hidden = await ReadAsync(new TestInsightGenerator(isConfigured: false));
+		var shown = await ReadAsync(generator);
+
+		Assert.Equal(AiInsightStatus.NotConfigured, hidden.Status);
+		Assert.Empty(hidden.Findings);
+		Assert.Equal(2, hidden.Players.Count);
+		Assert.Single(shown.Findings);
+		Assert.Contains(AiInsightStore.Key(_match.Id), _storage.Objects.Keys);
+	}
+
 	[Theory]
 	[InlineData(true, AiInsightStatus.NotGenerated)]
 	[InlineData(false, AiInsightStatus.NotConfigured)]
@@ -110,6 +126,19 @@ public class AiInsightHandlerTests : IAsyncLifetime
 		Assert.Equal(expected, report.Status);
 		Assert.Empty(report.Findings);
 		Assert.Equal(2, report.Players.Count);
+	}
+
+	[Fact]
+	public async Task Should_list_nobody_without_a_key_when_our_team_is_unknown()
+	{
+		var analysis = _db.MatchDemoAnalyses.Single();
+		analysis.OurTeamSteamIds = [];
+		await _db.SaveChangesAsync(CancellationToken.None);
+
+		var report = await ReadAsync(new TestInsightGenerator(isConfigured: false));
+
+		Assert.Equal(AiInsightStatus.NotConfigured, report.Status);
+		Assert.Empty(report.Players);
 	}
 
 	[Fact]

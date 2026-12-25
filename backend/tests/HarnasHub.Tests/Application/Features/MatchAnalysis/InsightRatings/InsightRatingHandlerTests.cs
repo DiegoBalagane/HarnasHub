@@ -4,7 +4,9 @@ using HarnasHub.Application.Features.MatchAnalysis.AddMissedInsight;
 using HarnasHub.Application.Features.MatchAnalysis.DeleteInsightRating;
 using HarnasHub.Application.Features.MatchAnalysis.ExportInsightRatings;
 using HarnasHub.Application.Features.MatchAnalysis.GetInsightRatings;
+using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.RateInsight;
+using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
 using HarnasHub.Application.Features.Results.DeleteResult;
 using HarnasHub.Core.Entities;
@@ -60,6 +62,36 @@ public class InsightRatingHandlerTests
 
 		Assert.Equal("MatchAnalysis.InsightNotFound", result.FirstError.Code);
 		Assert.Empty(_db.MatchInsightRatings);
+	}
+
+	[Fact]
+	public async Task An_insight_beyond_the_overview_cap_can_be_rated()
+	{
+		// Seven rules speak here, so the overview drops one that the summary still shows.
+		var match = MatchTimelineFactory.Result();
+		_db.MatchResults.Add(match);
+		await _db.SaveChangesAsync(default);
+		var rounds = new List<DemoTimelineRound> { MatchTimelineFactory.Round(1, MapSide.CT) };
+		var economy = new List<DemoRoundEconomy>();
+		foreach (var (numbers, value) in new[]
+			{ (new[] { 2, 3, 4 }, 600), (new[] { 5, 6, 7 }, 2000), (new[] { 8, 9, 10, 11 }, 3000), (new[] { 14, 15, 16, 17 }, 4500) })
+		{
+			foreach (var n in numbers)
+			{
+				rounds.Add(MatchTimelineFactory.Round(n, MapSide.CT, plantSite: DemoBombSite.A));
+				economy.Add(MatchTimelineFactory.Economy(n, value, 600));
+			}
+		}
+
+		await MatchTimelineAttacher.AttachAsync(_db, _storage, match.Id, MatchTimelineFactory.Timeline(rounds, economy),
+			DemoTimelineSerializer.CurrentParserVersion, DemoTimelineFactory.TeamA, default);
+		var timeline = (await MatchTimelineLoader.LoadAsync(_db, _storage, NullLogger.Instance, match.Id, default)).Value;
+		var hidden = MatchInsightRules.BuildAll(timeline)[MatchInsightRules.MaxInsights].Code;
+
+		var result = await Rate().Handle(new RateInsightCommand(match.Id, hidden, InsightVerdict.Accurate, null, null), default);
+
+		Assert.False(result.IsError);
+		Assert.Equal(hidden, Assert.Single(_db.MatchInsightRatings).InsightCode);
 	}
 
 	[Fact]

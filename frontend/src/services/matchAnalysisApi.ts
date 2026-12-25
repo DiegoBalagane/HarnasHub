@@ -92,6 +92,8 @@ export interface MatchInsight {
   title: string
   detail: string
   sampleSize: number
+  /** Numbers of the rounds that back the observation. */
+  rounds: number[]
 }
 
 /** Result of attaching a demo to an existing match. */

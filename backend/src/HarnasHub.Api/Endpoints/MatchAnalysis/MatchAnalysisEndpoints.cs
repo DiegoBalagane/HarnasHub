@@ -9,6 +9,7 @@ using HarnasHub.Application.Features.MatchAnalysis.GetAiInsights;
 using HarnasHub.Application.Features.MatchAnalysis.GetMapAnalytics;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchAnalysis;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchInsights;
+using HarnasHub.Application.Features.MatchAnalysis.GetMatchSummary;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchTimeline;
 using HarnasHub.Application.Features.MatchAnalysis.GetPlayerTrends;
 using HarnasHub.Application.Features.MatchAnalysis.GetRoundReplay;
@@ -48,6 +49,12 @@ public class MatchAnalysisEndpoints : IEndpoint
 			var result = await sender.Send(new GetMatchInsightsQuery(matchResultId), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
+
+		group.MapGet("/insights/summary", async (Guid matchResultId, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetMatchSummaryQuery(matchResultId), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
 
 		group.MapGet("/insights/ai", async (Guid matchResultId, ISender sender, CancellationToken cancellationToken) =>
 		{

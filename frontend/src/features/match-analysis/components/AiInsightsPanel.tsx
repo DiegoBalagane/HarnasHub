@@ -13,7 +13,7 @@ import { SectionLoading } from '../../../components/ui/SectionStates'
 /** Statuses after which asking again can give a different answer. */
 const canGenerate: readonly AiInsightStatus[] = ['NotGenerated', 'Failed', 'CostLimitExceeded']
 
-/** Coach/Manager AI report section: loading, error, "AI off" and generation states around the per-player report. */
+/** Coach/Manager player section: the AI report with its generation states, or only the trends when the server has no AI key. */
 export const AiInsightsPanel = memo(function AiInsightsPanel({ matchResultId }: { matchResultId: string }) {
   const allowed = useIsCoachOrManager()
   const { query, generation } = useAiInsights(matchResultId, allowed)
@@ -24,16 +24,28 @@ export const AiInsightsPanel = memo(function AiInsightsPanel({ matchResultId }: 
   }
 
   // A generation that produced nothing leaves the stored report as "not generated", so its own status explains why.
+  // A key removed since that run wins over it.
   const lastRun = generation.result?.status
-  const status = report?.status !== 'Ready' && lastRun && lastRun !== 'Ready' ? lastRun : report?.status
+  const keepsStored = report?.status === 'Ready' || report?.status === 'NotConfigured'
+  const status = !keepsStored && lastRun && lastRun !== 'Ready' ? lastRun : report?.status
+
+  // Without a key nothing here may mention the model.
+  if (status === 'NotConfigured') {
+    return report?.players.length ? (
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">Trendy graczy</h2>
+        <AiTrendList matchResultId={matchResultId} players={report.players} />
+      </section>
+    ) : null
+  }
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">Raport AI o graczach</h2>
-      {query.isLoading && <SectionLoading label="Ładowanie raportu AI…" compact />}
+      {status && <h2 className="text-lg font-semibold">Raport AI o graczach</h2>}
+      {query.isLoading && <SectionLoading label="Ładowanie danych graczy…" compact />}
       {query.error && (
         <LoadError
-          message={`Nie udało się wczytać raportu AI: ${query.error.message}`}
+          message={`Nie udało się wczytać danych graczy: ${query.error.message}`}
           onRetry={() => query.refetch()}
         />
       )}

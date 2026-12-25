@@ -64,10 +64,8 @@ export const aiConfidenceLabels: Record<AiFinding['confidence'], string> = {
 }
 
 /** Why there are no AI findings to show. */
-export const aiStatusMessages: Record<Exclude<AiInsightStatus, 'Ready'>, string> = {
+export const aiStatusMessages: Record<Exclude<AiInsightStatus, 'Ready' | 'NotConfigured'>, string> = {
   NotGenerated: 'Dla tego meczu nie ma jeszcze wniosków AI.',
-  NotConfigured:
-    'AI jest wyłączone: wnioski AI nie są skonfigurowane na serwerze. Wnioski z demki działają bez nich.',
   CostLimitExceeded: 'Zapytanie przekroczyłoby limit kosztu, więc nie zostało wysłane.',
   Failed: 'Nie udało się wygenerować wniosków AI. Spróbuj ponownie później.',
   TeamUnknown: 'Nie rozpoznano naszej drużyny — poproś graczy o połączenie konta Steam w ustawieniach.',

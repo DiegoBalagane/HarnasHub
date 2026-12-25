@@ -1,0 +1,56 @@
+import { screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mockFetch, renderWithProviders } from '../../../test/renderWithProviders'
+import type { MatchTab } from '../matchUrl'
+import { MatchTabs } from './MatchTabs'
+
+let allowed = true
+vi.mock('../../auth/hooks/useIsCoachOrManager', () => ({ useIsCoachOrManager: () => allowed }))
+vi.mock('./MatchInsightsPanel', () => ({ MatchInsightsPanel: () => <p>boczne wnioski</p> }))
+vi.mock('./MatchSummaryPanel', () => ({ MatchSummaryPanel: () => <p>podsumowanie</p> }))
+vi.mock('./AiInsightsPanel', () => ({ AiInsightsPanel: () => <p>gracze</p> }))
+vi.mock('./MatchDeepAnalysisPanel', () => ({ MatchDeepAnalysisPanel: () => <p>analiza</p> }))
+
+const render = (tab: MatchTab) =>
+  renderWithProviders(
+    <MatchTabs
+      matchResultId="m1"
+      tab={tab}
+      onTabChange={() => {}}
+      round={null}
+      onRoundChange={() => {}}
+      players={null}
+    />,
+  )
+
+describe('MatchTabs', () => {
+  beforeEach(() => {
+    allowed = true
+    mockFetch({ ourTeamResolved: true, rounds: [] })
+  })
+
+  it('shows the summary without the side insights on the AI tab', () => {
+    render('ai')
+
+    expect(screen.getByText('podsumowanie')).toBeInTheDocument()
+    expect(screen.getByText('gracze')).toBeInTheDocument()
+    expect(screen.queryByText('boczne wnioski')).toBeNull()
+  })
+
+  it('keeps the side insights beside the overview', () => {
+    render('overview')
+
+    expect(screen.getByText('boczne wnioski')).toBeInTheDocument()
+    expect(screen.queryByText('podsumowanie')).toBeNull()
+  })
+
+  it('gives players no AI tab', () => {
+    allowed = false
+
+    render('ai')
+
+    expect(screen.queryByRole('tab', { name: 'Raport AI' })).toBeNull()
+    expect(screen.queryByText('podsumowanie')).toBeNull()
+    expect(screen.getByText('analiza')).toBeInTheDocument()
+  })
+})

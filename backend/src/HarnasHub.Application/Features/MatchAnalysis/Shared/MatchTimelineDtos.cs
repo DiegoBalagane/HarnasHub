@@ -88,4 +88,8 @@ public enum InsightTone
 
 /// <summary>One automatic, rule-based observation about the match, with the evidence (<paramref name="Detail"/>) and
 /// sample size it rests on.</summary>
-public record MatchInsightDto(string Code, InsightTone Tone, string Title, string Detail, int SampleSize);
+public record MatchInsightDto(string Code, InsightTone Tone, string Title, string Detail, int SampleSize)
+{
+	/// <summary>Numbers of the rounds that back the observation, ascending.</summary>
+	public IReadOnlyList<int> Rounds { get; init; } = [];
+}

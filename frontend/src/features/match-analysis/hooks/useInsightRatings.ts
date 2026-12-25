@@ -10,7 +10,14 @@ export function useInsightRatings(matchResultId: string, enabled: boolean) {
   const query = useQuery({ queryKey, queryFn: () => insightRatingsApi.get(matchResultId), enabled })
   const rate = useMutation({
     mutationFn: (input: RateInsightInput) => insightRatingsApi.rate(matchResultId, input),
-    onSuccess: refresh,
+    onSuccess: () => {
+      // A verdict counts towards the ranking of every other match's summary.
+      queryClient.invalidateQueries({
+        queryKey: ['match-analysis'],
+        predicate: (cached) => cached.queryKey[2] === 'summary',
+      })
+      return refresh()
+    },
   })
   const addMissed = useMutation({
     mutationFn: ({ text, importance }: { text: string; importance: number | null }) =>

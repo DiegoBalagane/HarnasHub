@@ -179,9 +179,31 @@ describe('AiInsightsPanel', () => {
 
     renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
 
-    expect(screen.getByText('Ładowanie raportu AI…')).toBeInTheDocument()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się wczytać raportu AI')
+    expect(screen.getByText('Ładowanie danych graczy…')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się wczytać danych graczy')
     expect(screen.getByRole('button', { name: 'Spróbuj ponownie' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading')).toBeNull()
+  })
+
+  it('forgets an earlier run once the key is gone', async () => {
+    const working = stubApi(report('NotGenerated'), report('Failed'))
+    let reads = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+        // The first read has a key; the one after the finished job does not.
+        if (String(input).endsWith('/insights/ai') && init?.method !== 'POST' && ++reads > 1) {
+          return new Response(JSON.stringify(report('NotConfigured')), { status: 200 })
+        }
+        return working(input, init)
+      }),
+    )
+
+    const { container } = renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Generuj wnioski AI' }))
+
+    expect(await screen.findByRole('heading', { name: 'Trendy graczy' })).toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/\bAI\b|Claude/)
   })
 
   it('starts a generation and explains a failed one', async () => {
@@ -198,13 +220,24 @@ describe('AiInsightsPanel', () => {
     ).toBe(true)
   })
 
-  it('offers no button without an API key', async () => {
+  it('shows only the trends without an API key, with no word of the model', async () => {
     stubApi(report('NotConfigured'))
 
-    renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
+    const { container } = renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
 
-    expect(await screen.findByText(/AI jest wyłączone/)).toBeInTheDocument()
+    expect(await screen.findByText(/Za mało danych na trend/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Trendy graczy' })).toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/\bAI\b|Claude/)
     expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('renders nothing without an API key and without players', async () => {
+    const fetchMock = stubApi({ ...report('NotConfigured'), players: [] })
+
+    const { container } = renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    await waitFor(() => expect(container).toBeEmptyDOMElement())
   })
 
   it.each(['NotConfigured', 'NotGenerated'])('shows the trend without a report (%s)', async (status) => {

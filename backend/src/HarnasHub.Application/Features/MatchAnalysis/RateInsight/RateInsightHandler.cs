@@ -81,7 +81,8 @@ public class RateInsightHandler(
 			return timeline.Errors;
 		}
 
-		var insight = MatchInsightRules.Build(timeline.Value)
+		// The summary ranks all insights, so one beyond the overview's cap can be rated too.
+		var insight = MatchInsightRules.BuildAll(timeline.Value)
 			.FirstOrDefault(i => i.Code == request.InsightCode && i.Code != MatchInsightRules.TeamUnknownCode);
 		if (insight is null)
 		{

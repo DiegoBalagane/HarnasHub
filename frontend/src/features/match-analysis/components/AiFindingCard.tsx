@@ -1,9 +1,9 @@
-import { Button } from '../../../components/ui/Button'
 import { memo } from 'react'
 import type { AiFinding } from '../../../services/aiInsightsApi'
 import type { InsightRating, RateInsightInput } from '../../../services/insightRatingsApi'
 import { aiConfidenceLabels, formatAiEvidence, insightToneLabels, insightToneStyles } from '../labels'
 import { InsightRatingControls } from './InsightRatingControls'
+import { RoundButtons } from './RoundButtons'
 
 interface AiFindingCardProps {
   finding: AiFinding
@@ -42,20 +42,7 @@ export const AiFindingCard = memo(function AiFindingCard({
         Pewność: {aiConfidenceLabels[finding.confidence]}
         {finding.confidence === 'low' && ' — mała próba, to jeszcze nie nawyk'}
       </p>
-      <div className="mt-2 flex flex-wrap items-center gap-1 text-xs">
-        <span className="text-text-subtle">Rundy:</span>
-        {finding.rounds.map((round) => (
-          <Button
-            variant="secondary"
-            key={round}
-            type="button"
-            aria-label={`Odtwórz rundę ${round}`}
-            onClick={() => onOpenRound(round)}
-          >
-            {round}
-          </Button>
-        ))}
-      </div>
+      <RoundButtons rounds={finding.rounds} onOpenRound={onOpenRound} />
       {canRate && (
         <InsightRatingControls insightCode={finding.key} rating={rating} saving={saving} onRate={onRate} />
       )}

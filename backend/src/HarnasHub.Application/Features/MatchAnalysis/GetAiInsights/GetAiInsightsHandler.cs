@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace HarnasHub.Application.Features.MatchAnalysis.GetAiInsights;
 
 /// <summary>Handles <see cref="GetAiInsightsQuery"/>; a report made from other data (demo replaced, players excluded,
-/// model or prompt changed) counts as not generated.</summary>
+/// model or prompt changed) counts as not generated, and without an API key a stored report is not shown.</summary>
 public class GetAiInsightsHandler(
 	IApplicationDbContext dbContext,
 	IFileStorage fileStorage,
@@ -31,7 +31,10 @@ public class GetAiInsightsHandler(
 			return source.Errors;
 		}
 
-		var stored = await AiInsightStore.TryLoadAsync(fileStorage, request.MatchResultId, cancellationToken);
+		// Without a key the report stays in storage and comes back once the key does.
+		var stored = generator.IsConfigured
+			? await AiInsightStore.TryLoadAsync(fileStorage, request.MatchResultId, cancellationToken)
+			: null;
 
 		var players = source.Value.Built.SteamIds.Values;
 		if (stored?.Fingerprint == source.Value.Fingerprint)
