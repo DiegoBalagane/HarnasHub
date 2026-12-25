@@ -24,6 +24,8 @@ export interface MemberAvailability {
   displayName: string
   inGameNickname: string | null
   status: AvailabilityStatus | 'NotSet'
+  /** True when the status comes from the day declaration or a vacation, not from an answer to this event. */
+  fromDay?: boolean
 }
 
 export interface CreateEventPayload {
