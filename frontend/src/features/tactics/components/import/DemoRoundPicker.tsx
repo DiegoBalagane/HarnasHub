@@ -42,7 +42,7 @@ export const DemoRoundPicker = memo(function DemoRoundPicker({
               <button
                 type="button"
                 onClick={() => onRoundChange(round.number)}
-                className={`flex w-full items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left text-xs ${
+                className={`flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-md border px-2 py-1.5 text-left text-xs ${
                   round.number === selectedRound
                     ? 'border-control-border bg-surface-raised text-white'
                     : 'border-surface-border text-text-muted hover:border-control-border'

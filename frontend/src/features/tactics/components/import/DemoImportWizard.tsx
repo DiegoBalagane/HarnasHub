@@ -80,7 +80,7 @@ export function DemoImportWizard({ onImported }: DemoImportWizardProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 md:grid-cols-[14rem_1fr_16rem]">
+      <div className="grid gap-3 md:grid-cols-[17rem_minmax(0,1fr)_13rem]">
         <DemoRoundPicker
           rounds={demo.rounds}
           selectedRound={roundNumber}
