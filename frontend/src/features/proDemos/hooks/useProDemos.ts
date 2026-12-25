@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback } from 'react'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect } from 'react'
 import { PRO_DEMO_UPLOAD } from '../../../constants'
 import { proDemosApi } from '../../../services/proDemosApi'
+import { isPending, useProUploadStore } from '../stores/useProUploadStore'
 
 /** Refetches the pro demos, their values and the model's counts. */
 export function useInvalidateProDemos() {
@@ -10,6 +11,16 @@ export function useInvalidateProDemos() {
     void queryClient.invalidateQueries({ queryKey: ['pro-demos'] })
     void queryClient.invalidateQueries({ queryKey: ['round-model'] })
   }, [queryClient])
+}
+
+/** Refetches the pro demos and the model's counts whenever an upload of this tab finishes. */
+export function useRefreshAfterUploads() {
+  const invalidate = useInvalidateProDemos()
+  const finished = useProUploadStore((state) => state.items.filter((item) => !isPending(item)).length)
+
+  useEffect(() => {
+    if (finished > 0) invalidate()
+  }, [finished, invalidate])
 }
 
 /** Stored pro demos and uploads in progress; polls while the server is still working. */
@@ -24,11 +35,12 @@ export function useProDemos() {
   })
 }
 
-/** Reference values; refetched when the list of demos changes. */
+/** Reference values; refetched when the list of demos changes, with the old ones shown meanwhile. */
 export function useProBenchmarks(demoCount: number) {
   return useQuery({
     queryKey: ['pro-demos', 'benchmarks', demoCount],
     queryFn: proDemosApi.getBenchmarks,
+    placeholderData: keepPreviousData,
   })
 }
 

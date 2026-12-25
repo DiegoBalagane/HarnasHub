@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
-import { useInvalidateProDemos, useProBenchmarks, useProDemos } from '../hooks/useProDemos'
-import { isPending, useProUploadStore } from '../stores/useProUploadStore'
+import { useProBenchmarks, useProDemos, useRefreshAfterUploads } from '../hooks/useProDemos'
 import { BenchmarkTable } from './BenchmarkTable'
 import { DemoList } from './DemoList'
 import { DemoUpload } from './DemoUpload'
@@ -12,12 +10,7 @@ import { UploadList } from './UploadList'
 export function ProDemosTab() {
   const demos = useProDemos()
   const benchmarks = useProBenchmarks(demos.data?.demos.length ?? 0)
-  const invalidate = useInvalidateProDemos()
-  const finished = useProUploadStore((state) => state.items.filter((item) => !isPending(item)).length)
-
-  useEffect(() => {
-    if (finished > 0) invalidate()
-  }, [finished, invalidate])
+  useRefreshAfterUploads()
 
   if (demos.isPending) {
     return <SectionLoading label="Ładowanie demek pro…" />

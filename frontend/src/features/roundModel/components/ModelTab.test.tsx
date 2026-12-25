@@ -1,8 +1,9 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { modelApi, type ModelVersion, type TrainingDemos } from '../../../services/modelApi'
 import { renderWithProviders } from '../../../test/renderWithProviders'
+import { useProUploadStore, type ProUploadItem } from '../../proDemos/stores/useProUploadStore'
 import { ModelTab } from './ModelTab'
 
 const demos: TrainingDemos = {
@@ -52,6 +53,7 @@ function mock(data: Partial<TrainingDemos>, versions: ModelVersion[] = []) {
 describe('ModelTab', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    useProUploadStore.setState({ items: [] })
   })
 
   it('shows the empty states and explains why training is blocked', async () => {
@@ -105,6 +107,26 @@ describe('ModelTab', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Anuluj' }))
 
     expect(deactivate).not.toHaveBeenCalled()
+  })
+
+  it('refreshes the counts when an upload finishes', async () => {
+    const upload: ProUploadItem = {
+      id: 'u1',
+      file: new File(['a'], 'a.dem'),
+      playedAtUtc: '2026-05-03T12:00:00Z',
+      source: 'HLTV',
+      status: 'analysing',
+      progress: 0,
+    }
+    useProUploadStore.setState({ items: [upload] })
+    mock({})
+    renderWithProviders(<ModelTab />)
+    await screen.findByText('Demki w bazie: 0')
+    expect(modelApi.getDemos).toHaveBeenCalledTimes(1)
+
+    act(() => useProUploadStore.setState({ items: [{ ...upload, status: 'done' }] }))
+
+    await waitFor(() => expect(modelApi.getDemos).toHaveBeenCalledTimes(2))
   })
 
   it('says when the data cannot be loaded', async () => {

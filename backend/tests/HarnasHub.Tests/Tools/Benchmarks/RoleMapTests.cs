@@ -46,5 +46,22 @@ public class RoleMapTests
 	[InlineData("not json")]
 	public void Parse_RejectsMistakes(string json) => Assert.Throws<RoleFileException>(() => RoleMap.Parse(json));
 
+	[Theory]
+	[InlineData("""{ "1": "AWPer", "76561190000000001x": "AWPer" }""", "wpis nr 2")]
+	[InlineData("""{ "SecretNick": "AWPer" }""", "wpis nr 1")]
+	[InlineData("""{ "76561190000000001": "SecretNick" }""", "wpis nr 1")]
+	[InlineData("""{ "1": { "76561190000000001": "AWPer" } }""", "wpis nr 1")]
+	[InlineData("""{ "76561190000000001": 5 }""", "wpis nr 1")]
+	[InlineData("{\n\"76561190000000001\": SecretNick }", "wiersz 2")]
+	public void Parse_ErrorsPointToTheEntryWithoutQuotingTheFile(string json, string place)
+	{
+		var error = Assert.Throws<RoleFileException>(() => RoleMap.Parse(json));
+
+		Assert.Contains(place, error.Message);
+		Assert.DoesNotContain("76561190000000001", error.Message);
+		Assert.DoesNotContain("SecretNick", error.Message);
+		Assert.DoesNotContain("'S'", error.Message);
+	}
+
 	#endregion
 }

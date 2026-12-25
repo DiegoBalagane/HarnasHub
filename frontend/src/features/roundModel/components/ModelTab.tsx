@@ -1,4 +1,5 @@
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
+import { useRefreshAfterUploads } from '../../proDemos/hooks/useProDemos'
 import { useModelVersions, useTrainingDemos } from '../hooks/useRoundModel'
 import { DemoCounts } from './DemoCounts'
 import { TrainingPanel } from './TrainingPanel'
@@ -8,6 +9,8 @@ import { VersionList } from './VersionList'
 export function ModelTab() {
   const demos = useTrainingDemos()
   const versions = useModelVersions()
+  useRefreshAfterUploads()
+
   if (demos.isPending || versions.isPending) {
     return <SectionLoading label="Ładowanie modelu…" />
   }

@@ -38,33 +38,42 @@ public sealed class RoleMap
 
 	#region Public Methods
 
-	/// <summary>Reads the file; a typo in a SteamID, key or role stops the run instead of silently dropping players.</summary>
+	/// <summary>Reads the file; a typo in a SteamID, key or role stops the run instead of silently dropping players.
+	/// Errors give the place in the file and never quote it, because it holds SteamIDs and nicks.</summary>
 	public static RoleMap Parse(string json)
 	{
 		var roles = new Dictionary<long, Dictionary<string, TeamRole>>();
+		var number = 0;
 
 		try
 		{
 			using var document = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
 			foreach (var player in document.RootElement.EnumerateObject())
 			{
+				number++;
 				if (!long.TryParse(player.Name, out var steamId))
 				{
-					throw new RoleFileException($"Plik ról: „{player.Name}” to nie SteamID64.");
+					throw new RoleFileException($"Plik ról: wpis nr {number} nie zaczyna się od SteamID64.");
 				}
 
 				var entries = player.Value.ValueKind == JsonValueKind.Object
-					? player.Value.EnumerateObject().Select(p => (Key: NormalizeKey(p.Name), Value: p.Value.GetString()))
+					? player.Value.EnumerateObject().Select(p => (Key: NormalizeKey(p.Name, number), Value: p.Value.GetString()))
 					: [(Key: DefaultKey, Value: player.Value.GetString())];
 
 				roles[steamId] = entries
 					.Where(e => !string.IsNullOrWhiteSpace(e.Value))
-					.ToDictionary(e => e.Key, e => ParseRole(e.Value!), StringComparer.OrdinalIgnoreCase);
+					.ToDictionary(e => e.Key, e => ParseRole(e.Value!, number), StringComparer.OrdinalIgnoreCase);
 			}
 		}
-		catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException)
+		catch (JsonException ex)
 		{
-			throw new RoleFileException($"Plik ról ma zły format: {ex.Message}");
+			throw new RoleFileException($"Plik ról to nie jest poprawny JSON (wiersz {ex.LineNumber + 1}).");
+		}
+		catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+		{
+			throw new RoleFileException(number == 0
+				? "Plik ról ma zły format: potrzebny jest obiekt z SteamID64 graczy."
+				: $"Plik ról: wpis nr {number} ma zły format albo powtórzony klucz.");
 		}
 
 		return new RoleMap(roles);
@@ -99,7 +108,7 @@ public sealed class RoleMap
 
 	#region Private Methods
 
-	private static string NormalizeKey(string key)
+	private static string NormalizeKey(string key, int number)
 	{
 		var parts = key.Split(':');
 		var known = string.Equals(key, DefaultKey, StringComparison.OrdinalIgnoreCase)
@@ -108,7 +117,7 @@ public sealed class RoleMap
 
 		if (!known)
 		{
-			throw new RoleFileException($"Plik ról: nieznany klucz „{key}”.");
+			throw new RoleFileException($"Plik ról: wpis nr {number} ma nieznany klucz. Dostępne: default, T, CT, mapa albo mapa:strona, np. Mirage:CT.");
 		}
 
 		// The stored spelling is the enum's own, whatever the file used.
@@ -119,10 +128,10 @@ public sealed class RoleMap
 				: Enum.Parse<MapSide>(part, ignoreCase: true).ToString()));
 	}
 
-	private static TeamRole ParseRole(string value) =>
+	private static TeamRole ParseRole(string value, int number) =>
 		IsName<TeamRole>(value)
 			? Enum.Parse<TeamRole>(value, ignoreCase: true)
-			: throw new RoleFileException($"Plik ról: nieznana rola „{value}”. Dostępne: {string.Join(", ", Enum.GetNames<TeamRole>())}.");
+			: throw new RoleFileException($"Plik ról: wpis nr {number} ma nieznaną rolę. Dostępne: {string.Join(", ", Enum.GetNames<TeamRole>())}.");
 
 	// Names only: Enum.TryParse would also accept numbers.
 	private static bool IsName<T>(string value) where T : struct, Enum =>

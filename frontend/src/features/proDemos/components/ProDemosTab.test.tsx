@@ -1,10 +1,11 @@
-import { screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PRO_DEMO_UPLOAD } from '../../../constants'
 import { proDemosApi, type ProBenchmarks, type ProDemos } from '../../../services/proDemosApi'
 import { renderWithProviders } from '../../../test/renderWithProviders'
 import { useProUploadStore } from '../stores/useProUploadStore'
+import { BenchmarkTable } from './BenchmarkTable'
 import { ProDemosTab } from './ProDemosTab'
 
 const demo = {
@@ -125,6 +126,34 @@ describe('ProDemosTab', () => {
     expect(within(row('KAST (T)')).getByText('74%')).toBeInTheDocument()
     expect(within(row('KAST (T)')).getByText('70%–78%')).toBeInTheDocument()
     expect(row("Retake'i (T)")).toHaveTextContent('za mało danych (2 z 5 graczy)')
+  })
+
+  it('shows the rows again when the chosen role is no longer in the data', () => {
+    const awper = { ...benchmarks.values[0], role: 'AWPer' as const }
+    const { rerender } = render(
+      <BenchmarkTable data={{ ...benchmarks, values: [...benchmarks.values, awper] }} />,
+    )
+    fireEvent.change(screen.getByLabelText('Rola'), { target: { value: 'AWPer' } })
+    expect(screen.getAllByRole('rowheader')).toHaveLength(1)
+
+    rerender(<BenchmarkTable data={benchmarks} />)
+
+    expect(screen.getAllByRole('rowheader')).toHaveLength(2)
+    expect(screen.getByLabelText('Rola')).toHaveDisplayValue('Wszyscy')
+  })
+
+  it('keeps the table and its filters while the values load again after a new demo', async () => {
+    mock()
+    renderWithProviders(<ProDemosTab />)
+    await userEvent.selectOptions(await screen.findByLabelText('Strona'), 'CT')
+    vi.mocked(proDemosApi.getBenchmarks).mockReturnValue(new Promise(() => {}))
+    vi.mocked(proDemosApi.getDemos).mockResolvedValue({ storageConfigured: true, demos: [demo], jobs: [] })
+
+    const upload = { id: 'u1', file: new File(['a'], 'a.dem'), playedAtUtc: demo.playedAtUtc, source: 'HLTV' }
+    act(() => useProUploadStore.setState({ items: [{ ...upload, status: 'done', progress: 1 }] }))
+
+    expect(await screen.findByText('Demki pro w bazie: 1')).toBeInTheDocument()
+    expect(screen.getByLabelText('Strona')).toHaveValue('CT')
   })
 
   it('confirms before removing a demo', async () => {

@@ -64,8 +64,11 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
   const [role, setRole] = useState(ALL)
   const maps = [...new Set(data.values.flatMap((v) => v.map ?? []))]
   const roles = [...new Set(data.values.flatMap((v) => v.role ?? []))]
+  // New data may no longer have the chosen map or role.
+  const activeMap = maps.some((name) => name === map) ? map : ALL
+  const activeRole = roles.some((name) => name === role) ? role : ALL
   const rows = data.values.filter(
-    (v) => (v.map ?? ALL) === map && v.side === side && (v.role ?? ALL) === role,
+    (v) => (v.map ?? ALL) === activeMap && v.side === side && (v.role ?? ALL) === activeRole,
   )
 
   return (
@@ -82,7 +85,7 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
           <div className="grid gap-3 sm:grid-cols-3">
             <Filter
               label="Mapa"
-              value={map}
+              value={activeMap}
               onChange={setMap}
               options={[
                 { value: ALL, text: 'Wszystkie mapy' },
@@ -100,7 +103,7 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
             />
             <Filter
               label="Rola"
-              value={role}
+              value={activeRole}
               onChange={setRole}
               options={[
                 { value: ALL, text: 'Wszyscy' },
