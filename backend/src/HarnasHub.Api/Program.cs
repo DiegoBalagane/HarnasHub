@@ -119,6 +119,15 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// A short lifetime is valid, but the team reads it as being thrown out: say so where the deploy logs show it.
+const int oneDayInMinutes = 24 * 60;
+if (jwtSettings.ExpiryMinutes < oneDayInMinutes)
+{
+	app.Logger.LogWarning(
+		"Jwt:ExpiryMinutes = {ExpiryMinutes} (mniej niż {MinimumMinutes}): sesje będą często wygasać. Zalecane: 43200.",
+		jwtSettings.ExpiryMinutes, oneDayInMinutes);
+}
+
 // Applies pending migrations on boot so a fresh deploy never needs a manual "dotnet ef database update" step.
 using (var scope = app.Services.CreateScope())
 {
