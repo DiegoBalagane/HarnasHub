@@ -40,8 +40,8 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
   return (
     <>
       <label className="flex flex-col gap-1 text-sm text-neutral-400">
-        Plik demki (opcjonalnie) — analiza wypełni mapę, wynik i staty graczy z SteamID64 na Waszym koncie; oryginalna
-        nazwa pliku z FACEIT uzupełni też rywala, datę i kategorię
+        Plik demki (opcjonalnie) — analiza wypełni mapę, wynik i staty graczy z połączonym kontem Steam;
+        oryginalna nazwa pliku z FACEIT uzupełni też rywala, datę i kategorię
         <input
           type="file"
           accept=".dem"
@@ -69,7 +69,9 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
                 <label
                   key={team}
                   className={`flex-1 cursor-pointer rounded-md border px-3 py-2 transition ${
-                    selectedTeam === team ? 'border-primary-500 bg-primary-950/30' : 'border-neutral-800 bg-neutral-900'
+                    selectedTeam === team
+                      ? 'border-primary-500 bg-primary-950/30'
+                      : 'border-neutral-800 bg-neutral-900'
                   }`}
                 >
                   <input
@@ -92,13 +94,18 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
 
           {faceit && (
             <p className="text-xs text-neutral-400">
-              Rozpoznano mecz FACEIT{faceit.competitionName ? ` (${faceit.competitionName})` : ''} — uzupełniono
+              Rozpoznano mecz FACEIT{faceit.competitionName ? ` (${faceit.competitionName})` : ''} —
+              uzupełniono
               {opponentFaction ? ' rywala,' : ''} datę i kategorię. Wszystko możesz zmienić.
             </p>
           )}
           {faceit && opponentFaction && (
             <label className="flex items-center gap-2 text-sm text-neutral-300">
-              <input type="checkbox" checked={linkOpponent} onChange={(event) => onLinkOpponentChange(event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={linkOpponent}
+                onChange={(event) => onLinkOpponentChange(event.target.checked)}
+              />
               Powiąż przeciwnika z FACEIT ({opponentFaction.nicknames.join(', ')})
             </label>
           )}

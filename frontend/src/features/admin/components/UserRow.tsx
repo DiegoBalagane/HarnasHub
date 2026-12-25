@@ -1,4 +1,5 @@
-import { memo, useState } from 'react'
+import { memo, useCallback, useState } from 'react'
+import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { Button } from '../../../components/ui/Button'
 import type { AccessLevel, RosterSlot, TeamMember } from '../../../services/rosterApi'
 import {
@@ -49,7 +50,9 @@ export const UserRow = memo(function UserRow({ member, isSelf, onDelete }: UserR
     <li className="px-4 py-3">
       <div className={`grid items-center ${userGridColumns} gap-x-3 gap-y-1`}>
         <span className="flex min-w-0 items-center gap-2">
-          {member.avatarUrl && <img src={member.avatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full" />}
+          {member.avatarUrl && (
+            <img src={member.avatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full" />
+          )}
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium" title={primaryName}>
               {primaryName}
@@ -72,7 +75,9 @@ export const UserRow = memo(function UserRow({ member, isSelf, onDelete }: UserR
             disabled={updateRole.isPending}
             aria-label={`Uprawnienia: ${primaryName}`}
             title={accessLevelDescriptions[member.role]}
-            onChange={(event) => updateRole.mutate({ userId: member.id, role: event.target.value as AccessLevel })}
+            onChange={(event) =>
+              updateRole.mutate({ userId: member.id, role: event.target.value as AccessLevel })
+            }
             className={selectClass}
           >
             {accessLevels.map((level) => (
@@ -144,15 +149,19 @@ export const UserRow = memo(function UserRow({ member, isSelf, onDelete }: UserR
   )
 })
 
-/** SteamID64 input with live validation and an explicit per-row save button; shows saved/error state beside it. */
+/** Manager's fallback SteamID64 input: says where the value came from and asks before replacing one Steam confirmed. */
 function SteamIdField({ member }: { member: TeamMember }) {
   const updateSteamId64 = useUpdateSteamId64()
   const [draft, setDraft] = useState<string | null>(null)
   const value = draft ?? member.steamId64 ?? ''
   const isValid = isValidSteamId64(value)
   const isDirty = value.trim() !== (member.steamId64 ?? '')
+  const [isConfirming, setConfirming] = useState(false)
+  const cancelConfirm = useCallback(() => setConfirming(false), [])
+  const name = member.inGameNickname ?? member.displayName
 
   function save() {
+    setConfirming(false)
     const trimmed = value.trim()
     updateSteamId64.mutate(
       { userId: member.id, steamId64: trimmed === '' ? null : trimmed },
@@ -168,7 +177,7 @@ function SteamIdField({ member }: { member: TeamMember }) {
           maxLength={17}
           placeholder="76561198012345678"
           value={value}
-          aria-label={`SteamID64: ${member.inGameNickname ?? member.displayName}`}
+          aria-label={`SteamID64: ${name}`}
           aria-invalid={!isValid}
           onChange={(event) => {
             updateSteamId64.reset()
@@ -178,13 +187,33 @@ function SteamIdField({ member }: { member: TeamMember }) {
             isValid ? 'border-neutral-800' : 'border-danger-500'
           }`}
         />
-        <Button size="sm" disabled={!isDirty || !isValid || updateSteamId64.isPending} onClick={save}>
+        <Button
+          size="sm"
+          disabled={!isDirty || !isValid || updateSteamId64.isPending}
+          onClick={() => (member.steamLinkedAtUtc ? setConfirming(true) : save())}
+        >
           Zapisz
         </Button>
       </div>
-      {!isValid && <span className="text-xs text-danger-400">17 cyfr, zaczyna się od 7656119</span>}
-      {updateSteamId64.isError && <span className="text-xs text-danger-400">{updateSteamId64.error.message}</span>}
+      {member.steamId64 && (
+        <span className={`text-xs ${member.steamLinkedAtUtc ? 'text-success-400' : 'text-neutral-500'}`}>
+          {member.steamLinkedAtUtc ? 'Potwierdzone przez Steam' : 'Wpis ręczny'}
+        </span>
+      )}
+      {!isValid && <span className="text-xs text-danger-400">To nie wygląda na prawidłowy SteamID64</span>}
+      {updateSteamId64.isError && (
+        <span className="text-xs text-danger-400">{updateSteamId64.error.message}</span>
+      )}
       {updateSteamId64.isSuccess && <span className="text-xs text-success-400">Zapisano</span>}
+      {isConfirming && (
+        <ConfirmDialog
+          title="Nadpisać potwierdzone konto Steam?"
+          message={`${name} ma konto potwierdzone przez Steam. Zmiana zdejmie to potwierdzenie.`}
+          confirmLabel={value.trim() === '' ? 'Wyczyść' : 'Nadpisz'}
+          onConfirm={save}
+          onCancel={cancelConfirm}
+        />
+      )}
     </div>
   )
 }
@@ -205,7 +234,11 @@ function VisibilityCheckbox({
 
   return (
     <label
-      title={checked ? `${label}: widoczny — odznacz, aby ukryć (dane zostają)` : `${label}: ukryty — zaznacz, aby pokazać`}
+      title={
+        checked
+          ? `${label}: widoczny — odznacz, aby ukryć (dane zostają)`
+          : `${label}: ukryty — zaznacz, aby pokazać`
+      }
       className="flex flex-col gap-0.5 text-xs text-neutral-300"
     >
       <span className="flex items-center gap-1">

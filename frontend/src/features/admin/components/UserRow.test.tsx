@@ -17,6 +17,7 @@ const member: TeamMember = {
   pinMark: null,
   inGameNickname: null,
   steamId64: null,
+  steamLinkedAtUtc: null,
   secondaryTeamRoles: [],
   showInStats: true,
   showInCalendar: true,
@@ -24,8 +25,9 @@ const member: TeamMember = {
 }
 
 function stubFetch() {
-  const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) =>
-    new Response(JSON.stringify(member), { status: 200 }),
+  const fetchMock = vi.fn(
+    async (_input: string | URL | Request, _init?: RequestInit) =>
+      new Response(JSON.stringify(member), { status: 200 }),
   )
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -59,7 +61,9 @@ describe('UserRow visibility and FACEIT nickname', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Kalendarz: Zenek' }))
 
     await waitFor(() => {
-      expect(lastPatch(fetchMock)?.[1]?.body).toBe(JSON.stringify({ showInStats: false, showInCalendar: false }))
+      expect(lastPatch(fetchMock)?.[1]?.body).toBe(
+        JSON.stringify({ showInStats: false, showInCalendar: false }),
+      )
     })
   })
 

@@ -26,9 +26,11 @@ export interface TeamMember {
   /** Self-chosen single character shown on the member's map-radar pin, settable by anyone; falls back to their initials when unset. */
   pinMark: string | null
   inGameNickname: string | null
-  /** Self-reported SteamID64, used to match this player to a CS2 demo's participants when importing stats.
+  /** SteamID64 of the linked account, used to match this player to a CS2 demo's participants when importing stats.
    * A string, not a number — it exceeds Number.MAX_SAFE_INTEGER and would lose precision as a JS number. */
   steamId64: string | null
+  /** When Steam itself confirmed the account; null for a manual or older entry. */
+  steamLinkedAtUtc: string | null
   /** Backup in-game roles alongside the primary one, e.g. "second AWPer". */
   secondaryTeamRoles: TeamRole[]
   /** Whether the player appears in team stats (leaderboard, opponent report, rankings); hiding never deletes data. */
@@ -65,9 +67,8 @@ export const rosterApi = {
   /** Open to every roster member; a null/blank value clears it back to auto-generated initials. */
   updateMyPinMark: (pinMark: string | null) =>
     apiClient.patch<TeamMember>(API_ENDPOINTS.roster.myPinMark, { pinMark }),
-  /** A null/blank value clears it. */
-  updateMySteamId64: (steamId64: string | null) =>
-    apiClient.patch<TeamMember>(API_ENDPOINTS.roster.mySteamId64, { steamId64 }),
+  /** Disconnects the caller's Steam account; saved statistics stay. */
+  unlinkMySteam: () => apiClient.delete<TeamMember>(API_ENDPOINTS.roster.mySteamId64),
   /** Manager only — sets a team member's SteamID64 on their behalf; a null/blank value clears it. */
   updateSteamId64: (userId: string, steamId64: string | null) =>
     apiClient.patch<TeamMember>(API_ENDPOINTS.roster.steamId64(userId), { steamId64 }),

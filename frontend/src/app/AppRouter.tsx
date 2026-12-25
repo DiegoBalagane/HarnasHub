@@ -17,6 +17,7 @@ import { ResultsPage } from './routes/ResultsPage'
 import { RosterPage } from './routes/RosterPage'
 import { SettingsPage } from './routes/SettingsPage'
 import { StatsPage } from './routes/StatsPage'
+import { SteamCallbackPage } from './routes/SteamCallbackPage'
 import { TeamInfoPage } from './routes/TeamInfoPage'
 import { TasksPage } from './routes/TasksPage'
 
@@ -58,7 +59,6 @@ function LegacyRedirect({ to, tab }: { to: string; tab?: string }) {
   return <Navigate to={query ? `${to}?${query}` : to} replace />
 }
 
-
 export function AppRouter() {
   return (
     <Layout>
@@ -66,8 +66,17 @@ export function AppRouter() {
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        <Route path="/settings/steam" element={<SteamCallbackPage />} />
         {protectedRoutes.map(([path, Page]) => (
-          <Route key={path} path={path} element={<ProtectedRoute><Page /></ProtectedRoute>} />
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ProtectedRoute>
+                <Page />
+              </ProtectedRoute>
+            }
+          />
         ))}
         <Route path="/events" element={<LegacyRedirect to="/calendar" />} />
         {Object.entries(legacyPlaybookRoutes).map(([path, tab]) => (

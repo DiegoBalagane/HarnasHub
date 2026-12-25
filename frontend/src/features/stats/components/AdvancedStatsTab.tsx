@@ -40,7 +40,12 @@ export function AdvancedStatsTab() {
             </option>
           ))}
         </select>
-        <select aria-label="Mapa" value={map} onChange={(e) => setMap(e.target.value)} className={selectClass}>
+        <select
+          aria-label="Mapa"
+          value={map}
+          onChange={(e) => setMap(e.target.value)}
+          className={selectClass}
+        >
           <option value="all">Wszystkie mapy</option>
           {mapNames.map((name) => (
             <option key={name} value={name}>
@@ -48,7 +53,12 @@ export function AdvancedStatsTab() {
             </option>
           ))}
         </select>
-        <select aria-label="Liczba meczów" value={last} onChange={(e) => setLast(e.target.value)} className={selectClass}>
+        <select
+          aria-label="Liczba meczów"
+          value={last}
+          onChange={(e) => setLast(e.target.value)}
+          className={selectClass}
+        >
           {lastOptions.map((option) => (
             <option key={option.label} value={option.value ?? 'all'}>
               {option.label}
@@ -62,10 +72,10 @@ export function AdvancedStatsTab() {
 
       {data && data.players.length === 0 && data.matchesAnalyzed > 0 && (
         <p className="text-neutral-400">
-          Przeanalizowano {data.matchesAnalyzed} mecz(e) z demką, ale nikogo z widocznego składu nie rozpoznano po SteamID64 —
-          uzupełnij SteamID64 graczy w{' '}
-          <Link to="/admin" className="text-primary-400 hover:underline">
-            panelu admina
+          Przeanalizowano {data.matchesAnalyzed} mecz(e) z demką, ale nikogo z widocznego składu nie
+          rozpoznano po koncie Steam — poproś graczy o połączenie konta Steam w{' '}
+          <Link to="/settings" className="text-primary-400 hover:underline">
+            ustawieniach
           </Link>
           .
         </p>

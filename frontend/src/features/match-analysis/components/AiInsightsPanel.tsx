@@ -50,8 +50,8 @@ export const AiInsightsPanel = memo(function AiInsightsPanel({ matchResultId }: 
             {generation.isBusy ? 'Generowanie w toku…' : 'Generuj wnioski AI'}
           </button>
           <p className="text-xs text-neutral-500">
-            Do Claude API trafią metryki i przebieg rund pod pseudonimami, bez nicków i SteamID. Wywołanie
-            jest płatne.
+            Do Claude API trafią metryki i przebieg rund pod pseudonimami, bez nicków i identyfikatorów Steam.
+            Wywołanie jest płatne.
           </p>
         </>
       )}

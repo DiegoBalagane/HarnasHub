@@ -1,0 +1,120 @@
+import { useCallback, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { ConfirmDialog } from '../../../components/ConfirmDialog'
+import { Button } from '../../../components/ui/Button'
+import { steamProfileUrl } from '../../../constants'
+import type { TeamMember } from '../../../services/rosterApi'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
+import { useRoster } from '../hooks/useRoster'
+import { useSteamConnect, useUnlinkSteam } from '../hooks/useSteamLink'
+
+/** "Konto Steam" settings card: connect, confirm, change or disconnect — the player never types or sees an account number. */
+export function SteamConnectionSettings() {
+  const userId = useAuthStore((state) => state.userId)
+  const { data: roster } = useRoster()
+  const location = useLocation()
+  const { connect, isRedirecting, error: connectError } = useSteamConnect()
+  const unlink = useUnlinkSteam()
+  const [isConfirmingUnlink, setConfirmingUnlink] = useState(false)
+  const cancelUnlink = useCallback(() => setConfirmingUnlink(false), [])
+  const me = roster?.find((member) => member.id === userId)
+
+  if (!me) {
+    return null
+  }
+
+  const justLinked = (location.state as { steamLinked?: boolean } | null)?.steamLinked === true
+  const errorMessage = connectError?.message ?? unlink.error?.message
+  const connectLabel = me.steamId64
+    ? me.steamLinkedAtUtc
+      ? 'Zmień konto'
+      : 'Potwierdź przez Steam'
+    : 'Połącz ze Steam'
+
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-neutral-800 p-4">
+      <h2 className="font-medium">Konto Steam</h2>
+      <ConnectionStatus member={me} />
+
+      {justLinked && me.steamLinkedAtUtc && (
+        <p role="status" className="text-sm text-success-400">
+          Połączono konto Steam.
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant={me.steamLinkedAtUtc ? 'secondary' : 'primary'}
+          disabled={isRedirecting}
+          onClick={connect}
+        >
+          {isRedirecting ? 'Przekierowuję do Steam…' : connectLabel}
+        </Button>
+        {me.steamId64 && (
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={unlink.isPending}
+            onClick={() => setConfirmingUnlink(true)}
+          >
+            Odłącz
+          </Button>
+        )}
+      </div>
+      <p className="text-xs text-neutral-500">
+        Zalogujesz się na stronie Steam. HarnasHub nie widzi Twojego hasła.
+      </p>
+
+      {errorMessage && (
+        <p role="alert" className="text-sm text-danger-400">
+          {errorMessage}
+        </p>
+      )}
+
+      {isConfirmingUnlink && (
+        <ConfirmDialog
+          title="Odłączyć konto Steam?"
+          message="Zapisane statystyki zostaną. Nowe demki nie dopasują Cię automatycznie."
+          confirmLabel="Odłącz"
+          onConfirm={() => {
+            setConfirmingUnlink(false)
+            unlink.mutate()
+          }}
+          onCancel={cancelUnlink}
+        />
+      )}
+    </div>
+  )
+}
+
+/** One line saying whether an account is connected and whether Steam itself confirmed it. */
+function ConnectionStatus({ member }: { member: TeamMember }) {
+  if (!member.steamId64) {
+    return (
+      <p className="text-sm text-neutral-400">
+        Połącz konto, aby automatycznie dopasować Cię do statystyk z demek.
+      </p>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      {member.steamLinkedAtUtc ? (
+        <p className="text-success-400">
+          Połączono · {new Date(member.steamLinkedAtUtc).toLocaleDateString('pl-PL')}
+        </p>
+      ) : (
+        <p className="text-neutral-300">Połączono ręcznie, niepotwierdzone przez Steam</p>
+      )}
+      <a
+        href={steamProfileUrl(member.steamId64)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-fit text-neutral-400 underline hover:text-white"
+      >
+        Zobacz profil Steam
+      </a>
+    </div>
+  )
+}

@@ -10,7 +10,10 @@ interface AttachDemoButtonProps {
 
 /** Lets a coach pick a .dem file, uploads it straight to object storage and attaches it as the match's timeline in the
  * background, showing the analysis progress inline. */
-export const AttachDemoButton = memo(function AttachDemoButton({ matchResultId, label = 'Dołącz demkę' }: AttachDemoButtonProps) {
+export const AttachDemoButton = memo(function AttachDemoButton({
+  matchResultId,
+  label = 'Dołącz demkę',
+}: AttachDemoButtonProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const attachDemo = useAttachDemo(matchResultId)
 
@@ -41,7 +44,8 @@ export const AttachDemoButton = memo(function AttachDemoButton({ matchResultId, 
       />
       {attachDemo.isSucceeded && attachDemo.result && !attachDemo.result.ourTeamResolved && (
         <p className="text-sm text-primary-300">
-          Oś czasu zapisana, ale nie rozpoznano naszej drużyny — uzupełnij SteamID64 graczy w składzie.
+          Oś czasu zapisana, ale nie rozpoznano naszej drużyny — poproś graczy o połączenie konta Steam w
+          ustawieniach.
         </p>
       )}
     </div>

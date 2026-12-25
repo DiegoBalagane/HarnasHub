@@ -30,6 +30,12 @@ const cards: IntegrationCard[] = [
     setup: 'Ustaw S3__Endpoint, S3__AccessKey, S3__SecretKey i S3__BucketName.',
   },
   {
+    key: 'steamOpenIdConfigured',
+    title: 'Połącz ze Steam',
+    enables: 'Zawodnicy łączą konto Steam w ustawieniach, bez wpisywania numerów.',
+    setup: 'Ustaw SteamOpenId__ReturnUrl na https://<adres-aplikacji>/api/steam/link/callback.',
+  },
+  {
     key: 'frontendBaseUrlConfigured',
     title: 'Adres aplikacji (Frontend:BaseUrl)',
     enables: 'Linki do aplikacji w wiadomościach, m.in. link do raportu w odprawie.',
@@ -59,7 +65,9 @@ export function IntegrationsTab() {
               <h2 className="text-sm font-medium text-neutral-200">{card.title}</h2>
               <span
                 className={`rounded-full border px-2 py-0.5 text-xs ${
-                  configured ? 'border-success-500/50 text-success-400' : 'border-danger-500/50 text-danger-400'
+                  configured
+                    ? 'border-success-500/50 text-success-400'
+                    : 'border-danger-500/50 text-danger-400'
                 }`}
               >
                 {configured ? 'Skonfigurowano' : 'Brak konfiguracji'}
