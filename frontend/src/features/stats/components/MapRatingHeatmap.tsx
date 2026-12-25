@@ -20,7 +20,7 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
       <table className="text-sm">
         <thead className="text-text-subtle">
           <tr>
-            <th className="pb-2 pr-3 text-left font-normal">Gracz</th>
+            <th className="sticky left-0 z-10 bg-surface-page pb-2 pr-3 text-left font-normal">Gracz</th>
             {heatmap.maps.map((map) => (
               <th key={map} className="px-1 pb-2 font-normal">
                 {map}
@@ -31,7 +31,9 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
         <tbody>
           {heatmap.rows.map(({ player, cells: row }) => (
             <tr key={player.userId}>
-              <td className="py-0.5 pr-3 font-medium text-text-muted">{player.name}</td>
+              <td className="sticky left-0 z-10 bg-surface-page py-0.5 pr-3 font-medium whitespace-nowrap text-text-muted">
+                {player.name}
+              </td>
               {heatmap.maps.map((map) => {
                 const cell = row[map]
                 return cell ? (

@@ -36,7 +36,7 @@ vi.mock('../../opponentReport/hooks/useOpponentReport', () => ({
   useLinkOpponentFaceit: () => ({ start: vi.fn() }),
 }))
 
-const notesPlaceholder = 'Notatki pomeczowe (opcjonalnie)'
+const notesLabel = 'Notatki pomeczowe (opcjonalnie)'
 
 function analysis(): AnalyzeDemoResult {
   return {
@@ -70,20 +70,21 @@ describe('AddResultForm demo analysis prefill', () => {
 
   it('keeps fields the coach already edited when the analysis finishes, and fills the untouched ones', async () => {
     renderWithProviders(<AddResultForm />)
-    await userEvent.selectOptions(screen.getByDisplayValue('Sparing'), 'League')
-    await userEvent.type(screen.getByPlaceholderText('Nasz wynik'), '7')
-    await userEvent.type(screen.getByPlaceholderText(notesPlaceholder), 'ważne notatki')
+    await userEvent.click(screen.getByRole('button', { name: 'Wpisz ręcznie' }))
+    await userEvent.selectOptions(screen.getByLabelText('Rodzaj'), 'League')
+    await userEvent.type(screen.getByLabelText('Nasz wynik'), '7')
+    await userEvent.type(screen.getByLabelText(notesLabel), 'ważne notatki')
 
     analysisState.result = analysis()
     // Any state change re-renders the form; the slotted job result is then picked up by its effect.
-    await userEvent.type(screen.getByPlaceholderText(notesPlaceholder), '!')
+    await userEvent.type(screen.getByLabelText(notesLabel), '!')
 
     expect(await screen.findByText(/Rund w demce: 24/)).toBeInTheDocument()
-    expect(screen.getByDisplayValue('Liga')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Nasz wynik')).toHaveValue(7)
-    expect(screen.getByPlaceholderText(notesPlaceholder)).toHaveValue('ważne notatki!')
-    expect(screen.getByDisplayValue('Mirage')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Przeciwnik')).toHaveValue('Them')
+    expect(screen.getByLabelText('Rodzaj')).toHaveValue('League')
+    expect(screen.getByLabelText('Nasz wynik')).toHaveValue(7)
+    expect(screen.getByLabelText(notesLabel)).toHaveValue('ważne notatki!')
+    expect(screen.getByLabelText('Mapa (opcjonalnie)')).toHaveValue('Mirage')
+    expect(screen.getByLabelText('Przeciwnik')).toHaveValue('Them')
   })
 
   it('applies category and score from the analysis when nothing was touched', async () => {
@@ -91,7 +92,16 @@ describe('AddResultForm demo analysis prefill', () => {
     renderWithProviders(<AddResultForm />)
 
     expect(await screen.findByText(/Rund w demce: 24/)).toBeInTheDocument()
-    expect(screen.getByDisplayValue('Turniej')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Nasz wynik')).toHaveValue(13)
+    expect(screen.getByLabelText('Rodzaj')).toHaveValue('Tournament')
+    expect(screen.getByLabelText('Nasz wynik')).toHaveValue(13)
+  })
+
+  it('starts with the demo step and shows the fields only after choosing to type', async () => {
+    renderWithProviders(<AddResultForm />)
+    expect(screen.getByLabelText('Plik demki')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Przeciwnik')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Wpisz ręcznie' }))
+    expect(screen.getByLabelText('Przeciwnik')).toBeInTheDocument()
   })
 })

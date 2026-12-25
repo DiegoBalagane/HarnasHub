@@ -6,6 +6,9 @@ import { useOpponents, useOpponentsWithHidden } from '../hooks/useOpponents'
 import { opponentProfilePath } from '../paths'
 import { OpponentActionsMenu } from './OpponentActionsMenu'
 import { RecordBadge } from './RecordBadge'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { Input } from '../../../components/ui/Input'
+import { Checkbox } from '../../../components/ui/Toggle'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
@@ -35,31 +38,31 @@ export function OpponentList() {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <input
+      <Input
+        type="search"
+        aria-label="Szukaj przeciwnika"
         placeholder="Szukaj przeciwnika…"
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
-        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       {canManage && (
-        <label className="flex items-center gap-2 self-start text-sm text-text-muted">
-          <input
-            type="checkbox"
-            checked={showHidden}
-            onChange={(event) => setShowHidden(event.target.checked)}
-          />
-          Pokaż ukrytych
-        </label>
+        <Checkbox
+          label="Pokaż ukrytych"
+          className="self-start"
+          checked={showHidden}
+          onChange={(event) => setShowHidden(event.target.checked)}
+        />
       )}
 
       {isLoading && <SectionLoading label="Ładowanie przeciwników…" />}
       {isError && <SectionError message="Nie udało się pobrać przeciwników." />}
       {opponents?.length === 0 && (
-        <p className="text-text-muted">
-          Brak przeciwników — pojawią się tu automatycznie z notatek, wyników i wydarzeń z wpisanym
-          przeciwnikiem.
-        </p>
+        <EmptyState
+          icon="opponents"
+          title="Brak przeciwników."
+          description="Pojawią się tu z notatek, wyników i wydarzeń z wpisanym przeciwnikiem."
+        />
       )}
       {opponents && opponents.length > 0 && visible?.length === 0 && (
         <p className="text-text-muted">Nikt nie pasuje do „{filter}”.</p>
@@ -83,15 +86,15 @@ const OpponentCard = memo(function OpponentCard({
   canManage: boolean
 }) {
   return (
-    <li className="relative">
+    <li className="relative min-w-0">
       <Link
         to={opponentProfilePath(opponent.name)}
-        className={`flex h-full flex-col gap-1 rounded-md border border-surface-border p-4 transition hover:border-control-border ${
+        className={`flex h-full min-w-0 flex-col gap-1 rounded-xl bg-surface-card p-4 transition-colors hover:bg-surface-raised ${
           opponent.isHidden ? 'opacity-60' : ''
-        } ${canManage ? 'pr-12' : ''}`}
+        } ${canManage ? 'pr-14' : ''}`}
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate font-medium">
+          <p className="min-w-0 truncate font-medium">
             {opponent.name}
             {opponent.isHidden && <span className="ml-2 text-xs font-normal text-text-subtle">ukryty</span>}
           </p>

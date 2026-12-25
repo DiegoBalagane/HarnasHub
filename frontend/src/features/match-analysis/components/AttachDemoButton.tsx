@@ -1,4 +1,5 @@
 import { memo, useRef } from 'react'
+import { Button } from '../../../components/ui/Button'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { useAttachDemo } from '../hooks/useMatchAnalysis'
 
@@ -20,22 +21,15 @@ export const AttachDemoButton = memo(function AttachDemoButton({
   function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
-    if (file) {
-      attachDemo.start(file)
-    }
+    if (file) attachDemo.start(file)
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-w-0 flex-col items-start gap-2">
       <input ref={inputRef} type="file" accept=".dem" className="hidden" onChange={handleFile} />
-      <button
-        type="button"
-        disabled={attachDemo.isBusy}
-        onClick={() => inputRef.current?.click()}
-        className="self-start rounded-md border border-surface-border px-3 py-1.5 text-sm text-primary-400 transition hover:border-control-border disabled:opacity-50"
-      >
+      <Button variant="secondary" disabled={attachDemo.isBusy} onClick={() => inputRef.current?.click()}>
         {attachDemo.isBusy ? 'Analiza demki w toku…' : label}
-      </button>
+      </Button>
       <JobProgress
         job={attachDemo.job}
         isStarting={attachDemo.isStarting}
@@ -43,9 +37,9 @@ export const AttachDemoButton = memo(function AttachDemoButton({
         error={attachDemo.error}
       />
       {attachDemo.isSucceeded && attachDemo.result && !attachDemo.result.ourTeamResolved && (
-        <p className="text-sm text-primary-300">
-          Oś czasu zapisana, ale nie rozpoznano naszej drużyny — poproś graczy o połączenie konta Steam w
-          ustawieniach.
+        <p className="text-sm text-warning-300">
+          Oś czasu zapisana, ale nie rozpoznano naszej drużyny. Przypisz graczy z demki w zakładce „Przegląd”
+          i podmień demkę.
         </p>
       )}
     </div>

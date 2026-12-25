@@ -21,7 +21,7 @@ export const DemoRoundPicker = memo(function DemoRoundPicker({
 }: DemoRoundPickerProps) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex overflow-hidden self-start rounded-md border border-surface-border">
+      <div className="flex overflow-hidden self-start rounded-lg border border-surface-border">
         {mapSides.map((option) => (
           <button
             key={option}
@@ -42,7 +42,7 @@ export const DemoRoundPicker = memo(function DemoRoundPicker({
               <button
                 type="button"
                 onClick={() => onRoundChange(round.number)}
-                className={`flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-md border px-2 py-1.5 text-left text-xs ${
+                className={`flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg border px-2 py-1.5 text-left text-xs ${
                   round.number === selectedRound
                     ? 'border-control-border bg-surface-raised text-white'
                     : 'border-surface-border text-text-muted hover:border-control-border'

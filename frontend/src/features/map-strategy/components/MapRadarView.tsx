@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { MapSide, SidedMapPosition } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
-import { mapNames } from '../../nades/labels'
 import { useMapPositions, useMapTextAnnotations } from '../hooks/useMapStrategy'
 import { mapSideLabels, mapSides, sharedAnnotationSide, sideStyles } from '../labels'
 import { pinColorFor } from '../pinColors'
@@ -10,18 +9,16 @@ import { pinColorSwatch, teamRoleLabels } from '../../roster/labels'
 import { AddPositionControl } from './AddPositionControl'
 import { AddTextAnnotationControl } from './AddTextAnnotationControl'
 import { MapRadar } from './MapRadar'
+import { SegmentedControl } from '../../../components/ui/SegmentedControl'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface MapRadarViewProps {
-  /** Map chosen by the host page (Playbook); when set, the built-in map selector is hidden. */
-  mapName?: MapName
+  mapName: MapName
 }
 
 /** Per-map starting-position board: text callouts (spots) are shared by both sides and always visible, while player pins
  * belong to one side — the "Strona" control shows that side's pins and is also the side new pins are saved to. */
-export function MapRadarView({ mapName: controlledMapName }: MapRadarViewProps) {
-  const [ownMapName, setMapName] = useState<MapName>('Mirage')
-  const mapName = controlledMapName ?? ownMapName
+export function MapRadarView({ mapName }: MapRadarViewProps) {
   const [editSide, setEditSide] = useState<MapSide>('CT')
   const { data: positions, isLoading, isError } = useMapPositions(mapName)
   const annotations = useMapTextAnnotations(mapName)
@@ -30,27 +27,16 @@ export function MapRadarView({ mapName: controlledMapName }: MapRadarViewProps) 
 
   return (
     <section className="flex w-full flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        {controlledMapName === undefined && (
-          <select
-            value={mapName}
-            onChange={(event) => setMapName(event.target.value as MapName)}
-            className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-          >
-            {mapNames.map((map) => (
-              <option key={map} value={map}>
-                {map}
-              </option>
-            ))}
-          </select>
-        )}
-
+      <div
+        className="flex flex-wrap items-center gap-3 text-sm text-text-muted"
+        title={mapSideLabels[editSide]}
+      >
+        <span>Strona:</span>
         <SegmentedControl
           label="Strona"
-          options={mapSides.map((side) => ({ value: side, label: side }))}
+          options={mapSides.map((side) => ({ id: side, label: side }))}
           value={editSide}
           onChange={setEditSide}
-          title={mapSideLabels[editSide]}
         />
       </div>
 
@@ -67,7 +53,7 @@ export function MapRadarView({ mapName: controlledMapName }: MapRadarViewProps) 
         </div>
       )}
 
-      {isLoading && <SectionLoading label="Ładowanie…" />}
+      {isLoading && <SectionLoading label="Ładowanie pozycji…" />}
       {isError && <SectionError message="Nie udało się pobrać pozycji na mapie." />}
 
       {positions && (
@@ -88,50 +74,6 @@ export function MapRadarView({ mapName: controlledMapName }: MapRadarViewProps) 
         </>
       )}
     </section>
-  )
-}
-
-interface SegmentedControlProps<T extends string> {
-  label: string
-  options: { value: T; label: string }[]
-  value: T
-  onChange: (value: T) => void
-  title?: string
-}
-
-/** Small labelled toggle group (radio semantics) used for the side new pins are placed on. */
-function SegmentedControl<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  title,
-}: SegmentedControlProps<T>) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      title={title}
-      className="flex items-center gap-2 text-sm text-text-muted"
-    >
-      <span>{label}:</span>
-      <div className="flex overflow-hidden rounded-md border border-surface-border">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={value === option.value}
-            onClick={() => onChange(option.value)}
-            className={`px-3 py-2 ${
-              value === option.value ? 'bg-primary-500 text-primary-950' : 'text-text-muted hover:text-white'
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </div>
   )
 }
 
@@ -171,7 +113,7 @@ function PositionNotesList({ positions }: { positions: SidedMapPosition[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {withNotes.map((position) => (
-        <li key={position.id} className="rounded-md border border-surface-border px-3 py-2 text-sm">
+        <li key={position.id} className="rounded-lg bg-surface-card px-3 py-2 text-sm">
           <span className={`mr-2 text-xs font-bold ${sideStyles[position.side].text}`}>{position.side}</span>
           <span className="font-medium text-text">{position.inGameNickname ?? position.displayName}</span>
           {position.teamRole && (

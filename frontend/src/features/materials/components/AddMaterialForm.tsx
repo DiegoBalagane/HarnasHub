@@ -1,3 +1,5 @@
+import { Input, Select, Textarea } from '../../../components/ui/Input'
+import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
 import type { MaterialCategory } from '../../../services/materialsApi'
 import { materialCategories, materialCategoryLabels } from '../labels'
@@ -33,24 +35,19 @@ export function AddMaterialForm({ onDone }: AddMaterialFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex w-full max-w-xl flex-col gap-3 rounded-md border border-surface-border p-4"
-    >
-      <h2 className="font-medium">Dodaj materiał</h2>
-
-      <div className="flex gap-3">
-        <input
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
+      <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
+        <Input
+          aria-label="Tytuł"
           required
           placeholder="Tytuł"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
-        <select
+        <Select
+          aria-label="Kategoria"
           value={category}
           onChange={(event) => setCategory(event.target.value as MaterialCategory | '')}
-          className="w-48 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         >
           <option value="">Kategoria (opcjonalnie)</option>
           {materialCategories.map((value) => (
@@ -58,33 +55,29 @@ export function AddMaterialForm({ onDone }: AddMaterialFormProps) {
               {materialCategoryLabels[value]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
-      <input
+      <Input
+        aria-label="Link"
         required
         placeholder="Link"
         value={url}
         onChange={(event) => setUrl(event.target.value)}
-        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
-      <textarea
+      <Textarea
+        aria-label="Opis (opcjonalnie)"
         placeholder="Opis (opcjonalnie)"
         value={description}
         onChange={(event) => setDescription(event.target.value)}
-        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       {addMaterial.isError && <p className="text-sm text-danger-400">Nie udało się dodać materiału.</p>}
 
-      <button
-        type="submit"
-        disabled={addMaterial.isPending}
-        className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
+      <Button type="submit" disabled={addMaterial.isPending}>
         {addMaterial.isPending ? 'Dodawanie…' : 'Dodaj materiał'}
-      </button>
+      </Button>
     </form>
   )
 }

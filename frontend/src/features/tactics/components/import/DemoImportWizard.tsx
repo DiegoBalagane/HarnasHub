@@ -1,3 +1,4 @@
+import { Button } from '../../../../components/ui/Button'
 import { useCallback, useMemo, useState } from 'react'
 import { useModalGuard } from '../../../../components/ModalGuardContext'
 import type { MapSide } from '../../../../services/mapStrategyApi'
@@ -92,14 +93,9 @@ export function DemoImportWizard({ onImported }: DemoImportWizardProps) {
         <DemoNadeSelectionList grenades={grenades} selectedIds={selectedIds} onToggle={toggle} />
       </div>
 
-      <button
-        type="button"
-        disabled={selectedCount === 0}
-        onClick={() => setIsSaving(true)}
-        className="self-end rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
+      <Button type="button" disabled={selectedCount === 0} onClick={() => setIsSaving(true)}>
         Dalej ({selectedCount})
-      </button>
+      </Button>
     </div>
   )
 }

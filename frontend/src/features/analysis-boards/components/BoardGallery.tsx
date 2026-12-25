@@ -1,5 +1,6 @@
 import type { AnalysisBoard } from '../../../services/analysisBoardsApi'
 import type { MapName } from '../../../services/nadesApi'
+import { EmptyState } from '../../../components/ui/EmptyState'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { BoardCanvas } from '../canvas/BoardCanvas'
 import type { Stroke } from '../canvas/types'
@@ -44,7 +45,11 @@ export function BoardGallery({ mapFilter, onEdit }: BoardGalleryProps) {
   }
 
   if (boards?.length === 0) {
-    return <p className="text-text-muted">Brak zapisanych tablic dla tej mapy.</p>
+    return (
+      <div className="w-full">
+        <EmptyState title="Brak zapisanych tablic." description="Tworzy je trener lub manager." />
+      </div>
+    )
   }
 
   return (
@@ -58,7 +63,7 @@ export function BoardGallery({ mapFilter, onEdit }: BoardGalleryProps) {
                 <button
                   type="button"
                   onClick={() => onEdit(board)}
-                  className="overflow-hidden rounded-md border border-surface-border transition hover:border-control-border"
+                  className="overflow-hidden rounded-xl border border-surface-border hover:border-control-border"
                 >
                   <BoardCanvas
                     backgroundSrc={board.backgroundImageUrl ?? `/maps/${board.mapName.toLowerCase()}.webp`}
@@ -67,7 +72,7 @@ export function BoardGallery({ mapFilter, onEdit }: BoardGalleryProps) {
                   />
                 </button>
                 <p className="truncate text-xs font-medium">{board.title}</p>
-                <p className="text-[11px] text-text-subtle">
+                <p className="text-xs text-text-subtle">
                   {dateFormatter.format(new Date(board.updatedAtUtc))}
                 </p>
                 {canManage && (
@@ -84,7 +89,7 @@ export function BoardGallery({ mapFilter, onEdit }: BoardGalleryProps) {
                       }
                     }}
                     disabled={deleteBoard.isPending}
-                    className="self-start text-[11px] text-text-subtle transition hover:text-danger-400 disabled:opacity-50"
+                    className="min-h-11 self-start text-xs text-text-muted hover:text-danger-400 disabled:opacity-50"
                   >
                     Usuń
                   </button>

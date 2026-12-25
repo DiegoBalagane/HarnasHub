@@ -12,7 +12,7 @@ interface RenameOpponentDialogProps {
 }
 
 const inputClass =
-  'w-full rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
+  'min-h-11 w-full rounded-lg border border-control-border bg-surface-raised px-3 text-base text-text lg:text-sm'
 
 /** "Zmień nazwę / scal": renames an opponent, or merges it into another known one when the typed name already exists. */
 export function RenameOpponentDialog({ name, onClose, onRenamed }: RenameOpponentDialogProps) {

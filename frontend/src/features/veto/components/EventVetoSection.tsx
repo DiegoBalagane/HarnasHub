@@ -6,6 +6,7 @@ import { opponentProfilePath } from '../../opponents/paths'
 import { useEventVeto } from '../hooks/useVeto'
 import { vetoActionClasses, vetoActionLabels, vetoActorLabels } from '../labels'
 import { EventVetoEditor } from './EventVetoEditor'
+import { FaceitRoomLink } from './FaceitRoomLink'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface EventVetoSectionProps {
@@ -20,24 +21,29 @@ export function EventVetoSection({ eventId, opponent }: EventVetoSectionProps) {
   const { data: steps, isLoading, isError } = useEventVeto(eventId)
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
+    <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-raised p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">Veto</h3>
         <div className="flex items-center gap-3 text-xs">
-          <Link to={opponentProfilePath(opponent)} className="text-primary-400 hover:underline">
+          <Link
+            to={opponentProfilePath(opponent)}
+            className="inline-flex min-h-11 items-center text-primary-400 hover:underline"
+          >
             Sugestia asystenta →
           </Link>
           {canManage && steps && (
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="text-text-muted hover:text-text"
+              className="min-h-11 text-text-muted hover:text-text"
             >
               {steps.length === 0 ? 'Zapisz veto' : 'Edytuj veto'}
             </button>
           )}
         </div>
       </div>
+
+      {canManage && <FaceitRoomLink eventId={eventId} opponent={opponent} />}
 
       {isLoading && <SectionLoading label="Ładowanie veto…" compact />}
       {isError && <SectionError message="Nie udało się pobrać veto." compact />}

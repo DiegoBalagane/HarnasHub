@@ -36,7 +36,7 @@ export const MapTendencyCard = memo(function MapTendencyCard({
           {tendencies.suggestions.map((suggestion) => (
             <li
               key={suggestion.kind + suggestion.text}
-              className="rounded-md border border-warning-700/60 bg-warning-950/20 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-warning-700/60 bg-warning-950/20 px-3 py-1.5 text-sm"
             >
               <span className="mr-2 rounded bg-surface-raised px-1.5 py-0.5 text-xs">
                 {sideLabels[suggestion.side]}

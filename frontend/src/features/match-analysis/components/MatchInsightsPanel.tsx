@@ -5,7 +5,7 @@ import { useInsightRatings } from '../hooks/useInsightRatings'
 import { isMissingTimeline, useMatchInsights } from '../hooks/useMatchAnalysis'
 import { InsightRatingControls } from './InsightRatingControls'
 import { MissedInsightsSection } from './MissedInsightsSection'
-import { SectionLoading } from '../../../components/ui/SectionStates'
+import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 
 interface MatchInsightsPanelProps {
   matchResultId: string
@@ -30,7 +30,7 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({
   }
 
   if (error) {
-    return <p className="text-sm text-danger-400">{error.message}</p>
+    return <SectionError message={error.message} compact />
   }
 
   return (
@@ -39,9 +39,12 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({
       {!insights?.length && (
         <p className="text-sm text-text-muted">Za mało danych w demce, by wyciągnąć wnioski.</p>
       )}
-      <ul className="grid gap-2 md:grid-cols-2">
+      <ul className="flex flex-col gap-2">
         {insights?.map((insight) => (
-          <li key={insight.code} className={`rounded-md border p-3 ${insightToneStyles[insight.tone]}`}>
+          <li
+            key={insight.code}
+            className={`min-w-0 rounded-xl border p-3 break-words ${insightToneStyles[insight.tone]}`}
+          >
             <p className="font-medium">{insight.title}</p>
             <p className="mt-1 text-sm text-text-muted">{insight.detail}</p>
             {canRate && query.isSuccess && insight.code !== 'team-unknown' && (

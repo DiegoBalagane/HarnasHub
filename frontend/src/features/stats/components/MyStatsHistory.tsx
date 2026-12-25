@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { AddDemoEmptyState } from './AddDemoEmptyState'
 import { useMyStatsHistory } from '../hooks/useStats'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
@@ -18,13 +18,10 @@ export function MyStatsHistory() {
 
   if (history?.length === 0) {
     return (
-      <p className="text-text-muted">
-        Nie masz jeszcze statystyk w żadnym meczu — pojawią się po zaimportowaniu demki w{' '}
-        <Link to="/results" className="text-primary-400 hover:underline">
-          Wynikach
-        </Link>
-        .
-      </p>
+      <AddDemoEmptyState
+        title="Nie masz jeszcze statystyk w żadnym meczu."
+        description="Pojawią się po zaimportowaniu demki przy wyniku."
+      />
     )
   }
 
@@ -37,7 +34,7 @@ export function MyStatsHistory() {
         {history?.length} meczów
       </p>
 
-      <div className="overflow-x-auto rounded-md border border-surface-border">
+      <div className="overflow-x-auto rounded-xl border border-surface-border">
         <table className="w-full text-left text-sm">
           <thead className="text-text-subtle">
             <tr>

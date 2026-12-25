@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Button } from '../../../../components/ui/Button'
 import { Modal } from '../../../../components/Modal'
 import { DemoImportWizard } from './DemoImportWizard'
 
@@ -14,13 +15,9 @@ export function ImportTacticFromDemoButton({ onImported }: ImportTacticFromDemoB
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className="self-start rounded-md border border-surface-border px-4 py-2 text-sm font-medium text-text transition hover:border-control-border"
-      >
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>
         Importuj z demki
-      </button>
+      </Button>
 
       {isOpen && (
         <Modal title="Import taktyki z demki" onClose={close} wide>

@@ -1,13 +1,18 @@
-import { useCallback, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { confirmAction } from '../../../components/confirmAction'
+import { isAtLeast } from '../../../components/useExitClose'
+import { Badge } from '../../../components/ui/Badge'
+import { Button } from '../../../components/ui/Button'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { toFraction, useRadarPinDrag } from '../../map-strategy/hooks/useRadarPinDrag'
 import { mapSideLabels } from '../../map-strategy/labels'
-import type { EconomyType } from '../../../services/tacticsApi'
-import { useDeleteTactic, useTacticDetail, useUpdateTactic } from '../hooks/useTactics'
 import { useTacticEffectiveness } from '../hooks/useTacticMatching'
-import { economyLabels, economyTypes, formatEffectiveness, UNCALIBRATED_MAP_MESSAGE } from '../labels'
+import { useDeleteTactic, useTacticDetail, useUpdateTactic } from '../hooks/useTactics'
+import { economyLabels, formatEffectiveness, UNCALIBRATED_MAP_MESSAGE } from '../labels'
+import { TacticDetailsForm, type TacticDetails } from './TacticDetailsForm'
 import { TacticPin } from './TacticPin'
 import { TacticPointEditor } from './TacticPointEditor'
-import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface TacticEditorProps {
   tacticId: string
@@ -22,214 +27,118 @@ interface WorkingPoint {
   nadeEntryId: string | null
 }
 
-interface DragDraft {
-  pointId: string
-  x: number
-  y: number
-  /** Distinguishes a real drag from a plain click, so a tap opens the note instead of "moving" the pin in place. */
-  moved: boolean
-}
-
-function clampFraction(value: number): number {
-  return Math.min(1, Math.max(0, value))
-}
-
-/** Radar-based editor for one tactic: drag pins into place, attach a note (and optionally a nade lineup) to each, save once. */
+/** Radar view of one tactic; Coach/Manager drag pins, attach notes and nade lineups, and save once.
+ * Small screens start in preview so that scrolling does not move pins by accident. */
 export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
   const { data: tactic, isLoading, isError } = useTacticDetail(tacticId)
-  const canEdit = useIsCoachOrManager()
+  const canManage = useIsCoachOrManager()
+  const [isEditing, setIsEditing] = useState(() => isAtLeast(1024))
+  const canEdit = canManage && isEditing
   const updateTactic = useUpdateTactic(tacticId)
   const deleteTactic = useDeleteTactic()
   const { data: effectiveness } = useTacticEffectiveness(tactic?.mapName)
-  const tacticEffectiveness = effectiveness?.tactics.find((item) => item.tacticId === tacticId)
 
   const containerRef = useRef<HTMLDivElement>(null)
-  const [name, setName] = useState('')
-  const [economy, setEconomy] = useState<EconomyType>('Eco')
-  const [note, setNote] = useState('')
+  const [details, setDetails] = useState<TacticDetails>({ name: '', economy: 'Eco', note: '' })
   const [points, setPoints] = useState<WorkingPoint[]>([])
-  const [selectedPointId, setSelectedPointId] = useState<string | null>(null)
-  const [draft, setDraft] = useState<DragDraft | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   // The form is filled from the server copy, and refilled whenever that copy changes.
   const [loadedTactic, setLoadedTactic] = useState<typeof tactic>(undefined)
   if (tactic && tactic !== loadedTactic) {
     setLoadedTactic(tactic)
-    setName(tactic.name)
-    setEconomy(tactic.economy)
-    setNote(tactic.note ?? '')
+    setDetails({ name: tactic.name, economy: tactic.economy, note: tactic.note ?? '' })
     setPoints(tactic.points.map((point) => ({ ...point })))
   }
 
-  const handleDragStart = useCallback(
-    (event: PointerEvent<HTMLDivElement>, pointId: string) => {
-      const point = points.find((candidate) => candidate.id === pointId)
-      if (!point) return
-
-      event.preventDefault()
-      event.stopPropagation()
-      event.currentTarget.setPointerCapture(event.pointerId)
-      setDraft({ pointId, x: point.x, y: point.y, moved: false })
+  const drag = useRadarPinDrag(containerRef, {
+    onTap: (id) => setSelectedId((current) => (current === id ? null : id)),
+    onDrop: (id, x, y, done) => {
+      if (canEdit)
+        setPoints((current) => current.map((point) => (point.id === id ? { ...point, x, y } : point)))
+      done()
     },
-    [points, setDraft],
-  )
+  })
 
-  const handlePointerMove = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      const rect = containerRef.current?.getBoundingClientRect()
-      if (!draft || !rect || rect.width === 0 || rect.height === 0) return
-
-      setDraft({
-        pointId: draft.pointId,
-        x: clampFraction((event.clientX - rect.left) / rect.width),
-        y: clampFraction((event.clientY - rect.top) / rect.height),
-        moved: true,
-      })
-    },
-    [draft, setDraft],
-  )
-
-  const handlePointerUp = useCallback(() => {
-    if (!draft) return
-
-    if (!draft.moved) {
-      setSelectedPointId((current) => (current === draft.pointId ? null : draft.pointId))
-      setDraft(null)
-      return
-    }
-
-    setPoints((current) =>
-      current.map((point) => (point.id === draft.pointId ? { ...point, x: draft.x, y: draft.y } : point)),
-    )
-    setDraft(null)
-  }, [draft, setDraft, setSelectedPointId])
+  function handlePinDown(event: PointerEvent<HTMLDivElement>, pointId: string) {
+    const point = points.find((candidate) => candidate.id === pointId)
+    if (!point) return
+    if (canEdit) drag.start(event, point)
+    else setSelectedId((current) => (current === pointId ? null : pointId))
+  }
 
   function handleRadarClick(event: MouseEvent<HTMLImageElement>) {
     if (!canEdit) return
-
-    const rect = event.currentTarget.getBoundingClientRect()
-    const newPoint: WorkingPoint = {
-      id: crypto.randomUUID(),
-      x: clampFraction((event.clientX - rect.left) / rect.width),
-      y: clampFraction((event.clientY - rect.top) / rect.height),
-      description: null,
-      nadeEntryId: null,
-    }
-
-    setPoints((current) => [...current, newPoint])
-    setSelectedPointId(newPoint.id)
-  }
-
-  function handleUpdatePoint(
-    pointId: string,
-    changes: { description: string | null; nadeEntryId: string | null },
-  ) {
-    setPoints((current) => current.map((point) => (point.id === pointId ? { ...point, ...changes } : point)))
-  }
-
-  function handleRemovePoint(pointId: string) {
-    setPoints((current) => current.filter((point) => point.id !== pointId))
-    setSelectedPointId((current) => (current === pointId ? null : current))
+    const position = toFraction(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY)
+    const point: WorkingPoint = { id: crypto.randomUUID(), ...position, description: null, nadeEntryId: null }
+    setPoints((current) => [...current, point])
+    setSelectedId(point.id)
   }
 
   function handleSave() {
     updateTactic.mutate({
-      name,
-      economy,
-      note: note || null,
-      points: points.map((point) => ({
-        x: point.x,
-        y: point.y,
-        description: point.description,
-        nadeEntryId: point.nadeEntryId,
-      })),
+      name: details.name,
+      economy: details.economy,
+      note: details.note || null,
+      points: points.map(({ x, y, description, nadeEntryId }) => ({ x, y, description, nadeEntryId })),
     })
   }
 
-  function handleDelete() {
-    deleteTactic.mutate(tacticId, { onSuccess: onClose })
+  async function handleDelete() {
+    const confirmed = await confirmAction({
+      title: 'Usunąć taktykę?',
+      message: `„${details.name}” zniknie na stałe razem z punktami.`,
+    })
+    if (confirmed) deleteTactic.mutate(tacticId, { onSuccess: onClose })
   }
 
-  if (isLoading) return <SectionLoading label="Ładowanie…" />
+  if (isLoading) return <SectionLoading label="Ładowanie taktyki…" />
   if (isError || !tactic) return <SectionError message="Nie udało się pobrać taktyki." />
 
-  const selectedIndex = points.findIndex((point) => point.id === selectedPointId)
-  const selectedPoint = selectedIndex >= 0 ? points[selectedIndex] : null
+  const selectedIndex = points.findIndex((point) => point.id === selectedId)
+  const selected = points[selectedIndex]
+  const stats = effectiveness?.tactics.find((item) => item.tacticId === tacticId)
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <button type="button" onClick={onClose} className="text-sm text-text-muted hover:text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button variant="ghost" onClick={onClose}>
           ← Wróć do listy
-        </button>
+        </Button>
         <span className="text-xs text-text-subtle">
           {tactic.mapName} · {mapSideLabels[tactic.side]}
           {effectiveness &&
             (effectiveness.mapCalibrated
-              ? ` · ${formatEffectiveness(tacticEffectiveness)}`
+              ? ` · ${formatEffectiveness(stats)}`
               : ` · ${UNCALIBRATED_MAP_MESSAGE}`)}
         </span>
       </div>
 
       {canEdit ? (
-        <div className="flex flex-col gap-3 rounded-md border border-surface-border p-4">
-          <div className="flex flex-wrap gap-3">
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Nazwa taktyki"
-              className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-            />
-            <select
-              value={economy}
-              onChange={(event) => setEconomy(event.target.value as EconomyType)}
-              className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-            >
-              {economyTypes.map((type) => (
-                <option key={type} value={type}>
-                  {economyLabels[type]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <textarea
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="Notatka ogólna (opcjonalnie)"
-            className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-          />
-
-          {updateTactic.isError && <p className="text-sm text-danger-400">Nie udało się zapisać taktyki.</p>}
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={updateTactic.isPending || name.trim() === ''}
-              className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-            >
-              {updateTactic.isPending ? 'Zapisywanie…' : 'Zapisz'}
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={deleteTactic.isPending}
-              className="rounded-md border border-surface-border px-4 py-2 text-sm text-text-muted transition hover:border-danger-500 hover:text-danger-400 disabled:opacity-50"
-            >
-              Usuń taktykę
-            </button>
-          </div>
-        </div>
+        <TacticDetailsForm
+          value={details}
+          onChange={setDetails}
+          onSave={handleSave}
+          onDelete={handleDelete}
+          isSaving={updateTactic.isPending}
+          isDeleting={deleteTactic.isPending}
+          hasSaveError={updateTactic.isError}
+        />
       ) : (
-        <div className="rounded-md border border-surface-border p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-lg font-medium">{tactic.name}</p>
-            <span className="rounded bg-surface-raised px-2 py-0.5 text-xs text-text-muted">
-              {economyLabels[tactic.economy]}
-            </span>
+        <div className="rounded-xl bg-surface-card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="min-w-0 text-lg font-medium break-words">{tactic.name}</p>
+            <Badge>{economyLabels[tactic.economy]}</Badge>
           </div>
           {tactic.note && <p className="mt-1 text-sm text-text-muted">{tactic.note}</p>}
+          {canManage && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <Button variant="secondary" onClick={() => setIsEditing(true)}>
+                Edytuj
+              </Button>
+              <p className="text-xs text-text-subtle">Wygodniej edytować na komputerze.</p>
+            </div>
+          )}
         </div>
       )}
 
@@ -241,10 +150,10 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
 
       <div
         ref={containerRef}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={() => setDraft(null)}
-        className="relative w-full select-none overflow-hidden rounded-md border border-surface-border bg-surface-page"
+        onPointerMove={drag.move}
+        onPointerUp={drag.end}
+        onPointerCancel={drag.cancel}
+        className="relative w-full max-w-3xl overflow-hidden rounded-xl bg-surface-page select-none"
       >
         <img
           src={`/maps/${tactic.mapName.toLowerCase()}.webp`}
@@ -253,38 +162,43 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
           onClick={handleRadarClick}
           className={`block h-auto w-full ${canEdit ? 'cursor-copy' : ''}`}
         />
-
         {points.map((point, index) => {
-          const isDragging = draft?.pointId === point.id
-
+          const dragged = drag.draft?.id === point.id ? drag.draft : null
           return (
             <TacticPin
               key={point.id}
               pointId={point.id}
               displayNumber={index + 1}
-              x={isDragging ? draft.x : point.x}
-              y={isDragging ? draft.y : point.y}
+              x={dragged?.x ?? point.x}
+              y={dragged?.y ?? point.y}
               hasDescription={Boolean(point.description)}
-              isSelected={selectedPointId === point.id}
-              isDragging={isDragging}
+              isSelected={selectedId === point.id}
+              isDragging={dragged !== null}
               canEdit={canEdit}
-              onDragStart={handleDragStart}
+              onDragStart={handlePinDown}
             />
           )
         })}
       </div>
 
-      {selectedPoint && (
+      {selected && (
         <TacticPointEditor
-          key={selectedPoint.id}
+          key={selected.id}
           displayNumber={selectedIndex + 1}
           mapName={tactic.mapName}
-          description={selectedPoint.description ?? ''}
-          nadeEntryId={selectedPoint.nadeEntryId}
+          description={selected.description ?? ''}
+          nadeEntryId={selected.nadeEntryId}
           canEdit={canEdit}
-          onChange={(changes) => handleUpdatePoint(selectedPoint.id, changes)}
-          onRemove={() => handleRemovePoint(selectedPoint.id)}
-          onClose={() => setSelectedPointId(null)}
+          onChange={(changes) =>
+            setPoints((current) =>
+              current.map((point) => (point.id === selected.id ? { ...point, ...changes } : point)),
+            )
+          }
+          onRemove={() => {
+            setPoints((current) => current.filter((point) => point.id !== selected.id))
+            setSelectedId(null)
+          }}
+          onClose={() => setSelectedId(null)}
         />
       )}
 
@@ -293,7 +207,7 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
           {points.map(
             (point, index) =>
               point.description && (
-                <li key={point.id} className="rounded-md border border-surface-border px-3 py-2 text-sm">
+                <li key={point.id} className="rounded-lg bg-surface-card px-3 py-2 text-sm">
                   <span className="font-medium text-text">Punkt {index + 1}</span>
                   <p className="mt-0.5 text-text-muted">{point.description}</p>
                 </li>

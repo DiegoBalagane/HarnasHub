@@ -4,7 +4,7 @@ import type { MapName } from '../../../services/nadesApi'
 import { isMissingTimeline, useMatchDeepAnalysis } from '../hooks/useMatchAnalysis'
 import { GrenadeLibrarySection } from './GrenadeLibrarySection'
 import { OpeningDuelsMap } from './OpeningDuelsMap'
-import { SectionLoading } from '../../../components/ui/SectionStates'
+import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 
 interface MatchDeepAnalysisPanelProps {
   matchResultId: string
@@ -14,7 +14,7 @@ const percent = (part: number, total: number) => (total === 0 ? '—' : `${Math.
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-md border border-surface-border p-3">
+    <div className="min-w-0 rounded-xl bg-surface-card p-3">
       <p className="text-xs text-text-subtle">{label}</p>
       <p className="text-xl font-semibold">{value}</p>
       {hint && <p className="text-xs text-text-subtle">{hint}</p>}
@@ -27,7 +27,7 @@ function SummarySection({ analysis }: { analysis: MatchAnalysis }) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Trade’y, clutche i flashe</h2>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label="Zgony pomszczone przez kolegę"
           value={percent(trades.ourTradedDeaths, trades.ourDeaths)}
@@ -60,7 +60,7 @@ function SummarySection({ analysis }: { analysis: MatchAnalysis }) {
             .map((clutch) => (
               <li
                 key={`${clutch.roundNumber}-${clutch.steamId64}`}
-                className={`rounded-md border px-2 py-1 ${
+                className={`max-w-full rounded-lg border px-2 py-1 break-words ${
                   clutch.won
                     ? 'border-success-900/60 text-success-300'
                     : 'border-danger-900/60 text-danger-300'
@@ -91,7 +91,7 @@ function OpeningsSection({ analysis }: { analysis: MatchAnalysis }) {
           {openings.buckets.map((bucket) => (
             <li
               key={`${bucket.side}-${bucket.zone}`}
-              className="flex justify-between rounded-md border border-surface-border px-3 py-1.5"
+              className="flex min-w-0 justify-between gap-3 rounded-lg bg-surface-card px-3 py-2"
             >
               <span>
                 {bucket.side} · {bucket.zone ?? 'poza strefami'}
@@ -125,7 +125,7 @@ export const MatchDeepAnalysisPanel = memo(function MatchDeepAnalysisPanel({
   }
 
   if (error) {
-    return <p className="text-sm text-danger-400">{error.message}</p>
+    return <SectionError message={error.message} compact />
   }
 
   if (!analysis) {

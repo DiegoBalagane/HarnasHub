@@ -125,7 +125,7 @@ export function BoardCanvas({
       onPointerCancel={handlePointerUp}
       className={
         className ??
-        `block h-auto w-full touch-none select-none rounded-md border border-surface-border bg-surface-page ${onStrokeComplete ? 'cursor-crosshair' : ''}`
+        `block h-auto w-full touch-none select-none rounded-lg border border-surface-border bg-surface-page ${onStrokeComplete ? 'cursor-crosshair' : ''}`
       }
     />
   )

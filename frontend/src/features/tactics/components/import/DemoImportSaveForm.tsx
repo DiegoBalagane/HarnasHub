@@ -1,3 +1,5 @@
+import { Input, Select, Textarea } from '../../../../components/ui/Input'
+import { Button } from '../../../../components/ui/Button'
 import { useState } from 'react'
 import { useModalGuard } from '../../../../components/ModalGuardContext'
 import type { MapSide } from '../../../../services/mapStrategyApi'
@@ -47,33 +49,29 @@ export function DemoImportSaveForm({
       </p>
 
       <div className="flex flex-wrap gap-3">
-        <input
+        <Input
+          aria-label="Nazwa taktyki"
           required
           maxLength={100}
           placeholder="Nazwa taktyki"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         />
-        <select
-          value={economy}
-          onChange={(event) => setEconomy(event.target.value as EconomyType)}
-          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-        >
+        <Select value={economy} onChange={(event) => setEconomy(event.target.value as EconomyType)}>
           {economyTypes.map((type) => (
             <option key={type} value={type}>
               {economyLabels[type]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
-      <textarea
+      <Textarea
+        aria-label="Notatka (opcjonalnie)"
         maxLength={500}
         placeholder="Notatka (opcjonalnie)"
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       <label className="flex items-center gap-2 text-sm text-text-muted">
@@ -94,20 +92,12 @@ export function DemoImportSaveForm({
       )}
 
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="rounded-md border border-surface-border px-4 py-2 text-sm text-text hover:border-control-border"
-        >
+        <Button variant="secondary" type="button" onClick={onBack}>
           Wstecz
-        </button>
-        <button
-          type="submit"
-          disabled={importTactic.isPending}
-          className="rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-        >
+        </Button>
+        <Button type="submit" disabled={importTactic.isPending}>
           {importTactic.isPending ? 'Zapisywanie…' : 'Zapisz taktykę'}
-        </button>
+        </Button>
       </div>
     </form>
   )

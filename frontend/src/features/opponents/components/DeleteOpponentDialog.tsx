@@ -1,3 +1,4 @@
+import { Checkbox } from '../../../components/ui/Toggle'
 import { useState } from 'react'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { useDeleteOpponent, useOpponentDeletePreview } from '../hooks/useOpponents'
@@ -41,19 +42,15 @@ export function DeleteOpponentDialog({ name, onCancel, onDeleted }: DeleteOppone
                 {scouting ? `Zostanie usunięte: ${scouting}.` : 'Brak notatek i danych FACEIT do usunięcia.'}
               </p>
               {hasHistory(preview) && (
-                <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
+                <div className="flex flex-col gap-2 rounded-xl bg-surface-raised p-3">
                   <p>
                     Przeciwnik ma też: <strong>{history}</strong>.
                   </p>
-                  <label className="flex items-start gap-2">
-                    <input
-                      type="checkbox"
-                      checked={includeHistory}
-                      onChange={(event) => setIncludeHistory(event.target.checked)}
-                      className="mt-1"
-                    />
-                    <span>Usuń też wyniki i wydarzenia</span>
-                  </label>
+                  <Checkbox
+                    checked={includeHistory}
+                    onChange={(event) => setIncludeHistory(event.target.checked)}
+                    label="Usuń też wyniki i wydarzenia"
+                  />
                   {!includeHistory && (
                     <p className="text-xs text-text-muted">
                       Bez zaznaczenia mecze zostaną w historii wyników, ale przeciwnik zniknie z listy. Gdy

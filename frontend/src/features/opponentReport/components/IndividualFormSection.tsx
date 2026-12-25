@@ -68,7 +68,7 @@ function UnresolvedPlayers({
   canSetNickname: boolean
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-warning-500/40 bg-warning-500/5 p-3">
+    <div className="flex flex-col gap-1 rounded-lg border border-warning-500/40 bg-warning-500/5 p-3">
       <h3 className="text-sm font-medium">Nie znaleziono konta FACEIT</h3>
       <ul aria-label="Gracze bez konta FACEIT" className="flex flex-col gap-0.5 text-sm text-text-muted">
         {players.map((player) => (

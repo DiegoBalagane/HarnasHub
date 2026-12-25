@@ -42,9 +42,9 @@ export const DemoUploadRow = memo(function DemoUploadRow({ item, onDone, onFaile
   ])
 
   return (
-    <li className="flex flex-col gap-1 rounded-md bg-surface-card px-3 py-1.5">
+    <li className="flex flex-col gap-1 rounded-lg bg-surface-card px-3 py-1.5">
       <div className="flex justify-between gap-3">
-        <span className="truncate">{item.fileName}</span>
+        <span className="min-w-0 truncate">{item.fileName}</span>
         <span className={item.status === 'error' ? 'text-danger-400' : 'text-text-muted'}>
           {statusLabels[item.status]}
           {item.status === 'uploading' && ` ${Math.round(item.progress * 100)}%`}

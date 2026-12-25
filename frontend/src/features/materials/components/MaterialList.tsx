@@ -1,6 +1,8 @@
-import { materialCategoryLabels } from '../labels'
-import { useMaterials } from '../hooks/useMaterials'
+import { Card } from '../../../components/ui/Card'
+import { EmptyState } from '../../../components/ui/EmptyState'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { useMaterials } from '../hooks/useMaterials'
+import { materialCategoryLabels } from '../labels'
 
 /** Lists training materials as clickable links, grouped visually by category. */
 export function MaterialList() {
@@ -15,25 +17,33 @@ export function MaterialList() {
   }
 
   if (materials?.length === 0) {
-    return <p className="text-text-muted">Brak materiałów treningowych.</p>
+    return (
+      <div className="w-full">
+        <EmptyState title="Brak materiałów treningowych." description="Dodaje je trener lub manager." />
+      </div>
+    )
   }
 
   return (
     <ul className="flex w-full flex-col gap-3">
       {materials?.map((material) => (
-        <li key={material.id} className="rounded-md border border-surface-border p-4">
-          <a
-            href={material.url}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-primary-400 hover:underline"
-          >
-            {material.title}
-          </a>
-          {material.category && (
-            <p className="text-sm text-text-subtle">{materialCategoryLabels[material.category]}</p>
-          )}
-          {material.description && <p className="mt-1 text-sm text-text-muted">{material.description}</p>}
+        <li key={material.id}>
+          <Card>
+            <a
+              href={material.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center font-medium break-all text-primary-400 hover:underline"
+            >
+              {material.title}
+            </a>
+            {material.category && (
+              <p className="text-sm text-text-subtle">{materialCategoryLabels[material.category]}</p>
+            )}
+            {material.description && (
+              <p className="mt-1 text-sm break-words text-text-muted">{material.description}</p>
+            )}
+          </Card>
         </li>
       ))}
     </ul>

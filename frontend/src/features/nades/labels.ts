@@ -25,3 +25,6 @@ export const grenadeTypeColors: Record<GrenadeType, string> = {
 
 /** Active 2026 map pool, kept in sync with the backend MapName enum. */
 export const mapNames: MapName[] = ['Ancient', 'Anubis', 'Cache', 'Dust2', 'Inferno', 'Mirage', 'Nuke']
+
+/** Grenade types in the order filters list them. */
+export const grenadeTypes: GrenadeType[] = ['Smoke', 'Flash', 'Molotov', 'Frag']

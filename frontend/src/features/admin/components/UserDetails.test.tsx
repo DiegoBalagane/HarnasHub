@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { TeamMember } from '../../../services/rosterApi'
 import { renderWithProviders } from '../../../test/renderWithProviders'
-import { UserRow } from './UserRow'
+import { UserDetails } from './UserDetails'
 
 const member: TeamMember = {
   id: '11111111-1111-1111-1111-111111111111',
@@ -37,12 +37,12 @@ function lastPatch(fetchMock: ReturnType<typeof stubFetch>) {
   return fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH')
 }
 
-describe('UserRow visibility and FACEIT nickname', () => {
+describe('UserDetails visibility, FACEIT nickname and SteamID', () => {
   it('saves the stats toggle at once, keeping the calendar flag', async () => {
     const fetchMock = stubFetch()
-    renderWithProviders(<UserRow member={member} isSelf={false} onDelete={() => undefined} />)
+    renderWithProviders(<UserDetails member={member} isSelf={false} onDelete={() => undefined} />)
 
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Statystyki: Zenek' }))
+    await userEvent.click(screen.getByRole('switch', { name: 'Widoczny w statystykach' }))
 
     await waitFor(() => {
       const patch = lastPatch(fetchMock)
@@ -54,11 +54,11 @@ describe('UserRow visibility and FACEIT nickname', () => {
   it('saves the calendar toggle keeping the stats flag and shows hidden state', async () => {
     const fetchMock = stubFetch()
     renderWithProviders(
-      <UserRow member={{ ...member, showInStats: false }} isSelf={false} onDelete={() => undefined} />,
+      <UserDetails member={{ ...member, showInStats: false }} isSelf={false} onDelete={() => undefined} />,
     )
 
-    expect(screen.getByRole('checkbox', { name: 'Statystyki: Zenek' })).not.toBeChecked()
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Kalendarz: Zenek' }))
+    expect(screen.getByRole('switch', { name: 'Widoczny w statystykach' })).not.toBeChecked()
+    await userEvent.click(screen.getByRole('switch', { name: 'Widoczny w kalendarzu' }))
 
     await waitFor(() => {
       expect(lastPatch(fetchMock)?.[1]?.body).toBe(
@@ -69,11 +69,11 @@ describe('UserRow visibility and FACEIT nickname', () => {
 
   it('saves a trimmed FACEIT nickname through the dedicated endpoint', async () => {
     const fetchMock = stubFetch()
-    renderWithProviders(<UserRow member={member} isSelf={false} onDelete={() => undefined} />)
-    const save = screen.getAllByRole('button', { name: 'Zapisz' })[1]
+    renderWithProviders(<UserDetails member={member} isSelf={false} onDelete={() => undefined} />)
+    const save = screen.getByRole('button', { name: 'Zapisz nick' })
 
     expect(save).toBeDisabled()
-    await userEvent.type(screen.getByLabelText('Nick FACEIT: Zenek'), '  s1mple ')
+    await userEvent.type(screen.getByLabelText('Nick FACEIT'), '  s1mple ')
     await userEvent.click(save)
 
     await waitFor(() => {
@@ -86,13 +86,13 @@ describe('UserRow visibility and FACEIT nickname', () => {
   it('rejects a blank nickname and clears a saved one with null', async () => {
     const fetchMock = stubFetch()
     renderWithProviders(
-      <UserRow member={{ ...member, faceitNickname: 'old' }} isSelf={false} onDelete={() => undefined} />,
+      <UserDetails member={{ ...member, faceitNickname: 'old' }} isSelf={false} onDelete={() => undefined} />,
     )
-    const input = screen.getByLabelText('Nick FACEIT: Zenek')
+    const input = screen.getByLabelText('Nick FACEIT')
 
     await userEvent.type(input, '   ')
     await userEvent.clear(input)
-    await userEvent.click(screen.getAllByRole('button', { name: 'Zapisz' })[1])
+    await userEvent.click(screen.getByRole('button', { name: 'Zapisz nick' }))
 
     await waitFor(() => {
       expect(lastPatch(fetchMock)?.[1]?.body).toBe(JSON.stringify({ nickname: null }))
@@ -101,11 +101,35 @@ describe('UserRow visibility and FACEIT nickname', () => {
 
   it('flags a whitespace-only draft as invalid and disables saving', async () => {
     stubFetch()
-    renderWithProviders(<UserRow member={member} isSelf={false} onDelete={() => undefined} />)
+    renderWithProviders(<UserDetails member={member} isSelf={false} onDelete={() => undefined} />)
 
-    await userEvent.type(screen.getByLabelText('Nick FACEIT: Zenek'), '   ')
+    await userEvent.type(screen.getByLabelText('Nick FACEIT'), '   ')
 
     expect(screen.getByText('Nick nie może być pusty')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Zapisz' })[1]).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Zapisz nick' })).toBeDisabled()
+  })
+
+  it('saves the number taken from a pasted profile link', async () => {
+    const fetchMock = stubFetch()
+    renderWithProviders(<UserDetails member={member} isSelf={false} onDelete={() => undefined} />)
+
+    await userEvent.click(screen.getByLabelText('SteamID64 lub link do profilu'))
+    await userEvent.paste('https://steamcommunity.com/profiles/76561198012345678')
+    await userEvent.click(screen.getByRole('button', { name: 'Zapisz SteamID' }))
+
+    await waitFor(() => {
+      expect(lastPatch(fetchMock)?.[1]?.body).toContain('76561198012345678')
+    })
+  })
+
+  it('explains that a custom-URL link has no number', async () => {
+    stubFetch()
+    renderWithProviders(<UserDetails member={member} isSelf={false} onDelete={() => undefined} />)
+
+    await userEvent.click(screen.getByLabelText('SteamID64 lub link do profilu'))
+    await userEvent.paste('https://steamcommunity.com/id/zenek')
+
+    expect(screen.getByRole('alert')).toHaveTextContent('nie zawiera numeru')
+    expect(screen.getByRole('button', { name: 'Zapisz SteamID' })).toBeDisabled()
   })
 })

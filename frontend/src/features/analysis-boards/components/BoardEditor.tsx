@@ -1,4 +1,9 @@
 import { useEffect, useState } from 'react'
+import { isAtLeast } from '../../../components/useExitClose'
+import { Button } from '../../../components/ui/Button'
+import { Field } from '../../../components/ui/Field'
+import { Input, Select } from '../../../components/ui/Input'
+import { mapNames } from '../../nades/labels'
 import type { AnalysisBoard } from '../../../services/analysisBoardsApi'
 import { analysisBoardsApi } from '../../../services/analysisBoardsApi'
 import type { MapName } from '../../../services/nadesApi'
@@ -6,8 +11,8 @@ import { BoardCanvas } from '../canvas/BoardCanvas'
 import type { Stroke } from '../canvas/types'
 import { useCreateBoard, useUpdateBoard } from '../hooks/useAnalysisBoards'
 import { confirmAction } from '../../../components/confirmAction'
-
-const brushColors = ['#ff2d2d', '#ffd42d', '#2dff6b', '#2dcfff', '#ffffff', '#000000']
+import { brushColors } from '../canvas/brushColors'
+import { BoardToolbar } from './BoardToolbar'
 
 interface BoardEditorProps {
   /** Omitted when creating a brand new board. */
@@ -20,7 +25,7 @@ interface BoardEditorProps {
 /** Full-featured drawing editor: pen color/thickness, undo, clear, and a background that's either the built-in
  * radar for the board's map or a coach-uploaded screenshot, pasteable with Ctrl+V or picked from a file. */
 export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps) {
-  const [mapName] = useState<MapName>(board?.mapName ?? defaultMapName)
+  const [mapName, setMapName] = useState<MapName>(board?.mapName ?? defaultMapName)
   const [title, setTitle] = useState(board?.title ?? '')
   const [strokes, setStrokes] = useState<Stroke[]>(() =>
     board ? (JSON.parse(board.strokesJson) as Stroke[]) : [],
@@ -32,6 +37,9 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
   const [pendingImagePreview, setPendingImagePreview] = useState<string | null>(null)
   const [backgroundCleared, setBackgroundCleared] = useState(false)
   const [uploadError, setUploadError] = useState(false)
+
+  // Small screens open a saved board as a preview so that scrolling does not draw on it.
+  const [isEditing, setIsEditing] = useState(() => !board || isAtLeast(1024))
 
   const createBoard = useCreateBoard()
   const updateBoard = useUpdateBoard()
@@ -64,11 +72,6 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
     setPendingImageFile(file)
     setPendingImagePreview(URL.createObjectURL(file))
     setBackgroundCleared(false)
-  }
-
-  function handleFileInput(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (file) applyPendingImage(file)
   }
 
   function useMapRadarInstead() {
@@ -126,88 +129,58 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
     }
   }
 
+  if (!isEditing) {
+    return (
+      <div className="flex flex-col gap-3">
+        <BoardCanvas backgroundSrc={backgroundSrc} strokes={strokes} className="block h-auto w-full" />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button onClick={() => setIsEditing(true)}>Edytuj</Button>
+          <p className="text-xs text-text-subtle">Wygodniej edytować na komputerze.</p>
+        </div>
+      </div>
+    )
+  }
+
+  const hasCustomBackground = pendingImagePreview || (board?.backgroundImageUrl && !backgroundCleared)
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          required
-          placeholder="Tytuł tablicy"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
-        />
+      <div className="grid gap-3 sm:grid-cols-[1fr_12rem]">
+        <Field label="Tytuł tablicy">
+          {(control) => (
+            <Input {...control} required value={title} onChange={(event) => setTitle(event.target.value)} />
+          )}
+        </Field>
         {!board && (
-          <span className="rounded-md border border-surface-border px-3 py-2 text-sm text-text-muted">
-            {mapName}
-          </span>
+          <Field label="Mapa">
+            {(control) => (
+              <Select
+                {...control}
+                value={mapName}
+                onChange={(event) => setMapName(event.target.value as MapName)}
+              >
+                {mapNames.map((map) => (
+                  <option key={map} value={map}>
+                    {map}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-md border border-surface-border p-2">
-        <div className="flex items-center gap-1">
-          {brushColors.map((option) => (
-            <button
-              key={option}
-              type="button"
-              title={option}
-              onClick={() => setColor(option)}
-              style={{ backgroundColor: option }}
-              className={`h-6 w-6 rounded-full border-2 ${color === option ? 'border-white' : 'border-surface-border'}`}
-            />
-          ))}
-          <input
-            type="color"
-            value={color}
-            onChange={(event) => setColor(event.target.value)}
-            title="Własny kolor"
-            className="h-6 w-6 cursor-pointer rounded border border-surface-border bg-transparent"
-          />
-        </div>
-
-        <label className="flex items-center gap-2 text-xs text-text-muted">
-          Grubość
-          <input
-            type="range"
-            min={2}
-            max={30}
-            value={width}
-            onChange={(event) => setWidth(Number(event.target.value))}
-            className="w-24"
-          />
-        </label>
-
-        <button
-          type="button"
-          onClick={handleUndo}
-          disabled={strokes.length === 0}
-          className="rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border disabled:opacity-40"
-        >
-          ↶ Cofnij
-        </button>
-        <button
-          type="button"
-          onClick={handleClear}
-          disabled={strokes.length === 0}
-          className="rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border disabled:opacity-40"
-        >
-          Wyczyść
-        </button>
-
-        <label className="cursor-pointer rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border">
-          + Wgraj obraz
-          <input type="file" accept="image/*" onChange={handleFileInput} className="hidden" />
-        </label>
-        {(pendingImagePreview || (board?.backgroundImageUrl && !backgroundCleared)) && (
-          <button
-            type="button"
-            onClick={useMapRadarInstead}
-            className="rounded-md border border-surface-border px-2 py-1 text-xs hover:border-control-border"
-          >
-            Użyj mapy
-          </button>
-        )}
-        <span className="text-xs text-text-subtle">albo wklej zrzut ekranu (Ctrl+V)</span>
-      </div>
+      <BoardToolbar
+        color={color}
+        onColorChange={setColor}
+        width={width}
+        onWidthChange={setWidth}
+        hasStrokes={strokes.length > 0}
+        onUndo={handleUndo}
+        onClear={handleClear}
+        onPickImage={applyPendingImage}
+        onUseMap={hasCustomBackground ? useMapRadarInstead : undefined}
+      />
 
       <BoardCanvas
         backgroundSrc={backgroundSrc}
@@ -219,22 +192,13 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
 
       {uploadError && <p className="text-sm text-danger-400">Nie udało się zapisać tablicy.</p>}
 
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={isSaving || title.trim() === ''}
-          className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-        >
-          {isSaving ? 'Zapisywanie…' : 'Zapisz'}
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="self-start rounded-md border border-surface-border px-4 py-2 text-sm text-text-muted transition hover:border-control-border"
-        >
+      <div className="flex flex-wrap gap-2">
+        <Button isLoading={isSaving} disabled={title.trim() === ''} onClick={handleSave}>
+          Zapisz
+        </Button>
+        <Button variant="secondary" onClick={onClose}>
           Anuluj
-        </button>
+        </Button>
       </div>
     </div>
   )

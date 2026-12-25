@@ -28,7 +28,7 @@ export const DemoNadeSelectionList = memo(function DemoNadeSelectionList({
         const ids = group.grenades.map((grenade) => grenade.id)
         const selectedCount = ids.filter((id) => selectedIds.has(id)).length
         return (
-          <li key={group.key} className="rounded-md border border-surface-border p-2">
+          <li key={group.key} className="rounded-lg border border-surface-border p-2">
             <label className="flex items-center gap-2 text-sm font-medium text-text">
               <input
                 type="checkbox"

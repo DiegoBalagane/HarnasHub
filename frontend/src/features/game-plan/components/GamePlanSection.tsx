@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Modal } from '../../../components/Modal'
@@ -19,17 +20,13 @@ export function GamePlanSection({ eventId, title }: { eventId: string; title: st
   const isEmpty = plan && !plan.notes && plan.tactics.length === 0 && plan.boards.length === 0
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
+    <div className="flex flex-col gap-2 rounded-xl bg-surface-raised p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">Plan</h3>
         {canManage && plan && (
-          <button
-            type="button"
-            onClick={() => setIsEditing(true)}
-            className="text-xs text-text-muted hover:text-text"
-          >
+          <Button variant="ghost" type="button" onClick={() => setIsEditing(true)}>
             {isEmpty ? 'Przygotuj plan' : 'Edytuj plan'}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -45,7 +42,10 @@ export function GamePlanSection({ eventId, title }: { eventId: string; title: st
             <ul className="flex flex-col gap-1 text-sm">
               {plan.tactics.map((tactic) => (
                 <li key={tactic.id}>
-                  <Link to={`/playbook?tab=tactics&tactic=${tactic.id}`} className="hover:underline">
+                  <Link
+                    to={`/playbook?tab=tactics&tactic=${tactic.id}`}
+                    className="inline-flex min-h-11 items-center gap-1 hover:underline"
+                  >
                     <Icon name="map" className="inline h-4 w-4 align-text-bottom" /> {tactic.name}
                   </Link>
                   <span className="text-xs text-text-subtle">

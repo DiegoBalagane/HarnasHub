@@ -13,7 +13,7 @@ export function PendingAccounts() {
   }
 
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-primary-500/40 bg-primary-500/5 p-4">
+    <section className="flex flex-col gap-2 rounded-xl border border-primary-500/40 bg-primary-500/5 p-4">
       <h2 className="text-sm font-medium text-text">Oczekujące konta ({pending.length})</h2>
       <ul className="flex flex-col gap-2">
         {pending.map((member) => (
@@ -36,7 +36,6 @@ function PendingAccountRow({ member }: { member: TeamMember }) {
       {grantableLevels.map((level) => (
         <Button
           key={level}
-          size="sm"
           variant={level === 'Player' ? 'primary' : 'secondary'}
           disabled={updateRole.isPending}
           onClick={() => updateRole.mutate({ userId: member.id, role: level })}

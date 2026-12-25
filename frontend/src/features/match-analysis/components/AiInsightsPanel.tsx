@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { AiInsightStatus } from '../../../services/aiInsightsApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { Button } from '../../../components/ui/Button'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { useAiInsights } from '../hooks/useAiInsights'
 import { aiStatusMessages } from '../labels'
@@ -42,14 +43,14 @@ export const AiInsightsPanel = memo(function AiInsightsPanel({ matchResultId }: 
 
       {status && canGenerate.includes(status) && (
         <>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            className="self-start"
             disabled={generation.isBusy}
             onClick={() => generation.start()}
-            className="self-start rounded-md border border-surface-border px-3 py-1.5 text-sm text-primary-400 transition hover:border-control-border disabled:opacity-50"
           >
             {generation.isBusy ? 'Generowanie w toku…' : 'Generuj wnioski AI'}
-          </button>
+          </Button>
           <p className="text-xs text-text-subtle">
             Do Claude API trafią metryki i przebieg rund pod pseudonimami, bez nicków i identyfikatorów Steam.
             Wywołanie jest płatne.

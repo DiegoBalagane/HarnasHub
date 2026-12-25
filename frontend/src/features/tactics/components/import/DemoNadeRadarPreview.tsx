@@ -17,7 +17,7 @@ export const DemoNadeRadarPreview = memo(function DemoNadeRadarPreview({
   selectedIds,
 }: DemoNadeRadarPreviewProps) {
   return (
-    <div className="relative w-full select-none overflow-hidden rounded-md border border-surface-border bg-surface-page">
+    <div className="relative w-full select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page">
       <img
         src={`/maps/${mapName.toLowerCase()}.webp`}
         alt={`Radar mapy ${mapName}`}
