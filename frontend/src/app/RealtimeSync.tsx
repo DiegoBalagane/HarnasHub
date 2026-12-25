@@ -7,6 +7,7 @@ import { connectRealtime } from '../services/realtime'
 /** Keeps a live SignalR connection open for team members, so their data updates without polling. Renders nothing. */
 export function RealtimeSync() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const userId = useAuthStore((state) => state.userId)
   const isGuest = useIsGuest()
   const queryClient = useQueryClient()
 
@@ -19,7 +20,7 @@ export function RealtimeSync() {
     return () => {
       connection.stop()
     }
-  }, [isAuthenticated, isGuest, queryClient])
+  }, [isAuthenticated, userId, isGuest, queryClient])
 
   return null
 }

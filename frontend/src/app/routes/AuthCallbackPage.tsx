@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { takeReturnTo } from '../../features/auth/returnTo'
 import { useAuthStore } from '../../features/auth/stores/useAuthStore'
 
 /** Landing point after the Discord OAuth redirect: reads the JWT from the URL fragment and starts the session. */
@@ -13,9 +14,10 @@ export function AuthCallbackPage() {
     handled.current = true
 
     const token = new URLSearchParams(window.location.hash.slice(1)).get('token')
-    const ok = token ? loginWithToken(token) : false
+    // Without a usable token an existing session still counts: this page may be a reload or a "back".
+    const signedIn = (token !== null && loginWithToken(token)) || useAuthStore.getState().isAuthenticated
 
-    navigate(ok ? '/dashboard' : '/login?error=discord_failed', { replace: true })
+    navigate(signedIn ? (takeReturnTo() ?? '/dashboard') : '/login?error=discord_failed', { replace: true })
   }, [loginWithToken, navigate])
 
   return (

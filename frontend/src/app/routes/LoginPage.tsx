@@ -1,10 +1,18 @@
+import { useEffect } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { API_ENDPOINTS, API_SETTINGS } from '../../constants'
+import { isDiscordBrowser } from '../../features/auth/inAppBrowser'
+import { rememberReturnTo, safeReturnTo } from '../../features/auth/returnTo'
 import { useAuthStore } from '../../features/auth/stores/useAuthStore'
 
 const errorMessages: Record<string, string> = {
   discord_denied: 'Logowanie przez Discorda zostało anulowane.',
   discord_failed: 'Nie udało się zalogować przez Discorda. Spróbuj ponownie.',
+  discord_state: 'Logowanie trwało zbyt długo lub otwarto dwa okna. Spróbuj jeszcze raz.',
+  discord_unavailable: 'Discord nie odpowiada. Spróbuj za chwilę.',
+  discord_not_member: 'Nie ma Cię na serwerze Discord drużyny.',
+  discord_config: 'Logowanie jest źle skonfigurowane. Daj znać managerowi.',
+  too_many: 'Zbyt wiele prób logowania. Odczekaj minutę i spróbuj ponownie.',
 }
 
 export function LoginPage() {
@@ -12,8 +20,17 @@ export function LoginPage() {
   const error = searchParams.get('error')
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
 
+  const expired = searchParams.get('reason') === 'expired'
+  const returnTo = searchParams.get('returnTo')
+  const inDiscord = isDiscordBrowser()
+
+  // A failed attempt (`?error=`) keeps the page remembered before it; a plain visit forgets it.
+  useEffect(() => {
+    if (returnTo !== null || !error) rememberReturnTo(returnTo)
+  }, [returnTo, error])
+
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />
+    return <Navigate to={safeReturnTo(returnTo) ?? '/dashboard'} replace />
   }
 
   return (
@@ -22,6 +39,12 @@ export function LoginPage() {
       <p className="max-w-sm text-center text-sm text-text-muted">
         Drużyna loguje się kontem Discord — bez zakładania nowego hasła. Musisz być w naszym serwerze Discord.
       </p>
+
+      {expired && !error && (
+        <p role="alert" className="text-center text-sm text-text">
+          Sesja wygasła. Zaloguj się ponownie.
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="text-center text-sm text-danger-400">
@@ -38,6 +61,11 @@ export function LoginPage() {
         </svg>
         Zaloguj się przez Discord
       </a>
+
+      <p className={`max-w-sm text-center text-sm ${inDiscord ? 'text-text' : 'text-text-muted'}`}>
+        {inDiscord ? 'To przeglądarka Discorda. Wybierz w jej menu' : 'Link otwarty z Discorda? Wybierz'}{' '}
+        „Otwórz w przeglądarce”, żeby nie logować się za każdym razem.
+      </p>
     </div>
   )
 }
