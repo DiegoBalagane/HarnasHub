@@ -131,7 +131,10 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
       />
       <div className="grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {hasPositions ? (
-          <ReplayCanvas replay={replay} mapName={replay.mapName as string} subscribe={playback.subscribe} />
+          // The radar is square, so capping its width keeps the whole map on a laptop screen.
+          <div className="mx-auto w-full max-w-[max(20rem,calc(100dvh-18rem))]">
+            <ReplayCanvas replay={replay} mapName={replay.mapName as string} subscribe={playback.subscribe} />
+          </div>
         ) : (
           <div className="hidden md:block" />
         )}

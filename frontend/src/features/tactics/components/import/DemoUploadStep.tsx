@@ -38,6 +38,7 @@ export function DemoUploadStep({ onExtracted }: DemoUploadStepProps) {
         job={extract.job}
         isStarting={extract.isStarting}
         startingLabel="Wgrywanie demki…"
+        uploadPercent={extract.uploadPercent}
         error={extract.error}
       />
 

@@ -62,9 +62,9 @@ export function NadeLibrary({ mapName }: NadeLibraryProps) {
         />
       )}
 
-      <ul className="flex flex-col gap-3">
+      <ul className="grid items-start gap-3 lg:grid-cols-2">
         {nades?.map((nade) => (
-          <li key={nade.id}>
+          <li key={nade.id} className="min-w-0">
             <Card>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">

@@ -4,6 +4,7 @@ import { Field } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
 import type { TeamMember } from '../../../services/rosterApi'
 import { useFindFaceitNickname, useSetFaceitNickname } from '../../roster/hooks/useRoster'
+import { parseFaceitNickname } from '../faceitNickname'
 
 /** Longest FACEIT nickname the backend accepts. */
 const faceitNicknameMaxLength = 64
@@ -15,7 +16,7 @@ export function FaceitNicknameField({ member }: { member: TeamMember }) {
   const [draft, setDraft] = useState<string | null>(null)
   const saved = member.faceitNickname ?? ''
   const value = draft ?? saved
-  const trimmed = value.trim()
+  const trimmed = parseFaceitNickname(value)
   const isDirty = trimmed !== saved
   const isValid = trimmed.length <= faceitNicknameMaxLength && (value === '' || trimmed !== '')
 
@@ -32,7 +33,11 @@ export function FaceitNicknameField({ member }: { member: TeamMember }) {
     lookup.mutate(member.id, { onSuccess: ({ nickname }) => setDraft(nickname) })
   }
 
-  const error = !isValid ? 'Nick nie może być pusty' : (lookup.error?.message ?? setNickname.error?.message)
+  const invalidReason =
+    trimmed.length > faceitNicknameMaxLength
+      ? `Nick może mieć najwyżej ${faceitNicknameMaxLength} znaki`
+      : 'Nick nie może być pusty'
+  const error = !isValid ? invalidReason : (lookup.error?.message ?? setNickname.error?.message)
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -41,14 +46,13 @@ export function FaceitNicknameField({ member }: { member: TeamMember }) {
         hint={
           lookup.data && isDirty
             ? 'Znaleziono na FACEIT: sprawdź nick i kliknij „Zapisz nick”.'
-            : 'Potrzebny tylko, gdy gracza nie da się znaleźć po SteamID.'
+            : 'Potrzebny tylko, gdy gracza nie da się znaleźć po SteamID. Możesz wkleić link do profilu.'
         }
         error={error}
       >
         {(control) => (
           <Input
             {...control}
-            maxLength={faceitNicknameMaxLength}
             value={value}
             autoComplete="off"
             onChange={(event) => {

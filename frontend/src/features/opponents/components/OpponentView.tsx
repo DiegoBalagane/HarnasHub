@@ -38,7 +38,7 @@ export function OpponentView({ defaultTab }: { defaultTab: OpponentTab }) {
       </Link>
 
       <header className="flex min-w-0 flex-wrap items-center gap-3">
-        <h1 className="min-w-0 flex-1 text-2xl font-bold break-words lg:text-3xl">
+        <h1 className="min-w-0 basis-full text-2xl font-bold break-words sm:basis-0 sm:grow lg:text-3xl">
           {profile?.name ?? name}
           {profile?.isHidden && <span className="ml-2 text-sm font-normal text-text-subtle">ukryty</span>}
         </h1>

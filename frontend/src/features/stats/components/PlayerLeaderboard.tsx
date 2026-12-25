@@ -154,7 +154,12 @@ export function PlayerLeaderboard() {
               {sorted.map((entry) => (
                 <tr key={entry.userId} className="border-t border-surface-card text-text-muted">
                   <td className="sticky left-0 z-10 bg-surface-page py-2 pr-3 font-medium whitespace-nowrap">
-                    {entry.inGameNickname ?? entry.displayName}
+                    <span
+                      className="block max-w-28 truncate sm:max-w-56"
+                      title={entry.inGameNickname ?? entry.displayName}
+                    >
+                      {entry.inGameNickname ?? entry.displayName}
+                    </span>
                   </td>
                   <td className="pr-3">{entry.matchesPlayed}</td>
                   <td className="pr-3">{entry.avgKills.toFixed(1)}</td>

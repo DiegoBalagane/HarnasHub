@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { resultsApi, uploadFileToPresignedUrl } from '../../../services/resultsApi'
+import { resultsApi } from '../../../services/resultsApi'
+import { uploadWithProgress } from '../../../services/opponentDemosApi'
 import { tacticsApi, type DemoNades, type ImportTacticFromDemoPayload } from '../../../services/tacticsApi'
 import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
 
 /** Uploads a demo to object storage and starts the grenade extraction job. */
-async function startExtraction(demoFile: File) {
+async function startExtraction(demoFile: File, onUploadProgress: (fraction: number) => void) {
   const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)
-  await uploadFileToPresignedUrl(uploadUrl, demoFile)
+  await uploadWithProgress(uploadUrl, demoFile, onUploadProgress)
   return tacticsApi.extractDemoNades(objectKey)
 }
 

@@ -82,7 +82,7 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative w-full select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page"
+        className="relative mx-auto w-full max-w-[max(20rem,calc(100dvh-8rem))] select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page"
       >
         <div
           ref={contentRef}
