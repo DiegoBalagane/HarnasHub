@@ -11,7 +11,7 @@ Po meczu z przeanalizowaną demką każdy nasz zawodnik dostaje:
 - **Do zachowania** — najwyżej 3 wnioski,
 - **Trend** — zmiana względem wcześniejszych meczów.
 
-**Decyzja (2026-12-25): żadnego zewnętrznego AI**, płatnego ani darmowego. Metryki i wnioski liczy nasz kod, na regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Kierunek to własny model trenowany na naszych meczach i demkach pro; jeszcze go nie ma.
+**Decyzja (2026-12-25): żadnego zewnętrznego AI**, płatnego ani darmowego. Metryki i wnioski liczy nasz kod, na regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Kierunek to własny model trenowany na naszych meczach i demkach pro; na razie istnieje tylko jego logika (sekcja „Model szansy na rundę”), bez danych i interfejsu.
 
 ## 2. Inwentaryzacja danych
 
@@ -221,6 +221,34 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 - **Endpoint:** `GET /api/results/{id}/insights/trends` (Coach/Manager), liczony z `PlayerMatchMetrics`: ostatnie 10 meczów gracza (z tym włącznie) wobec 10 wcześniejszych, po sumie stron i wariantów osobno, tylko metryki będące udziałem i mające minimum próby w obu oknach. „Lepiej/gorzej” gdy przedział 95% różnicy nie obejmuje zera. Udział w otwarciach i metryki „na rundę / na flash” nie mają trendu.
 - **Nazwy graczy:** z osi czasu meczu; gdy nie da się jej wczytać, ze składu albo FACEIT.
 - **UI:** sekcja „Trendy graczy” (`PlayerTrendsPanel`) w zakładce „Raport” meczu, pod podsumowaniem. Bez zapisanych metryk sekcji nie ma.
+
+## Model szansy na rundę
+
+**Stan:** gotowa jest sama logika (`Features/RoundModel/`). Nie ma jeszcze endpointów, tabel, zadania treningu ani UI, więc żaden model nie działa. Jakości na prawdziwych danych nie znamy.
+
+**Co liczy:** szansę, że strona T wygra rundę z danej sytuacji. Etykietą jest wynik rundy z demki. Model nie mówi, które zagranie było błędem.
+
+**Próbki** (`RoundStateExtractor`): początek rundy, każda śmierć i podłożenie bomby. Zdarzeń po końcu rundy nie czytamy, a HP bierzemy z ostatniej wcześniejszej próbki pozycji. Wyjątek: sprzęt pochodzi z końca zakupów, czyli do ok. 20 s rundy. Pomijamy rundy bez zwycięzcy, poddane, nie 5v5 po `RoundParticipants.Filter`, bez ekonomii wszystkich dziesięciu graczy i bez próbek pozycji (starsze osie czasu trzeba wgrać ponownie).
+
+**Cechy** (`RoundFeatures`, wersja 1): żywi T i CT, sprzęt żywych, hełmy, zestawy do rozbrajania, HP, czas rundy, bomba i czas od podłożenia, mapa i kilka iloczynów. Bez nicków, SteamID, drużyny, daty, wyniku meczu, identyfikatorów i numeru rundy. Model z inną wersją cech jest odrzucany. Mapa dostaje własną wagę od 5 meczów w części treningowej.
+
+**Rozstrzygnięte sytuacje** (brak żywych CT albo brak żywych T bez bomby) liczą reguły, nie model.
+
+**Trening** (`RoundModelTraining`): regresja logistyczna z karą L2, metodą Newtona, bez losowości. Każda runda waży 1. Ten sam mecz wgrany dwa razy liczy się raz, jako nasz. Karę wybiera 5-krotna walidacja całymi seriami, tylko na treningu. Na sztucznym zbiorze 140 meczów po 24 rundy całość trwa ok. 1 s (lokalny komputer, bez czytania demek).
+
+**Podział** (`DataSplit`): z nowych serii najnowsze ok. 30% meczów idzie do testu. Seria nigdy nie jest w obu częściach, a mecz, który raz trafił do testu, zostaje w nim także po usunięciu i ponownym wgraniu (o ile ma ten sam klucz meczu).
+
+**Warunek włączenia** (`ModelEvaluator`); każdy punkt ma wynik i powód po polsku:
+
+| Kryterium | Próg |
+|---|---|
+| Dane razem | ≥ 100 meczów i ≥ 2000 rund |
+| Mecze w teście | ≥ 30 |
+| Lepszy od tabeli częstości | przedział 95% różnicy log loss poniżej zera, losowanie całymi seriami (≥ 5 serii) |
+| Lepszy od stałej szansy | jak wyżej; bez tego model bez żadnej wiedzy potrafi pokonać tabelę samą ostrożnością |
+| Kalibracja | średni błąd ≤ 5 p.p. **[szacunek]** |
+| Nasze mecze | od 10 w teście: nie gorszy od tabeli |
+| Włączona wersja | nie gorszy od niej na tym samym teście |
 
 ## 8. Etapy i kryteria akceptacji
 
