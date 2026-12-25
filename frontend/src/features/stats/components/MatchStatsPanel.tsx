@@ -64,7 +64,7 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
         <p className="text-xs text-text-subtle">Brak wpisanych statystyk.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full whitespace-nowrap text-left text-xs [&_td]:px-1.5 [&_th]:px-1.5">
             <thead className="text-text-subtle">
               <tr>
                 <th className="pb-1 pr-2 font-normal">Gracz</th>
@@ -128,7 +128,12 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
               {stats?.map((stat) => (
                 <tr key={stat.id} className="text-text-muted">
                   <td className="py-0.5 pr-2">
-                    {stat.displayName}
+                    <span
+                      className="inline-block max-w-28 truncate align-bottom sm:max-w-56"
+                      title={stat.displayName}
+                    >
+                      {stat.displayName}
+                    </span>
                     {stat.steamId64 && (
                       <ExcludePlayerButton
                         matchResultId={matchResultId}
