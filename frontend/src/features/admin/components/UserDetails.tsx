@@ -92,7 +92,7 @@ export function UserDetails({ member, isSelf, onDelete }: UserDetailsProps) {
       <div>
         <Checkbox
           label={isCoachLabel}
-          checked={member.isCoach}
+          checked={member.isCoach && member.role !== 'Guest'}
           disabled={setIsCoach.isPending || member.role === 'Guest'}
           onChange={(event) => setIsCoach.mutate({ userId: member.id, isCoach: event.target.checked })}
         />

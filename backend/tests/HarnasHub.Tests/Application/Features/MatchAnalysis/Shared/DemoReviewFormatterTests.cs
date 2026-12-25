@@ -22,6 +22,15 @@ public class DemoReviewFormatterTests
 	}
 
 	[Fact]
+	public void Format_escapes_names_coming_from_outside()
+	{
+		var text = DemoReviewFormatter.Format("[X]", 1, 0, null, [new("a", InsightTone.Positive, "a_b", "c*d", 3)], null);
+
+		Assert.Contains(@"vs \[X\]**", text);
+		Assert.Contains(@"**a\_b** — c\*d", text);
+	}
+
+	[Fact]
 	public void Format_marks_tones_with_icons()
 	{
 		var text = DemoReviewFormatter.Format("X", 1, 0, null,

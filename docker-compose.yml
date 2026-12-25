@@ -8,14 +8,14 @@ services:
       POSTGRES_PASSWORD: harnashub_dev
     ports:
       # Host port 5433, not 5432 — avoids clashing with a locally installed PostgreSQL service.
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
 
   # Local S3-compatible storage for demo uploads and match timelines — stands in for Cloudflare R2 in development.
   # Starts the server, creates the bucket the app expects once the master answers, then keeps running.
   s3:
-    image: chrislusf/seaweedfs:latest
+    image: chrislusf/seaweedfs:4.59
     container_name: harnashub-s3
     entrypoint: >
       /bin/sh -c "
@@ -25,7 +25,7 @@ services:
       wait
       "
     ports:
-      - "9000:9000"
+      - "127.0.0.1:9000:9000"
     volumes:
       - s3-data:/data
       - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro

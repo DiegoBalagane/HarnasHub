@@ -9,6 +9,7 @@ using HarnasHub.Application.Features.Jobs.Shared;
 using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.MatchAnalysis.AttachDemoToResult;
 using HarnasHub.Application.Features.Results.GetResults;
+using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Common;
 using Microsoft.EntityFrameworkCore;
@@ -73,6 +74,29 @@ public class StartJobHandlerTests
 			new StartJobCommand(new GetResultsQuery()), CancellationToken.None);
 
 		Assert.Equal(JobErrors.UnknownKind, result.FirstError);
+	}
+
+	[Theory]
+	[InlineData(BackgroundJobStatus.Queued, true)]
+	[InlineData(BackgroundJobStatus.Running, true)]
+	[InlineData(BackgroundJobStatus.Succeeded, false)]
+	[InlineData(BackgroundJobStatus.Failed, false)]
+	public async Task Should_refuse_an_eleventh_unfinished_job_of_one_user(BackgroundJobStatus status, bool refused)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var userId = Guid.NewGuid();
+		for (var i = 0; i < StartJobHandler.MaxActiveJobsPerUser; i++)
+		{
+			dbContext.BackgroundJobs.Add(new BackgroundJob { Id = Guid.NewGuid(), Kind = JobKinds.AttachDemoToResult, Status = status, RequestedByUserId = userId, Stage = "x", PayloadJson = "{}" });
+		}
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var queue = new RecordingQueue();
+
+		var result = await Handler(dbContext, queue, userId).Handle(
+			new StartJobCommand(new AttachDemoToResultCommand(Guid.NewGuid(), DemoKey)), CancellationToken.None);
+
+		Assert.Equal(refused, result.IsError && result.FirstError == JobErrors.TooManyActive);
+		Assert.Equal(refused ? 0 : 1, queue.Enqueued.Count);
 	}
 
 	[Fact]

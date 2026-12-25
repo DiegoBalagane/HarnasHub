@@ -1,6 +1,6 @@
 #region Usings
 
-using System.Text.RegularExpressions;
+using HarnasHub.Application.Common;
 using FluentValidation;
 
 #endregion
@@ -8,7 +8,7 @@ using FluentValidation;
 namespace HarnasHub.Application.Features.MatchAnalysis.AttachDemoToResult;
 
 /// <summary>Validation rules for <see cref="AttachDemoToResultCommand"/>.</summary>
-public partial class AttachDemoToResultCommandValidator : AbstractValidator<AttachDemoToResultCommand>
+public class AttachDemoToResultCommandValidator : AbstractValidator<AttachDemoToResultCommand>
 {
 	#region Constructors
 
@@ -20,15 +20,8 @@ public partial class AttachDemoToResultCommandValidator : AbstractValidator<Atta
 
 		RuleFor(x => x.ObjectKey)
 			.NotEmpty().WithMessage("Brak identyfikatora wgranej demki.")
-			.Must(key => key is not null && DemoObjectKeyPattern().IsMatch(key)).WithMessage("Nieprawidłowy identyfikator demki.");
+			.Must(StorageKeys.IsDemo).WithMessage("Nieprawidłowy identyfikator demki.");
 	}
-
-	#endregion
-
-	#region Private Methods
-
-	[GeneratedRegex("^demos/[0-9a-f]{32}$")]
-	private static partial Regex DemoObjectKeyPattern();
 
 	#endregion
 }

@@ -1,4 +1,5 @@
 import { PageHeader } from '../../components/ui/PageHeader'
+import { SessionSettings } from '../../features/auth/components/SessionSettings'
 import { NicknameSettings } from '../../features/roster/components/NicknameSettings'
 import { PinColorSettings } from '../../features/roster/components/PinColorSettings'
 import { PinMarkSettings } from '../../features/roster/components/PinMarkSettings'
@@ -13,6 +14,7 @@ export function SettingsPage() {
         <PinColorSettings />
         <PinMarkSettings />
         <SteamConnectionSettings />
+        <SessionSettings />
       </div>
     </>
   )

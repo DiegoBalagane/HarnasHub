@@ -8,6 +8,13 @@ describe('isValidSteamId64', () => {
     expect(isValidSteamId64('76561198012345678')).toBe(true)
   })
 
+  it('accepts exactly the range of personal accounts', () => {
+    expect(isValidSteamId64('76561197960265728')).toBe(true)
+    expect(isValidSteamId64('76561202255233023')).toBe(true)
+    expect(isValidSteamId64('76561197960265727')).toBe(false)
+    expect(isValidSteamId64('76561202255233024')).toBe(false)
+  })
+
   it('rejects wrong length, prefix and non-digits', () => {
     expect(isValidSteamId64('7656119801234567')).toBe(false)
     expect(isValidSteamId64('765611980123456789')).toBe(false)

@@ -25,6 +25,8 @@ public class SignalRRealtimeNotifier(
 		await hubContext.Clients.All.SendAsync("update", topic, cancellationToken);
 	}
 
+	public void Disconnect(Guid userId) => connections.CloseOf(userId);
+
 	#endregion
 
 	#region Private Methods
@@ -42,7 +44,7 @@ public class SignalRRealtimeNotifier(
 			using var scope = scopeFactory.CreateScope();
 			var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
 			var allowed = await dbContext.Users
-				.Where(user => connected.Contains(user.Id) && (user.AccessLevel != AccessLevel.Guest || user.IsCoach))
+				.Where(user => connected.Contains(user.Id) && user.AccessLevel != AccessLevel.Guest)
 				.Select(user => user.Id)
 				.ToListAsync(cancellationToken);
 

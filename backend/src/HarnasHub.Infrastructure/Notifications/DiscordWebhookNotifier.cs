@@ -31,7 +31,9 @@ public class DiscordWebhookNotifier(HttpClient httpClient, IOptions<DiscordSetti
 
 		try
 		{
-			var response = await httpClient.PostAsJsonAsync(webhookUrl, new { content = DiscordMessage.Truncate(message) }, cancellationToken);
+			// No mention in a message ever pings anyone: names and titles come from users and third parties.
+			var payload = new { content = DiscordMessage.Truncate(message), allowed_mentions = new { parse = Array.Empty<string>() } };
+			var response = await httpClient.PostAsJsonAsync(webhookUrl, payload, cancellationToken);
 
 			if (!response.IsSuccessStatusCode)
 			{

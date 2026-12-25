@@ -134,6 +134,8 @@ if (jwtSettings.ExpiryMinutes < oneDayInMinutes)
 		jwtSettings.ExpiryMinutes, oneDayInMinutes);
 }
 
+StartupWarnings.CheckRequiredGuild(app.Logger, app.Configuration, app.Environment);
+
 // Applies pending migrations on boot so a fresh deploy never needs a manual "dotnet ef database update" step.
 using (var scope = app.Services.CreateScope())
 {

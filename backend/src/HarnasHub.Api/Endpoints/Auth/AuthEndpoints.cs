@@ -1,6 +1,7 @@
 using ErrorOr;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Auth.DiscordLogin;
+using HarnasHub.Application.Features.Auth.LogoutEverywhere;
 using HarnasHub.Application.Features.Auth.RefreshSession;
 using HarnasHub.Application.Features.Auth.Shared;
 using HarnasHub.Core.Options;
@@ -28,6 +29,20 @@ public class AuthEndpoints : IEndpoint
 				{
 					SessionCookie.Write(http, success.AccessToken, jwt.Value.ExpiryMinutes);
 					return Results.Ok(SessionResponse.From(success));
+				},
+				errors => errors.ToProblemResult());
+		}).WithTags("Auth").RequireAuthorization().RequireRateLimiting(RateLimitPolicies.SessionRefresh);
+
+		// "Sign out everywhere": any signed-in account, Guest included. The session cookie counts only from a trusted origin.
+		app.MapPost("/api/auth/logout-all", async (HttpContext http, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new LogoutEverywhereCommand(), cancellationToken);
+
+			return result.Match(
+				_ =>
+				{
+					SessionCookie.Delete(http);
+					return Results.NoContent();
 				},
 				errors => errors.ToProblemResult());
 		}).WithTags("Auth").RequireAuthorization().RequireRateLimiting(RateLimitPolicies.SessionRefresh);

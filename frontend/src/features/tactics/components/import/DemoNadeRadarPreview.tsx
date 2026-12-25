@@ -56,7 +56,7 @@ export const DemoNadeRadarPreview = memo(function DemoNadeRadarPreview({
         <div
           key={grenade.id}
           title={`${grenade.throwerName} · ${grenade.type}`}
-          className={`absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/40 text-[10px] font-bold text-surface-page shadow ${
+          className={`absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/40 text-xs font-bold text-surface-page shadow ${
             grenadeTypeColors[grenade.type]
           } ${selectedIds.has(grenade.id) ? '' : 'opacity-25'}`}
           style={{ left: `${grenade.landX * 100}%`, top: `${grenade.landY * 100}%` }}

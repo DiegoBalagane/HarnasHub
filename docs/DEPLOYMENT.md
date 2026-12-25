@@ -38,7 +38,7 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `DiscordOAuth__ClientSecret` | Client Secret tej samej aplikacji — **traktuj jak hasło** |
    | `DiscordOAuth__RedirectUri` | `https://<twoja-domena-railway>/api/auth/discord/callback` — musi być **dokładnie** taki sam jak Redirect URI dodany w Discord Developer Portal |
    | `DiscordOAuth__FrontendCallbackUrl` | zostaw puste — w tym modelu frontend i backend są na jednym originie |
-   | `DiscordOAuth__RequiredGuildId` | ID Waszego serwera Discord (patrz niżej, jak go znaleźć) — **bez tego każdy z Discorda mógłby się zalogować** |
+   | `DiscordOAuth__RequiredGuildId` | ID Waszego serwera Discord (patrz niżej, jak go znaleźć) — **bez tego każdy z Discorda mógłby się zalogować** (poza `Development` puste daje ostrzeżenie w logu przy starcie) |
    | `SteamOpenId__ReturnUrl` | `https://<twoja-domena-railway>/api/steam/link/callback` — włącza „Połącz ze Steam”. Musi to być ten sam adres, z którego gracze otwierają aplikację (ciasteczko sesji należy do tego adresu), `https`, bez parametrów; zły format zatrzymuje start. Puste = łączenie wyłączone (widać w Panelu admina → Integracje). W Steam niczego nie trzeba rejestrować i nie potrzeba klucza API |
    | `SteamOpenId__FrontendUrl` | zostaw puste — frontend i backend są na jednym originie |
    | `Reminders__LookaheadMinutes` | `60` |
@@ -61,7 +61,9 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `AiInsights__MaxCostUsdPerRequest` | `0.60` (opcjonalne) — zapytanie, którego koszt w najgorszym razie przekroczyłby limit, nie jest wysyłane |
    | `ASPNETCORE_ENVIRONMENT` | `Production` |
 
-   `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie.
+   `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie (domyślna lista jest pusta; `http://localhost:5173` jest tylko w `appsettings.Development.json`).
+
+   Kontener działa jako użytkownik bez uprawnień roota. Każde środowisko (produkcja, staging, lokalne) musi mieć **osobny bucket**: aplikacja co godzinę kasuje z niego demki i nieużywane tła tablic starsze niż 24 h, a „nieużywane” ocenia po własnej bazie.
 
 4. Deploy. Migracje EF Core aplikują się **automatycznie przy starcie** (patrz `Program.cs` — `dbContext.Database.MigrateAsync()`), więc nie trzeba ręcznie odpalać `dotnet ef database update` na produkcji.
 5. Railway nada domenę `https://<nazwa>.up.railway.app` — to jest link, który dostają gracze. Custom domena (np. `hub.harnasiesport.pl`) — do dodania później w ustawieniach serwisu, gdy będzie potrzebna.
@@ -106,7 +108,7 @@ Po wdrożeniu dotychczasowe wpisy działają dalej jako „niepotwierdzone”; g
    (Discord ID znajdziesz tak samo jak ID serwera w kroku wyżej — prawym klikiem na swój nick zamiast na serwer). Wyloguj się i zaloguj ponownie, żeby dostać token z nową rolą. Od tego momentu zarządzasz rolami reszty drużyny z poziomu UI (`/roster`).
 6. Sprawdź **live-update**: otwórz appkę na dwóch urządzeniach (albo telefon + laptop) zalogowaną jako różni gracze, zmień dostępność na jednym — drugie powinno zaktualizować się samo, bez odświeżania.
 7. Sprawdź **Discorda**: dodaj wydarzenie albo zadanie — wiadomość powinna przyjść na skonfigurowany kanał w ciągu kilku sekund.
-8. Sprawdź **nagłówki bezpieczeństwa i CSP**: w konsoli przeglądarki nie powinno być naruszeń `Content-Security-Policy-Report-Only` (YouTube, avatary Discorda, upload do S3). Sesja żyje w ciasteczku HttpOnly: proxy musi przekazywać oryginalny nagłówek `Host` (Railway i Render to robią), inaczej zapisy i live-update dostaną 401. Aplikacja zakłada proxy platformy przed sobą (ufa `X-Forwarded-For`/`X-Forwarded-Proto`), więc limity zapytań (60/min na IP dla logowania przez Discorda, 30/min na użytkownika dla `POST /api/auth/refresh`, 600/min na użytkownika globalnie; po przekroczeniu `429`) liczą się po prawdziwym IP klienta — nie wystawiaj kontenera bezpośrednio do internetu bez takiego proxy.
+8. Sprawdź **nagłówki bezpieczeństwa i CSP**: w konsoli przeglądarki nie powinno być naruszeń `Content-Security-Policy-Report-Only` (YouTube, avatary Discorda, upload do S3). Sesja żyje w ciasteczku HttpOnly: proxy musi przekazywać oryginalny nagłówek `Host` (Railway i Render to robią), inaczej zapisy i live-update dostaną 401. Aplikacja zakłada proxy platformy przed sobą (ufa `X-Forwarded-For`/`X-Forwarded-Proto`), więc limity zapytań (60/min na IP dla logowania przez Discorda, 30/min na użytkownika dla `POST /api/auth/refresh` i `/api/auth/logout-all`, 600/min na użytkownika globalnie; po przekroczeniu `429`) liczą się po prawdziwym IP klienta — nie wystawiaj kontenera bezpośrednio do internetu bez takiego proxy.
 
 ## Środowisko testowe (staging) — osobne od produkcji
 

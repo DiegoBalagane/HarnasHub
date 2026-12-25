@@ -21,6 +21,11 @@ public static class AuthErrors
 		"Auth.DiscordMisconfigured",
 		"Logowanie jest źle skonfigurowane. Daj znać managerowi.");
 
+	// 401, so that the client treats the session as over.
+	public static Error SessionExpired => Error.Unauthorized(
+		"Auth.SessionExpired",
+		"Sesja trwała zbyt długo — zaloguj się ponownie.");
+
 	// 401, so that the next session refresh of a deleted account signs it out.
 	public static Error UserNotFound => Error.Unauthorized(
 		"Auth.UserNotFound",

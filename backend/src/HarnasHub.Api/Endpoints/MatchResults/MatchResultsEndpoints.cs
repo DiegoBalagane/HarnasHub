@@ -90,18 +90,11 @@ public class MatchResultsEndpoints : IEndpoint
 
 			// Parsing runs as a background job (202 + job id), so the upload is buffered to a server-named temp file the job
 			// reads and deletes — the request's own form file is gone as soon as this request ends.
-			var tempPath = UploadedDemoFiles.NewTempPath();
-			await using (var demoStream = file.OpenReadStream())
-			await using (var tempFile = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-			{
-				await demoStream.CopyToAsync(tempFile, cancellationToken);
-			}
-
-			var result = await sender.Send(new StartJobCommand(new AnalyzeUploadedDemoCommand(tempPath, file.FileName)), cancellationToken);
-			if (result.IsError)
-			{
-				UploadedDemoFiles.TryDelete(tempPath);
-			}
+			await using var demoStream = file.OpenReadStream();
+			var result = await UploadedDemoFiles.HandOverAsync(
+				demoStream,
+				tempPath => sender.Send(new StartJobCommand(new AnalyzeUploadedDemoCommand(tempPath, file.FileName)), cancellationToken),
+				cancellationToken);
 
 			return result.ToAcceptedJob();
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
@@ -119,7 +112,7 @@ public class MatchResultsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(query, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.FaceitLookup);
 
 		group.MapPost("/analyze-demo/from-storage", async (
 			AnalyzeDemoFromStorageRequest request,

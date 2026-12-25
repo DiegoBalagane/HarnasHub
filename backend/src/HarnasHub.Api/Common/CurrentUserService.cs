@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Common.Jobs;
 
 namespace HarnasHub.Api.Common;
@@ -40,6 +41,11 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor, JobExe
 	public string Role => httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Role)?.Value ?? string.Empty;
 
 	public bool IsCoach => httpContextAccessor.HttpContext?.User.HasClaim(ClaimTypes.Role, "Coach") ?? false;
+
+	public DateTime? SessionStartedAtUtc =>
+		long.TryParse(httpContextAccessor.HttpContext?.User.FindFirst(SessionRules.StartedAtClaim)?.Value, out var seconds)
+			? DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime
+			: null;
 
 	#endregion
 }

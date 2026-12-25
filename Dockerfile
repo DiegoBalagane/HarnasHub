@@ -22,4 +22,7 @@ COPY --from=frontend-build /src/frontend/dist ./wwwroot
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
+# The non-root account the .NET images ship with; the app only writes to the temp directory and its own home.
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "HarnasHub.Api.dll"]

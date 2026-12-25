@@ -1,6 +1,7 @@
 #region Usings
 
 using System.Text.RegularExpressions;
+using ErrorOr;
 
 #endregion
 
@@ -14,6 +15,33 @@ public static partial class UploadedDemoFiles
 
 	/// <summary>A fresh temp file path for one uploaded demo.</summary>
 	public static string NewTempPath() => Path.Combine(Path.GetTempPath(), $"harnashub-demo-{Guid.NewGuid():N}.dem");
+
+	/// <summary>Buffers <paramref name="source"/> to a temp file and passes it to <paramref name="start"/>, which takes the file
+	/// over by succeeding. A broken upload, a cancellation or a rejected start leaves no file behind.</summary>
+	public static async Task<ErrorOr<T>> HandOverAsync<T>(Stream source, Func<string, Task<ErrorOr<T>>> start, CancellationToken cancellationToken)
+	{
+		var path = NewTempPath();
+		var handedOver = false;
+
+		try
+		{
+			await using (var tempFile = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+			{
+				await source.CopyToAsync(tempFile, cancellationToken);
+			}
+
+			var result = await start(path);
+			handedOver = !result.IsError;
+			return result;
+		}
+		finally
+		{
+			if (!handedOver)
+			{
+				TryDelete(path);
+			}
+		}
+	}
 
 	/// <summary>Whether <paramref name="path"/> is a path produced by <see cref="NewTempPath"/>.</summary>
 	public static bool IsUploadTempPath(string? path)

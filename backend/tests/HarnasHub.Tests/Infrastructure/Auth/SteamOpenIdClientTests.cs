@@ -48,6 +48,26 @@ public class SteamOpenIdClientTests
 		Assert.Equal(expected, result);
 	}
 
+	[Theory]
+	[InlineData("ns:http://specs.openid.net/auth/2.0\n")]
+	[InlineData("ns:http://specs.openid.net/auth/2.0\nxis_valid:true\n")]
+	[InlineData("<html>is_valid:true</html>")]
+	public async Task Should_reject_an_answer_without_the_exact_line(string body)
+	{
+		var result = await Create(new StubHandler(HttpStatusCode.OK, body))
+			.ConfirmAsync(new Dictionary<string, string>(), CancellationToken.None);
+
+		Assert.Equal(SteamVerification.Rejected, result);
+	}
+
+	[Fact]
+	public async Task Should_report_a_timeout_as_unavailable()
+	{
+		var result = await Create(new TimeoutHandler()).ConfirmAsync(new Dictionary<string, string>(), CancellationToken.None);
+
+		Assert.Equal(SteamVerification.Unavailable, result);
+	}
+
 	[Fact]
 	public void Should_send_the_realm_and_return_address_to_steam()
 	{
@@ -67,6 +87,12 @@ public class SteamOpenIdClientTests
 		Options.Create(new SteamOpenIdSettings { ReturnUrl = "https://hub.example/api/steam/link/callback" }),
 		TimeProvider.System,
 		NullLogger<SteamOpenIdClient>.Instance);
+
+	private sealed class TimeoutHandler : HttpMessageHandler
+	{
+		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+			throw new TaskCanceledException("timeout", new TimeoutException());
+	}
 
 	private sealed class StubHandler(HttpStatusCode status, string body) : HttpMessageHandler
 	{

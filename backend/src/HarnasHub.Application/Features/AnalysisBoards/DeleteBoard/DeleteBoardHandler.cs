@@ -23,7 +23,7 @@ public class DeleteBoardHandler(IApplicationDbContext dbContext, IFileStorage fi
 
 		if (board.BackgroundImageObjectKey is { } objectKey && fileStorage.IsConfigured)
 		{
-			await fileStorage.DeleteAsync(objectKey, cancellationToken);
+			await BoardBackgrounds.DeleteIfUnusedAsync(dbContext, fileStorage, board.Id, objectKey, cancellationToken);
 		}
 
 		dbContext.AnalysisBoards.Remove(board);

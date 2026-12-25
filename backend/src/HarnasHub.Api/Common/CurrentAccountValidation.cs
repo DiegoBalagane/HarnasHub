@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Core.Enums;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -31,12 +32,20 @@ public static class CurrentAccountValidation
 		var account = await dbContext.Users
 			.AsNoTracking()
 			.Where(user => user.Id == userId)
-			.Select(user => new { user.AccessLevel, user.IsCoach })
+			.Select(user => new { user.AccessLevel, user.IsCoach, user.SessionVersion })
 			.FirstOrDefaultAsync(context.HttpContext.RequestAborted);
 
 		if (account is null)
 		{
 			context.Fail("Konto nie istnieje.");
+			return;
+		}
+
+		// A token from before versions were recorded counts as version 0, so introducing them signed nobody out.
+		var tokenVersion = int.TryParse(identity.FindFirst(SessionRules.VersionClaim)?.Value, out var version) ? version : 0;
+		if (tokenVersion != account.SessionVersion)
+		{
+			context.Fail("Sesja została zakończona.");
 			return;
 		}
 
@@ -53,7 +62,8 @@ public static class CurrentAccountValidation
 
 		identity.AddClaim(new Claim(identity.RoleClaimType, accessLevel.ToString()));
 
-		if (isCoach)
+		// A Guest never carries the coach role, whatever the stored tag says: it alone would pass the TeamMember policy.
+		if (isCoach && accessLevel != AccessLevel.Guest)
 		{
 			identity.AddClaim(new Claim(identity.RoleClaimType, "Coach"));
 		}

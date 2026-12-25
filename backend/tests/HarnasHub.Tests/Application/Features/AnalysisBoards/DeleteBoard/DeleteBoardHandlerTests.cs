@@ -20,7 +20,7 @@ public class DeleteBoardHandlerTests
 			Id = Guid.NewGuid(),
 			MapName = MapName.Mirage,
 			Title = "Do usunięcia",
-			BackgroundImageObjectKey = "analysis-boards/gone",
+			BackgroundImageObjectKey = "analysis-boards/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 			StrokesJson = "[]",
 			CreatedByUserId = Guid.NewGuid(),
 			CreatedAtUtc = DateTime.UtcNow,
@@ -36,7 +36,7 @@ public class DeleteBoardHandlerTests
 
 		Assert.False(result.IsError);
 		Assert.Empty(await dbContext.AnalysisBoards.ToListAsync());
-		Assert.Contains("analysis-boards/gone", fileStorage.DeletedKeys);
+		Assert.Contains("analysis-boards/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", fileStorage.DeletedKeys);
 	}
 
 	[Fact]

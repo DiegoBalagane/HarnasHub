@@ -52,6 +52,44 @@ public class SetSteamId64HandlerTests
 	}
 
 	[Fact]
+	public async Task Should_name_the_holder_of_a_taken_number_and_change_nothing()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var holder = CreateUser(Guid.NewGuid());
+		holder.SteamId64 = "76561198012345678";
+		dbContext.Users.AddRange(holder, CreateUser(_userId));
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var notifier = new TestRealtimeNotifier();
+
+		var result = await new SetSteamId64Handler(dbContext, notifier)
+			.Handle(new SetSteamId64Command(_userId, "76561198012345678"), CancellationToken.None);
+
+		Assert.Equal("Roster.SteamAccountTaken", result.FirstError.Code);
+		Assert.Contains(holder.DisplayName, result.FirstError.Description);
+		Assert.Null((await dbContext.Users.SingleAsync(u => u.Id == _userId)).SteamId64);
+		Assert.Empty(notifier.Topics);
+	}
+
+	[Theory]
+	[InlineData("76561198012345678", true)]
+	[InlineData("76561198000000001", false)]
+	public async Task Should_drop_the_steam_confirmation_only_when_the_number_changes(string number, bool stays)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var user = CreateUser(_userId);
+		user.SteamId64 = "76561198012345678";
+		user.SteamLinkedAtUtc = DateTime.UtcNow;
+		dbContext.Users.Add(user);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		await new SetSteamId64Handler(dbContext, new TestRealtimeNotifier())
+			.Handle(new SetSteamId64Command(_userId, number), CancellationToken.None);
+
+		Assert.Equal(stays, user.SteamLinkedAtUtc is not null);
+		Assert.Equal(!stays, user.PreviousSteamIds.Contains("76561198012345678"));
+	}
+
+	[Fact]
 	public async Task Should_return_not_found_when_the_user_does_not_exist()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();

@@ -44,7 +44,7 @@ export const TextAnnotationPin = memo(function TextAnnotationPin({
           title="Usuń notatkę"
           onClick={() => onRemove(annotation.id)}
           data-compact
-          className="absolute -right-3 -top-3 hidden h-4 w-4 items-center justify-center rounded-full bg-surface-card text-[10px] leading-none text-text-muted hover:text-danger-400 group-hover:flex"
+          className="absolute -right-3 -top-3 hidden h-4 w-4 items-center justify-center rounded-full bg-surface-card text-xs leading-none text-text-muted hover:text-danger-400 group-hover:flex"
         >
           ×
         </button>

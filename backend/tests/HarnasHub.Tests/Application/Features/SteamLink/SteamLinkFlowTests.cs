@@ -107,6 +107,59 @@ public class SteamLinkFlowTests
 		Assert.Equal([OtherId], user.PreviousSteamIds);
 	}
 
+
+	[Fact]
+	public async Task Should_say_so_when_linking_is_not_configured()
+	{
+		await AddUserAsync(_userId);
+		_steam.IsConfigured = false;
+
+		var result = await new StartSteamLinkHandler(_db, new TestCurrentUserService(_userId), _steam, new FakeStates())
+			.Handle(new StartSteamLinkCommand(), CancellationToken.None);
+
+		Assert.True(result.IsError);
+		Assert.Empty(_db.SteamLinkAttempts);
+	}
+
+	[Fact]
+	public async Task Should_keep_the_attempt_and_not_ask_steam_for_a_state_of_somebody_else()
+	{
+		await AddUserAsync(_userId);
+		await StartAsync();
+
+		var result = await CompleteAsync("foreign");
+
+		Assert.True(result.IsError);
+		Assert.Equal(0, _steam.Confirmations);
+		Assert.Equal("hash", Assert.Single(_db.SteamLinkAttempts).NonceHash);
+	}
+
+	[Theory]
+	[InlineData(SteamId)]
+	[InlineData(OtherId)]
+	public async Task Should_let_a_player_link_again(string current)
+	{
+		await AddUserAsync(_userId, current);
+		await StartAsync();
+
+		var result = await CompleteAsync();
+
+		Assert.False(result.IsError);
+		Assert.Equal(SteamId, _db.Users.Single().SteamId64);
+	}
+
+	[Fact]
+	public async Task Should_succeed_when_unlinking_twice()
+	{
+		await AddUserAsync(_userId, OtherId);
+		var handler = new UnlinkOwnSteamHandler(_db, new TestCurrentUserService(_userId), new TestRealtimeNotifier());
+
+		await handler.Handle(new UnlinkOwnSteamCommand(false), CancellationToken.None);
+		var second = await handler.Handle(new UnlinkOwnSteamCommand(false), CancellationToken.None);
+
+		Assert.False(second.IsError);
+	}
+
 	#endregion
 
 	#region Private Methods
@@ -121,24 +174,24 @@ public class SteamLinkFlowTests
 		new StartSteamLinkHandler(_db, new TestCurrentUserService(_userId), _steam, new FakeStates())
 			.Handle(new StartSteamLinkCommand(), CancellationToken.None);
 
-	private Task<ErrorOr.ErrorOr<HarnasHub.Application.Features.Roster.Shared.TeamMemberDto>> CompleteAsync() =>
+	private Task<ErrorOr.ErrorOr<HarnasHub.Application.Features.Roster.Shared.TeamMemberDto>> CompleteAsync(string state = "state") =>
 		new CompleteSteamLinkHandler(
 				_db, new TestCurrentUserService(_userId), _steam, new FakeStates(), new TestRealtimeNotifier(),
 				TimeProvider.System, NullLogger<CompleteSteamLinkHandler>.Instance)
-			.Handle(new CompleteSteamLinkCommand("state", new Dictionary<string, string> { ["openid.mode"] = "id_res" }), CancellationToken.None);
+			.Handle(new CompleteSteamLinkCommand(state, new Dictionary<string, string> { ["openid.mode"] = "id_res" }), CancellationToken.None);
 
 	private sealed class FakeStates : ISteamLinkStateProtector
 	{
 		public SteamLinkState Create(Guid userId) => new("state", "hash", DateTime.UtcNow.AddMinutes(10));
 
-		public string? ReadNonceHash(string state, Guid userId) => "hash";
+		public string? ReadNonceHash(string state, Guid userId) => state == "state" ? "hash" : null;
 	}
 
 	private sealed class FakeSteam : ISteamOpenIdClient
 	{
 		public SteamVerification Answer { get; set; } = SteamVerification.Confirmed;
 		public int Confirmations { get; private set; }
-		public bool IsConfigured => true;
+		public bool IsConfigured { get; set; } = true;
 
 		public string BuildAuthorizationUrl(string state) => "https://steamcommunity.com/openid/login?x";
 

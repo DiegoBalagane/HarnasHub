@@ -19,7 +19,7 @@ public class UpdateBoardHandlerTests
 			Id = Guid.NewGuid(),
 			MapName = MapName.Mirage,
 			Title = "Stary tytuł",
-			BackgroundImageObjectKey = "analysis-boards/old",
+			BackgroundImageObjectKey = "analysis-boards/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 			StrokesJson = "[]",
 			CreatedByUserId = Guid.NewGuid(),
 			CreatedAtUtc = DateTime.UtcNow,
@@ -29,16 +29,17 @@ public class UpdateBoardHandlerTests
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
 		var fileStorage = new TestFileStorage(isConfigured: true);
+		fileStorage.Objects["analysis-boards/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"] = [0xFF, 0xD8, 0xFF, 0xE0];
 		var notifier = new TestRealtimeNotifier();
 		var handler = new UpdateBoardHandler(dbContext, fileStorage, notifier);
 
-		var command = new UpdateBoardCommand(board.Id, "Nowy tytuł", "analysis-boards/new", "[{\"points\":[]}]");
+		var command = new UpdateBoardCommand(board.Id, "Nowy tytuł", "analysis-boards/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "[{\"points\":[]}]");
 		var result = await handler.Handle(command, CancellationToken.None);
 
 		Assert.False(result.IsError);
 		Assert.Equal("Nowy tytuł", result.Value.Title);
-		Assert.Contains("analysis-boards/new", result.Value.BackgroundImageUrl);
-		Assert.Contains("analysis-boards/old", fileStorage.DeletedKeys);
+		Assert.Contains("analysis-boards/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", result.Value.BackgroundImageUrl);
+		Assert.Contains("analysis-boards/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", fileStorage.DeletedKeys);
 		Assert.Equal(["analysis-boards"], notifier.Topics);
 	}
 

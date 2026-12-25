@@ -24,6 +24,7 @@ public static class RateLimitingExtensions
 	private const int DemoPerWindow = 60;
 	private const int AiPerWindow = 10;
 	private const int FaceitPerWindow = 10;
+	private const int FaceitLookupPerWindow = 30;
 	private const int ExportPerWindow = 10;
 	private const int ConcurrentDemoUploads = 2;
 	private static readonly TimeSpan ExpensiveWindow = TimeSpan.FromMinutes(10);
@@ -50,6 +51,7 @@ public static class RateLimitingExtensions
 			options.AddExpensivePolicy(RateLimitPolicies.Demo, DemoPerWindow);
 			options.AddExpensivePolicy(RateLimitPolicies.Ai, AiPerWindow);
 			options.AddExpensivePolicy(RateLimitPolicies.Faceit, FaceitPerWindow);
+			options.AddExpensivePolicy(RateLimitPolicies.FaceitLookup, FaceitLookupPerWindow);
 			options.AddExpensivePolicy(RateLimitPolicies.Export, ExportPerWindow);
 			options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
 				PartitionedRateLimiter.Create<HttpContext, string>(context => RateLimitPartition.GetFixedWindowLimiter(
@@ -68,7 +70,7 @@ public static class RateLimitingExtensions
 
 	/// <summary>
 	/// Answers a rejected request with a readable problem body and, when the window is known, Retry-After. Discord
-	/// sign-in is a page navigation, so it is sent back to the login page instead.
+	/// sign-in and the return from Steam are page navigations, so they are sent back into the app instead.
 	/// </summary>
 	private static async ValueTask WriteRejectionAsync(OnRejectedContext context, CancellationToken cancellationToken)
 	{
@@ -82,6 +84,13 @@ public static class RateLimitingExtensions
 		{
 			var settings = context.HttpContext.RequestServices.GetRequiredService<IOptions<DiscordOAuthSettings>>().Value;
 			response.Redirect($"{settings.FrontendCallbackUrl}/login?error=too_many");
+			return;
+		}
+
+		if (context.HttpContext.Request.Path.StartsWithSegments(SteamOpenIdSettings.CallbackPath))
+		{
+			var settings = context.HttpContext.RequestServices.GetRequiredService<IOptions<SteamOpenIdSettings>>().Value;
+			response.Redirect($"{settings.FrontendUrl.TrimEnd('/')}/settings/steam#error=too_many");
 			return;
 		}
 

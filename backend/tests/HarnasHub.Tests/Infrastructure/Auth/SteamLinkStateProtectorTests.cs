@@ -1,6 +1,7 @@
 using HarnasHub.Core.Options;
 using HarnasHub.Infrastructure.Auth;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Xunit;
 
 namespace HarnasHub.Tests.Infrastructure.Auth;
@@ -24,6 +25,14 @@ public class SteamLinkStateProtectorTests
 
 		Assert.Equal(state.NonceHash, protector.ReadNonceHash(state.State, _userId));
 		Assert.Null(protector.ReadNonceHash(state.State, Guid.NewGuid()));
+	}
+
+	[Fact]
+	public void Should_issue_a_state_that_is_not_a_session_token()
+	{
+		var state = Create().Create(_userId).State;
+
+		Assert.False(new JsonWebTokenHandler().CanReadToken(state));
 	}
 
 	[Theory]

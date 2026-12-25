@@ -13,6 +13,8 @@ public class User
 	public string? AvatarUrl { get; set; }
 	public AccessLevel AccessLevel { get; set; }
 	public bool IsCoach { get; set; }
+	/// <summary>Whether the coach tag grants anything right now: never for a Guest, who has no access to team data.</summary>
+	public bool IsActiveCoach => IsCoach && AccessLevel != AccessLevel.Guest;
 	public TeamRole? TeamRole { get; set; }
 	public RosterSlot? RosterSlot { get; set; }
 	public PinColor? PinColor { get; set; }
@@ -32,6 +34,8 @@ public class User
 	/// <summary>Manually set FACEIT nickname for players whose SteamID64 is not linked to FACEIT (or who have none); used as a fallback lookup.</summary>
 	public string? FaceitNickname { get; set; }
 	public DateTime CreatedAtUtc { get; set; }
+	/// <summary>Raised by "sign out everywhere": tokens issued with an older value are no longer accepted.</summary>
+	public int SessionVersion { get; set; }
 
 	#endregion
 

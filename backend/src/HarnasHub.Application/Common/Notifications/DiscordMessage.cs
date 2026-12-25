@@ -1,7 +1,14 @@
+#region Usings
+
+using System.Text.RegularExpressions;
+
+#endregion
+
 namespace HarnasHub.Application.Common.Notifications;
 
-/// <summary>Helpers keeping Discord messages within the 2000-character limit without cutting a word, a line or the trailing link.</summary>
-public static class DiscordMessage
+/// <summary>Helpers keeping Discord messages within the 2000-character limit without cutting a word, a line or the trailing link,
+/// and keeping text written by users or third parties from being read as formatting.</summary>
+public static partial class DiscordMessage
 {
 	#region Public Fields
 
@@ -22,9 +29,37 @@ public static class DiscordMessage
 		return Truncate(body, Math.Max(1, MaxLength - footerLength)) + footer;
 	}
 
+	/// <summary>Text to insert into a message as plain words: Markdown characters are escaped and line breaks become spaces,
+	/// so it cannot forge a masked link, a mention or a line of its own. Bare URLs are left as they are, so they still open.</summary>
+	public static string Escape(string? text)
+	{
+		if (string.IsNullOrEmpty(text))
+		{
+			return "";
+		}
+
+		// Splitting on a captured group keeps the URLs, at the odd positions.
+		var parts = BareUrl().Split(LineBreaks().Replace(text, " "));
+		for (var i = 0; i < parts.Length; i += 2)
+		{
+			parts[i] = MarkdownCharacter().Replace(parts[i], @"\$0");
+		}
+
+		return string.Concat(parts);
+	}
+
 	#endregion
 
 	#region Private Methods
+
+	[GeneratedRegex(@"((?:https?|steam)://[^\s\[\]()<>|\\]+)")]
+	private static partial Regex BareUrl();
+
+	[GeneratedRegex(@"[\r\n\u2028\u2029]+")]
+	private static partial Regex LineBreaks();
+
+	[GeneratedRegex(@"[\\*_~`|\[\]<>#]")]
+	private static partial Regex MarkdownCharacter();
 
 	private static string Truncate(string text, int limit)
 	{
