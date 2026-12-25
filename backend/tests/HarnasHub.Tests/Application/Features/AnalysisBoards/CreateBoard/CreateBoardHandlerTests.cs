@@ -33,8 +33,9 @@ public class CreateBoardHandlerTests
 	public async Task Should_resolve_a_presigned_url_for_an_uploaded_background()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
-		var handler = new CreateBoardHandler(
-			dbContext, new TestCurrentUserService(Guid.NewGuid()), new TestFileStorage(isConfigured: true), new TestRealtimeNotifier());
+		var fileStorage = new TestFileStorage(isConfigured: true);
+		fileStorage.Objects["analysis-boards/abc123"] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+		var handler = new CreateBoardHandler(dbContext, new TestCurrentUserService(Guid.NewGuid()), fileStorage, new TestRealtimeNotifier());
 
 		var command = new CreateBoardCommand(MapName.Ancient, "Screen z demki", "analysis-boards/abc123", "[]");
 		var result = await handler.Handle(command, CancellationToken.None);

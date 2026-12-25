@@ -29,6 +29,7 @@ public class UpdateBoardHandlerTests
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
 		var fileStorage = new TestFileStorage(isConfigured: true);
+		fileStorage.Objects["analysis-boards/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"] = [0xFF, 0xD8, 0xFF, 0xE0];
 		var notifier = new TestRealtimeNotifier();
 		var handler = new UpdateBoardHandler(dbContext, fileStorage, notifier);
 

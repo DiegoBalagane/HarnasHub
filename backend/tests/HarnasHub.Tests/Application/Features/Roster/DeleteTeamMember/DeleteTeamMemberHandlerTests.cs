@@ -81,6 +81,29 @@ public class DeleteTeamMemberHandlerTests
 	}
 
 	[Fact]
+	public async Task Should_remove_metrics_of_earlier_numbers_but_not_of_one_another_account_holds()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var userId = Guid.NewGuid();
+		var user = CreateUser(userId, "Zenek");
+		user.SteamId64 = "76561198000000001";
+		user.PreviousSteamIds = ["76561198000000002", "76561198000000003"];
+		var other = CreateUser(Guid.NewGuid(), "Inny");
+		other.SteamId64 = "76561198000000003";
+		dbContext.Users.AddRange(user, other);
+		foreach (var id in new[] { 76561198000000001L, 76561198000000002L, 76561198000000003L })
+		{
+			dbContext.PlayerMatchMetrics.Add(new PlayerMatchMetric { Id = Guid.NewGuid(), MatchResultId = Guid.NewGuid(), SteamId64 = id });
+		}
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		await new DeleteTeamMemberHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier())
+			.Handle(new DeleteTeamMemberCommand(userId), CancellationToken.None);
+
+		Assert.Equal(76561198000000003L, Assert.Single(dbContext.PlayerMatchMetrics).SteamId64);
+	}
+
+	[Fact]
 	public async Task Should_reject_deleting_your_own_account()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
