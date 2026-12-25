@@ -36,6 +36,19 @@ describe('useDeferredDelete', () => {
     expect(remove).toHaveBeenCalledWith('1')
   })
 
+  it('sends at once when the page is left, and only once', async () => {
+    const remove = setup()
+
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    expect(remove).toHaveBeenCalledWith('1')
+    expect(useToastStore.getState().toasts).toHaveLength(0)
+
+    await act(() => vi.advanceTimersByTimeAsync(UI_TIMINGS.undoToastMs))
+    expect(remove).toHaveBeenCalledTimes(1)
+  })
+
   it('sends nothing after "Cofnij"', async () => {
     const remove = setup()
 

@@ -4,6 +4,7 @@ import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { SteamConnectBanner } from '../../roster/components/SteamConnectBanner'
 import { useTeamTrend } from '../../stats/hooks/useStats'
 import { useDashboard } from '../hooks/useDashboard'
+import { useEventNeedsAnswer } from '../hooks/useEventNeedsAnswer'
 import { EventAnswerAlert } from './EventAnswerAlert'
 import { MyTasksCard } from './MyTasksCard'
 import { NextEventCard } from './NextEventCard'
@@ -26,20 +27,27 @@ export function DashboardSummary() {
   const latest = trend?.[trend.length - 1] ?? null
   const nextEvent = data?.nextEvent ?? null
   const nextMatch = data?.nextMatch?.opponent ? data.nextMatch : null
+  const answerSoon = useEventNeedsAnswer(nextEvent)
+  // The warning already names the event, so its card steps below the tasks to keep them on screen.
+  const eventOrder = answerSoon ? 'order-5' : 'order-3'
 
   return (
-    <div className="flex w-full flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start">
+    <div className="flex w-full flex-col gap-3 lg:grid lg:gap-4 lg:grid-cols-12 lg:items-start">
       <div className={`${columnClass} lg:col-span-8`}>
-        <Slot order="order-1">{nextEvent && <EventAnswerAlert key={nextEvent.id} event={nextEvent} />}</Slot>
+        <Slot order="order-1">
+          {nextEvent && answerSoon && (
+            <EventAnswerAlert key={nextEvent.id} event={nextEvent} soon={answerSoon} />
+          )}
+        </Slot>
         <Slot order="order-2">
           <TodayAvailability />
         </Slot>
-        <Slot order="order-3">
+        <Slot order={eventOrder}>
           {isPending && <SectionLoading label="Ładowanie podsumowania…" />}
           {isError && <SectionError message="Nie udało się pobrać podsumowania." />}
           {nextEvent && <NextEventCard event={nextEvent} />}
         </Slot>
-        <Slot order="order-3">
+        <Slot order={eventOrder}>
           {nextMatch && nextMatch.id !== nextEvent?.id && <NextEventCard event={nextMatch} />}
         </Slot>
         <Slot order="order-6">

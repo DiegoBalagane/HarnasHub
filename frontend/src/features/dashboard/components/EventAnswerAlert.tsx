@@ -1,19 +1,11 @@
 import { StatusChoice } from '../../../components/ui/StatusChoice'
 import type { CalendarEvent } from '../../../services/calendarApi'
-import { useAuthStore } from '../../auth/stores/useAuthStore'
-import { useEventAvailability, useSetAvailability } from '../../calendar/hooks/useCalendar'
+import { useSetAvailability } from '../../calendar/hooks/useCalendar'
 import { eventTypeLabels } from '../../calendar/labels'
-import { soonLabel } from '../today'
 
-/** Warning shown when an event starts within 48 hours and the current user has neither answered nor declared the day. */
-export function EventAnswerAlert({ event }: { event: CalendarEvent }) {
-  const userId = useAuthStore((state) => state.userId)
-  const soon = soonLabel(event.startsAtUtc, new Date())
-  const { data: members } = useEventAvailability(event.id, soon !== null)
+/** Warning asking for an answer to an event that starts soon, see `useEventNeedsAnswer`. */
+export function EventAnswerAlert({ event, soon }: { event: CalendarEvent; soon: string }) {
   const setAnswer = useSetAvailability(event.id)
-  const me = members?.find((member) => member.userId === userId)
-
-  if (soon === null || me?.status !== 'NotSet') return null
 
   return (
     <section
