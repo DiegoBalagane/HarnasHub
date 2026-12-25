@@ -8,8 +8,17 @@ import { MapRadarView } from './MapRadarView'
 
 function position(id: string, userId: string, nick: string, x: number, y: number): MapPosition {
   return {
-    id, userId, x, y, displayName: nick, inGameNickname: nick, teamRole: null,
-    pinColor: null, pinMark: null, label: null, note: null,
+    id,
+    userId,
+    x,
+    y,
+    displayName: nick,
+    inGameNickname: nick,
+    teamRole: null,
+    pinColor: null,
+    pinMark: null,
+    label: null,
+    note: null,
   }
 }
 
@@ -55,7 +64,17 @@ describe('MapRadarView (shared radar)', () => {
     useAuthStore.setState({ role: 'Manager', isCoach: false })
     Element.prototype.setPointerCapture = vi.fn()
     Element.prototype.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, width: 1000, height: 500, right: 1000, bottom: 500, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+      ({
+        left: 0,
+        top: 0,
+        width: 1000,
+        height: 500,
+        right: 1000,
+        bottom: 500,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect
   })
   afterEach(() => useAuthStore.setState({ role: null, isCoach: false }))
 
@@ -69,7 +88,9 @@ describe('MapRadarView (shared radar)', () => {
     expect(screen.getByText('Smoke tu')).toBeInTheDocument()
     expect(within(screen.getByLabelText('Legenda')).getByText('Bravo')).toBeInTheDocument()
 
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }))
+    await userEvent.click(
+      within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }),
+    )
 
     expect(screen.getByTestId('side-badge-t1')).toHaveTextContent('T')
     expect(screen.queryByTestId('side-badge-c1')).not.toBeInTheDocument()
@@ -83,13 +104,17 @@ describe('MapRadarView (shared radar)', () => {
     await screen.findByTestId('side-badge-c1')
 
     // Alfa is already on T, but not on CT, so she is selectable while placing on CT.
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'CT' }))
+    await userEvent.click(
+      within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'CT' }),
+    )
     await userEvent.selectOptions(await screen.findByRole('combobox'), 'u1')
     await userEvent.click(screen.getByRole('button', { name: 'Dodaj pozycję' }))
     await waitFor(() => expect(writes(fetchMock).some((body) => body.userId === 'u1')).toBe(true))
     expect(writes(fetchMock).find((body) => body.userId === 'u1')).toMatchObject({ side: 'CT' })
 
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }))
+    await userEvent.click(
+      within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }),
+    )
     await userEvent.selectOptions(await screen.findByRole('combobox'), 'u2')
     await userEvent.click(screen.getByRole('button', { name: 'Dodaj pozycję' }))
     await waitFor(() => expect(writes(fetchMock).some((body) => body.userId === 'u2')).toBe(true))
@@ -100,7 +125,9 @@ describe('MapRadarView (shared radar)', () => {
     const fetchMock = stubFetch()
     renderWithProviders(<MapRadarView mapName="Mirage" />)
     await screen.findByTestId('side-badge-c1')
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }))
+    await userEvent.click(
+      within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }),
+    )
     const tPin = (await screen.findByTestId('side-badge-t1')).parentElement as HTMLElement
     const handle = within(tPin).getByTitle(/Alfa/)
 

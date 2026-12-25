@@ -31,7 +31,7 @@ public class SetSteamId64Handler(IApplicationDbContext dbContext, IRealtimeNotif
 				return RosterErrors.SteamAccountTakenBy(owner);
 			}
 
-			user.ChangeSteamId(steamId, null);
+			user.ChangeSteamId(steamId, null, request.PreviousBelongedToMember);
 		}
 
 		try

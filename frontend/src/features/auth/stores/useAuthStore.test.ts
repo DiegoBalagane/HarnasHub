@@ -20,7 +20,13 @@ describe('useAuthStore', () => {
   it('stores the token and decodes the session on login', () => {
     expect(useAuthStore.getState().loginWithToken(token('u1'))).toBe(true)
     const state = useAuthStore.getState()
-    expect(state).toMatchObject({ userId: 'u1', displayName: 'Ann', role: 'Player', isCoach: true, isAuthenticated: true })
+    expect(state).toMatchObject({
+      userId: 'u1',
+      displayName: 'Ann',
+      role: 'Player',
+      isCoach: true,
+      isAuthenticated: true,
+    })
     expect(localStorage.getItem(STORAGE_KEYS.accessToken)).toBeTruthy()
   })
 

@@ -5,8 +5,24 @@ import { mockFetch, renderWithProviders } from '../../test/renderWithProviders'
 import { TeamInfoPage } from './TeamInfoPage'
 
 const entries = [
-  { id: '1', category: 'Discord', title: 'Discord serwera', value: 'https://discord.gg/abc', isSecret: false, sortOrder: 0, updatedAtUtc: '2026-01-01T00:00:00Z' },
-  { id: '2', category: 'Serwery', title: 'Serwer treningowy', value: 'connect 1.2.3.4:27015', isSecret: true, sortOrder: 0, updatedAtUtc: '2026-01-01T00:00:00Z' },
+  {
+    id: '1',
+    category: 'Discord',
+    title: 'Discord serwera',
+    value: 'https://discord.gg/abc',
+    isSecret: false,
+    sortOrder: 0,
+    updatedAtUtc: '2026-01-01T00:00:00Z',
+  },
+  {
+    id: '2',
+    category: 'Serwery',
+    title: 'Serwer treningowy',
+    value: 'connect 1.2.3.4:27015',
+    isSecret: true,
+    sortOrder: 0,
+    updatedAtUtc: '2026-01-01T00:00:00Z',
+  },
 ]
 
 describe('TeamInfoPage', () => {

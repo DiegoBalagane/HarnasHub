@@ -70,8 +70,11 @@ export const rosterApi = {
   /** Disconnects the caller's Steam account; saved statistics stay. */
   unlinkMySteam: () => apiClient.delete<TeamMember>(API_ENDPOINTS.roster.mySteamId64),
   /** Manager only — sets a team member's SteamID64 on their behalf; a null/blank value clears it. */
-  updateSteamId64: (userId: string, steamId64: string | null) =>
-    apiClient.patch<TeamMember>(API_ENDPOINTS.roster.steamId64(userId), { steamId64 }),
+  updateSteamId64: (userId: string, steamId64: string | null, previousBelongedToMember = false) =>
+    apiClient.patch<TeamMember>(API_ENDPOINTS.roster.steamId64(userId), {
+      steamId64,
+      previousBelongedToMember,
+    }),
   /** Manager only; sets whether a member appears in team stats and in the availability calendar (data is kept). */
   updateVisibility: (userId: string, showInStats: boolean, showInCalendar: boolean) =>
     apiClient.patch<TeamMember>(API_ENDPOINTS.roster.visibility(userId), { showInStats, showInCalendar }),

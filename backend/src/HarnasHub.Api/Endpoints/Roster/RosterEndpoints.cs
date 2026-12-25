@@ -148,7 +148,7 @@ public class RosterEndpoints : IEndpoint
 			ISender sender,
 			CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new SetSteamId64Command(userId, request.SteamId64), cancellationToken);
+			var result = await sender.Send(new SetSteamId64Command(userId, request.SteamId64, request.PreviousBelongedToMember), cancellationToken);
 
 			return result.Match(
 				success => Results.Ok(success),
@@ -245,7 +245,7 @@ public record UpdateOwnPinMarkRequest(string? PinMark);
 public record SetPinColorRequest(PinColor? PinColor);
 
 /// <summary>Request body for PATCH /api/roster/{userId}/steam-id; a null/blank value clears it.</summary>
-public record SetSteamId64Request(string? SteamId64);
+public record SetSteamId64Request(string? SteamId64, bool PreviousBelongedToMember = false);
 
 /// <summary>Request body for PATCH /api/roster/{userId}/secondary-team-roles; replaces the full set.</summary>
 public record SetSecondaryTeamRolesRequest(List<TeamRole> TeamRoles);

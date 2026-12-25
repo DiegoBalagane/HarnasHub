@@ -10,7 +10,13 @@ interface LogoProps {
 export function Logo({ className = 'text-lg', compact = false }: LogoProps) {
   return (
     <Link to="/" title="HarnasHub" className={`font-bold tracking-tight ${className}`}>
-      {compact ? <span className="text-brand">H</span> : <>Harnas<span className="text-brand">Hub</span></>}
+      {compact ? (
+        <span className="text-brand">H</span>
+      ) : (
+        <>
+          Harnas<span className="text-brand">Hub</span>
+        </>
+      )}
     </Link>
   )
 }

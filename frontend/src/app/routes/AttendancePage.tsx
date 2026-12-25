@@ -15,9 +15,9 @@ export function AttendancePage() {
         title="Frekwencja"
         actions={
           canManage && (
-          <AddFormModal buttonLabel="+ Dodaj wpis" title="Dodaj spóźnienie / nieobecność">
-            {(close) => <AddIncidentForm onDone={close} />}
-          </AddFormModal>
+            <AddFormModal buttonLabel="+ Dodaj wpis" title="Dodaj spóźnienie / nieobecność">
+              {(close) => <AddIncidentForm onDone={close} />}
+            </AddFormModal>
           )
         }
       />

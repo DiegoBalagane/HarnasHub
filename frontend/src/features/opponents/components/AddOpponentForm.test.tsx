@@ -30,7 +30,9 @@ function mockApi() {
   const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input)
     if (url.includes('/api/jobs/')) {
-      return new Response(JSON.stringify({ id: 'job-1', kind: 'x', status: 'Running', progress: 10 }), { status: 200 })
+      return new Response(JSON.stringify({ id: 'job-1', kind: 'x', status: 'Running', progress: 10 }), {
+        status: 200,
+      })
     }
     if (init?.method === 'PUT' || init?.method === 'POST') {
       return new Response(JSON.stringify({ jobId: 'job-1' }), { status: 202 })
@@ -80,7 +82,9 @@ describe('AddOpponentForm', () => {
     await userEvent.type(screen.getByLabelText(/FACEIT/), 'nick1, nick2')
     await userEvent.click(screen.getByRole('button', { name: 'Dodaj' }))
 
-    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/opponents/report?name=Team%20Y'))
+    await waitFor(() =>
+      expect(screen.getByTestId('where')).toHaveTextContent('/opponents/report?name=Team%20Y'),
+    )
     const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')
     expect(String(put?.[0])).toContain('/api/opponents/report/link')
     expect(JSON.parse(String(put?.[1]?.body))).toEqual({ opponentName: 'Team Y', source: 'nick1, nick2' })

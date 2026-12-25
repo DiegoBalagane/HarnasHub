@@ -2,7 +2,11 @@ import type { MapName } from '../../services/nadesApi'
 import type { PlayerForm, PlayerMapForm } from '../../services/opponentReportApi'
 
 /** Test fixture: a player map row with the given games (half team, half solo). */
-export function makeMap(mapName: MapName, games: number, overrides: Partial<PlayerMapForm> = {}): PlayerMapForm {
+export function makeMap(
+  mapName: MapName,
+  games: number,
+  overrides: Partial<PlayerMapForm> = {},
+): PlayerMapForm {
   return {
     mapName,
     games,

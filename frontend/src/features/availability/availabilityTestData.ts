@@ -7,7 +7,14 @@ export const testToday = '2026-10-07'
 export function makeMember(
   userId: string,
   name: string,
-  options: { start?: string; rosterSlot?: string | null; isCoach?: boolean; hidden?: boolean; base?: Partial<DayEntry>; overrides?: Record<string, Partial<DayEntry>> } = {},
+  options: {
+    start?: string
+    rosterSlot?: string | null
+    isCoach?: boolean
+    hidden?: boolean
+    base?: Partial<DayEntry>
+    overrides?: Record<string, Partial<DayEntry>>
+  } = {},
 ): MemberWeek {
   const days: DayEntry[] = buildWeekDates(options.start ?? testToday).map((date) => ({
     date,

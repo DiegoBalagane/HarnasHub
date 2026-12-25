@@ -17,14 +17,22 @@ describe('Modal', () => {
 
   it('closes on Escape', async () => {
     const onClose = vi.fn()
-    render(<Modal title="T" onClose={onClose}>x</Modal>)
+    render(
+      <Modal title="T" onClose={onClose}>
+        x
+      </Modal>,
+    )
     await userEvent.keyboard('{Escape}')
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   it('closes on backdrop click but not on clicks inside the dialog', async () => {
     const onClose = vi.fn()
-    render(<Modal title="T" onClose={onClose}><button type="button">wewnątrz</button></Modal>)
+    render(
+      <Modal title="T" onClose={onClose}>
+        <button type="button">wewnątrz</button>
+      </Modal>,
+    )
 
     await userEvent.click(screen.getByText('wewnątrz'))
     expect(onClose).not.toHaveBeenCalled()
@@ -35,7 +43,11 @@ describe('Modal', () => {
 
   it('closes with the X button', async () => {
     const onClose = vi.fn()
-    render(<Modal title="T" onClose={onClose}>x</Modal>)
+    render(
+      <Modal title="T" onClose={onClose}>
+        x
+      </Modal>,
+    )
     await userEvent.click(screen.getByTitle('Zamknij'))
     expect(onClose).toHaveBeenCalledTimes(1)
   })

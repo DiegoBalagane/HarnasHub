@@ -21,7 +21,10 @@ describe('apiClient', () => {
 
   it('prefers the first validation error message', async () => {
     mockFetch({ errors: { Name: ['Nazwa jest wymagana.'] }, title: 'Bad' }, 400)
-    await expect(apiClient.post('/api/x', {})).rejects.toMatchObject({ status: 400, message: 'Nazwa jest wymagana.' })
+    await expect(apiClient.post('/api/x', {})).rejects.toMatchObject({
+      status: 400,
+      message: 'Nazwa jest wymagana.',
+    })
   })
 
   it('falls back to problem detail, then to a generic message', async () => {

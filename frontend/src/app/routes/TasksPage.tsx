@@ -14,9 +14,9 @@ export function TasksPage() {
         title="Zadania"
         actions={
           canManage && (
-          <AddFormModal buttonLabel="+ Przydziel zadanie" title="Przydziel zadanie">
-            {(close) => <AssignTaskForm onDone={close} />}
-          </AddFormModal>
+            <AddFormModal buttonLabel="+ Przydziel zadanie" title="Przydziel zadanie">
+              {(close) => <AssignTaskForm onDone={close} />}
+            </AddFormModal>
           )
         }
       />

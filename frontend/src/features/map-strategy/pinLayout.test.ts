@@ -4,8 +4,18 @@ import { overlapOffsetPx, overlapOffsets } from './pinLayout'
 
 function pin(id: string, userId: string, side: 'T' | 'CT', x: number, y: number): SidedMapPosition {
   return {
-    id, userId, side, x, y, displayName: userId, inGameNickname: null, teamRole: null,
-    pinColor: null, pinMark: null, label: null, note: null,
+    id,
+    userId,
+    side,
+    x,
+    y,
+    displayName: userId,
+    inGameNickname: null,
+    teamRole: null,
+    pinColor: null,
+    pinMark: null,
+    label: null,
+    note: null,
   }
 }
 

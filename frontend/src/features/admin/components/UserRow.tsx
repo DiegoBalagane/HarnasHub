@@ -157,6 +157,7 @@ function SteamIdField({ member }: { member: TeamMember }) {
   const isValid = isValidSteamId64(value)
   const isDirty = value.trim() !== (member.steamId64 ?? '')
   const [isConfirming, setConfirming] = useState(false)
+  const [wasTheirs, setWasTheirs] = useState(false)
   const cancelConfirm = useCallback(() => setConfirming(false), [])
   const name = member.inGameNickname ?? member.displayName
 
@@ -164,7 +165,7 @@ function SteamIdField({ member }: { member: TeamMember }) {
     setConfirming(false)
     const trimmed = value.trim()
     updateSteamId64.mutate(
-      { userId: member.id, steamId64: trimmed === '' ? null : trimmed },
+      { userId: member.id, steamId64: trimmed === '' ? null : trimmed, previousBelongedToMember: wasTheirs },
       { onSuccess: () => setDraft(null) },
     )
   }
@@ -190,7 +191,11 @@ function SteamIdField({ member }: { member: TeamMember }) {
         <Button
           size="sm"
           disabled={!isDirty || !isValid || updateSteamId64.isPending}
-          onClick={() => (member.steamLinkedAtUtc ? setConfirming(true) : save())}
+          onClick={() => {
+            setWasTheirs(false)
+            if (member.steamId64) setConfirming(true)
+            else save()
+          }}
         >
           Zapisz
         </Button>
@@ -207,8 +212,24 @@ function SteamIdField({ member }: { member: TeamMember }) {
       {updateSteamId64.isSuccess && <span className="text-xs text-success-400">Zapisano</span>}
       {isConfirming && (
         <ConfirmDialog
-          title="Nadpisać potwierdzone konto Steam?"
-          message={`${name} ma konto potwierdzone przez Steam. Zmiana zdejmie to potwierdzenie.`}
+          title={member.steamLinkedAtUtc ? 'Nadpisać potwierdzone konto Steam?' : 'Zmienić wpisany numer?'}
+          message={
+            member.steamLinkedAtUtc ? (
+              `${name} ma konto potwierdzone przez Steam. Zmiana zdejmie to potwierdzenie.`
+            ) : (
+              <label className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked={wasTheirs}
+                  onChange={(event) => setWasTheirs(event.target.checked)}
+                />
+                <span>
+                  Poprzedni numer należał do tej osoby (nie był pomyłką). Jej statystyki spod niego zostaną
+                  usunięte razem z kontem.
+                </span>
+              </label>
+            )
+          }
           confirmLabel={value.trim() === '' ? 'Wyczyść' : 'Nadpisz'}
           onConfirm={save}
           onCancel={cancelConfirm}

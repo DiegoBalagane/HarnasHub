@@ -26,7 +26,10 @@ const form: IndividualForm = {
     ],
     mapComfort: [],
   },
-  ours: { players: [makePlayer({ playerId: 'u1', nickname: 'Kacper', elo: null, skillLevel: null })], mapComfort: [] },
+  ours: {
+    players: [makePlayer({ playerId: 'u1', nickname: 'Kacper', elo: null, skillLevel: null })],
+    mapComfort: [],
+  },
 }
 
 describe('IndividualFormSection', () => {

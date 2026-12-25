@@ -17,7 +17,12 @@ describe('JobProgress', () => {
   })
 
   it('shows the polish error instead of the bar', () => {
-    render(<JobProgress job={{ status: 'Failed', progress: 30, stage: null }} error="Nie udało się odczytać demki." />)
+    render(
+      <JobProgress
+        job={{ status: 'Failed', progress: 30, stage: null }}
+        error="Nie udało się odczytać demki."
+      />,
+    )
 
     expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się odczytać demki.')
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()

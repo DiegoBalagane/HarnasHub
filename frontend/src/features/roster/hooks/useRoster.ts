@@ -128,8 +128,15 @@ export function useUpdateSteamId64() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ userId, steamId64 }: { userId: string; steamId64: string | null }) =>
-      rosterApi.updateSteamId64(userId, steamId64),
+    mutationFn: ({
+      userId,
+      steamId64,
+      previousBelongedToMember,
+    }: {
+      userId: string
+      steamId64: string | null
+      previousBelongedToMember?: boolean
+    }) => rosterApi.updateSteamId64(userId, steamId64, previousBelongedToMember),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['roster'] })
     },

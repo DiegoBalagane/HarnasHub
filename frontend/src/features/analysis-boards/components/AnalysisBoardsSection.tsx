@@ -51,7 +51,11 @@ export function AnalysisBoardsSection({ mapName }: AnalysisBoardsSectionProps) {
       <BoardGallery mapFilter={mapName} onEdit={(board) => setEditorState({ board })} />
 
       {editorState && (
-        <Modal title={'board' in editorState ? editorState.board.title : 'Nowa tablica'} onClose={closeEditor} wide>
+        <Modal
+          title={'board' in editorState ? editorState.board.title : 'Nowa tablica'}
+          onClose={closeEditor}
+          wide
+        >
           <BoardEditor
             board={'board' in editorState ? editorState.board : undefined}
             defaultMapName={'board' in editorState ? editorState.board.mapName : editorState.mapName}
