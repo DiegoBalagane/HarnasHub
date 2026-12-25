@@ -1,6 +1,7 @@
 import { useAuthStore } from '../features/auth/stores/useAuthStore'
 import { API_ENDPOINTS, API_SETTINGS, STORAGE_KEYS } from '../constants'
 import type { DecodedSession } from './jwt'
+import { sendLogout } from './logout'
 
 /** `renewed`: the cookie is fresh. `expired`: the session is over. `unavailable`: ask again later. */
 export type RenewalOutcome = 'renewed' | 'expired' | 'unavailable'
@@ -28,7 +29,8 @@ async function renew(): Promise<RenewalOutcome> {
   // Signing in or out while the request was running wins over its answer.
   const superseded = (): RenewalOutcome | null => {
     const current = localStorage.getItem(STORAGE_KEYS.session)
-    if (current === before) return null
+    // A session from before the cookie has no stored profile, only the token that a sign-out removes.
+    if (current === before && legacyToken() === token) return null
     return current ? 'renewed' : 'expired'
   }
 
@@ -55,7 +57,11 @@ async function renew(): Promise<RenewalOutcome> {
 
     const session = (await response.json()) as DecodedSession
     const outcome = superseded()
-    if (outcome) return outcome
+    if (outcome) {
+      // Signed out while this was running: the answer has just set the cookie again.
+      if (outcome === 'expired') sendLogout()
+      return outcome
+    }
 
     if (!useAuthStore.getState().startSession(session)) return 'unavailable'
     localStorage.removeItem(STORAGE_KEYS.accessToken)

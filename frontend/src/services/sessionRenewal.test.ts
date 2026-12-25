@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEYS } from '../constants'
 import { useAuthStore } from '../features/auth/stores/useAuthStore'
 import { mockFetch } from '../test/renderWithProviders'
@@ -41,5 +41,30 @@ describe('renewSession', () => {
     await expect(renewSession()).resolves.toBe('expired')
 
     expect(useAuthStore.getState().sessionExpired).toBe(false)
+  })
+
+  it.each([
+    ['an older token', () => localStorage.setItem(STORAGE_KEYS.accessToken, 'old')],
+    ['a cookie session', () => void useAuthStore.getState().startSession(session)],
+  ])('stays signed out when signing out during a renewal with %s', async (_, signIn) => {
+    signIn()
+    let answer: (response: Response) => void = () => {}
+    const fetchMock = vi
+      .fn()
+      .mockImplementation((url: string) =>
+        url.endsWith('/refresh')
+          ? new Promise<Response>((resolve) => (answer = resolve))
+          : Promise.resolve(new Response(null, { status: 204 })),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const renewal = renewSession()
+    useAuthStore.getState().clearSession()
+    answer(new Response(JSON.stringify(session)))
+
+    await expect(renewal).resolves.toBe('expired')
+    expect(localStorage.getItem(STORAGE_KEYS.session)).toBeNull()
+    // The second logout removes the cookie the late answer set.
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/logout'))).toHaveLength(2)
   })
 })

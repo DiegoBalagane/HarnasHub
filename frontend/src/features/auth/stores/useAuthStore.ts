@@ -1,6 +1,7 @@
 import { create } from 'zustand'
-import { API_ENDPOINTS, API_SETTINGS, STORAGE_KEYS } from '../../../constants'
+import { STORAGE_KEYS } from '../../../constants'
 import { decodeSessionFromToken, type DecodedSession } from '../../../services/jwt'
+import { cancelPendingLogout, retryPendingLogout, sendLogout } from '../../../services/logout'
 import { SESSION_EXPIRED_KEY } from '../constants'
 
 interface AuthState {
@@ -37,6 +38,8 @@ function readSession(): DecodedSession | null {
   return legacyToken ? decodeSessionFromToken(legacyToken) : null
 }
 
+retryPendingLogout()
+
 const restoredSession = readSession()
 
 const signedOut = {
@@ -66,6 +69,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
 
     localStorage.removeItem(SESSION_EXPIRED_KEY)
+    cancelPendingLogout()
     localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session))
     set((state) => ({
       userId: session.userId,
@@ -88,12 +92,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.removeItem(STORAGE_KEYS.session)
     localStorage.removeItem(STORAGE_KEYS.accessToken)
     set(signedOut)
-    // Only the server can remove an HttpOnly cookie.
-    void fetch(`${API_SETTINGS.baseUrl}${API_ENDPOINTS.auth.logout}`, {
-      method: 'POST',
-      credentials: 'include',
-      keepalive: true,
-    })?.catch(() => undefined)
+    sendLogout()
   },
   expireSession: () => {
     // Written before the session is removed, so other tabs can tell why it disappeared.

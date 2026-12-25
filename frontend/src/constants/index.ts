@@ -212,6 +212,8 @@ export const STORAGE_KEYS = {
   accessToken: 'harnashub.accessToken',
   /** Profile of the signed-in account (no secrets). */
   session: 'harnashub.session',
+  /** Set while the server has not confirmed a sign-out. */
+  logoutPending: 'harnashub.logoutPending',
   steamBannerSnoozedUntil: (userId: string) => `harnashub.steamBannerSnoozedUntil.${userId}`,
 } as const
 
