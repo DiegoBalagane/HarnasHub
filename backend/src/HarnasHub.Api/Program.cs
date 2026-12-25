@@ -24,6 +24,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<LiveConnections>();
 builder.Services.AddSingleton<IRealtimeNotifier, SignalRRealtimeNotifier>();
 
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
@@ -60,6 +61,7 @@ builder.Services
 		// SignalR's browser transports can't set an Authorization header, so accept the JWT via query string for hub requests.
 		options.Events = new JwtBearerEvents
 		{
+			OnTokenValidated = CurrentAccountValidation.ValidateAsync,
 			OnMessageReceived = context =>
 			{
 				var accessToken = context.Request.Query["access_token"];
