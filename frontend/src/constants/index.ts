@@ -210,3 +210,19 @@ export const SIDEBAR_SETTINGS = {
   expandedWidthPx: 240,
   collapsedWidthPx: 64,
 } as const
+
+/** Loading and toast timings shared by the UI components (milliseconds). */
+export const UI_TIMINGS = {
+  skeletonDelayMs: 150,
+  skeletonMinMs: 300,
+  slowNoticeMs: 8_000,
+  toastMs: 5_000,
+  undoToastMs: 8_000,
+  maxToasts: 3,
+} as const
+
+/** Server data: how long it counts as fresh and how often a network/5xx failure is retried. */
+export const QUERY_SETTINGS = { staleTimeMs: 30_000, retries: 1 } as const
+
+/** How much the visible viewport must shrink (px) to count as an open on-screen keyboard. */
+export const KEYBOARD_MIN_HEIGHT_PX = 150
