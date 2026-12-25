@@ -60,12 +60,19 @@ public static class MatchTimelineLoader
 			return ResultErrors.StorageNotConfigured;
 		}
 
+		var stored = await ReadAsync(fileStorage, logger, analysis, cancellationToken);
+		if (stored.IsError)
+		{
+			return stored.Errors;
+		}
+
+		var timeline = await PlayerNameResolver.ApplyAsync(dbContext, stored.Value.Timeline, cancellationToken);
 		return await CompleteAsync(
-			dbContext, fileStorage, logger, result, analysis,
-			() => MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken), cancellationToken);
+			stored.Value with { Timeline = timeline }, result, analysis,
+			() => MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken));
 	}
 
-	/// <summary>Batch form of <see cref="LoadRawAsync"/> for several matches: the analyses and the roster are queried once.
+	/// <summary>Batch form of <see cref="LoadRawAsync"/> for several matches: the analyses, roster and player names are queried once.
 	/// Matches whose timeline is missing or unreadable are left out of the result.</summary>
 	public static async Task<Dictionary<Guid, LoadedMatchTimeline>> LoadManyRawAsync(
 		IApplicationDbContext dbContext,
@@ -84,23 +91,23 @@ public static class MatchTimelineLoader
 		var analyses = await dbContext.MatchDemoAnalyses.AsNoTracking()
 			.Where(a => ids.Contains(a.MatchResultId))
 			.ToDictionaryAsync(a => a.MatchResultId, cancellationToken);
-		HashSet<long>? roster = null;
-
+		var read = new List<(MatchResult Result, MatchDemoAnalysis Analysis, StoredDemoTimeline Stored)>();
 		foreach (var result in results)
 		{
-			if (!analyses.TryGetValue(result.Id, out var analysis))
+			if (analyses.TryGetValue(result.Id, out var analysis)
+				&& await ReadAsync(fileStorage, logger, analysis, cancellationToken) is { IsError: false } stored)
 			{
-				continue;
+				read.Add((result, analysis, stored.Value));
 			}
+		}
 
-			var timeline = await CompleteAsync(
-				dbContext, fileStorage, logger, result, analysis,
-				async () => roster ??= await MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken),
-				cancellationToken);
-			if (!timeline.IsError)
-			{
-				loaded[result.Id] = timeline.Value;
-			}
+		var timelines = await PlayerNameResolver.ApplyManyAsync(dbContext, read.Select(r => r.Stored.Timeline).ToList(), cancellationToken);
+		HashSet<long>? roster = null;
+		for (var i = 0; i < read.Count; i++)
+		{
+			loaded[read[i].Result.Id] = await CompleteAsync(
+				read[i].Stored with { Timeline = timelines[i] }, read[i].Result, read[i].Analysis,
+				async () => roster ??= await MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken));
 		}
 
 		return loaded;
@@ -110,30 +117,25 @@ public static class MatchTimelineLoader
 
 	#region Private Methods
 
-	/// <summary>Reads the stored timeline of an already fetched match, applies names and exclusions and resolves our team.</summary>
-	private static async Task<ErrorOr<LoadedMatchTimeline>> CompleteAsync(
-		IApplicationDbContext dbContext,
-		IFileStorage fileStorage,
-		ILogger logger,
-		MatchResult result,
-		MatchDemoAnalysis analysis,
-		Func<Task<HashSet<long>>> loadRoster,
-		CancellationToken cancellationToken)
+	/// <summary>Reads the stored timeline of an analysis, or a Failure error when the file can't be read.</summary>
+	private static async Task<ErrorOr<StoredDemoTimeline>> ReadAsync(
+		IFileStorage fileStorage, ILogger logger, MatchDemoAnalysis analysis, CancellationToken cancellationToken)
 	{
-		var matchResultId = result.Id;
-		StoredDemoTimeline stored;
 		try
 		{
-			stored = await MatchTimelineStorage.LoadAsync(fileStorage, analysis.ObjectKey, cancellationToken);
+			return await MatchTimelineStorage.LoadAsync(fileStorage, analysis.ObjectKey, cancellationToken);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			logger.LogWarning(ex, "Nie udało się wczytać osi czasu meczu {MatchResultId} (ObjectKey={ObjectKey})", matchResultId, analysis.ObjectKey);
+			logger.LogWarning(ex, "Nie udało się wczytać osi czasu meczu {MatchResultId} (ObjectKey={ObjectKey})", analysis.MatchResultId, analysis.ObjectKey);
 			return MatchAnalysisErrors.TimelineUnavailable;
 		}
+	}
 
-		stored = stored with { Timeline = await PlayerNameResolver.ApplyAsync(dbContext, stored.Timeline, cancellationToken) };
-
+	/// <summary>Applies the exclusions to a named timeline and resolves our team.</summary>
+	private static async Task<LoadedMatchTimeline> CompleteAsync(
+		StoredDemoTimeline stored, MatchResult result, MatchDemoAnalysis analysis, Func<Task<HashSet<long>>> loadRoster)
+	{
 		var names = TimelinePlayerNames.Collect(stored.Timeline);
 		var excluded = analysis.ExcludedSteamIds
 			.Select(id => new ExcludedPlayerDto(id.ToString(), names.TryGetValue(id, out var name) ? name : PlayerNameResolver.Fallback(id)))

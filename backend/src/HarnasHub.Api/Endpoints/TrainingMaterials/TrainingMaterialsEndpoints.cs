@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.TrainingMaterials.AddMaterial;
 using HarnasHub.Application.Features.TrainingMaterials.GetMaterials;
@@ -20,7 +21,7 @@ public class TrainingMaterialsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetMaterialsQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Materials);
 
 		group.MapPost("/", async (AddMaterialRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

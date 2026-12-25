@@ -86,9 +86,26 @@ public static class PlayerNameResolver
 	}
 
 	/// <summary>A copy of the timeline with every unnamed player's name replaced by the resolved one (unchanged when all are named).</summary>
-	public static async Task<DemoTimeline> ApplyAsync(IApplicationDbContext dbContext, DemoTimeline timeline, CancellationToken cancellationToken)
+	public static async Task<DemoTimeline> ApplyAsync(IApplicationDbContext dbContext, DemoTimeline timeline, CancellationToken cancellationToken) =>
+		(await ApplyManyAsync(dbContext, [timeline], cancellationToken))[0];
+
+	/// <summary>Batch form of <see cref="ApplyAsync"/>: the unnamed players of all timelines are looked up together.</summary>
+	public static async Task<List<DemoTimeline>> ApplyManyAsync(
+		IApplicationDbContext dbContext, IReadOnlyList<DemoTimeline> timelines, CancellationToken cancellationToken)
 	{
-		timeline = RoundParticipants.Filter(timeline);
+		var prepared = timelines.Select(RoundParticipants.Filter).Select(t => (Timeline: t, Names: DemoNames(t))).ToList();
+		var unnamed = prepared.SelectMany(p => p.Names).Where(p => IsUnnamed(p.Value)).Select(p => p.Key).ToList();
+		var known = await LoadKnownNamesAsync(dbContext, unnamed, cancellationToken);
+
+		return prepared
+			.Select(p => p.Names.Any(n => IsUnnamed(n.Value))
+				? Rename(p.Timeline, p.Names.ToDictionary(n => n.Key, n => Choose(n.Key, n.Value, known)))
+				: p.Timeline)
+			.ToList();
+	}
+
+	private static Dictionary<long, string?> DemoNames(DemoTimeline timeline)
+	{
 		var demoNames = new Dictionary<long, string?>();
 		foreach (var (id, name) in TimelinePlayerNames.Collect(timeline))
 		{
@@ -103,13 +120,7 @@ public static class PlayerNameResolver
 			}
 		}
 
-		if (!demoNames.Any(p => IsUnnamed(p.Value)))
-		{
-			return timeline;
-		}
-
-		var names = await ResolveAsync(dbContext, demoNames, cancellationToken);
-		return Rename(timeline, names);
+		return demoNames;
 	}
 
 	/// <summary>Replaces names in the timeline's stats, kills, blinds, grenades, economy and bomb events.</summary>

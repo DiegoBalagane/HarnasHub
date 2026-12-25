@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Leagues.CreateLeague;
 using HarnasHub.Application.Features.Leagues.DeleteLeague;
@@ -20,7 +21,7 @@ public class LeaguesEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetLeaguesQuery(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Leagues);
 
 		group.MapPost("/", async (CreateLeagueRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

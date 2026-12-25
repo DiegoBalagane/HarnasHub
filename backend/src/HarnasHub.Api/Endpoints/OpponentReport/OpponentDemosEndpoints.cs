@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.OpponentReport.AnalyzeOpponentDemo;
@@ -30,7 +31,7 @@ public class OpponentDemosEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetOpponentDemosQuery(name), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.OpponentDemos);
 
 		// The demo is uploaded via POST /api/results/analyze-demo/presign first; only its object key comes here (one call per file).
 		group.MapGet("/{id:guid}/rounds/{roundNumber:int}/replay", async (Guid id, int roundNumber, ISender sender, CancellationToken cancellationToken) =>
