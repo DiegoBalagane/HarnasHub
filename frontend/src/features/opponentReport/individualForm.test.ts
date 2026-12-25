@@ -41,7 +41,9 @@ describe('individual form helpers', () => {
   })
 
   it('picks the most played maps for chips', () => {
-    const player = makePlayer({ maps: [makeMap('Nuke', 2), makeMap('Mirage', 9), makeMap('Inferno', 5), makeMap('Ancient', 1)] })
+    const player = makePlayer({
+      maps: [makeMap('Nuke', 2), makeMap('Mirage', 9), makeMap('Inferno', 5), makeMap('Ancient', 1)],
+    })
     expect(topMaps(player).map((m) => m.mapName)).toEqual(['Mirage', 'Inferno', 'Nuke'])
   })
 

@@ -4,7 +4,7 @@ using MediatR;
 namespace HarnasHub.Application.Features.Stats.GetMyStatsHistory;
 
 /// <summary>Returns the current user's stat lines across matches, oldest first, for a personal trend view.</summary>
-public record GetMyStatsHistoryQuery : IRequest<ErrorOr<List<PlayerStatHistoryEntryDto>>>;
+public record GetMyStatsHistoryQuery(int? Limit = null, int? Offset = null) : IRequest<ErrorOr<List<PlayerStatHistoryEntryDto>>>;
 
 /// <summary>One match's worth of the current user's stats, with the match date for charting.</summary>
 public record PlayerStatHistoryEntryDto(

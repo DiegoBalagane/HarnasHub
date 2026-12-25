@@ -1,38 +1,26 @@
 import { useState } from 'react'
+import { Modal } from '../../../components/Modal'
+import { Badge } from '../../../components/ui/Badge'
+import { Button } from '../../../components/ui/Button'
+import { Checkbox } from '../../../components/ui/Toggle'
 import type { TeamMember, TeamRole } from '../../../services/rosterApi'
 import { useUpdateSecondaryTeamRoles, useUpdateTeamRole } from '../hooks/useRoster'
 import { teamRoleLabels, teamRoles } from '../labels'
+import { Icon } from '../../../components/ui/Icon'
 
-/** Read-only badges for a member's roles: the primary one first, then any backups (e.g. "second AWPer"). */
+/** Read-only badges for a member's roles: the primary one first, then any backups. */
 export function TeamRoleBadges({ member }: { member: TeamMember }) {
-  if (member.teamRole === null && member.secondaryTeamRoles.length === 0) {
-    return null
-  }
-
   return (
     <>
-      {member.teamRole && (
-        <span
-          title="Rola główna"
-          className="rounded-full border border-neutral-700 px-2 py-0.5 text-[11px] text-neutral-300"
-        >
-          {teamRoleLabels[member.teamRole]}
-        </span>
-      )}
+      {member.teamRole && <Badge tone="warning">{teamRoleLabels[member.teamRole]}</Badge>}
       {member.secondaryTeamRoles.map((role) => (
-        <span
-          key={role}
-          title="Rola dodatkowa"
-          className="rounded-full border border-neutral-800 px-2 py-0.5 text-[11px] text-neutral-500"
-        >
-          +{teamRoleLabels[role]}
-        </span>
+        <Badge key={role}>+{teamRoleLabels[role]}</Badge>
       ))}
     </>
   )
 }
 
-/** Coach/Manager popover: one control for a member's whole set of in-game roles — check any that apply, star marks which is primary. */
+/** Coach/Manager dialog: one control for a member's whole set of in-game roles — check any that apply, star marks which is primary. */
 export function TeamRolesEditor({ member }: { member: TeamMember }) {
   const [isOpen, setIsOpen] = useState(false)
   const updateTeamRole = useUpdateTeamRole()
@@ -82,48 +70,52 @@ export function TeamRolesEditor({ member }: { member: TeamMember }) {
           .join(', ')
 
   return (
-    <div className="relative">
-      <button
-        type="button"
-        title={summaryText}
-        onClick={() => setIsOpen((open) => !open)}
-        className="max-w-[160px] truncate rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs text-neutral-300 hover:border-neutral-500"
+    <>
+      <Button
+        variant="secondary"
+        className="mt-auto max-w-full self-start"
+        aria-label={`Role: ${member.inGameNickname ?? member.displayName}`}
+        onClick={() => setIsOpen(true)}
       >
-        {summaryText}
-      </button>
+        <span className="truncate">{summaryText}</span>
+      </Button>
 
       {isOpen && (
-        <div className="absolute right-0 z-10 mt-1 flex w-56 flex-col gap-1 rounded-md border border-neutral-800 bg-neutral-950 p-2 shadow-lg">
-          <p className="px-1 pb-1 text-[10px] text-neutral-500">Zaznacz role, gwiazdką ustaw główną</p>
+        <Modal
+          title={`Role: ${member.inGameNickname ?? member.displayName}`}
+          onClose={() => setIsOpen(false)}
+        >
+          <p className="text-sm text-text-muted">Zaznacz role, gwiazdką ustaw główną.</p>
           {teamRoles.map((role) => {
             const isActive = role === member.teamRole || member.secondaryTeamRoles.includes(role)
             const isPrimary = role === member.teamRole
 
             return (
-              <div key={role} className="flex items-center gap-2 text-xs text-neutral-300">
-                <input
-                  type="checkbox"
+              <div key={role} className="flex items-center gap-2">
+                <Checkbox
+                  className="flex-1"
+                  label={teamRoleLabels[role]}
                   checked={isActive}
                   disabled={isPending}
                   onChange={(event) => toggleActive(role, event.target.checked)}
                 />
-                <span className="flex-1">{teamRoleLabels[role]}</span>
                 <button
                   type="button"
-                  title={isPrimary ? 'Rola główna' : 'Ustaw jako główną'}
+                  aria-label={`${teamRoleLabels[role]}: ${isPrimary ? 'rola główna' : 'ustaw jako główną'}`}
+                  aria-pressed={isPrimary}
                   disabled={isPending}
                   onClick={() => setPrimary(role)}
-                  className={`text-sm transition disabled:opacity-40 ${
-                    isPrimary ? 'text-primary-400' : 'text-neutral-700 hover:text-neutral-400'
+                  className={`flex h-11 w-11 items-center justify-center disabled:opacity-40 ${
+                    isPrimary ? 'text-primary-400' : 'text-text-muted'
                   }`}
                 >
-                  ★
+                  <Icon name="star" className={`h-5 w-5 ${isPrimary ? 'fill-current' : ''}`} />
                 </button>
               </div>
             )
           })}
-        </div>
+        </Modal>
       )}
-    </div>
+    </>
   )
 }

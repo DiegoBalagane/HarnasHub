@@ -42,6 +42,7 @@ public interface IApplicationDbContext
 	DbSet<BackgroundJob> BackgroundJobs { get; }
 	DbSet<HiddenOpponent> HiddenOpponents { get; }
 	DbSet<TeamInfoEntry> TeamInfoEntries { get; }
+	DbSet<SteamLinkAttempt> SteamLinkAttempts { get; }
 
 	Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

@@ -1,41 +1,36 @@
 import { useState } from 'react'
-import { AddFormModal } from '../../../components/AddFormModal'
+import { SegmentedControl } from '../../../components/ui/SegmentedControl'
 import type { MapName } from '../../../services/nadesApi'
-import { AddNadeForm } from './AddNadeForm'
+import { MapGrid } from '../../map-pool/components/MapGrid'
 import { NadeLibrary } from './NadeLibrary'
 import { NadeMapView } from './NadeMapView'
 
-const tabButtonClass = (isActive: boolean) =>
-  `rounded px-3 py-1 text-sm transition ${
-    isActive ? 'bg-neutral-800 text-neutral-100' : 'text-neutral-500 hover:text-neutral-300'
-  }`
+const views = [
+  { id: 'list', label: 'Lista' },
+  { id: 'map', label: 'Mapa' },
+] as const
 
 interface NadesTabProps {
-  /** Map picked on the Playbook page; undefined shows every map with the built-in selectors. */
+  /** Map picked on the Playbook page; undefined lists every map. */
   mapName?: MapName
+  /** Sets the Playbook map when the radar view needs one. */
+  onPickMap: (map: MapName | undefined) => void
 }
 
-/** Playbook "Granaty" tab: list/map toggle with the add form behind a button. */
-export function NadesTab({ mapName }: NadesTabProps) {
+/** Playbook "Granaty" tab: list/radar toggle. */
+export function NadesTab({ mapName, onPickMap }: NadesTabProps) {
   const [view, setView] = useState<'list' | 'map'>('list')
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 rounded-md border border-neutral-800 p-0.5">
-          <button type="button" onClick={() => setView('list')} className={tabButtonClass(view === 'list')}>
-            Lista
-          </button>
-          <button type="button" onClick={() => setView('map')} className={tabButtonClass(view === 'map')}>
-            Mapa
-          </button>
-        </div>
-        <AddFormModal buttonLabel="+ Dodaj granat" title="Dodaj granat">
-          {(close) => <AddNadeForm onDone={close} defaultMapName={mapName} />}
-        </AddFormModal>
-      </div>
-
-      {view === 'list' ? <NadeLibrary mapName={mapName} /> : <NadeMapView mapName={mapName} />}
+      <SegmentedControl label="Widok granatów" options={views} value={view} onChange={setView} />
+      {view === 'list' ? (
+        <NadeLibrary mapName={mapName} />
+      ) : mapName ? (
+        <NadeMapView key={mapName} mapName={mapName} />
+      ) : (
+        <MapGrid onSelect={onPickMap} hint="Wybierz mapę, aby zobaczyć granaty na radarze." />
+      )}
     </>
   )
 }

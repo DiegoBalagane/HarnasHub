@@ -19,7 +19,7 @@ public class GetInsightRatingsHandler(IApplicationDbContext dbContext, ICurrentU
 	/// <inheritdoc />
 	public async Task<ErrorOr<IReadOnlyList<InsightRatingDto>>> Handle(GetInsightRatingsQuery request, CancellationToken cancellationToken)
 	{
-		var ratings = await dbContext.MatchInsightRatings
+		var ratings = await dbContext.MatchInsightRatings.AsNoTracking()
 			.Where(r => r.MatchResultId == request.MatchResultId)
 			.OrderBy(r => r.CreatedAtUtc)
 			.ToListAsync(cancellationToken);

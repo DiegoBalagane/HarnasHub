@@ -1,34 +1,57 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, Ref } from 'react'
+import {
+  buttonBase,
+  touchExtension,
+  variantClasses,
+  type ButtonSize,
+  type ButtonVariant,
+} from './buttonStyles'
+import { Spinner } from './Spinner'
 
-/** Visual variants: primary = main action, secondary = neutral, danger = destructive, ghost = low-emphasis. */
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
-/** Button sizes. */
-export type ButtonSize = 'sm' | 'md'
-
-const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-primary-500 text-primary-950 hover:bg-primary-400',
-  secondary: 'border border-neutral-700 text-neutral-200 hover:border-neutral-500 hover:text-white',
-  danger: 'bg-danger-600 text-white hover:bg-danger-500',
-  ghost: 'text-neutral-400 hover:bg-neutral-800/60 hover:text-white',
-}
+export type { ButtonSize, ButtonVariant } from './buttonStyles'
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2 text-sm',
+  sm: `min-h-9 px-3 text-xs ${touchExtension}`,
+  md: 'min-h-11 px-4 text-sm',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
+  /** Shows a spinner over the label (the width does not change) and blocks further clicks. */
+  isLoading?: boolean
+  ref?: Ref<HTMLButtonElement>
 }
 
-/** Shared button with consistent colours, sizes and disabled state. */
-export function Button({ variant = 'primary', size = 'md', type = 'button', className = '', ...rest }: ButtonProps) {
+/** Shared button with consistent colours, touch-friendly sizes, loading and disabled states. */
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  className = '',
+  isLoading = false,
+  disabled,
+  children,
+  ...rest
+}: ButtonProps) {
   return (
     <button
       type={type}
-      className={`rounded-md font-medium transition disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
+      className={`${buttonBase} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...rest}
-    />
+    >
+      {isLoading ? (
+        <>
+          <span className="opacity-0">{children}</span>
+          <span className="absolute inset-0 flex items-center justify-center">
+            <Spinner />
+          </span>
+        </>
+      ) : (
+        children
+      )}
+    </button>
   )
 }

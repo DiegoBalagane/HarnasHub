@@ -15,10 +15,10 @@ public static class MatchResultFormatter
 	public static string Format(string opponent, int ourScore, int opponentScore, string? mapName, string? resultUrl)
 	{
 		var (icon, verdict) = ourScore > opponentScore ? ("🏆", "wygrana") : ourScore < opponentScore ? ("💔", "porażka") : ("🤝", "remis");
-		var map = string.IsNullOrWhiteSpace(mapName) ? "" : $" — {mapName.Trim()}";
+		var map = string.IsNullOrWhiteSpace(mapName) ? "" : $" — {DiscordMessage.Escape(mapName.Trim())}";
 		var link = string.IsNullOrWhiteSpace(resultUrl) ? null : $"\n🔗 Szczegóły meczu: {resultUrl}";
 
-		return DiscordMessage.WithFooter($"{icon} Wynik meczu vs **{opponent}**: **{ourScore}:{opponentScore}** ({verdict}){map}", link);
+		return DiscordMessage.WithFooter($"{icon} Wynik meczu vs **{DiscordMessage.Escape(opponent)}**: **{ourScore}:{opponentScore}** ({verdict}){map}", link);
 	}
 
 	#endregion

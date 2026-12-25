@@ -13,16 +13,21 @@ public class S3FileStorage : IFileStorage
 {
 	#region Private Fields
 
+	private const int MaxRetries = 3;
+	private static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(2);
 	private readonly S3Settings _settings;
 	private readonly Lazy<AmazonS3Client> _client;
+	// A page is waiting for the answer, so an unreachable storage must fail long before the transfer timeout.
+	private readonly TimeSpan _openTimeout;
 
 	#endregion
 
 	#region Constructors
 
-	public S3FileStorage(IOptions<S3Settings> settings)
+	public S3FileStorage(IOptions<S3Settings> settings, TimeSpan? openTimeout = null)
 	{
 		_settings = settings.Value;
+		_openTimeout = openTimeout ?? TimeSpan.FromSeconds(10);
 
 		// Built lazily so an unconfigured deployment (IsConfigured false) never even constructs a client
 		// pointed at an empty endpoint.
@@ -34,7 +39,9 @@ public class S3FileStorage : IFileStorage
 				// R2 (and most non-AWS S3-compatible providers) only understands path-style requests
 				// (endpoint/bucket/key), not AWS's virtual-hosted-style (bucket.endpoint/key).
 				ForcePathStyle = true,
-				AuthenticationRegion = "auto"
+				AuthenticationRegion = "auto",
+				Timeout = RequestTimeout,
+				MaxErrorRetry = MaxRetries
 			}));
 	}
 
@@ -61,7 +68,7 @@ public class S3FileStorage : IFileStorage
 
 	#region Public Methods
 
-	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, TimeSpan expiry, CancellationToken cancellationToken)
+	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken)
 	{
 		var objectKey = $"{keyPrefix}/{Guid.NewGuid():N}";
 
@@ -75,6 +82,9 @@ public class S3FileStorage : IFileStorage
 			// Left unset deliberately: the browser's PUT must not send a Content-Type the signature didn't
 			// account for, and demo files have no single canonical MIME type worth pinning here anyway.
 		};
+
+		// Signed, so the store rejects a body of any other size than the one the validator accepted.
+		request.Headers.ContentLength = sizeBytes;
 
 		var url = _client.Value.GetPreSignedURL(request);
 		return Task.FromResult(new PresignedUpload(url, objectKey));
@@ -96,7 +106,25 @@ public class S3FileStorage : IFileStorage
 
 	public async Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken)
 	{
-		var response = await _client.Value.GetObjectAsync(_settings.BucketName, objectKey, cancellationToken);
+		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		timeout.CancelAfter(_openTimeout);
+		GetObjectResponse response;
+
+		try
+		{
+			response = await _client.Value.GetObjectAsync(_settings.BucketName, objectKey, timeout.Token);
+		}
+		catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+		{
+			throw new TimeoutException($"Magazyn plików nie odpowiedział w czasie ({objectKey}).", exception);
+		}
+
+		if (response.ContentLength > BoundedStreamCopy.MaxDemoBytes)
+		{
+			response.Dispose();
+			throw new InvalidDataException($"Obiekt {objectKey} przekracza limit {BoundedStreamCopy.MaxDemoBytes} bajtów.");
+		}
+
 		return response.ResponseStream;
 	}
 
@@ -123,7 +151,7 @@ public class S3FileStorage : IFileStorage
 		await _client.Value.PutObjectAsync(request, cancellationToken);
 	}
 
-	public async Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken)
+	public async Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null)
 	{
 		var deleted = 0;
 		var request = new ListObjectsV2Request { BucketName = _settings.BucketName, Prefix = keyPrefix };
@@ -134,7 +162,7 @@ public class S3FileStorage : IFileStorage
 			response = await _client.Value.ListObjectsV2Async(request, cancellationToken);
 
 			var stale = (response.S3Objects ?? [])
-				.Where(o => o.LastModified is { } modified && modified.ToUniversalTime() < olderThanUtc)
+				.Where(o => o.LastModified is { } modified && modified.ToUniversalTime() < olderThanUtc && keep?.Contains(o.Key) != true)
 				.ToList();
 
 			foreach (var staleObject in stale)

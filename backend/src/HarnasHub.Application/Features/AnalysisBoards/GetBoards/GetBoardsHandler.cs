@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.AnalysisBoards.Shared;
@@ -15,7 +16,7 @@ public class GetBoardsHandler(IApplicationDbContext dbContext, IFileStorage file
 
 	public async Task<ErrorOr<List<AnalysisBoardDto>>> Handle(GetBoardsQuery request, CancellationToken cancellationToken)
 	{
-		var query = dbContext.AnalysisBoards.AsQueryable();
+		var query = dbContext.AnalysisBoards.AsNoTracking();
 
 		if (request.MapName is { } mapName)
 		{
@@ -24,6 +25,7 @@ public class GetBoardsHandler(IApplicationDbContext dbContext, IFileStorage file
 
 		var boards = await query
 			.OrderByDescending(b => b.UpdatedAtUtc)
+			.Page(request.Limit, request.Offset, ListLimits.AnalysisBoards)
 			.ToListAsync(cancellationToken);
 
 		var dtos = new List<AnalysisBoardDto>(boards.Count);

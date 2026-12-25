@@ -15,10 +15,10 @@ public static class OurRosterFaceit
 	#region Public Fields
 
 	/// <summary>Reason: the player has neither a SteamID64 nor a FACEIT nickname.</summary>
-	public const string NoIdentifiersReason = "brak SteamID i nicku FACEIT";
+	public const string NoIdentifiersReason = "brak połączonego konta Steam i nicku FACEIT";
 
 	/// <summary>Reason: the SteamID64 exists but FACEIT has no account linked to it, and no nickname is set.</summary>
-	public const string SteamNotLinkedReason = "SteamID bez konta FACEIT — ustaw nick FACEIT w panelu admina";
+	public const string SteamNotLinkedReason = "konto Steam bez konta FACEIT — ustaw nick FACEIT w panelu admina";
 
 	/// <summary>Reason: a FACEIT nickname is set but no such player was found.</summary>
 	public const string NicknameNotFoundReason = "nie znaleziono nicku FACEIT";

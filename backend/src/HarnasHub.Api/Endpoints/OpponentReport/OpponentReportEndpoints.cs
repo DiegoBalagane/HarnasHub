@@ -2,6 +2,7 @@ using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.OpponentReport.GetOpponentReport;
 using HarnasHub.Application.Features.OpponentReport.LinkAndSyncOpponentFaceit;
+using HarnasHub.Application.Features.OpponentReport.PreviewFaceitLink;
 using HarnasHub.Application.Features.OpponentReport.SyncOpponentFaceit;
 using MediatR;
 
@@ -23,18 +24,24 @@ public class OpponentReportEndpoints : IEndpoint
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
+		group.MapGet("/link-preview", async (string source, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new PreviewFaceitLinkQuery(source), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.FaceitLookup);
+
 		group.MapPut("/link", async (LinkOpponentFaceitRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{
 			// Background job: links and immediately syncs (15–20 s) — the client follows it via /api/jobs/{id}.
 			var result = await sender.Send(new StartJobCommand(new LinkAndSyncOpponentFaceitCommand(request.OpponentName, request.Source)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Faceit);
 
 		group.MapPost("/refresh", async (string name, ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new StartJobCommand(new SyncOpponentFaceitCommand(name, IsManual: true)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Faceit);
 	}
 
 	#endregion

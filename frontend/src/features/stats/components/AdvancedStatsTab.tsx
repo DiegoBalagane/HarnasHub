@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import type { MatchCategory } from '../../../services/resultsApi'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Select } from '../../../components/ui/Input'
+import { AddDemoEmptyState } from './AddDemoEmptyState'
 import { mapNames } from '../../nades/labels'
 import { matchCategories, matchCategoryLabels } from '../../results/labels'
 import { lastOptions } from '../advancedStats'
@@ -8,16 +8,22 @@ import { useAdvancedStats } from '../hooks/useAdvancedStats'
 import { AdvancedStatsTable } from './AdvancedStatsTable'
 import { MapRatingHeatmap } from './MapRatingHeatmap'
 import { PlayerFormChart } from './PlayerFormChart'
-
-const selectClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 /** "Zaawansowane" tab of the Rozwoj page: filters, per-player metrics table, per-map rating heatmap and form chart,
  * all computed from the stored match timelines (demos). */
 export function AdvancedStatsTab() {
-  const [category, setCategory] = useState<MatchCategory | 'all'>('all')
-  const [map, setMap] = useState('all')
-  const [last, setLast] = useState('all')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const category = matchCategories.find((value) => value === searchParams.get('category')) ?? 'all'
+  const map = mapNames.find((name) => name === searchParams.get('map')) ?? 'all'
+  const last = lastOptions.find((option) => String(option.value) === searchParams.get('last'))?.value ?? 'all'
+
+  function setFilter(key: 'category' | 'map' | 'last', value: string) {
+    const next = new URLSearchParams(searchParams)
+    if (value === 'all') next.delete(key)
+    else next.set(key, value)
+    setSearchParams(next, { replace: true })
+  }
   const { data, isLoading, isError } = useAdvancedStats(
     category === 'all' ? undefined : category,
     map === 'all' ? undefined : map,
@@ -26,12 +32,11 @@ export function AdvancedStatsTab() {
 
   return (
     <section className="flex w-full flex-col gap-6">
-      <div className="flex flex-wrap gap-2">
-        <select
+      <div className="grid gap-2 sm:grid-cols-3">
+        <Select
           aria-label="Kategoria"
           value={category}
-          onChange={(e) => setCategory(e.target.value as MatchCategory | 'all')}
-          className={selectClass}
+          onChange={(e) => setFilter('category', e.target.value)}
         >
           <option value="all">Wszystkie kategorie</option>
           {matchCategories.map((value) => (
@@ -39,51 +44,48 @@ export function AdvancedStatsTab() {
               {matchCategoryLabels[value]}
             </option>
           ))}
-        </select>
-        <select aria-label="Mapa" value={map} onChange={(e) => setMap(e.target.value)} className={selectClass}>
+        </Select>
+        <Select aria-label="Mapa" value={map} onChange={(e) => setFilter('map', e.target.value)}>
           <option value="all">Wszystkie mapy</option>
           {mapNames.map((name) => (
             <option key={name} value={name}>
               {name}
             </option>
           ))}
-        </select>
-        <select aria-label="Liczba meczów" value={last} onChange={(e) => setLast(e.target.value)} className={selectClass}>
+        </Select>
+        <Select aria-label="Liczba meczów" value={last} onChange={(e) => setFilter('last', e.target.value)}>
           {lastOptions.map((option) => (
             <option key={option.label} value={option.value ?? 'all'}>
               {option.label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
-      {isLoading && <p className="text-neutral-400">Ładowanie statystyk z demek…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać zaawansowanych statystyk.</p>}
+      {isLoading && <SectionLoading label="Ładowanie statystyk z demek…" />}
+      {isError && <SectionError message="Nie udało się pobrać zaawansowanych statystyk." />}
 
       {data && data.players.length === 0 && data.matchesAnalyzed > 0 && (
-        <p className="text-neutral-400">
-          Przeanalizowano {data.matchesAnalyzed} mecz(e) z demką, ale nikogo z widocznego składu nie rozpoznano po SteamID64 —
-          uzupełnij SteamID64 graczy w{' '}
-          <Link to="/admin" className="text-primary-400 hover:underline">
-            panelu admina
+        <p className="text-text-muted">
+          Przeanalizowano {data.matchesAnalyzed} mecz(e) z demką, ale nikogo z widocznego składu nie
+          rozpoznano po koncie Steam — poproś graczy o połączenie konta Steam w{' '}
+          <Link to="/settings" className="text-primary-400 hover:underline">
+            ustawieniach
           </Link>
           .
         </p>
       )}
 
       {data && data.players.length === 0 && data.matchesAnalyzed === 0 && (
-        <p className="text-neutral-400">
-          Brak meczów z demką w tym filtrze — dołącz demkę do wyniku w{' '}
-          <Link to="/results" className="text-primary-400 hover:underline">
-            Wynikach
-          </Link>
-          .
-        </p>
+        <AddDemoEmptyState
+          title="Brak meczów z demką w tym filtrze."
+          description="Zmień filtry albo dołącz demkę do wyniku."
+        />
       )}
 
       {data && data.players.length > 0 && (
         <>
-          <p className="text-sm text-neutral-400">
+          <p className="text-sm text-text-muted">
             Na podstawie {data.matchesAnalyzed} meczów z demką
             {data.matchesSkipped > 0 && ` (pominięto ${data.matchesSkipped} z nieczytelną osią czasu)`}.
           </p>

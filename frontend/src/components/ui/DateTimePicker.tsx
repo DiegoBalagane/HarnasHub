@@ -15,6 +15,8 @@ import {
   todayIso,
 } from './dateTime'
 import { addDaysIso } from '../../features/availability/weekDates'
+import { useExitClose } from '../useExitClose'
+import { Icon } from './Icon'
 
 type PickerMode = 'datetime' | 'date' | 'time'
 
@@ -46,20 +48,42 @@ function computePlacement(trigger: HTMLElement | null): React.CSSProperties | un
   const rect = trigger.getBoundingClientRect()
   const left = Math.max(8, Math.min(rect.left, window.innerWidth - panelWidth - 8))
   const fitsBelow = rect.bottom + panelHeight + 8 <= window.innerHeight
-  return fitsBelow ? { left, top: rect.bottom + 4 } : { left, bottom: Math.max(8, window.innerHeight - rect.top + 4) }
+  if (fitsBelow) return { left, top: rect.bottom + 4 }
+  const fitsAbove = rect.top - panelHeight - 8 >= 0
+  // With room on neither side the panel is pinned to the top of the window, so it never starts off screen.
+  return fitsAbove ? { left, bottom: window.innerHeight - rect.top + 4 } : { left, top: 8 }
 }
 
 interface PopoverProps extends Pick<PickerFieldProps, 'mode' | 'value' | 'label' | 'clearable'> {
   step: number
   style: React.CSSProperties | undefined
+  /** Where the popover is portalled: the enclosing dialog, so it is not hidden behind it. */
+  container: Element
   onCommit: (value: string) => void
   onCancel: () => void
+  panelRef: React.RefObject<HTMLDivElement | null>
 }
 
 /** The open picker: draft date/time, shortcuts and explicit Zatwierdź/Anuluj — nothing leaves it until confirmed. */
-function PickerPopover({ mode, value, label, clearable, step, style, onCommit, onCancel }: PopoverProps) {
+function PickerPopover({
+  mode,
+  value,
+  label,
+  clearable,
+  step,
+  style,
+  container,
+  onCommit,
+  onCancel,
+  panelRef,
+}: PopoverProps) {
   const today = todayIso()
-  const initial = mode === 'datetime' ? splitLocalValue(value) : mode === 'date' ? { date: value, time: '' } : { date: '', time: value }
+  const initial =
+    mode === 'datetime'
+      ? splitLocalValue(value)
+      : mode === 'date'
+        ? { date: value, time: '' }
+        : { date: '', time: value }
   const [date, setDate] = useState(initial.date)
   const [time, setTime] = useState(initial.time)
   const [focused, setFocused] = useState(initial.date || today)
@@ -84,7 +108,6 @@ function PickerPopover({ mode, value, label, clearable, step, style, onCommit, o
     if (showTime && !time) setTime(snapTime(toLocalValue(new Date()).slice(11), step))
   }
 
-
   function shortcutPlusHour() {
     if (mode === 'datetime') {
       const next = addMinutesToLocalValue(toLocalValue(new Date()), 60)
@@ -98,14 +121,17 @@ function PickerPopover({ mode, value, label, clearable, step, style, onCommit, o
   }
 
   function confirm() {
-    const effectiveTime = parseTimeText(time) ?? (showTime ? snapTime(toLocalValue(new Date()).slice(11), step) : '')
+    const effectiveTime =
+      parseTimeText(time) ?? (showTime ? snapTime(toLocalValue(new Date()).slice(11), step) : '')
     if (mode === 'date') onCommit(date)
     else if (mode === 'time') onCommit(effectiveTime)
     else onCommit(joinLocalValue(date || today, effectiveTime))
   }
 
-  const canConfirm = (!showDate || mode === 'datetime' || date !== '') && (mode !== 'time' || parseTimeText(time) !== null)
-  const shortcutClass = 'rounded-full border border-neutral-700 px-3 py-1 text-xs text-neutral-300 hover:border-neutral-500'
+  const canConfirm =
+    (!showDate || mode === 'datetime' || date !== '') && (mode !== 'time' || parseTimeText(time) !== null)
+  const shortcutClass =
+    'rounded-full border border-surface-border px-3 py-1 text-xs text-text-muted hover:border-control-border'
 
   return createPortal(
     <div
@@ -114,11 +140,12 @@ function PickerPopover({ mode, value, label, clearable, step, style, onCommit, o
       onClick={onCancel}
     >
       <div
+        ref={panelRef}
         role="dialog"
         aria-label={label}
         onClick={(event) => event.stopPropagation()}
         style={style}
-        className="flex max-h-[92vh] w-full flex-col gap-3 overflow-y-auto rounded-t-xl border border-neutral-700 bg-neutral-950 p-4 shadow-2xl sm:fixed sm:w-80 sm:rounded-lg"
+        className="anim-pop flex max-h-[92vh] w-full flex-col gap-3 overflow-y-auto rounded-t-xl border border-surface-border bg-surface-page p-4 shadow-2xl sm:fixed sm:w-80 sm:rounded-lg"
       >
         <div className="flex flex-wrap gap-2">
           {showDate && (
@@ -126,7 +153,11 @@ function PickerPopover({ mode, value, label, clearable, step, style, onCommit, o
               <button type="button" className={shortcutClass} onClick={() => chooseDate(today)}>
                 Dziś
               </button>
-              <button type="button" className={shortcutClass} onClick={() => chooseDate(addDaysIso(today, 1))}>
+              <button
+                type="button"
+                className={shortcutClass}
+                onClick={() => chooseDate(addDaysIso(today, 1))}
+              >
                 Jutro
               </button>
             </>
@@ -139,13 +170,23 @@ function PickerPopover({ mode, value, label, clearable, step, style, onCommit, o
         </div>
 
         {showDate && (
-          <PickerCalendar selected={date} focused={focused} today={today} onFocusedChange={setFocused} onSelect={chooseDate} />
+          <PickerCalendar
+            selected={date}
+            focused={focused}
+            today={today}
+            onFocusedChange={setFocused}
+            onSelect={chooseDate}
+          />
         )}
         {showTime && <PickerTimeSelector value={parseTimeText(time) ?? ''} step={step} onChange={setTime} />}
 
-        <div className="flex items-center justify-between gap-2 border-t border-neutral-800 pt-3">
+        <div className="flex items-center justify-between gap-2 border-t border-surface-border pt-3">
           {clearable ? (
-            <button type="button" onClick={() => onCommit('')} className="text-xs text-neutral-400 hover:text-neutral-200">
+            <button
+              type="button"
+              onClick={() => onCommit('')}
+              className="text-xs text-text-muted hover:text-text"
+            >
               Wyczyść
             </button>
           ) : (
@@ -155,7 +196,7 @@ function PickerPopover({ mode, value, label, clearable, step, style, onCommit, o
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 hover:border-neutral-500"
+              className="rounded-md border border-surface-border px-3 py-1.5 text-sm text-text-muted hover:border-control-border"
             >
               Anuluj
             </button>
@@ -171,7 +212,7 @@ function PickerPopover({ mode, value, label, clearable, step, style, onCommit, o
         </div>
       </div>
     </div>,
-    document.body,
+    container,
   )
 }
 
@@ -181,21 +222,39 @@ function displayOf(mode: PickerMode, value: string): string {
   return parseTimeText(value) ? value : ''
 }
 
-function PickerField({ mode, value, onChange, label, placeholder, clearable, minuteStep, disabled, className }: PickerFieldProps) {
+function PickerField({
+  mode,
+  value,
+  onChange,
+  label,
+  placeholder,
+  clearable,
+  minuteStep,
+  disabled,
+  className,
+}: PickerFieldProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [placement, setPlacement] = useState<React.CSSProperties | undefined>(undefined)
+  const [container, setContainer] = useState<Element>(document.body)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const popupId = useId()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const leave = useExitClose(
+    panelRef,
+    () => setIsOpen(false),
+    () => ({ opacity: 0 }),
+  )
   const display = displayOf(mode, value)
 
   function open() {
     setPlacement(computePlacement(triggerRef.current))
+    setContainer(triggerRef.current?.closest('dialog') ?? document.body)
     setIsOpen(true)
   }
 
   function close() {
-    setIsOpen(false)
     triggerRef.current?.focus()
+    leave()
   }
 
   return (
@@ -209,13 +268,13 @@ function PickerField({ mode, value, onChange, label, placeholder, clearable, min
         aria-expanded={isOpen}
         aria-controls={isOpen ? popupId : undefined}
         onClick={open}
-        className={`flex items-center justify-between gap-2 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-left text-sm outline-none transition hover:border-neutral-600 focus:border-neutral-500 disabled:opacity-50 ${
-          display ? 'text-neutral-100' : 'text-neutral-500'
+        className={`flex items-center justify-between gap-2 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-left text-sm outline-none transition hover:border-control-border focus:border-control-border disabled:opacity-50 ${
+          display ? 'text-text' : 'text-text-subtle'
         } ${className ?? ''}`}
       >
         <span className="truncate">{display || placeholder || 'Wybierz'}</span>
-        <span aria-hidden="true" className="text-neutral-500">
-          {mode === 'time' ? '◷' : '▾'}
+        <span aria-hidden="true" className="text-text-subtle">
+          <Icon name={mode === 'time' ? 'clock' : 'chevronDown'} className="h-4 w-4" />
         </span>
       </button>
 
@@ -227,6 +286,8 @@ function PickerField({ mode, value, onChange, label, placeholder, clearable, min
           clearable={clearable && value !== ''}
           step={minuteStep ?? defaultMinuteStep}
           style={placement}
+          container={container}
+          panelRef={panelRef}
           onCommit={(next) => {
             onChange(next)
             close()
@@ -267,9 +328,19 @@ interface TimeRangePickerProps {
 export function TimeRangePicker({ from, to, onChange, className }: TimeRangePickerProps) {
   return (
     <div className={`flex items-center gap-2 ${className ?? ''}`}>
-      <TimePicker label="Od godziny" value={from} className="flex-1" onChange={(next) => onChange({ from: next, to })} />
-      <span className="text-xs text-neutral-500">–</span>
-      <TimePicker label="Do godziny" value={to} className="flex-1" onChange={(next) => onChange({ from, to: next })} />
+      <TimePicker
+        label="Od godziny"
+        value={from}
+        className="flex-1"
+        onChange={(next) => onChange({ from: next, to })}
+      />
+      <span className="text-xs text-text-subtle">–</span>
+      <TimePicker
+        label="Do godziny"
+        value={to}
+        className="flex-1"
+        onChange={(next) => onChange({ from, to: next })}
+      />
     </div>
   )
 }

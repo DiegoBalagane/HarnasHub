@@ -1,74 +1,72 @@
-import { useCallback, useState, type CSSProperties, type PropsWithChildren } from 'react'
+import { useCallback, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ListLimitNotice } from '../components/ListLimitNotice'
+import { OfflineNotice } from '../components/OfflineNotice'
 import { SIDEBAR_SETTINGS } from '../constants'
 import { useIsGuest } from '../features/auth/hooks/useIsGuest'
 import { useAuthStore } from '../features/auth/stores/useAuthStore'
 import { useSyncOwnNickname } from '../features/roster/hooks/useSyncOwnNickname'
-import { Logo } from './nav/Logo'
+import { GuestLayout } from './GuestLayout'
+import { BottomNav } from './nav/BottomNav'
 import { MobileDrawer } from './nav/MobileDrawer'
 import { MobileTopBar } from './nav/MobileTopBar'
 import { Sidebar } from './nav/Sidebar'
 import { useSidebarCollapsed } from './nav/useSidebarCollapsed'
+import { PageOutlet } from './PageOutlet'
 
-/** Shared page chrome: sidebar navigation for team members; a plain top bar for anonymous visitors and Guests. */
-export function Layout({ children }: PropsWithChildren) {
-  const { isAuthenticated, displayName, inGameNickname, clearSession } = useAuthStore()
+/** Shared page chrome: sidebar on desktop, top and bottom bars on phones; a plain top bar for visitors and Guests. */
+export function Layout() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+  const clearSession = useAuthStore((state) => state.clearSession)
   const isGuest = useIsGuest()
   const navigate = useNavigate()
   const [collapsed, toggleCollapsed] = useSidebarCollapsed()
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+  const [moreOpen, setMoreOpen] = useState(false)
+  const openMore = useCallback(() => setMoreOpen(true), [])
+  const closeMore = useCallback(() => setMoreOpen(false), [])
+  const handleLogout = useCallback(() => {
+    clearSession()
+    navigate('/login')
+  }, [clearSession, navigate])
 
   useSyncOwnNickname()
 
-  function handleLogout() {
-    clearSession()
-    navigate('/login')
-  }
-
   if (!isAuthenticated || isGuest) {
-    return (
-      <div className="flex min-h-screen flex-col">
-        <header className="flex items-center justify-between border-b border-surface-border px-6 py-4">
-          <div className="flex items-center gap-6">
-            <Logo />
-            {isAuthenticated && (
-              <span className="text-xs text-neutral-500">Konto oczekuje na przydzielenie roli przez managera</span>
-            )}
-          </div>
-
-          {isAuthenticated && (
-            <div className="flex items-center gap-3 text-sm">
-              <span className="text-neutral-300">
-                {inGameNickname ? `${inGameNickname} (${displayName})` : displayName}
-              </span>
-              <button onClick={handleLogout} className="text-neutral-400 hover:text-white">
-                Wyloguj
-              </button>
-            </div>
-          )}
-        </header>
-
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">{children}</main>
-      </div>
-    )
+    return <GuestLayout onLogout={handleLogout} />
   }
 
   const sidebarWidth = collapsed ? SIDEBAR_SETTINGS.collapsedWidthPx : SIDEBAR_SETTINGS.expandedWidthPx
   const widthVar = { '--sidebar-w': `${sidebarWidth}px` } as CSSProperties
 
   return (
-    <div className="min-h-screen" style={widthVar}>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-(--sidebar-w) border-r border-surface-border bg-surface-sidebar transition-[width] lg:block">
+    <div className="min-h-dvh" style={widthVar}>
+      <a
+        href="#main"
+        className="fixed top-2 left-2 z-50 -translate-y-20 rounded-lg bg-primary-500 px-4 py-3 text-sm font-medium text-primary-950 focus:translate-y-0"
+      >
+        Przejdź do treści
+      </a>
+
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-(--sidebar-w) border-r border-surface-border bg-surface-sidebar lg:block">
         <Sidebar collapsed={collapsed} onLogout={handleLogout} onToggleCollapsed={toggleCollapsed} />
       </aside>
 
-      <MobileTopBar onOpen={() => setDrawerOpen(true)} />
-      <MobileDrawer open={drawerOpen} onClose={closeDrawer} onLogout={handleLogout} />
+      <MobileTopBar />
 
-      <div className="flex min-h-screen flex-col transition-[padding] lg:pl-(--sidebar-w)">
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">{children}</main>
+      <div className="flex min-w-0 flex-col lg:pl-(--sidebar-w)">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto flex w-full max-w-[85rem] min-w-0 flex-col gap-4 px-4 pt-4 pb-[calc(var(--bottom-offset)+1rem)] outline-none sm:px-6 lg:gap-6 lg:px-8 lg:py-8"
+        >
+          <OfflineNotice />
+          <ListLimitNotice />
+          <PageOutlet />
+        </main>
       </div>
+
+      <BottomNav onMore={openMore} moreOpen={moreOpen} />
+      <MobileDrawer open={moreOpen} onClose={closeMore} onLogout={handleLogout} />
     </div>
   )
 }

@@ -38,8 +38,19 @@ function emptyRow(steamId64: string, name: string): PlayerRow {
   }
 }
 
-/** Per-player table from the match analysis: trades, clutches, opening duels and flashes of our players. */
-export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({ matchResultId }: MatchPlayerAnalysisProps) {
+function Value({ label, value, warn }: { label: string; value: number | string; warn?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-text-subtle">{label}</dt>
+      <dd className={warn ? 'text-danger-400' : 'text-text'}>{value}</dd>
+    </div>
+  )
+}
+
+/** Per-player cards from the match analysis: trades, clutches, opening duels and flashes of our players. */
+export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({
+  matchResultId,
+}: MatchPlayerAnalysisProps) {
   const { data: analysis } = useMatchDeepAnalysis(matchResultId)
 
   const rows = useMemo(() => {
@@ -54,7 +65,11 @@ export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({ matchResu
     }
 
     analysis.trades.players.forEach((p) =>
-      Object.assign(row(p.steamId64, p.name), { tradeKills: p.tradeKills, tradedDeaths: p.tradedDeaths, deaths: p.deaths }),
+      Object.assign(row(p.steamId64, p.name), {
+        tradeKills: p.tradeKills,
+        tradedDeaths: p.tradedDeaths,
+        deaths: p.deaths,
+      }),
     )
     analysis.clutches.players.forEach((p) =>
       Object.assign(row(p.steamId64, p.name), { clutchWon: p.won, clutchAttempts: p.attempts }),
@@ -81,49 +96,38 @@ export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({ matchResu
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Analiza graczy z demki</h2>
-      <div className="overflow-x-auto rounded-md border border-neutral-800">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs text-neutral-500">
-            <tr>
-              <th className="px-3 py-2">Gracz</th>
-              <th className="px-3 py-2" title="Ile razy gracz zabił rywala, który w ciągu 5 s wcześniej zabił jego kolegę">Pomszczenia</th>
-              <th className="px-3 py-2" title="Z ilu swoich zgonów gracz został pomszczony — kolega zabił jego zabójcę w ciągu 5 s (np. 4/19 = 4 z 19 zgonów)">Zgony pomszczone</th>
-              <th className="px-3 py-2">Clutche</th>
-              <th className="px-3 py-2">Otwarcia</th>
-              <th className="px-3 py-2">Wrogowie oślepieni</th>
-              <th className="px-3 py-2">Śr. oślepienie</th>
-              <th className="px-3 py-2">Team flashe</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((player) => (
-              <tr key={player.steamId64} className="border-t border-neutral-800">
-                <td className="px-3 py-1.5 font-medium">
-                  {player.name}
-                  <ExcludePlayerButton matchResultId={matchResultId} steamId64={player.steamId64} name={player.name} />
-                </td>
-                <td className="px-3 py-1.5">{player.tradeKills}</td>
-                <td className="px-3 py-1.5">
-                  {player.tradedDeaths}/{player.deaths}
-                </td>
-                <td className="px-3 py-1.5">
-                  {player.clutchWon}/{player.clutchAttempts}
-                </td>
-                <td className="px-3 py-1.5">
-                  {player.openingWon}–{player.openingLost}
-                </td>
-                <td className="px-3 py-1.5">{hasFlashes ? player.enemiesFlashed : '—'}</td>
-                <td className="px-3 py-1.5">
-                  {hasFlashes && player.enemiesFlashed > 0 ? `${player.avgBlind.toFixed(1)} s` : '—'}
-                </td>
-                <td className={`px-3 py-1.5 ${player.teamFlashes > 2 ? 'text-danger-400' : ''}`}>
-                  {hasFlashes ? player.teamFlashes : '—'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {rows.map((player) => (
+          <li key={player.steamId64} className="min-w-0 rounded-xl bg-surface-card p-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="min-w-0 truncate font-medium" title={player.name}>
+                {player.name}
+              </h3>
+              <ExcludePlayerButton
+                matchResultId={matchResultId}
+                steamId64={player.steamId64}
+                name={player.name}
+              />
+            </div>
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+              <Value label="Pomszczenia" value={player.tradeKills} />
+              <Value label="Zgony pomszczone" value={`${player.tradedDeaths}/${player.deaths}`} />
+              <Value label="Clutche" value={`${player.clutchWon}/${player.clutchAttempts}`} />
+              <Value label="Otwarcia" value={`${player.openingWon}–${player.openingLost}`} />
+              <Value label="Oślepieni wrogowie" value={hasFlashes ? player.enemiesFlashed : '—'} />
+              <Value
+                label="Śr. oślepienie"
+                value={hasFlashes && player.enemiesFlashed > 0 ? `${player.avgBlind.toFixed(1)} s` : '—'}
+              />
+              <Value
+                label="Team flashe"
+                value={hasFlashes ? player.teamFlashes : '—'}
+                warn={player.teamFlashes > 2}
+              />
+            </dl>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 })

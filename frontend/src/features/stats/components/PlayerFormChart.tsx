@@ -1,16 +1,15 @@
 import { memo, useMemo, useState } from 'react'
 import type { AdvancedFormPoint, AdvancedPlayer } from '../../../services/advancedStatsApi'
 import { buildFormSeries } from '../advancedStats'
+import { useElementWidth } from '../hooks/useElementWidth'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 
-const WIDTH = 600
 const HEIGHT = 220
-const PAD_LEFT = 36
+const PAD_LEFT = 44
 const PAD_RIGHT = 16
 const PAD_TOP = 16
 const PAD_BOTTOM = 28
-const PLOT_WIDTH = WIDTH - PAD_LEFT - PAD_RIGHT
 const PLOT_HEIGHT = HEIGHT - PAD_TOP - PAD_BOTTOM
 const DEFAULT_SELECTED = 3
 const COLORS = ['#f59e0b', '#38bdf8', '#34d399', '#f472b6', '#a78bfa', '#fb923c', '#facc15', '#94a3b8']
@@ -24,6 +23,8 @@ interface PlayerFormChartProps {
 function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
   const [selection, setSelection] = useState<string[] | null>(null)
   const [hover, setHover] = useState<AdvancedFormPoint | null>(null)
+  const [chartRef, width] = useElementWidth(600)
+  const plotWidth = width - PAD_LEFT - PAD_RIGHT
   const selected = useMemo(
     () => selection ?? players.slice(0, DEFAULT_SELECTED).map((p) => p.userId),
     [selection, players],
@@ -40,7 +41,7 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
   }, [form, selected])
 
   const xOf = (index: number) =>
-    PAD_LEFT + (matchIds.length > 1 ? (PLOT_WIDTH / (matchIds.length - 1)) * index : PLOT_WIDTH / 2)
+    PAD_LEFT + (matchIds.length > 1 ? (plotWidth / (matchIds.length - 1)) * index : plotWidth / 2)
   const yOf = (rating: number) => PAD_TOP + PLOT_HEIGHT * (1 - (rating - min) / (max - min))
   const ticks = [min, (min + max) / 2, max]
 
@@ -49,7 +50,7 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0" ref={chartRef}>
       <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="Gracze na wykresie formy">
         {players.map((player, index) => {
           const active = selected.includes(player.userId)
@@ -59,8 +60,10 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
               type="button"
               aria-pressed={active}
               onClick={() => toggle(player.userId)}
-              className={`rounded-md border px-2 py-1 text-xs transition ${
-                active ? 'border-neutral-500 text-neutral-100' : 'border-neutral-800 text-neutral-500 hover:text-neutral-300'
+              className={`min-h-11 rounded-lg border px-3 text-sm ${
+                active
+                  ? 'border-control-border text-text'
+                  : 'border-surface-border text-text-subtle hover:text-text-muted'
               }`}
             >
               <span
@@ -74,19 +77,33 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
       </div>
 
       {matchIds.length === 0 ? (
-        <p className="text-neutral-400">Wybierz zawodnika, żeby zobaczyć jego formę.</p>
+        <p className="text-text-muted">Wybierz zawodnika, żeby zobaczyć jego formę.</p>
       ) : (
         <svg
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          className="w-full"
+          viewBox={`0 0 ${width} ${HEIGHT}`}
+          height={HEIGHT}
+          className="block w-full"
           onMouseLeave={() => setHover(null)}
           role="img"
           aria-label="Rating w kolejnych meczach"
         >
           {ticks.map((tick) => (
             <g key={tick}>
-              <line x1={PAD_LEFT} y1={yOf(tick)} x2={WIDTH - PAD_RIGHT} y2={yOf(tick)} stroke="#27272a" strokeWidth={1} />
-              <text x={PAD_LEFT - 8} y={yOf(tick) + 3} textAnchor="end" fontSize={10} fill="#71717a">
+              <line
+                x1={PAD_LEFT}
+                y1={yOf(tick)}
+                x2={width - PAD_RIGHT}
+                y2={yOf(tick)}
+                className="stroke-surface-border"
+                strokeWidth={1}
+              />
+              <text
+                x={PAD_LEFT - 8}
+                y={yOf(tick) + 4}
+                textAnchor="end"
+                fontSize={12}
+                className="fill-text-muted"
+              >
                 {tick.toFixed(2)}
               </text>
             </g>
@@ -98,7 +115,14 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
               .join(' ')
             return (
               <g key={s.userId}>
-                <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d={path}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
                 {s.points.map((p) => (
                   <circle
                     key={p.point.matchResultId}
@@ -106,7 +130,8 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
                     cy={yOf(p.point.rating)}
                     r={4}
                     fill={color}
-                    onMouseEnter={() => setHover(p.point)}
+                    onPointerEnter={() => setHover(p.point)}
+                    onClick={() => setHover(p.point)}
                   />
                 ))}
               </g>
@@ -116,8 +141,8 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
       )}
 
       {hover && (
-        <div className="mt-2 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs text-neutral-300">
-          <p className="text-neutral-400">
+        <div className="mt-2 rounded-lg bg-surface-card px-3 py-2 text-xs text-text-muted">
+          <p className="text-text-muted">
             {dateFormatter.format(new Date(hover.playedAtUtc))} · {hover.opponent} · {hover.map}
           </p>
           <p>

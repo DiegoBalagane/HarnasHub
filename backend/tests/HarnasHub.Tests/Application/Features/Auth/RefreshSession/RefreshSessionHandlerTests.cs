@@ -53,7 +53,7 @@ public class RefreshSessionHandlerTests
 	/// <summary>Produces a token that encodes the role it was generated for, so tests can assert a promotion is picked up.</summary>
 	private sealed class StubJwtTokenGenerator : IJwtTokenGenerator
 	{
-		public string GenerateToken(User user) => $"token-{user.Id}-{user.AccessLevel}";
+		public string GenerateToken(User user, DateTime? sessionStartedAtUtc = null) => $"token-{user.Id}-{user.AccessLevel}";
 	}
 
 	#endregion

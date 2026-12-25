@@ -16,7 +16,17 @@ vi.mock('../hooks/useAvailability', () => ({
 vi.mock('../../calendar/hooks/useCalendar', () => ({
   useUpcomingEvents: () => ({
     data: [
-      { id: 'e1', title: 'Mecz z Rywalami', type: 'Match', startsAtUtc: `${testToday}T17:00:00Z`, endsAtUtc: null, location: null, url: null, notes: null, opponent: null },
+      {
+        id: 'e1',
+        title: 'Mecz z Rywalami',
+        type: 'Match',
+        startsAtUtc: `${testToday}T17:00:00Z`,
+        endsAtUtc: null,
+        location: null,
+        url: null,
+        notes: null,
+        opponent: null,
+      },
     ],
   }),
 }))
@@ -24,8 +34,14 @@ vi.mock('../../calendar/hooks/useIsDesktop', () => ({ useIsDesktop: () => state.
 
 function setMembers() {
   state.members = [
-    makeMember('me', 'Ja', { base: { status: 'Available' }, overrides: { '2026-10-08': { status: 'PartiallyAvailable', from: '16:00:00', to: '21:00:00' } } }),
-    makeMember('p2', 'Anna', { base: { status: 'Available' }, overrides: { '2026-10-09': { isVacation: true, status: 'Off' } } }),
+    makeMember('me', 'Ja', {
+      base: { status: 'Available' },
+      overrides: { '2026-10-08': { status: 'PartiallyAvailable', from: '16:00:00', to: '21:00:00' } },
+    }),
+    makeMember('p2', 'Anna', {
+      base: { status: 'Available' },
+      overrides: { '2026-10-09': { isVacation: true, status: 'Off' } },
+    }),
     makeMember('p3', 'Bartek', { rosterSlot: 'Bench' }),
     makeMember('coach', 'Capybar', { rosterSlot: null, isCoach: true, base: { status: 'Off' } }),
   ]
@@ -55,7 +71,9 @@ describe('WeeklyCalendar', () => {
   it('renders pills per status', () => {
     renderWithProviders(<WeeklyCalendar />)
 
-    expect(screen.getByRole('button', { name: `Ja 2026-10-08: Częściowo dostępny` })).toHaveTextContent('16–21')
+    expect(screen.getByRole('button', { name: `Ja 2026-10-08: Częściowo dostępny` })).toHaveTextContent(
+      '16–21',
+    )
     expect(screen.getByRole('img', { name: 'Anna 2026-10-09: Urlop' })).toHaveTextContent('Urlop')
     expect(screen.getByRole('img', { name: `Bartek ${testToday}: Brak odpowiedzi` })).toHaveTextContent('—')
   })
@@ -68,7 +86,7 @@ describe('WeeklyCalendar', () => {
     await user.click(screen.getByRole('button', { name: `Ja ${testToday}: Dostępny` }))
 
     const dialog = screen.getByRole('dialog', { name: 'Edycja dostępności' })
-    expect(within(dialog).getByRole('button', { name: 'Nie gram tego dnia' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('radio', { name: 'Nie gram' })).toBeInTheDocument()
   })
 
   it('keeps the coach on one collapsed line and expands on click', async () => {
@@ -92,18 +110,25 @@ describe('WeeklyCalendar', () => {
     expect(screen.getByRole('button', { name: `Ja ${testToday}: Dostępny` })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Następny dzień' }))
-    expect(screen.getByRole('button', { name: 'Ja 2026-10-08: Częściowo dostępny' })).toHaveTextContent('16–21')
+    expect(screen.getByRole('button', { name: 'Ja 2026-10-08: Częściowo dostępny' })).toHaveTextContent(
+      '16–21',
+    )
     expect(screen.queryByRole('button', { name: `Ja ${testToday}: Dostępny` })).not.toBeInTheDocument()
   })
 
   it('bulk dialog preselects eligible days, honours chips and saves one call per selected day', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     mutateAsync.mockResolvedValue(undefined)
-    state.members = [makeMember('me', 'Ja', { overrides: { '2026-10-09': { isVacation: true, status: 'Off' } } })]
+    state.members = [
+      makeMember('me', 'Ja', { overrides: { '2026-10-09': { isVacation: true, status: 'Off' } } }),
+    ]
     renderWithProviders(<WeeklyCalendar />)
 
     await user.click(screen.getByRole('button', { name: 'Ustaw dla tygodnia…' }))
-    const boxes = () => screen.getAllByRole('checkbox').filter((box) => !box.closest('label')?.textContent?.includes('Cały dzień'))
+    const boxes = () =>
+      screen
+        .getAllByRole('checkbox')
+        .filter((box) => !box.closest('label')?.textContent?.includes('Cały dzień'))
     // 7 days, the vacation day is disabled and not selected.
     expect(boxes().filter((box) => (box as HTMLInputElement).checked)).toHaveLength(6)
     expect(screen.getByLabelText(/Pt 09.10/)).toBeDisabled()
@@ -116,7 +141,12 @@ describe('WeeklyCalendar', () => {
 
     // Workdays among eligible days: Wed 7, Thu 8, Mon 12, Tue 13 (Fri 9 is on vacation).
     expect(mutateAsync).toHaveBeenCalledTimes(4)
-    expect(mutateAsync.mock.calls.map(([payload]) => payload.date)).toEqual(['2026-10-07', '2026-10-08', '2026-10-12', '2026-10-13'])
+    expect(mutateAsync.mock.calls.map(([payload]) => payload.date)).toEqual([
+      '2026-10-07',
+      '2026-10-08',
+      '2026-10-12',
+      '2026-10-13',
+    ])
     expect(mutateAsync.mock.calls[0][0]).toMatchObject({ status: 'Available', availableFromLocal: null })
   })
 

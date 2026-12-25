@@ -13,6 +13,9 @@ public interface IIntegrationSettings
 	/// <summary>True when the public frontend base URL is configured.</summary>
 	bool IsFrontendBaseUrlConfigured { get; }
 
+	/// <summary>True when "Connect Steam" has its return address.</summary>
+	bool IsSteamOpenIdConfigured { get; }
+
 	#endregion
 
 	#region Public Methods

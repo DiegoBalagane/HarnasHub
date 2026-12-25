@@ -97,7 +97,10 @@ export function useUploadOpponentDemos(name: string) {
     },
     [update, invalidate],
   )
-  const fail = useCallback((id: string, message: string) => update(id, { status: 'error', message }), [update])
+  const fail = useCallback(
+    (id: string, message: string) => update(id, { status: 'error', message }),
+    [update],
+  )
 
   return { items, busy, upload, complete, fail }
 }
@@ -126,7 +129,8 @@ export function useDeleteOpponentDemo(name: string) {
 export function useFaceitDemoDownload(name: string) {
   const invalidate = useInvalidateDemos(name)
   const start = useCallback(
-    ({ maps, count }: { maps: MapName[]; count: number }) => opponentDemosApi.faceitDownload(name, maps, count),
+    ({ maps, count }: { maps: MapName[]; count: number }) =>
+      opponentDemosApi.faceitDownload(name, maps, count),
     [name],
   )
   return useBackgroundJob<{ maps: MapName[]; count: number }, OpponentDemoDownloadResult>(start, {

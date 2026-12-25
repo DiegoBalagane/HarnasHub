@@ -1,3 +1,6 @@
+import { Checkbox } from '../../../components/ui/Toggle'
+import { Select, Textarea } from '../../../components/ui/Input'
+import { Button } from '../../../components/ui/Button'
 import { useMemo, useState } from 'react'
 import type { EventGamePlan } from '../../../services/gamePlanApi'
 import type { MapName } from '../../../services/nadesApi'
@@ -6,9 +9,6 @@ import { mapSideLabels } from '../../map-strategy/labels'
 import { mapNames } from '../../nades/labels'
 import { useTactics } from '../../tactics/hooks/useTactics'
 import { useSetGamePlan } from '../hooks/useGamePlan'
-
-const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
 
 interface GamePlanEditorProps {
   plan: EventGamePlan
@@ -49,20 +49,19 @@ export function GamePlanEditor({ plan, onDone }: GamePlanEditorProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <textarea
+      <Textarea
+        aria-label="Plan: pistolety, ekonomia, na co uważać, kto co robi…"
         rows={6}
         maxLength={4000}
         placeholder="Plan: pistolety, ekonomia, na co uważać, kto co robi…"
         value={notes}
         onChange={(event) => setNotes(event.target.value)}
-        className={inputClass}
       />
 
-      <select
+      <Select
         aria-label="Filtr mapy"
         value={mapFilter}
         onChange={(event) => setMapFilter(event.target.value as MapName | '')}
-        className={`self-start ${inputClass}`}
       >
         <option value="">Wszystkie mapy</option>
         {mapNames.map((map) => (
@@ -70,58 +69,56 @@ export function GamePlanEditor({ plan, onDone }: GamePlanEditorProps) {
             {map}
           </option>
         ))}
-      </select>
+      </Select>
 
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">Taktyki ({tacticIds.length})</legend>
         {visibleTactics?.length === 0 && (
-          <p className="text-xs text-neutral-500">Brak taktyk dla tej mapy.</p>
+          <p className="text-xs text-text-subtle">Brak taktyk dla tej mapy.</p>
         )}
         <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
           {visibleTactics?.map((tactic) => (
-            <label key={tactic.id} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={tacticIds.includes(tactic.id)}
-                onChange={() => setTacticIds((current) => toggle(current, tactic.id))}
-              />
-              {tactic.name}
-              <span className="text-xs text-neutral-500">
-                {tactic.mapName} · {mapSideLabels[tactic.side]}
-              </span>
-            </label>
+            <Checkbox
+              key={tactic.id}
+              checked={tacticIds.includes(tactic.id)}
+              onChange={() => setTacticIds((current) => toggle(current, tactic.id))}
+              label={
+                <>
+                  {tactic.name}{' '}
+                  <span className="text-xs text-text-subtle">
+                    {tactic.mapName} · {mapSideLabels[tactic.side]}
+                  </span>
+                </>
+              }
+            />
           ))}
         </div>
       </fieldset>
 
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">Tablice analiz ({boardIds.length})</legend>
-        {visibleBoards?.length === 0 && <p className="text-xs text-neutral-500">Brak tablic dla tej mapy.</p>}
+        {visibleBoards?.length === 0 && <p className="text-xs text-text-subtle">Brak tablic dla tej mapy.</p>}
         <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
           {visibleBoards?.map((board) => (
-            <label key={board.id} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={boardIds.includes(board.id)}
-                onChange={() => setBoardIds((current) => toggle(current, board.id))}
-              />
-              {board.title}
-              <span className="text-xs text-neutral-500">{board.mapName}</span>
-            </label>
+            <Checkbox
+              key={board.id}
+              checked={boardIds.includes(board.id)}
+              onChange={() => setBoardIds((current) => toggle(current, board.id))}
+              label={
+                <>
+                  {board.title} <span className="text-xs text-text-subtle">{board.mapName}</span>
+                </>
+              }
+            />
           ))}
         </div>
       </fieldset>
 
       {setGamePlan.isError && <p className="text-sm text-danger-400">Nie udało się zapisać planu.</p>}
 
-      <button
-        type="button"
-        disabled={setGamePlan.isPending}
-        onClick={handleSave}
-        className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
+      <Button type="button" disabled={setGamePlan.isPending} onClick={handleSave}>
         {setGamePlan.isPending ? 'Zapisywanie…' : 'Zapisz plan'}
-      </button>
+      </Button>
     </div>
   )
 }

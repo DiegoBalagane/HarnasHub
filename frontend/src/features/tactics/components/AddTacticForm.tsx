@@ -1,3 +1,6 @@
+import { SegmentedControl } from '../../../components/ui/SegmentedControl'
+import { Input, Select, Textarea } from '../../../components/ui/Input'
+import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
 import type { MapSide } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
@@ -37,77 +40,60 @@ export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps)
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex w-full max-w-3xl flex-col gap-3 rounded-md border border-neutral-800 p-4"
-    >
-      <h2 className="font-medium">Nowa taktyka</h2>
-
-      <div className="flex flex-wrap gap-3">
-        <select
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Select
+          aria-label="Mapa"
           value={mapName}
           onChange={(event) => setMapName(event.target.value as MapName)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
         >
           {mapNames.map((map) => (
             <option key={map} value={map}>
               {map}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <div className="flex overflow-hidden rounded-md border border-neutral-800">
-          {mapSides.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setSide(option)}
-              className={`px-3 py-2 text-sm ${
-                side === option ? 'bg-primary-500 text-primary-950' : 'text-neutral-400 hover:text-white'
-              }`}
-            >
-              {mapSideLabels[option]}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Strona"
+          options={mapSides.map((option) => ({ id: option, label: mapSideLabels[option] }))}
+          value={side}
+          onChange={setSide}
+        />
 
-        <select
+        <Select
+          aria-label="Ekonomia"
           value={economy}
           onChange={(event) => setEconomy(event.target.value as EconomyType)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
         >
           {economyTypes.map((type) => (
             <option key={type} value={type}>
               {economyLabels[type]}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <input
+        <Input
+          aria-label="Nazwa taktyki (np. Eco rush B)"
           required
           placeholder="Nazwa taktyki (np. Eco rush B)"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
         />
       </div>
 
-      <textarea
+      <Textarea
+        aria-label="Notatka ogólna (opcjonalnie)"
         placeholder="Notatka ogólna (opcjonalnie)"
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
       />
 
       {createTactic.isError && <p className="text-sm text-danger-400">Nie udało się utworzyć taktyki.</p>}
 
-      <button
-        type="submit"
-        disabled={createTactic.isPending}
-        className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
+      <Button type="submit" disabled={createTactic.isPending}>
         {createTactic.isPending ? 'Tworzenie…' : 'Utwórz i edytuj'}
-      </button>
+      </Button>
     </form>
   )
 }

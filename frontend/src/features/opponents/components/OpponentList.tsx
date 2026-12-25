@@ -6,6 +6,10 @@ import { useOpponents, useOpponentsWithHidden } from '../hooks/useOpponents'
 import { opponentProfilePath } from '../paths'
 import { OpponentActionsMenu } from './OpponentActionsMenu'
 import { RecordBadge } from './RecordBadge'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { Input } from '../../../components/ui/Input'
+import { Checkbox } from '../../../components/ui/Toggle'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 const dateTimeFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })
@@ -34,34 +38,34 @@ export function OpponentList() {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <input
+      <Input
+        type="search"
+        aria-label="Szukaj przeciwnika"
         placeholder="Szukaj przeciwnika…"
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
       />
 
       {canManage && (
-        <label className="flex items-center gap-2 self-start text-sm text-neutral-400">
-          <input
-            type="checkbox"
-            checked={showHidden}
-            onChange={(event) => setShowHidden(event.target.checked)}
-          />
-          Pokaż ukrytych
-        </label>
+        <Checkbox
+          label="Pokaż ukrytych"
+          className="self-start"
+          checked={showHidden}
+          onChange={(event) => setShowHidden(event.target.checked)}
+        />
       )}
 
-      {isLoading && <p className="text-neutral-400">Ładowanie przeciwników…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać przeciwników.</p>}
+      {isLoading && <SectionLoading label="Ładowanie przeciwników…" />}
+      {isError && <SectionError message="Nie udało się pobrać przeciwników." />}
       {opponents?.length === 0 && (
-        <p className="text-neutral-400">
-          Brak przeciwników — pojawią się tu automatycznie z notatek, wyników i wydarzeń z wpisanym
-          przeciwnikiem.
-        </p>
+        <EmptyState
+          icon="opponents"
+          title="Brak przeciwników."
+          description="Pojawią się tu z notatek, wyników i wydarzeń z wpisanym przeciwnikiem."
+        />
       )}
       {opponents && opponents.length > 0 && visible?.length === 0 && (
-        <p className="text-neutral-400">Nikt nie pasuje do „{filter}”.</p>
+        <p className="text-text-muted">Nikt nie pasuje do „{filter}”.</p>
       )}
 
       <ul className="grid gap-3 sm:grid-cols-2">
@@ -82,17 +86,17 @@ const OpponentCard = memo(function OpponentCard({
   canManage: boolean
 }) {
   return (
-    <li className="relative">
+    <li className="relative min-w-0">
       <Link
         to={opponentProfilePath(opponent.name)}
-        className={`flex h-full flex-col gap-1 rounded-md border border-neutral-800 p-4 transition hover:border-neutral-600 ${
+        className={`flex h-full min-w-0 flex-col gap-1 rounded-xl bg-surface-card p-4 transition-colors hover:bg-surface-raised ${
           opponent.isHidden ? 'opacity-60' : ''
-        } ${canManage ? 'pr-12' : ''}`}
+        } ${canManage ? 'pr-14' : ''}`}
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate font-medium">
+          <p className="min-w-0 truncate font-medium">
             {opponent.name}
-            {opponent.isHidden && <span className="ml-2 text-xs font-normal text-neutral-500">ukryty</span>}
+            {opponent.isHidden && <span className="ml-2 text-xs font-normal text-text-subtle">ukryty</span>}
           </p>
           <RecordBadge wins={opponent.wins} losses={opponent.losses} draws={opponent.draws} />
         </div>
@@ -101,7 +105,7 @@ const OpponentCard = memo(function OpponentCard({
             Najbliższy mecz: {dateTimeFormatter.format(new Date(opponent.nextEventAtUtc))}
           </p>
         )}
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-text-subtle">
           {opponent.noteCount} {noteNoun(opponent.noteCount)}
           {opponent.lastPlayedAtUtc &&
             ` · ostatnio grane ${dateFormatter.format(new Date(opponent.lastPlayedAtUtc))}`}

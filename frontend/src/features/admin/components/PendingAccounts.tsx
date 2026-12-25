@@ -13,8 +13,8 @@ export function PendingAccounts() {
   }
 
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-primary-500/40 bg-primary-500/5 p-4">
-      <h2 className="text-sm font-medium text-neutral-200">Oczekujące konta ({pending.length})</h2>
+    <section className="flex flex-col gap-2 rounded-xl border border-primary-500/40 bg-primary-500/5 p-4">
+      <h2 className="text-sm font-medium text-text">Oczekujące konta ({pending.length})</h2>
       <ul className="flex flex-col gap-2">
         {pending.map((member) => (
           <PendingAccountRow key={member.id} member={member} />
@@ -32,11 +32,10 @@ function PendingAccountRow({ member }: { member: TeamMember }) {
   return (
     <li className="flex flex-wrap items-center gap-3">
       {member.avatarUrl && <img src={member.avatarUrl} alt="" className="h-6 w-6 rounded-full" />}
-      <span className="min-w-0 flex-1 truncate text-sm">{member.displayName}</span>
+      <span className="min-w-0 basis-full text-sm break-words sm:basis-0 sm:grow">{member.displayName}</span>
       {grantableLevels.map((level) => (
         <Button
           key={level}
-          size="sm"
           variant={level === 'Player' ? 'primary' : 'secondary'}
           disabled={updateRole.isPending}
           onClick={() => updateRole.mutate({ userId: member.id, role: level })}
@@ -44,7 +43,9 @@ function PendingAccountRow({ member }: { member: TeamMember }) {
           Nadaj: {accessLevelLabels[level]}
         </Button>
       ))}
-      {updateRole.isError && <span className="w-full text-xs text-danger-400">{updateRole.error.message}</span>}
+      {updateRole.isError && (
+        <span className="w-full text-xs text-danger-400">{updateRole.error.message}</span>
+      )}
     </li>
   )
 }

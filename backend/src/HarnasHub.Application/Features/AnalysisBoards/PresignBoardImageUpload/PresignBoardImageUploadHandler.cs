@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.AnalysisBoards.Shared;
 using MediatR;
 
@@ -18,7 +19,7 @@ public class PresignBoardImageUploadHandler(IFileStorage fileStorage)
 			return AnalysisBoardErrors.StorageNotConfigured;
 		}
 
-		var upload = await fileStorage.CreatePresignedUploadAsync("analysis-boards", TimeSpan.FromMinutes(10), cancellationToken);
+		var upload = await fileStorage.CreatePresignedUploadAsync(StorageKeys.BoardImagePrefix, request.SizeBytes, TimeSpan.FromMinutes(10), cancellationToken);
 		return new PresignBoardImageUploadResultDto(upload.UploadUrl, upload.ObjectKey);
 	}
 

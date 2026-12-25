@@ -1,6 +1,7 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Roster.Shared;
+using HarnasHub.Core.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,11 +53,7 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 		}
 
 		// Metrics are profiling data of this person, so unlike the scoreboard lines they are removed with the account.
-		if (long.TryParse(user.SteamId64, out var steamId))
-		{
-			dbContext.PlayerMatchMetrics.RemoveRange(
-				await dbContext.PlayerMatchMetrics.Where(m => m.SteamId64 == steamId).ToListAsync(cancellationToken));
-		}
+		await RemoveMetricsAsync(user, cancellationToken);
 
 		dbContext.MatchInsightRatings.RemoveRange(
 			await dbContext.MatchInsightRatings.Where(r => r.RatedByUserId == request.UserId).ToListAsync(cancellationToken));
@@ -71,6 +68,34 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 		await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
 
 		return Result.Success;
+	}
+
+	#endregion
+
+	#region Private Methods
+
+	/// <summary>Removes the metrics of the current and every earlier SteamID64, except ids another account holds now.</summary>
+	private async Task RemoveMetricsAsync(User user, CancellationToken cancellationToken)
+	{
+		var ownIds = user.PreviousSteamIds.Append(user.SteamId64).OfType<string>().Distinct().ToList();
+
+		if (ownIds.Count == 0)
+		{
+			return;
+		}
+
+		var takenIds = await dbContext.Users.AsNoTracking()
+			.Where(u => u.Id != user.Id && u.SteamId64 != null && ownIds.Contains(u.SteamId64))
+			.Select(u => u.SteamId64!)
+			.ToListAsync(cancellationToken);
+
+		var steamIds = ownIds.Except(takenIds)
+			.Select(id => long.TryParse(id, out var parsed) ? parsed : (long?)null)
+			.OfType<long>()
+			.ToList();
+
+		dbContext.PlayerMatchMetrics.RemoveRange(
+			await dbContext.PlayerMatchMetrics.Where(m => steamIds.Contains(m.SteamId64)).ToListAsync(cancellationToken));
 	}
 
 	#endregion

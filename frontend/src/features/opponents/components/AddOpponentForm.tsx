@@ -1,17 +1,21 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Textarea } from '../../../components/ui/Input'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FACEIT_LINK_SOURCE_MAX_LENGTH } from '../../../constants'
+import { Button } from '../../../components/ui/Button'
 import { useModalGuard } from '../../../components/ModalGuardContext'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { DemoUploadRow } from '../../opponentReport/components/DemoUploadRow'
 import { useUploadOpponentDemos } from '../../opponentReport/hooks/useOpponentDemos'
 import { useLinkOpponentFaceit } from '../../opponentReport/hooks/useOpponentReport'
 import { opponentReportPath } from '../paths'
+import { useFaceitLinkPreview } from '../hooks/useFaceitLinkPreview'
 import { useOpponents } from '../hooks/useOpponents'
+import { OpponentDemoPicker } from './OpponentDemoPicker'
 import { OpponentNameInput } from './OpponentNameInput'
 
 const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'w-full min-w-0 min-h-11 rounded-lg border border-control-border bg-surface-raised px-3 text-base text-text placeholder:text-text-muted lg:text-sm'
 
 /** Props of {@link AddOpponentForm}. */
 interface AddOpponentFormProps {
@@ -25,9 +29,12 @@ interface AddOpponentFormProps {
  * the two is required. */
 export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
   const navigate = useNavigate()
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [name, setName] = useState('')
+  // null until the coach types or picks a name — until then the FACEIT suggestion fills the field.
+  const [typedName, setName] = useState<string | null>(null)
   const [source, setSource] = useState('')
+  const preview = useFaceitLinkPreview(source.trim())
+  const suggestions = preview.data?.names ?? []
+  const name = typedName ?? (suggestions.length === 1 ? suggestions[0] : '')
   const [files, setFiles] = useState<File[]>([])
   const [submitted, setSubmitted] = useState(false)
   const { data: opponents } = useOpponents()
@@ -59,15 +66,6 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
     if (isFinished && !hasProblem) navigate(opponentReportPath(trimmedName))
   }, [isFinished, hasProblem, navigate, trimmedName])
 
-  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const picked = Array.from(event.target.files ?? [])
-    event.target.value = ''
-    setFiles((current) => [
-      ...current,
-      ...picked.filter((file) => !current.some((c) => c.name === file.name && c.size === file.size)),
-    ])
-  }
-
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setSubmitted(true)
@@ -78,7 +76,37 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
   const canSubmit = trimmedName !== '' && (wantsLink || wantsDemos) && !submitted
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex w-full min-w-0 flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <label htmlFor="new-opponent-faceit" className="text-sm font-medium">
+          Link FACEIT albo nicki (opcjonalnie)
+        </label>
+        <Textarea
+          aria-label="Link do drużyny, link do pokoju meczu albo nicki: nick1, nick2, nick3"
+          id="new-opponent-faceit"
+          value={source}
+          onChange={(event) => setSource(event.target.value)}
+          rows={2}
+          maxLength={FACEIT_LINK_SOURCE_MAX_LENGTH}
+          disabled={submitted}
+          placeholder="Link do drużyny, link do pokoju meczu albo nicki: nick1, nick2, nick3"
+        />
+        {preview.isFetching && <p className="text-xs text-text-muted">Sprawdzam nazwę na FACEIT…</p>}
+        {preview.isError && (
+          <p className="text-xs text-warning-300">Nie udało się pobrać nazwy z FACEIT — wpisz ją ręcznie.</p>
+        )}
+        {suggestions.length > 1 && !submitted && (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+            Kto jest przeciwnikiem?
+            {suggestions.map((suggestion) => (
+              <Button key={suggestion} variant="secondary" size="sm" onClick={() => setName(suggestion)}>
+                {suggestion}
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-col gap-1">
         <label htmlFor="new-opponent-name" className="text-sm font-medium">
           Nazwa przeciwnika
@@ -94,69 +122,20 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
         {existing && !submitted && (
           <p className="text-xs text-warning-300">
             Przeciwnik „{existing.name}" już istnieje — dane zostaną do niego dodane.{' '}
-            <Link to={opponentReportPath(existing.name)} onClick={onDone} className="underline hover:text-white">
+            <Link
+              to={opponentReportPath(existing.name)}
+              onClick={onDone}
+              className="underline hover:text-white"
+            >
               Przejdź do raportu
             </Link>
           </p>
         )}
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="new-opponent-faceit" className="text-sm font-medium">
-          FACEIT (opcjonalnie)
-        </label>
-        <textarea
-          id="new-opponent-faceit"
-          value={source}
-          onChange={(event) => setSource(event.target.value)}
-          rows={2}
-          maxLength={FACEIT_LINK_SOURCE_MAX_LENGTH}
-          disabled={submitted}
-          className={inputClass}
-          placeholder="Link do drużyny, link do pokoju meczu albo nicki: nick1, nick2, nick3"
-        />
-      </div>
-
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">Demki (opcjonalnie)</span>
-        <input
-          ref={fileInputRef}
-          aria-label="Pliki demek"
-          type="file"
-          accept=".dem"
-          multiple
-          className="hidden"
-          onChange={handleFiles}
-        />
-        {!submitted && (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="self-start rounded-md border border-neutral-800 px-3 py-1.5 text-sm text-primary-400 hover:border-neutral-600"
-          >
-            Wybierz pliki .dem
-          </button>
-        )}
-        {!submitted && files.length > 0 && (
-          <ul className="flex flex-col gap-1 text-sm">
-            {files.map((file) => (
-              <li
-                key={`${file.name}:${file.size}`}
-                className="flex justify-between gap-3 rounded-md bg-neutral-900 px-3 py-1.5"
-              >
-                <span className="truncate">{file.name}</span>
-                <button
-                  type="button"
-                  aria-label={`Usuń ${file.name}`}
-                  onClick={() => setFiles((current) => current.filter((f) => f !== file))}
-                  className="text-neutral-400 hover:text-white"
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {!submitted && <OpponentDemoPicker files={files} onChange={setFiles} />}
         {submitted && uploads.items.length > 0 && (
           <ul className="flex flex-col gap-1 text-sm">
             {uploads.items.map((item) => (
@@ -171,28 +150,20 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
       )}
 
       {!submitted && !wantsLink && !wantsDemos && (
-        <p className="text-xs text-neutral-500">
-          Podaj FACEIT lub dodaj demkę — przeciwnik pojawia się na liście, gdy ma jakieś dane. Samą notatkę dodasz z
-          profilu przeciwnika.
+        <p className="text-xs text-text-subtle">
+          Podaj FACEIT lub dodaj demkę — przeciwnik pojawia się na liście, gdy ma jakieś dane. Samą notatkę
+          dodasz z profilu przeciwnika.
         </p>
       )}
 
-      <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-        >
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" disabled={!canSubmit}>
           {submitted && !isFinished ? 'Dodawanie…' : 'Dodaj'}
-        </button>
+        </Button>
         {isFinished && hasProblem && (
-          <button
-            type="button"
-            onClick={() => navigate(opponentReportPath(trimmedName))}
-            className="rounded-md border border-neutral-700 px-4 py-2 text-sm hover:border-neutral-500"
-          >
+          <Button variant="secondary" onClick={() => navigate(opponentReportPath(trimmedName))}>
             Przejdź do raportu
-          </button>
+          </Button>
         )}
       </div>
     </form>

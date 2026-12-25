@@ -5,4 +5,4 @@ using MediatR;
 namespace HarnasHub.Application.Features.Results.GetResults;
 
 /// <summary>Returns every logged result, most recent first.</summary>
-public record GetResultsQuery : IRequest<ErrorOr<List<MatchResultDto>>>;
+public record GetResultsQuery(int? Limit = null, int? Offset = null) : IRequest<ErrorOr<List<MatchResultDto>>>;

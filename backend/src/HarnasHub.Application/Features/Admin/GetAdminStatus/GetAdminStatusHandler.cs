@@ -27,7 +27,8 @@ public class GetAdminStatusHandler(
 				integrationSettings.IsDiscordChannelConfigured(DiscordChannel.Announcements),
 				integrationSettings.IsDiscordChannelConfigured(DiscordChannel.MatchSchedule),
 				integrationSettings.IsDiscordChannelConfigured(DiscordChannel.DemoReview),
-				integrationSettings.IsDiscordChannelConfigured(DiscordChannel.OpponentScouting)));
+				integrationSettings.IsDiscordChannelConfigured(DiscordChannel.OpponentScouting)),
+			integrationSettings.IsSteamOpenIdConfigured);
 
 		return Task.FromResult(status);
 	}

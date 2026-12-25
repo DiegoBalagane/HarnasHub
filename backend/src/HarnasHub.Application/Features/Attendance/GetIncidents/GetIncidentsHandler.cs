@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Attendance.Shared;
@@ -15,13 +16,14 @@ public class GetIncidentsHandler(IApplicationDbContext dbContext)
 	public async Task<ErrorOr<List<AttendanceIncidentDto>>> Handle(GetIncidentsQuery request, CancellationToken cancellationToken)
 	{
 		var rows = await (
-			from incident in dbContext.AttendanceIncidents
+			from incident in dbContext.AttendanceIncidents.AsNoTracking()
 			where request.UserId == null || incident.UserId == request.UserId
 			// Left join: a departed player's incident history stays even after their account is deleted.
-			join user in dbContext.Users on incident.UserId equals user.Id into userGroup
+			join user in dbContext.Users.AsNoTracking() on incident.UserId equals user.Id into userGroup
 			from user in userGroup.DefaultIfEmpty()
 			orderby incident.OccurredOn descending, incident.CreatedAtUtc descending
 			select new { incident, user })
+			.Page(request.Limit, request.Offset, ListLimits.Incidents)
 			.ToListAsync(cancellationToken);
 
 		return rows

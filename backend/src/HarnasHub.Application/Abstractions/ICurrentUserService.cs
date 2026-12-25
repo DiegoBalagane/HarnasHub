@@ -10,4 +10,7 @@ public interface ICurrentUserService
 
 	/// <summary>Whether the caller is tagged as the team's coach, independent of their access level.</summary>
 	bool IsCoach { get; }
+
+	/// <summary>When the caller signed in, as carried by the token; null for a token issued before that was recorded.</summary>
+	DateTime? SessionStartedAtUtc { get; }
 }

@@ -22,7 +22,7 @@ export function InsightRatingControls({ insightCode, rating, saving, onRate }: I
     onRate({ insightCode, verdict, importance, comment: comment.trim() || null })
 
   return (
-    <div className="mt-2 flex flex-col gap-2 border-t border-neutral-800 pt-2">
+    <div className="mt-2 flex flex-col gap-2 border-t border-surface-border pt-2">
       <div className="flex flex-wrap items-center gap-1">
         {verdicts.map((verdict) => (
           <button
@@ -31,10 +31,10 @@ export function InsightRatingControls({ insightCode, rating, saving, onRate }: I
             aria-pressed={rating?.verdict === verdict}
             disabled={saving}
             onClick={() => save(verdict, rating?.importance ?? null)}
-            className={`rounded-md border px-2 py-1 text-xs ${
+            className={`min-h-9 rounded-lg border px-2 py-1 text-xs ${
               rating?.verdict === verdict
-                ? 'border-neutral-200 bg-neutral-200 text-neutral-900'
-                : 'border-neutral-700 text-neutral-300 hover:border-neutral-500'
+                ? 'border-text bg-text text-surface-page'
+                : 'border-control-border text-text-muted hover:text-text'
             }`}
           >
             {verdictLabels[verdict]}
@@ -55,13 +55,13 @@ export function InsightRatingControls({ insightCode, rating, saving, onRate }: I
             maxLength={1000}
             value={comment}
             onChange={(event) => setDraft(event.target.value)}
-            className="min-w-0 flex-1 rounded-md border border-neutral-700 bg-surface-card px-2 py-1 text-xs"
+            className="min-h-11 min-w-0 flex-1 rounded-lg border border-control-border bg-surface-raised px-2 py-1 text-base lg:text-sm"
           />
           <button
             type="button"
             disabled={saving || comment.trim() === (rating.comment ?? '')}
             onClick={() => save(rating.verdict!, rating.importance)}
-            className="rounded-md border border-neutral-700 px-2 py-1 text-xs disabled:opacity-40"
+            className="min-h-11 rounded-lg border border-control-border px-3 text-sm disabled:opacity-40"
           >
             Zapisz
           </button>

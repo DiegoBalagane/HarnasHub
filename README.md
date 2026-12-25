@@ -27,6 +27,7 @@ It doubles as a hands-on playground for practicing AI-assisted software developm
 - **Opponent scouting** — a profile per opponent that merges scouting notes, the head-to-head record (overall and per map), match history and upcoming games; the next match gets a "prepare" banner on the dashboard.
 - **Map pool** — every map with the coach's status (comfort pick / playable / learning / ban), the team's record and win rate on it, recent form, and a shortcut to that map's tactics; filterable by scrims, league or tournament games.
 - **Veto assistant** — suggests picks and bans against a given opponent from the map pool, the team's overall and head-to-head record, tactic coverage and the opponent's recorded veto habits; every score comes with plain-language reasons. The actual veto is recorded per match event.
+- **Connect Steam** — players link their Steam account with one button (Steam OpenID 2.0, verified server-side; sign-in stays Discord-only), so demo stats find the right person and nobody types an account number.
 - **Coach feedback on match insights** — the coach rates each automatic insight, adds what the rules missed and exports an anonymized test set for tuning them.
 - **Model-written player findings (optional)** — the Claude API turns computed metrics and round facts, under per-request pseudonyms, into evidence-backed "improve / keep" findings; unsupported ones are discarded, spend per request is capped, and without an API key the app runs on its rules.
 - **FACEIT opponent report** — paste a FACEIT team link, match room link or nickname list and get a "them vs us" page: TL;DR insights, a per-map matrix (their team games and win rate vs ours, smoothed advantage with a confidence level), the opponent's likely bans/picks, a simulated BO1/BO3 veto with reasons for every step, players to watch, recent form and individual form (per-player ELO, per-map K/D/ADR/WR split team vs solo, form arrows, and "map comfort" from solo games blended into the predictions with shrinkage). Our players are matched automatically by SteamID64; data is cached and refreshed in the background before scheduled matches.
@@ -38,6 +39,7 @@ It doubles as a hands-on playground for practicing AI-assisted software developm
 - **Discord notifications** — four channels (announcements, match schedule, demo review, opponent scouting) with per-channel webhooks and a shared fallback: events, tasks, reminders, match results, demo analysis digests and opponent scouting briefings.
 - **Live updates** — SignalR pushes changes (availability, tasks, results, ...) to every connected client, no polling.
 - **Background jobs with live progress** — demo parsing, FACEIT syncs and demo downloads run on an in-process job queue (`System.Threading.Channels` + a hosted worker with bounded concurrency); the API answers `202 { jobId }` and the UI shows a progress bar driven by SignalR (bytes-read progress for demos), so nobody waits on a blocking request. A FACEIT demo's original file name (`1-<uuid>-1-2.dem`) is recognised and pre-fills the opponent, map, date and category.
+- **Linkable views** — tabs, filters, the chosen map and the open round, tactic or board live in the address, so a link shows the same view to a teammate (`/results/<id>?tab=rounds&round=17`, `/playbook?tab=tactics&map=Mirage`).
 - **Installable PWA** — add-to-homescreen on mobile, no app store needed.
 
 ## Tech stack
@@ -48,7 +50,7 @@ It doubles as a hands-on playground for practicing AI-assisted software developm
 | Database | PostgreSQL (EF Core 10) |
 | Frontend | React 19, TypeScript, Vite, TailwindCSS 4, TanStack Query, Zustand, React Router, dnd-kit |
 | Real-time | SignalR |
-| Security | Discord OAuth2 with an anti-CSRF `state` cookie, JWT, per-client rate limiting (strict on sign-in), HSTS and hardening headers (CSP in report-only mode) |
+| Security | Discord OAuth2 with an anti-CSRF `state` cookie, JWT in an HttpOnly session cookie with `Origin` checks, "sign out everywhere" and a 90-day cap on a session, per-client rate limiting (strict on sign-in), HSTS and hardening headers including an enforced CSP; direct uploads are size-limited |
 | PWA | vite-plugin-pwa — installable, offline-capable for static views |
 | Deployment | Single Docker image (backend serves the built frontend) |
 
@@ -90,8 +92,11 @@ docker run -p 8080:8080 \
   -e DiscordOAuth__ClientId="..." \
   -e DiscordOAuth__ClientSecret="..." \
   -e DiscordOAuth__RedirectUri="http://localhost:8080/api/auth/discord/callback" \
+  -e SteamOpenId__ReturnUrl="https://<your-host>/api/steam/link/callback" \
   harnashub
 ```
+
+`SteamOpenId__ReturnUrl` turns on "Connect Steam"; it must be an `https` address outside local development, so drop that line when trying the container on plain `http://localhost`.
 
 Every environment variable the app reads is listed in [`.env.example`](.env.example).
 

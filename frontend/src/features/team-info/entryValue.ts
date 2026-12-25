@@ -38,3 +38,11 @@ export function sortCategories(categories: string[]): string[] {
   }
   return [...categories].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'pl'))
 }
+
+// A password written into the value itself: "password x", "sv_password x", "hasło: x", or inside a steam://connect link.
+const passwordPattern = /(password|hasło)(\s*[:=]\s*|\s+)"?[^\s";]+|^steam:\/\/connect\/[^/\s]+\/\S+/i
+
+/** True when a value holds a password, so it is masked even if nobody ticked "hide value". */
+export function containsPassword(value: string): boolean {
+  return passwordPattern.test(value.trim())
+}

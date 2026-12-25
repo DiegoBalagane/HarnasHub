@@ -1,12 +1,12 @@
+import { Select } from '../../../components/ui/Input'
+import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
 import type { MapName } from '../../../services/nadesApi'
 import type { VetoAction, VetoActor, VetoStep, VetoStepInput } from '../../../services/vetoApi'
 import { mapNames } from '../../nades/labels'
 import { useSetEventVeto } from '../hooks/useVeto'
 import { vetoActionLabels, vetoActions, vetoActorLabels, vetoActors } from '../labels'
-
-const selectClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-sm outline-none focus:border-neutral-500'
+import { IconButton } from '../../../components/ui/IconButton'
 
 interface EventVetoEditorProps {
   eventId: string
@@ -38,68 +38,59 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
 
   return (
     <div className="flex flex-col gap-3">
-      {steps.length === 0 && <p className="text-sm text-neutral-500">Brak kroków — dodaj pierwszy ban.</p>}
+      {steps.length === 0 && <p className="text-sm text-text-subtle">Brak kroków — dodaj pierwszy ban.</p>}
 
       <ol className="flex flex-col gap-2">
         {steps.map((step, index) => (
-          <li key={index} className="flex flex-wrap items-center gap-2">
-            <span className="w-5 text-right text-sm tabular-nums text-neutral-500">{index + 1}.</span>
-            <select
+          <li key={index} className="grid grid-cols-[1.25rem_1fr_1fr_auto] items-center gap-2">
+            <span className="w-5 text-right text-sm tabular-nums text-text-subtle">{index + 1}.</span>
+            <Select
               aria-label="Kto"
               value={step.actor}
               onChange={(event) => updateStep(index, { actor: event.target.value as VetoActor })}
-              className={selectClass}
             >
               {vetoActors.map((actor) => (
                 <option key={actor} value={actor}>
                   {vetoActorLabels[actor]}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               aria-label="Akcja"
               value={step.action}
               onChange={(event) => updateStep(index, { action: event.target.value as VetoAction })}
-              className={selectClass}
             >
               {vetoActions.map((action) => (
                 <option key={action} value={action}>
                   {vetoActionLabels[action]}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
+              className="col-start-2 col-span-2"
               aria-label="Mapa"
               value={step.mapName}
               onChange={(event) => updateStep(index, { mapName: event.target.value as MapName })}
-              className={selectClass}
             >
               {[step.mapName, ...unusedMaps].sort().map((map) => (
                 <option key={map} value={map}>
                   {map}
                 </option>
               ))}
-            </select>
-            <button
-              type="button"
-              title="Usuń krok"
+            </Select>
+            <IconButton
+              icon="close"
+              label="Usuń krok"
               onClick={() => setSteps((current) => current.filter((_, i) => i !== index))}
-              className="rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-neutral-800 hover:text-danger-400"
-            >
-              ✕
-            </button>
+            />
           </li>
         ))}
       </ol>
 
       {unusedMaps.length > 0 && (
-        <button
-          type="button"
-          onClick={addStep}
-          className="self-start rounded-md border border-neutral-700 px-3 py-1.5 text-sm text-neutral-300 transition hover:border-neutral-500"
-        >
+        <Button variant="secondary" type="button" onClick={addStep}>
           + Dodaj krok
-        </button>
+        </Button>
       )}
 
       {hasDeciderBeforeEnd && (
@@ -107,14 +98,13 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
       )}
       {setEventVeto.isError && <p className="text-sm text-danger-400">Nie udało się zapisać veto.</p>}
 
-      <button
+      <Button
         type="button"
         disabled={setEventVeto.isPending || hasDeciderBeforeEnd}
         onClick={() => setEventVeto.mutate({ eventId, steps }, { onSuccess: onDone })}
-        className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
       >
         {setEventVeto.isPending ? 'Zapisywanie…' : 'Zapisz veto'}
-      </button>
+      </Button>
     </div>
   )
 }

@@ -84,12 +84,19 @@ export function addMinutesToTime(time: string, minutes: number): string {
   return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`
 }
 
-const dateParts = new Intl.DateTimeFormat('pl-PL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+const dateParts = new Intl.DateTimeFormat('pl-PL', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
 
 /** `yyyy-MM-dd` as "wt, 7 paź 2026"; '' for an empty/invalid value. */
 export function formatDateValue(iso: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return ''
-  const parts = Object.fromEntries(dateParts.formatToParts(parseIsoDate(iso)).map((part) => [part.type, part.value.replace(/\.$/, '')]))
+  const parts = Object.fromEntries(
+    dateParts.formatToParts(parseIsoDate(iso)).map((part) => [part.type, part.value.replace(/\.$/, '')]),
+  )
   return `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year}`
 }
 

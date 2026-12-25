@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Availability.DeleteVacation;
 using HarnasHub.Application.Features.Availability.GetVacations;
@@ -41,7 +42,7 @@ public class AvailabilityEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetVacationsQuery(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Vacations);
 
 		group.MapPost("/vacations", async (SetVacationRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

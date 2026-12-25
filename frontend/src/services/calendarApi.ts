@@ -24,6 +24,8 @@ export interface MemberAvailability {
   displayName: string
   inGameNickname: string | null
   status: AvailabilityStatus | 'NotSet'
+  /** True when the status comes from the day declaration or a vacation, not from an answer to this event. */
+  fromDay?: boolean
 }
 
 export interface CreateEventPayload {
@@ -41,7 +43,9 @@ export type UpdateEventPayload = CreateEventPayload
 
 export const calendarApi = {
   getUpcomingEvents: (includePast?: boolean) =>
-    apiClient.get<CalendarEvent[]>(includePast ? `${API_ENDPOINTS.calendar.events}?includePast=true` : API_ENDPOINTS.calendar.events),
+    apiClient.get<CalendarEvent[]>(
+      includePast ? `${API_ENDPOINTS.calendar.events}?includePast=true` : API_ENDPOINTS.calendar.events,
+    ),
   createEvent: (payload: CreateEventPayload) =>
     apiClient.post<CalendarEvent>(API_ENDPOINTS.calendar.events, payload),
   /** Coach/Manager only — e.g. to fix a wrong date/time after the fact. */

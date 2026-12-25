@@ -9,6 +9,8 @@ import { endReasonLabels } from '../labels'
 import { ReplayCanvas } from './ReplayCanvas'
 import { ReplayControls } from './ReplayControls'
 import { ReplayKillFeed } from './ReplayKillFeed'
+import { Button } from '../../../components/ui/Button'
+import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 
 interface RoundReplayProps {
   source: ReplaySource
@@ -40,28 +42,26 @@ export function RoundReplay({ source, sourceId, roundNumber, onRoundChange }: Ro
   return (
     <div className="flex flex-col gap-3">
       {onRoundChange && (
-        <div className="flex items-center gap-2 text-sm">
-          <button
-            type="button"
+        <div className="flex items-center justify-between gap-2 text-sm sm:justify-start">
+          <Button
+            variant="secondary"
             disabled={roundNumber <= 1}
             onClick={() => onRoundChange(roundNumber - 1)}
-            className="rounded border border-neutral-800 px-2 py-1 text-neutral-300 hover:border-neutral-500 disabled:opacity-40"
           >
             ← Poprzednia
-          </button>
-          <span className="font-medium">Runda {roundNumber}</span>
-          <button
-            type="button"
+          </Button>
+          <span className="font-medium whitespace-nowrap">Runda {roundNumber}</span>
+          <Button
+            variant="secondary"
             disabled={data !== undefined && roundNumber >= data.roundsCount}
             onClick={() => onRoundChange(roundNumber + 1)}
-            className="rounded border border-neutral-800 px-2 py-1 text-neutral-300 hover:border-neutral-500 disabled:opacity-40"
           >
             Następna →
-          </button>
+          </Button>
         </div>
       )}
-      {isLoading && <p className="text-sm text-neutral-400">Ładowanie rundy…</p>}
-      {error && <p className="text-sm text-danger-400">{error.message}</p>}
+      {isLoading && <SectionLoading label="Ładowanie rundy…" compact />}
+      {error && <SectionError message={error.message} compact />}
       {data && (
         <ReplayPlayer
           key={`${source}-${sourceId}-${roundNumber}`}
@@ -110,13 +110,13 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         {replay.mapName ?? 'nieznana mapa'} · wygrana {replay.winnerSide ?? '?'} (
         {endReasonLabels[replay.endReason]}){replay.ourSide ? ` · my: ${replay.ourSide}` : ''} · skróty:
         spacja, ←/→ (Shift = 5 s)
       </p>
       {replay.positionsStatus !== 'Available' && (
-        <p className="rounded-md border border-warning-900/60 p-2 text-sm text-warning-300">
+        <p className="rounded-xl bg-warning-500/10 p-3 text-sm text-warning-300">
           {statusMessages[replay.positionsStatus]}
         </p>
       )}
@@ -131,7 +131,10 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
       />
       <div className="grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {hasPositions ? (
-          <ReplayCanvas replay={replay} mapName={replay.mapName as string} subscribe={playback.subscribe} />
+          // The radar is square, so capping its width keeps the whole map on a laptop screen.
+          <div className="mx-auto w-full max-w-[max(20rem,calc(100dvh-18rem))]">
+            <ReplayCanvas replay={replay} mapName={replay.mapName as string} subscribe={playback.subscribe} />
+          </div>
         ) : (
           <div className="hidden md:block" />
         )}
@@ -139,14 +142,13 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
       </div>
       {canManage && hasPositions && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <button
-            type="button"
-            disabled={createBoard.isPending}
+          <Button
+            variant="secondary"
+            isLoading={createBoard.isPending}
             onClick={() => createBoard.mutate(Math.floor(timeRef.current))}
-            className="rounded-md border border-neutral-700 px-3 py-1.5 text-neutral-200 transition hover:border-neutral-400 disabled:opacity-50"
           >
             Utwórz tablicę analizy z tej rundy
-          </button>
+          </Button>
           {createBoard.isSuccess && (
             <Link
               to={`/playbook?map=${createBoard.data.mapName}&tab=boards`}

@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Results.Shared;
@@ -20,6 +21,7 @@ public class GetResultsHandler(IApplicationDbContext dbContext)
 			.GroupJoin(dbContext.Leagues, x => x.m.LeagueId, l => l.Id, (x, leagues) => new { x.m, x.tournament, leagues })
 			.SelectMany(x => x.leagues.DefaultIfEmpty(), (x, league) => new { x.m, x.tournament, league })
 			.OrderByDescending(x => x.m.PlayedAtUtc)
+			.Page(request.Limit, request.Offset, ListLimits.Results)
 			.Select(x => new MatchResultDto(
 				x.m.Id,
 				x.m.Opponent,

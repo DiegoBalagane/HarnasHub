@@ -54,7 +54,7 @@ public class InsightRatingsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new ExportInsightRatingsQuery(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		}).WithTags("MatchAnalysis").RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).WithTags("MatchAnalysis").RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Export);
 	}
 
 	#endregion

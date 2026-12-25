@@ -21,12 +21,48 @@ public class SetSteamId64Handler(IApplicationDbContext dbContext, IRealtimeNotif
 			return RosterErrors.UserNotFound;
 		}
 
-		user.SteamId64 = string.IsNullOrWhiteSpace(request.SteamId64) ? null : request.SteamId64.Trim();
-		await dbContext.SaveChangesAsync(cancellationToken);
+		var steamId = string.IsNullOrWhiteSpace(request.SteamId64) ? null : request.SteamId64.Trim();
+
+		// Saving the same value again keeps the Steam confirmation.
+		if (steamId != user.SteamId64)
+		{
+			if (steamId is not null && await FindOwnerNameAsync(user.Id, steamId, cancellationToken) is { } owner)
+			{
+				return RosterErrors.SteamAccountTakenBy(owner);
+			}
+
+			user.ChangeSteamId(steamId, null, request.PreviousBelongedToMember);
+		}
+
+		try
+		{
+			await dbContext.SaveChangesAsync(cancellationToken);
+		}
+		catch (DbUpdateException) when (steamId is not null)
+		{
+			// Lost the race against the unique index; anything else is a real failure.
+			if (await FindOwnerNameAsync(user.Id, steamId, cancellationToken) is { } owner)
+			{
+				return RosterErrors.SteamAccountTakenBy(owner);
+			}
+
+			throw;
+		}
+
 		await realtimeNotifier.NotifyAsync("roster", cancellationToken);
 
 		return user.ToTeamMemberDto();
 	}
+
+	#endregion
+
+	#region Private Methods
+
+	private Task<string?> FindOwnerNameAsync(Guid userId, string steamId, CancellationToken cancellationToken) =>
+		dbContext.Users.AsNoTracking()
+			.Where(u => u.SteamId64 == steamId && u.Id != userId)
+			.Select(u => (string?)u.DisplayName)
+			.FirstOrDefaultAsync(cancellationToken);
 
 	#endregion
 }

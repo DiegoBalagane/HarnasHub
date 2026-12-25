@@ -18,8 +18,17 @@ export function TeamInfoPage() {
 
   return (
     <>
-      <PageHeader title="Info" actions={canManage && <Button onClick={() => setIsAdding(true)}>+ Dodaj wpis</Button>} />
-      <TeamInfoBoard canManage={canManage} editing={editing} isAdding={isAdding} onCloseForm={closeForm} onEdit={setEditing} />
+      <PageHeader
+        title="Info"
+        actions={canManage && <Button onClick={() => setIsAdding(true)}>+ Dodaj wpis</Button>}
+      />
+      <TeamInfoBoard
+        canManage={canManage}
+        editing={editing}
+        isAdding={isAdding}
+        onCloseForm={closeForm}
+        onEdit={setEditing}
+      />
     </>
   )
 }

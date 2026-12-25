@@ -1,8 +1,16 @@
-import type { AnalyzeDemoResult, FaceitFactionPrefill, FaceitMatchPrefill, MatchCategory } from '../../services/resultsApi'
+import type {
+  AnalyzeDemoResult,
+  FaceitFactionPrefill,
+  FaceitMatchPrefill,
+  MatchCategory,
+} from '../../services/resultsApi'
 
 /** The opponent's faction of a recognised FACEIT match: the one that isn't ours when the server found us in the room,
  * otherwise the one that didn't play as the picked demo team; null when neither tells. */
-export function opponentFaction(prefill: FaceitMatchPrefill, ourDemoTeam: 'A' | 'B' | '' | null): FaceitFactionPrefill | null {
+export function opponentFaction(
+  prefill: FaceitMatchPrefill,
+  ourDemoTeam: 'A' | 'B' | '' | null,
+): FaceitFactionPrefill | null {
   if (prefill.factions.length !== 2) return null
 
   if (prefill.ourFactionIndex === 0 || prefill.ourFactionIndex === 1) {
@@ -10,7 +18,9 @@ export function opponentFaction(prefill: FaceitMatchPrefill, ourDemoTeam: 'A' | 
   }
 
   if (!ourDemoTeam) return null
-  const theirs = prefill.factions.filter((faction) => faction.demoTeam !== null && faction.demoTeam !== ourDemoTeam)
+  const theirs = prefill.factions.filter(
+    (faction) => faction.demoTeam !== null && faction.demoTeam !== ourDemoTeam,
+  )
   return theirs.length === 1 ? theirs[0] : null
 }
 
@@ -47,7 +57,10 @@ export interface AnalysisPatch {
 }
 
 /** What a finished demo analysis (plus its FACEIT prefill) may write into the result form: only fields the coach hasn't touched. */
-export function buildAnalysisPatch(result: AnalyzeDemoResult, touched: ReadonlySet<TouchedField>): AnalysisPatch {
+export function buildAnalysisPatch(
+  result: AnalyzeDemoResult,
+  touched: ReadonlySet<TouchedField>,
+): AnalysisPatch {
   const patch: AnalysisPatch = {}
   const faceit = result.faceitMatch ?? null
 
@@ -86,6 +99,8 @@ export function matchLeagueForCompetition<T extends { id: string; name: string; 
 ): T | null {
   const season = eseaSeasonNumber(competitionName)
   if (season === null) return null
-  const candidates = leagues.filter((league) => eseaSeasonNumber(`${league.name} ${league.season}`) === season)
+  const candidates = leagues.filter(
+    (league) => eseaSeasonNumber(`${league.name} ${league.season}`) === season,
+  )
   return candidates.length === 1 ? candidates[0] : null
 }

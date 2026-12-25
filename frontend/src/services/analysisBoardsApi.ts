@@ -31,15 +31,18 @@ interface PresignedBoardImageUpload {
 }
 
 export const analysisBoardsApi = {
-  getBoards: (mapName?: MapName) => apiClient.get<AnalysisBoard[]>(API_ENDPOINTS.analysisBoards.list(mapName)),
-  createBoard: (payload: SaveBoardPayload) => apiClient.post<AnalysisBoard>(API_ENDPOINTS.analysisBoards.list(), payload),
+  getBoards: (mapName?: MapName) =>
+    apiClient.get<AnalysisBoard[]>(API_ENDPOINTS.analysisBoards.list(mapName)),
+  createBoard: (payload: SaveBoardPayload) =>
+    apiClient.post<AnalysisBoard>(API_ENDPOINTS.analysisBoards.list(), payload),
   updateBoard: (boardId: string, payload: Omit<SaveBoardPayload, 'mapName'>) =>
     apiClient.patch<AnalysisBoard>(API_ENDPOINTS.analysisBoards.byId(boardId), payload),
   deleteBoard: (boardId: string) => apiClient.delete<void>(API_ENDPOINTS.analysisBoards.byId(boardId)),
-  presignImageUpload: () => apiClient.post<PresignedBoardImageUpload>(API_ENDPOINTS.analysisBoards.presignImageUpload, {}),
+  presignImageUpload: (sizeBytes: number) =>
+    apiClient.post<PresignedBoardImageUpload>(API_ENDPOINTS.analysisBoards.presignImageUpload, { sizeBytes }),
   /** Uploads a background image blob (pasted or picked) straight to object storage and returns its object key. */
   uploadBackgroundImage: async (file: Blob): Promise<string> => {
-    const { uploadUrl, objectKey } = await analysisBoardsApi.presignImageUpload()
+    const { uploadUrl, objectKey } = await analysisBoardsApi.presignImageUpload(file.size)
     await uploadFileToPresignedUrl(uploadUrl, file)
     return objectKey
   },

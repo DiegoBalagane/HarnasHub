@@ -1,7 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
+import { Card } from '../../../components/ui/Card'
+import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 import { Tabs, type TabItem } from '../../../components/ui/Tabs'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { timelinePlayers } from '../demoPlayers'
 import { isMissingTimeline, useMatchTimeline } from '../hooks/useMatchAnalysis'
+import type { MatchTab } from '../matchUrl'
 import { AiInsightsPanel } from './AiInsightsPanel'
 import { AttachDemoButton } from './AttachDemoButton'
 import { ExcludedPlayersBar } from './ExcludedPlayersBar'
@@ -9,69 +13,116 @@ import { MatchDeepAnalysisPanel } from './MatchDeepAnalysisPanel'
 import { MatchInsightsPanel } from './MatchInsightsPanel'
 import { MatchPlayerAnalysis } from './MatchPlayerAnalysis'
 import { RoundTimeline } from './RoundTimeline'
-
-type MatchTab = 'overview' | 'rounds' | 'players'
+import { UnrecognizedPlayers } from './UnrecognizedPlayers'
 
 const matchTabs: readonly TabItem<MatchTab>[] = [
   { id: 'overview', label: 'Przegląd' },
   { id: 'rounds', label: 'Rundy' },
   { id: 'players', label: 'Gracze' },
+  { id: 'ai', label: 'Raport AI' },
 ]
 
 interface MatchTabsProps {
   matchResultId: string
-  /** Rendered at the top of the overview tab (score context, notes…). */
+  tab: MatchTab
+  onTabChange: (tab: MatchTab) => void
+  round: number | null
+  onRoundChange: (round: number | null) => void
+  /** Rendered at the top of the overview tab (notes…). */
   overview?: ReactNode
   /** The per-player stats panel shown on the players tab. */
   players: ReactNode
 }
 
-/** Match page tabs: Przegląd (insights), Rundy (round timeline) and Gracze (player stats), with "Dołącz demkę" when the match has no timeline. */
-export function MatchTabs({ matchResultId, overview, players }: MatchTabsProps) {
-  const [tab, setTab] = useState<MatchTab>('overview')
+/** Match page body: the tabs, and from 1024px the key findings pinned beside them. */
+export function MatchTabs({
+  matchResultId,
+  tab,
+  onTabChange,
+  round,
+  onRoundChange,
+  overview,
+  players,
+}: MatchTabsProps) {
   const canManage = useIsCoachOrManager()
   const { data: timeline, isLoading, error } = useMatchTimeline(matchResultId)
   const missing = isMissingTimeline(error)
+  const tabs = canManage ? matchTabs : matchTabs.filter((item) => item.id !== 'ai')
+  const active = !canManage && tab === 'ai' ? 'overview' : tab
 
   const noTimeline = (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3 text-sm text-neutral-400">
+    <Card className="flex flex-col items-start gap-3 text-sm text-text-muted">
       <p>
         Ten mecz nie ma jeszcze osi czasu z demki — rundy, ekonomia i wnioski pojawią się po jej dołączeniu.
       </p>
       {canManage && <AttachDemoButton matchResultId={matchResultId} />}
-    </div>
+    </Card>
   )
 
   return (
-    <div className="flex flex-col gap-4">
-      <Tabs tabs={matchTabs} value={tab} onChange={setTab} />
+    <div className="flex min-w-0 flex-col gap-4">
+      <Tabs tabs={tabs} value={active} onChange={onTabChange} idBase="match" />
 
-      {tab === 'overview' && (
-        <div className="flex flex-col gap-4">
-          {overview}
-          {missing ? noTimeline : <MatchInsightsPanel matchResultId={matchResultId} />}
-          {!missing && <AiInsightsPanel matchResultId={matchResultId} />}
-          {!missing && <MatchDeepAnalysisPanel matchResultId={matchResultId} />}
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-12">
+        <div
+          id="match-panel"
+          role="tabpanel"
+          aria-labelledby={`match-tab-${active}`}
+          className="flex min-w-0 flex-col gap-4 lg:col-span-8"
+        >
+          {active === 'overview' && (
+            <>
+              {overview}
+              {timeline && !timeline.ourTeamResolved && (
+                <UnrecognizedPlayers
+                  players={timelinePlayers(timeline)}
+                  savedNote="Zapisano. Podmień demkę, żeby rozpoznała naszą drużynę."
+                />
+              )}
+              {missing ? noTimeline : <MatchDeepAnalysisPanel matchResultId={matchResultId} />}
+            </>
+          )}
+
+          {active === 'rounds' && (
+            <>
+              {isLoading && <SectionLoading label="Ładowanie osi czasu…" />}
+              {missing && noTimeline}
+              {error && !missing && <SectionError message={error.message} />}
+              {timeline && (
+                <RoundTimeline
+                  matchResultId={matchResultId}
+                  timeline={timeline}
+                  selectedRound={round}
+                  onSelectRound={onRoundChange}
+                />
+              )}
+              {timeline && canManage && (
+                <AttachDemoButton matchResultId={matchResultId} label="Podmień demkę" />
+              )}
+            </>
+          )}
+
+          {active === 'players' && (
+            <div className="flex min-w-0 flex-col gap-6">
+              {players}
+              {!missing && <ExcludedPlayersBar matchResultId={matchResultId} />}
+              {!missing && <MatchPlayerAnalysis matchResultId={matchResultId} />}
+            </div>
+          )}
+
+          {active === 'ai' && (missing ? noTimeline : <AiInsightsPanel matchResultId={matchResultId} />)}
         </div>
-      )}
 
-      {tab === 'rounds' && (
-        <>
-          {isLoading && <p className="text-sm text-neutral-400">Ładowanie osi czasu…</p>}
-          {missing && noTimeline}
-          {error && !missing && <p className="text-sm text-danger-400">{error.message}</p>}
-          {timeline && <RoundTimeline matchResultId={matchResultId} timeline={timeline} />}
-          {timeline && canManage && <AttachDemoButton matchResultId={matchResultId} label="Podmień demkę" />}
-        </>
-      )}
-
-      {tab === 'players' && (
-        <div className="flex flex-col gap-6">
-          {players}
-          {!missing && <ExcludedPlayersBar matchResultId={matchResultId} />}
-          {!missing && <MatchPlayerAnalysis matchResultId={matchResultId} />}
-        </div>
-      )}
+        {!missing && (
+          <aside
+            className={`min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto ${
+              active === 'overview' ? '-order-1 lg:order-none' : 'hidden'
+            }`}
+          >
+            <MatchInsightsPanel matchResultId={matchResultId} />
+          </aside>
+        )}
+      </div>
     </div>
   )
 }

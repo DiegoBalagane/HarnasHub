@@ -31,11 +31,11 @@ export function PickerTimeSelector({ value, step, onChange }: PickerTimeSelector
   }
 
   const optionClass = (active: boolean) =>
-    `rounded px-2 py-1 text-sm ${active ? 'bg-primary-500 font-semibold text-primary-950' : 'text-neutral-200 hover:bg-neutral-800'}`
+    `rounded px-2 py-1 text-sm ${active ? 'bg-primary-500 font-semibold text-primary-950' : 'text-text hover:bg-surface-raised'}`
 
   return (
     <div className="flex flex-col gap-2">
-      <label className="flex items-center gap-2 text-xs text-neutral-400">
+      <label className="flex items-center gap-2 text-xs text-text-muted">
         Godzina
         <input
           inputMode="numeric"
@@ -50,11 +50,15 @@ export function PickerTimeSelector({ value, step, onChange }: PickerTimeSelector
               commitText()
             }
           }}
-          className="w-24 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-sm text-neutral-100 outline-none focus:border-neutral-500"
+          className="w-24 rounded-md border border-surface-border bg-surface-card px-2 py-1 text-sm text-text outline-none focus:border-control-border"
         />
       </label>
       <div className="flex gap-2">
-        <div role="listbox" aria-label="Godziny" className="grid max-h-28 flex-1 grid-cols-6 gap-0.5 overflow-y-auto">
+        <div
+          role="listbox"
+          aria-label="Godziny"
+          className="grid max-h-40 flex-1 grid-cols-4 gap-0.5 overflow-y-auto lg:max-h-28 lg:grid-cols-6"
+        >
           {hours.map((option) => (
             <button
               key={option}
@@ -68,7 +72,11 @@ export function PickerTimeSelector({ value, step, onChange }: PickerTimeSelector
             </button>
           ))}
         </div>
-        <div role="listbox" aria-label="Minuty" className="grid max-h-28 w-24 grid-cols-3 gap-0.5 overflow-y-auto">
+        <div
+          role="listbox"
+          aria-label="Minuty"
+          className="grid max-h-40 w-24 grid-cols-2 gap-0.5 overflow-y-auto lg:max-h-28 lg:grid-cols-3"
+        >
           {minutes.map((option) => (
             <button
               key={option}

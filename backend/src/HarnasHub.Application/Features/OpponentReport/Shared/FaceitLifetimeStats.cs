@@ -24,6 +24,8 @@ public static class FaceitLifetimeStats
 		DateTime nowUtc,
 		CancellationToken cancellationToken)
 	{
+		await dbContext.FaceitPlayers.Where(p => playerIds.Contains(p.Id)).LoadAsync(cancellationToken);
+
 		foreach (var playerId in playerIds.Distinct())
 		{
 			var player = await dbContext.FaceitPlayers.FindAsync([playerId], cancellationToken);

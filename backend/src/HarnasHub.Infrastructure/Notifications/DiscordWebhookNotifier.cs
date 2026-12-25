@@ -19,29 +19,35 @@ public class DiscordWebhookNotifier(HttpClient httpClient, IOptions<DiscordSetti
 	#region Public Methods
 
 	/// <inheritdoc />
-	public async Task SendAsync(DiscordChannel channel, string message, CancellationToken cancellationToken = default)
+	public async Task<bool> SendAsync(DiscordChannel channel, string message, CancellationToken cancellationToken = default)
 	{
 		var webhookUrl = settings.Value.GetWebhookUrl(channel);
 
 		if (webhookUrl.Length == 0)
 		{
 			logger.LogInformation("Discord webhook kanału {Channel} nie jest skonfigurowany — pomijam wiadomość: {Message}", channel, message);
-			return;
+			return false;
 		}
 
 		try
 		{
-			var response = await httpClient.PostAsJsonAsync(webhookUrl, new { content = DiscordMessage.Truncate(message) }, cancellationToken);
+			// No mention in a message ever pings anyone: names and titles come from users and third parties.
+			var payload = new { content = DiscordMessage.Truncate(message), allowed_mentions = new { parse = Array.Empty<string>() } };
+			var response = await httpClient.PostAsJsonAsync(webhookUrl, payload, cancellationToken);
 
 			if (!response.IsSuccessStatusCode)
 			{
 				logger.LogWarning("Discord webhook kanału {Channel} zwrócił {StatusCode}", channel, response.StatusCode);
 			}
+
+			return response.IsSuccessStatusCode;
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		// A client timeout also surfaces as OperationCanceledException and must not fail the request.
+		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{
 			// A failed Discord notification must never break the operation that triggered it.
 			logger.LogError(ex, "Nie udało się wysłać wiadomości na Discorda (kanał {Channel})", channel);
+			return false;
 		}
 	}
 

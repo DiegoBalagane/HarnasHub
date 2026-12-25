@@ -38,12 +38,14 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `DiscordOAuth__ClientSecret` | Client Secret tej samej aplikacji — **traktuj jak hasło** |
    | `DiscordOAuth__RedirectUri` | `https://<twoja-domena-railway>/api/auth/discord/callback` — musi być **dokładnie** taki sam jak Redirect URI dodany w Discord Developer Portal |
    | `DiscordOAuth__FrontendCallbackUrl` | zostaw puste — w tym modelu frontend i backend są na jednym originie |
-   | `DiscordOAuth__RequiredGuildId` | ID Waszego serwera Discord (patrz niżej, jak go znaleźć) — **bez tego każdy z Discorda mógłby się zalogować** |
+   | `DiscordOAuth__RequiredGuildId` | ID Waszego serwera Discord (patrz niżej, jak go znaleźć) — **bez tego każdy z Discorda mógłby się zalogować** (poza `Development` puste daje ostrzeżenie w logu przy starcie) |
+   | `SteamOpenId__ReturnUrl` | `https://<twoja-domena-railway>/api/steam/link/callback` — włącza „Połącz ze Steam”. Musi to być ten sam adres, z którego gracze otwierają aplikację (ciasteczko sesji należy do tego adresu), `https`, bez parametrów; zły format zatrzymuje start. Puste = łączenie wyłączone (widać w Panelu admina → Integracje). W Steam niczego nie trzeba rejestrować i nie potrzeba klucza API |
+   | `SteamOpenId__FrontendUrl` | zostaw puste — frontend i backend są na jednym originie |
    | `Reminders__LookaheadMinutes` | `60` |
    | `Reminders__CheckIntervalSeconds` | `60` |
    | `Reminders__MatchBriefingHoursBefore` | `24` — ile godzin przed meczem wysłać na Discorda odprawę z raportu rywala (`0` = wyłączone) |
    | `Frontend__BaseUrl` | publiczny adres aplikacji, np. `https://<twoja-domena-railway>` — używany do linku do raportu w odprawie (puste = bez linku) |
-   | `S3__Endpoint` | Adres API bucketa S3-compatible (np. Cloudflare R2). Bez konfiguracji `S3__*` `IFileStorage.IsConfigured` = false — funkcje oparte na storage (presigned upload demek, osie czasu meczów, demki rywala, tła tablic analiz) są niedostępne; status widać w Panelu admina → Integracje. Origin tego adresu trafia też do `connect-src` w CSP |
+   | `S3__Endpoint` | Adres API bucketa S3-compatible (np. Cloudflare R2). Bez konfiguracji `S3__*` `IFileStorage.IsConfigured` = false — funkcje oparte na storage (presigned upload demek, osie czasu meczów, demki rywala, tła tablic analiz) są niedostępne; status widać w Panelu admina → Integracje. Origin tego adresu trafia też do `connect-src` i `img-src` w CSP (CSP jest egzekwowane). Adres do presigned uploadu przyjmuje tylko plik o zgłoszonym rozmiarze (demka do 600 MB, tło tablicy do 10 MB) |
    | `S3__AccessKey` | Klucz dostępu do bucketa — **traktuj jak hasło** |
    | `S3__SecretKey` | Klucz tajny bucketa — **traktuj jak hasło** |
    | `S3__BucketName` | Nazwa bucketa (lokalnie `harnashub`) |
@@ -59,7 +61,9 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `AiInsights__MaxCostUsdPerRequest` | `0.60` (opcjonalne) — zapytanie, którego koszt w najgorszym razie przekroczyłby limit, nie jest wysyłane |
    | `ASPNETCORE_ENVIRONMENT` | `Production` |
 
-   `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie.
+   `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie (domyślna lista jest pusta; `http://localhost:5173` jest tylko w `appsettings.Development.json`).
+
+   Kontener działa jako użytkownik bez uprawnień roota. Każde środowisko (produkcja, staging, lokalne) musi mieć **osobny bucket**: aplikacja co godzinę kasuje z niego demki i nieużywane tła tablic starsze niż 24 h, a „nieużywane” ocenia po własnej bazie.
 
 4. Deploy. Migracje EF Core aplikują się **automatycznie przy starcie** (patrz `Program.cs` — `dbContext.Database.MigrateAsync()`), więc nie trzeba ręcznie odpalać `dotnet ef database update` na produkcji.
 5. Railway nada domenę `https://<nazwa>.up.railway.app` — to jest link, który dostają gracze. Custom domena (np. `hub.harnasiesport.pl`) — do dodania później w ustawieniach serwisu, gdy będzie potrzebna.
@@ -74,6 +78,20 @@ Aplikację Discord (Client ID/Secret) już masz założoną z testów lokalnych 
    ```
 2. **Znajdź ID swojego serwera Discord** (potrzebne do `DiscordOAuth__RequiredGuildId`): w aplikacji Discord włącz Tryb Dewelopera (Ustawienia użytkownika → Zaawansowane → Tryb dewelopera), potem kliknij prawym na nazwę serwera drużyny na liście serwerów → **Kopiuj identyfikator serwera**.
 3. Bez `RequiredGuildId` appka **działa, ale pozwala zalogować się dowolnemu kontu Discord** (jako Gość, bez dostępu do danych) — dla appki wewnętrznej drużyny to ustaw od razu.
+
+## Przed wdrożeniem „Połącz ze Steam” — sprawdź duplikaty SteamID64
+
+Migracja `AddSteamLinking` zakłada unikalny indeks na `Users.SteamId64`. Jeśli dwa konta mają ten sam numer, migracja **przerywa się bez zmiany danych**, a nowa wersja aplikacji nie wstaje (migracje idą przy starcie). Przed wdrożeniem uruchom na bazie produkcyjnej zapytanie tylko do odczytu:
+
+```sql
+SELECT btrim("SteamId64") AS steam_id, count(*), string_agg("DisplayName", ', ')
+FROM "Users" WHERE btrim("SteamId64") <> ''
+GROUP BY 1 HAVING count(*) > 1;
+```
+
+Pusty wynik: można wdrażać. W przeciwnym razie ustal, do kogo należy każdy numer, i w obecnej wersji (Panel admina → Użytkownicy) wyczyść go na pozostałych kontach, a potem powtórz zapytanie. Gdy nowa wersja już się zatrzymała na tym błędzie, wróć na poprzedni deploy, popraw dane i wdróż ponownie.
+
+Po wdrożeniu dotychczasowe wpisy działają dalej jako „niepotwierdzone”; gracze potwierdzają je przyciskiem w Ustawieniach.
 
 ## Jak Ty (i gracze) to przetestujecie po wdrożeniu
 
@@ -90,7 +108,7 @@ Aplikację Discord (Client ID/Secret) już masz założoną z testów lokalnych 
    (Discord ID znajdziesz tak samo jak ID serwera w kroku wyżej — prawym klikiem na swój nick zamiast na serwer). Wyloguj się i zaloguj ponownie, żeby dostać token z nową rolą. Od tego momentu zarządzasz rolami reszty drużyny z poziomu UI (`/roster`).
 6. Sprawdź **live-update**: otwórz appkę na dwóch urządzeniach (albo telefon + laptop) zalogowaną jako różni gracze, zmień dostępność na jednym — drugie powinno zaktualizować się samo, bez odświeżania.
 7. Sprawdź **Discorda**: dodaj wydarzenie albo zadanie — wiadomość powinna przyjść na skonfigurowany kanał w ciągu kilku sekund.
-8. Sprawdź **nagłówki bezpieczeństwa i CSP**: w konsoli przeglądarki nie powinno być naruszeń `Content-Security-Policy-Report-Only` (YouTube, avatary Discorda, upload do S3). CSP działa tylko w trybie raportowania — dopiero czysta konsola uzasadnia przełączenie go na wymuszający (zmiana w `Program.cs`). Aplikacja zakłada proxy platformy przed sobą (ufa `X-Forwarded-For`/`X-Forwarded-Proto`), więc limity zapytań (30/min na IP dla logowania i `POST /api/auth/refresh`, 600/min na użytkownika globalnie; po przekroczeniu `429`) liczą się po prawdziwym IP klienta — nie wystawiaj kontenera bezpośrednio do internetu bez takiego proxy.
+8. Sprawdź **nagłówki bezpieczeństwa i CSP**: w konsoli przeglądarki nie powinno być naruszeń `Content-Security-Policy-Report-Only` (YouTube, avatary Discorda, upload do S3). Sesja żyje w ciasteczku HttpOnly: proxy musi przekazywać oryginalny nagłówek `Host` (Railway i Render to robią), inaczej zapisy i live-update dostaną 401. Aplikacja zakłada proxy platformy przed sobą (ufa `X-Forwarded-For`/`X-Forwarded-Proto`), więc limity zapytań (60/min na IP dla logowania przez Discorda, 30/min na użytkownika dla `POST /api/auth/refresh` i `/api/auth/logout-all`, 600/min na użytkownika globalnie; po przekroczeniu `429`) liczą się po prawdziwym IP klienta — nie wystawiaj kontenera bezpośrednio do internetu bez takiego proxy.
 
 ## Środowisko testowe (staging) — osobne od produkcji
 
@@ -109,6 +127,7 @@ Zanim coś z brancha `develop` wyląduje na `main` (czyli na produkcji, którą 
      ```
    - `Jwt__Secret` — **inny, osobny sekret niż produkcyjny** (żeby token ze stagingu nie działał na produkcji i odwrotnie), np. `openssl rand -base64 32` lokalnie.
    - `DiscordOAuth__RedirectUri` wskazuje na domenę z kroku 4, nie na produkcyjną.
+   - `SteamOpenId__ReturnUrl` tak samo: `https://<domena-stagingu>/api/steam/link/callback`.
    - `ASPNETCORE_ENVIRONMENT` = `Staging` (zamiast `Production`) — czysto informacyjne, ułatwia odróżnienie w logach.
    - Resztę (`DiscordOAuth__ClientId`/`ClientSecret`/`RequiredGuildId`, `Discord__WebhookUrl`) można zostawić takie same jak na produkcji, **ale rozważ osobny kanał/webhook na Discordzie dla powiadomień testowych** — inaczej każdy test zaśmieca prawdziwy kanał drużyny. Osobna aplikacja Discord (inny Client ID/Secret) też jest opcją, jeśli wolisz pełną izolację.
 6. **Discord Developer Portal → Twoja aplikacja → OAuth2 → Redirects** → dodaj **trzeci** redirect (obok `localhost` i produkcji):

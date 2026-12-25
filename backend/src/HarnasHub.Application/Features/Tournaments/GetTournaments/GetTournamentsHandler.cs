@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Tournaments.Shared;
@@ -16,6 +17,7 @@ public class GetTournamentsHandler(IApplicationDbContext dbContext)
 	{
 		return await dbContext.Tournaments
 			.OrderBy(t => t.Name)
+			.Take(ListLimits.Tournaments)
 			.Select(t => new TournamentDto(t.Id, t.Name))
 			.ToListAsync(cancellationToken);
 	}

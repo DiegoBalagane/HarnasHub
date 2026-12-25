@@ -19,7 +19,9 @@ function makeEntry(overrides: Partial<TeamInfoEntry>): TeamInfoEntry {
 
 function renderRow(entry: TeamInfoEntry, canManage = false) {
   const handlers = { onMoveUp: vi.fn(), onMoveDown: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() }
-  render(<TeamInfoEntryRow entry={entry} canManage={canManage} isFirst={false} isLast={false} {...handlers} />)
+  render(
+    <TeamInfoEntryRow entry={entry} canManage={canManage} isFirst={false} isLast={false} {...handlers} />,
+  )
   return handlers
 }
 
@@ -35,7 +37,10 @@ describe('TeamInfoEntryRow', () => {
   it('offers a Połącz button for connect commands', () => {
     renderRow(makeEntry({ value: 'connect 1.2.3.4:27015' }))
 
-    expect(screen.getByRole('link', { name: 'Połącz' })).toHaveAttribute('href', 'steam://connect/1.2.3.4:27015')
+    expect(screen.getByRole('link', { name: 'Połącz' })).toHaveAttribute(
+      'href',
+      'steam://connect/1.2.3.4:27015',
+    )
   })
 
   it('shows multi-line values in a monospace block', () => {
@@ -70,7 +75,7 @@ describe('TeamInfoEntryRow', () => {
 
   it('shows management controls only for Coach/Manager', async () => {
     const readonly = renderRow(makeEntry({ title: 'A' }), false)
-    expect(screen.queryByRole('button', { name: /Edytuj/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Więcej/ })).not.toBeInTheDocument()
     expect(readonly.onEdit).not.toHaveBeenCalled()
   })
 
@@ -78,8 +83,10 @@ describe('TeamInfoEntryRow', () => {
     const entry = makeEntry({ title: 'A' })
     const handlers = renderRow(entry, true)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Edytuj: A' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Usuń: A' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Więcej: A' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Edytuj' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Więcej: A' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Usuń' }))
 
     expect(handlers.onEdit).toHaveBeenCalledWith(entry)
     expect(handlers.onDelete).toHaveBeenCalledWith(entry)

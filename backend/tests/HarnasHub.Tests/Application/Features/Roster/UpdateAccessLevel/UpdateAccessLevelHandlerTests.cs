@@ -47,6 +47,30 @@ public class UpdateAccessLevelHandlerTests
 		Assert.True((await dbContext.Users.SingleAsync()).IsCoach);
 	}
 
+	[Theory]
+	[InlineData(AccessLevel.Player, AccessLevel.Guest)]
+	[InlineData(AccessLevel.Manager, AccessLevel.Guest)]
+	[InlineData(AccessLevel.Guest, AccessLevel.Player)]
+	public async Task Should_drop_the_coach_tag_when_moving_to_or_from_guest(AccessLevel from, AccessLevel to)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var userId = Guid.NewGuid();
+		var user = CreateUser(userId, "TrenerZenek");
+		user.AccessLevel = from;
+		user.IsCoach = true;
+		dbContext.Users.Add(user);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var notifier = new TestRealtimeNotifier();
+		var handler = new UpdateAccessLevelHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), notifier);
+
+		var result = await handler.Handle(new UpdateAccessLevelCommand(userId, to), CancellationToken.None);
+
+		Assert.False(result.IsError);
+		Assert.False(result.Value.IsCoach);
+		Assert.False((await dbContext.Users.SingleAsync()).IsCoach);
+		Assert.Equal(["roster", "availability-week"], notifier.Topics);
+	}
+
 	[Fact]
 	public async Task Should_reject_changing_your_own_access_level()
 	{

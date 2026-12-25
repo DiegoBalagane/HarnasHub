@@ -19,6 +19,9 @@ public static class AnalysisBoardErrors
 		"AnalysisBoards.PositionsNotRecorded",
 		"Ta demka nie ma zapisanych pozycji graczy — dołącz ją ponownie, aby utworzyć tablicę z rundy.");
 
+	public static Error BackgroundNotAnImage => Error.Validation(
+		"AnalysisBoards.BackgroundNotAnImage", "Tło tablicy musi być obrazem (PNG, JPG, WebP, GIF lub BMP).");
+
 	public static Error StorageNotConfigured => Error.Failure(
 		"AnalysisBoards.StorageNotConfigured",
 		"Wgrywanie własnych zrzutów ekranu nie jest jeszcze skonfigurowane — poproś osobę zarządzającą wdrożeniem o ustawienie magazynu S3.");

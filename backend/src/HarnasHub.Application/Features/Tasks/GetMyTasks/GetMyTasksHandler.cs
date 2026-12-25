@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Tasks.Shared;
@@ -23,6 +24,7 @@ public class GetMyTasksHandler(IApplicationDbContext dbContext, ICurrentUserServ
 			.SelectMany(x => x.materials.DefaultIfEmpty(), (x, material) => new { x.t, material })
 			.OrderBy(x => x.t.Status == TaskItemStatus.Done)
 			.ThenBy(x => x.t.DueAtUtc)
+			.Page(request.Limit, request.Offset, ListLimits.Tasks)
 			.Select(x => new TaskItemDto(
 				x.t.Id,
 				x.t.Title,

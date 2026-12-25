@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.OpponentNotes.Shared;
@@ -27,6 +28,7 @@ public class GetOpponentDemosHandler(
 		var rows = await dbContext.OpponentDemoAnalyses.AsNoTracking()
 			.Where(a => a.OpponentKey == key)
 			.OrderByDescending(a => a.PlayedAtUtc ?? a.CreatedAtUtc)
+			.Take(ListLimits.OpponentDemos)
 			.ToListAsync(cancellationToken);
 
 		var linked = await dbContext.OpponentFaceitLinks.AnyAsync(l => l.OpponentKey == key, cancellationToken);

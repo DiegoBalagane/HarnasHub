@@ -2,6 +2,11 @@ import { useState } from 'react'
 import type { LeagueType } from '../../../services/leaguesApi'
 import { useCreateLeague, useDeleteLeague } from '../hooks/useLeagues'
 import { leagueTypeLabels, leagueTypes } from '../labels'
+import { Button } from '../../../components/ui/Button'
+import { Field } from '../../../components/ui/Field'
+import { IconButton } from '../../../components/ui/IconButton'
+import { Input, Select } from '../../../components/ui/Input'
+import { confirmAction } from '../../../components/confirmAction'
 
 interface LeaguePickerProps {
   leagues: { id: string; name: string; season: string; type: LeagueType }[]
@@ -31,74 +36,75 @@ export function LeaguePicker({ leagues, value, onChange }: LeaguePickerProps) {
     )
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (!value) return
     const league = leagues.find((candidate) => candidate.id === value)
     if (!league) return
-    if (!window.confirm(`Usunąć ligę „${league.name} — ${league.season}"? Wyniki w niej zostaną, ale bez grupowania.`)) return
+    if (
+      !(await confirmAction({
+        title: 'Usunąć ligę?',
+        message: `Liga „${league.name} — ${league.season}” zniknie. Wyniki w niej zostaną, ale bez grupowania.`,
+      }))
+    )
+      return
     deleteLeague.mutate(value, { onSuccess: () => onChange('') })
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex gap-2">
-        <select
-          required
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
-        >
-          <option value="">Wybierz ligę…</option>
-          {leagues.map((league) => (
-            <option key={league.id} value={league.id}>
-              {league.name} — {league.season} ({leagueTypeLabels[league.type]})
-            </option>
-          ))}
-        </select>
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-end gap-2">
+        <Field label="Liga" className="flex-1">
+          {(control) => (
+            <Select {...control} required value={value} onChange={(event) => onChange(event.target.value)}>
+              <option value="">Wybierz ligę…</option>
+              {leagues.map((league) => (
+                <option key={league.id} value={league.id}>
+                  {league.name} — {league.season} ({leagueTypeLabels[league.type]})
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
         {value && (
-          <button
-            type="button"
-            title="Usuń wybraną ligę"
+          <IconButton
+            icon="trash"
+            label="Usuń wybraną ligę"
             onClick={handleDelete}
             disabled={deleteLeague.isPending}
-            className="shrink-0 rounded-md border border-neutral-700 px-2 py-2 text-sm text-neutral-400 transition hover:border-danger-500 hover:text-danger-400 disabled:opacity-50"
-          >
-            ✕
-          </button>
+          />
         )}
       </div>
-      <div className="flex gap-2">
-        <input
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Input
+          aria-label="Nowa liga: nazwa"
           placeholder="Nowa liga: nazwa"
           value={newName}
           onChange={(event) => setNewName(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-2 text-sm outline-none focus:border-neutral-500"
         />
-        <input
+        <Input
+          aria-label="Sezon"
           placeholder="Sezon (np. 2026 Wiosna)"
           value={newSeason}
           onChange={(event) => setNewSeason(event.target.value)}
-          className="w-40 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-2 text-sm outline-none focus:border-neutral-500"
         />
-        <select
+        <Select
+          aria-label="Typ ligi"
           value={newType}
           onChange={(event) => setNewType(event.target.value as LeagueType)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-2 text-sm outline-none focus:border-neutral-500"
         >
           {leagueTypes.map((type) => (
             <option key={type} value={type}>
               {leagueTypeLabels[type]}
             </option>
           ))}
-        </select>
-        <button
-          type="button"
+        </Select>
+        <Button
+          variant="secondary"
           onClick={handleCreate}
           disabled={createLeague.isPending || !newName.trim() || !newSeason.trim()}
-          className="shrink-0 rounded-md border border-neutral-700 px-3 py-2 text-sm text-neutral-300 transition hover:border-neutral-500 disabled:opacity-50"
         >
-          + Dodaj
-        </button>
+          Dodaj ligę
+        </Button>
       </div>
     </div>
   )

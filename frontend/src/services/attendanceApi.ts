@@ -31,8 +31,10 @@ export interface AddIncidentPayload {
 
 export const attendanceApi = {
   getSummary: () => apiClient.get<AttendanceSummaryEntry[]>(API_ENDPOINTS.attendance.summary),
-  getIncidents: (userId?: string) => apiClient.get<AttendanceIncident[]>(API_ENDPOINTS.attendance.incidents(userId)),
+  getIncidents: (userId?: string) =>
+    apiClient.get<AttendanceIncident[]>(API_ENDPOINTS.attendance.incidents(userId)),
   addIncident: (payload: AddIncidentPayload) =>
     apiClient.post<AttendanceIncident>(API_ENDPOINTS.attendance.incidents(), payload),
-  deleteIncident: (incidentId: string) => apiClient.delete<void>(API_ENDPOINTS.attendance.incidentById(incidentId)),
+  deleteIncident: (incidentId: string) =>
+    apiClient.delete<void>(API_ENDPOINTS.attendance.incidentById(incidentId)),
 }

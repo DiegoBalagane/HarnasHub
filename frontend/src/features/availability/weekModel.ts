@@ -1,5 +1,5 @@
 import type { DayStatusView, MemberWeek } from '../../services/availabilityApi'
-import { dayStatusLabels, vacationIcon, vacationLabel } from './labels'
+import { dayStatusLabels, vacationLabel } from './labels'
 import type { DaySummary } from './daySummary'
 import { entryFor, toShortTime } from './weekDates'
 
@@ -22,7 +22,7 @@ export function shortHour(time: string): string {
 /** Maps a day entry (or a missing one) to the kind/text shown in a pill. */
 export function pillView(entry: DayStatusView | undefined): PillView {
   if (!entry) return { kind: 'none', text: '—', label: dayStatusLabels.NotSet }
-  if (entry.isVacation) return { kind: 'vacation', text: `${vacationIcon} ${vacationLabel}`, label: vacationLabel }
+  if (entry.isVacation) return { kind: 'vacation', text: vacationLabel, label: vacationLabel }
 
   switch (entry.status) {
     case 'Available':
@@ -55,7 +55,8 @@ export function describeDay(summary: DaySummary, absentNames: string[], eventTit
     `Main: ${summary.main.availableCount}/${summary.main.totalCount}`,
     `Reszta: ${summary.rest.availableCount}/${summary.rest.totalCount}`,
   ]
-  if (summary.commonWindow) lines.push(`Wspólne okno: ${summary.commonWindow.from}–${summary.commonWindow.to}`)
+  if (summary.commonWindow)
+    lines.push(`Wspólne okno: ${summary.commonWindow.from}–${summary.commonWindow.to}`)
   if (absentNames.length > 0) lines.push(`Nie gra: ${absentNames.join(', ')}`)
   for (const title of eventTitles) lines.push(`Wydarzenie: ${title}`)
   return lines.join('\n')

@@ -1,12 +1,14 @@
 import { memo } from 'react'
 import type { AiInsightStatus } from '../../../services/aiInsightsApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { Button } from '../../../components/ui/Button'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { useAiInsights } from '../hooks/useAiInsights'
 import { aiStatusMessages } from '../labels'
 import { AiReport } from './AiReport'
 import { AiTrendList } from './AiTrendList'
 import { LoadError } from './LoadError'
+import { SectionLoading } from '../../../components/ui/SectionStates'
 
 /** Statuses after which asking again can give a different answer. */
 const canGenerate: readonly AiInsightStatus[] = ['NotGenerated', 'Failed', 'CostLimitExceeded']
@@ -28,7 +30,7 @@ export const AiInsightsPanel = memo(function AiInsightsPanel({ matchResultId }: 
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Raport AI o graczach</h2>
-      {query.isLoading && <p className="text-sm text-neutral-400">Ładowanie raportu AI…</p>}
+      {query.isLoading && <SectionLoading label="Ładowanie raportu AI…" compact />}
       {query.error && (
         <LoadError
           message={`Nie udało się wczytać raportu AI: ${query.error.message}`}
@@ -36,22 +38,22 @@ export const AiInsightsPanel = memo(function AiInsightsPanel({ matchResultId }: 
         />
       )}
       {status && status !== 'Ready' && !generation.isBusy && (
-        <p className="text-sm text-neutral-400">{aiStatusMessages[status]}</p>
+        <p className="text-sm text-text-muted">{aiStatusMessages[status]}</p>
       )}
 
       {status && canGenerate.includes(status) && (
         <>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            className="self-start"
             disabled={generation.isBusy}
             onClick={() => generation.start()}
-            className="self-start rounded-md border border-neutral-800 px-3 py-1.5 text-sm text-primary-400 transition hover:border-neutral-600 disabled:opacity-50"
           >
             {generation.isBusy ? 'Generowanie w toku…' : 'Generuj wnioski AI'}
-          </button>
-          <p className="text-xs text-neutral-500">
-            Do Claude API trafią metryki i przebieg rund pod pseudonimami, bez nicków i SteamID. Wywołanie
-            jest płatne.
+          </Button>
+          <p className="text-xs text-text-subtle">
+            Do Claude API trafią metryki i przebieg rund pod pseudonimami, bez nicków i identyfikatorów Steam.
+            Wywołanie jest płatne.
           </p>
         </>
       )}

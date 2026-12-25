@@ -1,3 +1,5 @@
+import { Textarea } from '../../../components/ui/Input'
+import { Button } from '../../../components/ui/Button'
 import { useState, type FormEvent } from 'react'
 import { insightRatingsApi, type InsightRating } from '../../../services/insightRatingsApi'
 import type { useInsightRatings } from '../hooks/useInsightRatings'
@@ -44,51 +46,42 @@ export function MissedInsightsSection({ findings, addMissed, remove }: MissedIns
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3">
+    <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-card p-3">
       <h3 className="text-sm font-medium">Czego system nie zauważył</h3>
       <ul className="flex flex-col gap-1 text-sm">
         {findings.map((finding) => (
           <li key={finding.id} className="flex items-start justify-between gap-2">
-            <span>
+            <span className="min-w-0 break-words">
               {finding.comment}
               {finding.importance && (
-                <span className="ml-2 text-xs text-neutral-500">ważność {finding.importance}</span>
+                <span className="ml-2 text-xs text-text-subtle">ważność {finding.importance}</span>
               )}
             </span>
             {finding.isMine && (
-              <button
-                type="button"
-                onClick={() => remove.mutate(finding.id)}
-                className="text-xs text-neutral-500 hover:text-danger-400"
-              >
+              <Button variant="ghost" type="button" onClick={() => remove.mutate(finding.id)}>
                 Usuń
-              </button>
+              </Button>
             )}
           </li>
         ))}
       </ul>
       <form onSubmit={submit} className="flex flex-col gap-2">
-        <textarea
+        <Textarea
           aria-label="Własny wniosek"
           placeholder="Dodaj własny wniosek"
           maxLength={1000}
           rows={2}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          className="rounded-md border border-neutral-700 bg-surface-card px-2 py-1 text-sm"
         />
         <div className="flex flex-wrap items-center gap-2">
           <ImportanceSelect value={importance} onChange={setImportance} />
-          <button
-            type="submit"
-            disabled={!text.trim() || addMissed.isPending}
-            className="rounded-md border border-neutral-700 px-2 py-1 text-xs disabled:opacity-40"
-          >
+          <Button variant="secondary" type="submit" disabled={!text.trim() || addMissed.isPending}>
             Dodaj wniosek
-          </button>
-          <button type="button" onClick={exportAll} className="ml-auto text-xs text-neutral-400 underline">
+          </Button>
+          <Button variant="ghost" type="button" onClick={exportAll}>
             Eksportuj oceny ze wszystkich meczów
-          </button>
+          </Button>
         </div>
       </form>
       {exportError && <p className="text-sm text-danger-400">{exportError}</p>}

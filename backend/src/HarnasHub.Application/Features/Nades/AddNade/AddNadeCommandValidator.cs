@@ -1,4 +1,5 @@
 using FluentValidation;
+using HarnasHub.Application.Common;
 
 namespace HarnasHub.Application.Features.Nades.AddNade;
 
@@ -18,8 +19,9 @@ public class AddNadeCommandValidator : AbstractValidator<AddNadeCommand>
 			.MaximumLength(100).WithMessage("Tytuł może mieć maksymalnie 100 znaków.");
 
 		RuleFor(x => x.YoutubeUrl)
-			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link do wideo musi być poprawnym adresem URL.");
+			.Must(url => string.IsNullOrWhiteSpace(url) || LinkRules.IsWebLink(url))
+			.WithMessage("Link do wideo musi być poprawnym adresem URL (http lub https).")
+			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 	}
 
 	#endregion

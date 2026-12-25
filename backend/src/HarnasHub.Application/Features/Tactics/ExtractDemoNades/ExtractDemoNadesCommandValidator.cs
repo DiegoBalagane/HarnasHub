@@ -1,6 +1,7 @@
 #region Usings
 
 using FluentValidation;
+using HarnasHub.Application.Common;
 
 #endregion
 
@@ -16,7 +17,7 @@ public class ExtractDemoNadesCommandValidator : AbstractValidator<ExtractDemoNad
 	{
 		RuleFor(x => x.ObjectKey)
 			.NotEmpty().WithMessage("Brak identyfikatora wgranej demki.")
-			.MaximumLength(300).WithMessage("Nieprawidłowy identyfikator demki.");
+			.Must(StorageKeys.IsDemo).WithMessage("Nieprawidłowy identyfikator demki.");
 	}
 
 	#endregion

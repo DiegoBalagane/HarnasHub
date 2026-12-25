@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using MediatR;
@@ -17,14 +18,19 @@ public class GetMyStatsHistoryHandler(IApplicationDbContext dbContext, ICurrentU
 	{
 		var userId = currentUser.UserId;
 
-		return await (
+		var newestFirst = await (
 			from stat in dbContext.PlayerMatchStats
 			join match in dbContext.MatchResults on stat.MatchResultId equals match.Id
 			where stat.UserId == userId
-			orderby match.PlayedAtUtc
+			orderby match.PlayedAtUtc descending
 			select new PlayerStatHistoryEntryDto(
 				match.Id, match.PlayedAtUtc, match.Opponent, stat.Kills, stat.Deaths, stat.Assists, stat.Adr, stat.HeadshotPercentage, stat.Rating))
+			.Page(request.Limit, request.Offset, ListLimits.StatsHistory)
 			.ToListAsync(cancellationToken);
+
+		// The cap keeps the newest matches; the chart still reads oldest first.
+		newestFirst.Reverse();
+		return newestFirst;
 	}
 
 	#endregion

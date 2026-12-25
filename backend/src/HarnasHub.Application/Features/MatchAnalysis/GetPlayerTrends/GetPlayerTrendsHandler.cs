@@ -29,7 +29,7 @@ public class GetPlayerTrendsHandler(IApplicationDbContext dbContext)
 	/// <inheritdoc />
 	public async Task<ErrorOr<PlayerTrendsDto>> Handle(GetPlayerTrendsQuery request, CancellationToken cancellationToken)
 	{
-		var match = await dbContext.MatchResults.FirstOrDefaultAsync(m => m.Id == request.MatchResultId, cancellationToken);
+		var match = await dbContext.MatchResults.AsNoTracking().FirstOrDefaultAsync(m => m.Id == request.MatchResultId, cancellationToken);
 		if (match is null)
 		{
 			return new PlayerTrendsDto([]);
@@ -40,10 +40,23 @@ public class GetPlayerTrendsHandler(IApplicationDbContext dbContext)
 			.Select(m => m.SteamId64)
 			.Distinct()
 			.ToListAsync(cancellationToken);
-		var history = await (
+		// Only the two comparison windows of each player are loaded, not their whole history.
+		var appearances = await (
 			from metric in dbContext.PlayerMatchMetrics
 			join played in dbContext.MatchResults on metric.MatchResultId equals played.Id
 			where players.Contains(metric.SteamId64) && played.PlayedAtUtc <= match.PlayedAtUtc
+			select new { metric.SteamId64, metric.MatchResultId, played.PlayedAtUtc }).Distinct().ToListAsync(cancellationToken);
+		var windowMatchIds = appearances
+			.GroupBy(a => a.SteamId64)
+			.SelectMany(g => g.OrderByDescending(a => a.PlayedAtUtc).Take(2 * WindowMatches))
+			.Select(a => a.MatchResultId)
+			.Distinct()
+			.ToList();
+
+		var history = await (
+			from metric in dbContext.PlayerMatchMetrics.AsNoTracking()
+			join played in dbContext.MatchResults on metric.MatchResultId equals played.Id
+			where players.Contains(metric.SteamId64) && windowMatchIds.Contains(metric.MatchResultId)
 			select new { Metric = metric, played.PlayedAtUtc }).ToListAsync(cancellationToken);
 
 		var trends = history

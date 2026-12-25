@@ -1,156 +1,99 @@
-import { scoreToneClass } from '../scoreTone'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import type { MatchResult } from '../../../services/resultsApi'
+import { useSearchParams } from 'react-router-dom'
+import { AsyncContent } from '../../../components/ui/AsyncContent'
+import { Button } from '../../../components/ui/Button'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { Select } from '../../../components/ui/Input'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
-import { opponentProfilePath } from '../../opponents/paths'
-import { useDeleteResult, useResults } from '../hooks/useResults'
-import { leagueTypeLabels, matchCategoryLabels } from '../labels'
-import { EditResultForm } from './EditResultForm'
+import { mapNames } from '../../nades/labels'
+import { RESULTS_PAGE_SIZE } from '../constants'
+import { filterFromParams, filterResults, groupResults } from '../groupResults'
+import { useResults } from '../hooks/useResults'
+import { matchCategories, matchCategoryLabels } from '../labels'
+import { ResultRow } from './ResultRow'
 
-const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
-
-interface Group {
-  key: string
-  label: string
-  results: MatchResult[]
-}
-
-/** Splits results into Scrimmage (flat) / Tournament (per tournament) / League (per season+type) groups, most recent group first. */
-function groupResults(results: MatchResult[]): Group[] {
-  const groups = new Map<string, Group>()
-
-  for (const result of results) {
-    const key =
-      result.category === 'Tournament'
-        ? `tournament:${result.tournamentId}`
-        : result.category === 'League'
-          ? `league:${result.leagueId}`
-          : 'scrimmage'
-
-    const label =
-      result.category === 'Tournament'
-        ? (result.tournamentName ?? 'Usunięty turniej')
-        : result.category === 'League'
-          ? result.leagueName
-            ? `${result.leagueName} — ${result.leagueSeason} (${result.leagueType ? leagueTypeLabels[result.leagueType] : ''})`
-            : 'Usunięta liga'
-          : matchCategoryLabels.Scrimmage
-
-    const existing = groups.get(key)
-    if (existing) {
-      existing.results.push(result)
-    } else {
-      groups.set(key, { key, label, results: [result] })
-    }
-  }
-
-  // Each bucket is already sorted by playedAtUtc (results arrive newest-first); order the buckets
-  // themselves by their most recent result so the freshest tournament/league surfaces first.
-  return [...groups.values()].sort(
-    (a, b) => new Date(b.results[0].playedAtUtc).getTime() - new Date(a.results[0].playedAtUtc).getTime(),
-  )
-}
-
-/** Lists logged results grouped by tournament/league (scrims stay flat); each row links to the match detail page. */
+/** Logged results grouped by tournament or league, filtered by map and category (kept in the URL). */
 export function ResultList() {
-  const { data: results, isLoading, isError } = useResults()
-  const groups = useMemo(() => groupResults(results ?? []), [results])
-
-  if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie wyników…</p>
-  }
-
-  if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać wyników.</p>
-  }
-
-  if (results?.length === 0) {
-    return <p className="text-neutral-400">Brak zapisanych wyników. Dodaj pierwszy przyciskiem „+ Dodaj wynik” — statystyki graczy pojawią się po zaimportowaniu demki.</p>
-  }
-
-  return (
-    <div className="flex w-full flex-col gap-5">
-      {groups.map((group) => (
-        <section key={group.key} className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-neutral-300">{group.label}</h3>
-          <ul className="flex flex-col gap-3">
-            {group.results.map((result) => (
-              <ResultCard key={result.id} result={result} />
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  )
-}
-
-interface ResultCardProps {
-  result: MatchResult
-}
-
-function ResultCard({ result }: ResultCardProps) {
+  const results = useResults()
   const canManage = useIsCoachOrManager()
-  const deleteResult = useDeleteResult()
-  const [isEditing, setIsEditing] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const [limit, setLimit] = useState(RESULTS_PAGE_SIZE)
+  const filter = useMemo(() => filterFromParams(params), [params])
+  const matching = useMemo(() => filterResults(results.data ?? [], filter), [results.data, filter])
+  const groups = useMemo(() => groupResults(matching.slice(0, limit)), [matching, limit])
 
-  function handleDelete(event: React.MouseEvent) {
-    event.stopPropagation()
-    if (window.confirm(`Usunąć wynik meczu vs ${result.opponent}? Tej operacji nie można cofnąć.`)) {
-      deleteResult.mutate(result.id)
-    }
-  }
-
-  function handleEdit(event: React.MouseEvent) {
-    event.stopPropagation()
-    setIsEditing((current) => !current)
+  function setFilter(key: 'map' | 'category', value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+    setLimit(RESULTS_PAGE_SIZE)
   }
 
   return (
-    <li className="rounded-md border border-neutral-800 p-4">
-      <div className="flex w-full items-center justify-between gap-2">
-        <Link to={`/results/${result.id}`} className="flex flex-1 items-center justify-between text-left hover:text-white">
-          <p className="font-medium">
-            vs {result.opponent}{' '}
-            <span className={scoreToneClass(result.ourScore, result.opponentScore)}>
-              {result.ourScore}:{result.opponentScore}
-            </span>
-          </p>
-          <span className="text-sm text-neutral-500">{dateFormatter.format(new Date(result.playedAtUtc))}</span>
-        </Link>
-        <Link
-          to={opponentProfilePath(result.opponent)}
-          title="Profil przeciwnika"
-          className="shrink-0 rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-neutral-800 hover:text-primary-400"
-        >
-          🎯
-        </Link>
-        {canManage && (
-          <>
-            <button
-              type="button"
-              title="Edytuj wynik"
-              onClick={handleEdit}
-              className="shrink-0 rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-neutral-800 hover:text-neutral-200"
-            >
-              ✎
-            </button>
-            <button
-              type="button"
-              title="Usuń wynik"
-              onClick={handleDelete}
-              disabled={deleteResult.isPending}
-              className="shrink-0 rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-danger-950/40 hover:text-danger-400 disabled:opacity-50"
-            >
-              ✕
-            </button>
-          </>
-        )}
-      </div>
-      {result.mapName && <p className="text-sm text-neutral-400">Mapa: {result.mapName}</p>}
-      {result.notes && <p className="mt-1 text-sm text-neutral-400">{result.notes}</p>}
+    <AsyncContent
+      isLoading={results.isPending}
+      isError={results.isLoadingError}
+      errorMessage="Nie udało się pobrać wyników."
+      onRetry={() => void results.refetch()}
+    >
+      {() =>
+        results.data?.length === 0 ? (
+          <EmptyState
+            icon="results"
+            title="Brak zapisanych wyników."
+            description={
+              canManage
+                ? 'Dodaj pierwszy przyciskiem „+ Dodaj wynik”. Statystyki graczy pojawią się po zaimportowaniu demki.'
+                : 'Trener doda je tutaj.'
+            }
+          />
+        ) : (
+          <div className="flex w-full min-w-0 flex-col gap-5">
+            <div className="grid grid-cols-2 gap-2 sm:max-w-md">
+              <Select aria-label="Mapa" value={filter.map} onChange={(e) => setFilter('map', e.target.value)}>
+                <option value="">Każda mapa</option>
+                {mapNames.map((map) => (
+                  <option key={map} value={map}>
+                    {map}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                aria-label="Rodzaj meczu"
+                value={filter.category}
+                onChange={(e) => setFilter('category', e.target.value)}
+              >
+                <option value="">Każdy typ</option>
+                {matchCategories.map((category) => (
+                  <option key={category} value={category}>
+                    {matchCategoryLabels[category]}
+                  </option>
+                ))}
+              </Select>
+            </div>
 
-      {isEditing && <EditResultForm result={result} onClose={() => setIsEditing(false)} />}
-    </li>
+            {matching.length === 0 && <EmptyState title="Żaden mecz nie pasuje do filtrów." />}
+
+            {groups.map((group) => (
+              <section key={group.key} className="flex min-w-0 flex-col gap-2">
+                <h2 className="text-sm font-semibold break-words text-text-muted">{group.label}</h2>
+                <ul className="flex flex-col gap-2">
+                  {group.results.map((result) => (
+                    <ResultRow key={result.id} result={result} canManage={canManage} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+
+            {matching.length > limit && (
+              <Button variant="secondary" onClick={() => setLimit(limit + RESULTS_PAGE_SIZE)}>
+                Pokaż więcej
+              </Button>
+            )}
+          </div>
+        )
+      }
+    </AsyncContent>
   )
 }

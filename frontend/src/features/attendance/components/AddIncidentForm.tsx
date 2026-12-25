@@ -1,10 +1,14 @@
 import { useState } from 'react'
+import { Button } from '../../../components/ui/Button'
 import { DatePicker } from '../../../components/ui/DateTimePicker'
+import { Field } from '../../../components/ui/Field'
+import { Input, Select } from '../../../components/ui/Input'
+import { toIsoDate } from '../../availability/weekDates'
 import { useRoster } from '../../roster/hooks/useRoster'
 import type { AttendanceIncidentType } from '../../../services/attendanceApi'
 import { useAddIncident } from '../hooks/useAttendance'
 
-const todayIso = () => new Date().toISOString().slice(0, 10)
+const todayIso = () => toIsoDate(new Date())
 
 interface AddIncidentFormProps {
   /** Called after saving, e.g. to close the modal hosting the form. */
@@ -36,62 +40,53 @@ export function AddIncidentForm({ onDone }: AddIncidentFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-2 rounded-md border border-neutral-800 p-3">
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
-        Zawodnik
-        <select
-          required
-          value={userId}
-          onChange={(event) => setUserId(event.target.value)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-500"
-        >
-          <option value="" disabled>
-            Wybierz…
-          </option>
-          {roster?.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.inGameNickname ?? member.displayName}
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <Field label="Zawodnik">
+        {(control) => (
+          <Select {...control} required value={userId} onChange={(event) => setUserId(event.target.value)}>
+            <option value="" disabled>
+              Wybierz…
             </option>
-          ))}
-        </select>
-      </label>
+            {roster?.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.inGameNickname ?? member.displayName}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
 
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
-        Rodzaj
-        <select
-          value={type}
-          onChange={(event) => setType(event.target.value as AttendanceIncidentType)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-500"
-        >
-          <option value="Late">Spóźnienie</option>
-          <option value="Absent">Nieobecność</option>
-        </select>
-      </label>
+      <Field label="Rodzaj">
+        {(control) => (
+          <Select
+            {...control}
+            value={type}
+            onChange={(event) => setType(event.target.value as AttendanceIncidentType)}
+          >
+            <option value="Late">Spóźnienie</option>
+            <option value="Absent">Nieobecność</option>
+          </Select>
+        )}
+      </Field>
 
-      <label className="flex flex-col gap-1 text-xs text-neutral-400">
-        Data
-        <DatePicker label="Data" value={occurredOn} onChange={setOccurredOn} />
-      </label>
+      <DatePicker label="Data" value={occurredOn} onChange={setOccurredOn} />
 
-      <label className="flex flex-1 min-w-[10rem] flex-col gap-1 text-xs text-neutral-400">
-        Notatka (opcjonalnie)
-        <input
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          maxLength={300}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-500"
-        />
-      </label>
+      <Field label="Notatka (opcjonalnie)">
+        {(control) => (
+          <Input
+            {...control}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={300}
+          />
+        )}
+      </Field>
 
-      <button
-        type="submit"
-        disabled={addIncident.isPending || userId === ''}
-        className="rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
-        {addIncident.isPending ? 'Zapisywanie…' : 'Dodaj'}
-      </button>
+      {addIncident.isError && <p className="text-sm text-danger-400">Nie udało się zapisać wpisu.</p>}
 
-      {addIncident.isError && <p className="w-full text-sm text-danger-400">Nie udało się zapisać wpisu.</p>}
+      <Button type="submit" isLoading={addIncident.isPending} disabled={userId === ''}>
+        Dodaj
+      </Button>
     </form>
   )
 }

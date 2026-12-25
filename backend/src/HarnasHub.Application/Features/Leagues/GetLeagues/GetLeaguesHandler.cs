@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Leagues.Shared;
@@ -16,6 +17,7 @@ public class GetLeaguesHandler(IApplicationDbContext dbContext)
 	{
 		return await dbContext.Leagues
 			.OrderByDescending(l => l.CreatedAtUtc)
+			.Take(ListLimits.Leagues)
 			.Select(l => new LeagueDto(l.Id, l.Name, l.Season, l.Type))
 			.ToListAsync(cancellationToken);
 	}

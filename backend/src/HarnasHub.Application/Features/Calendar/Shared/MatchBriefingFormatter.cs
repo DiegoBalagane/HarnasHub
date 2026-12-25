@@ -26,7 +26,7 @@ public static class MatchBriefingFormatter
 	{
 		var link = string.IsNullOrWhiteSpace(reportUrl) ? null : $"\n🔗 Pełny raport: {reportUrl}";
 		var sb = new StringBuilder();
-		sb.Append($"📋 **Odprawa przed meczem: {eventTitle}** (vs {opponentName})");
+		sb.Append($"📋 **Odprawa przed meczem: {DiscordMessage.Escape(eventTitle)}** (vs {DiscordMessage.Escape(opponentName)})");
 
 		var insights = report.Insights
 			.OrderBy(i => SeverityRank(i.Severity))
@@ -37,19 +37,19 @@ public static class MatchBriefingFormatter
 			sb.Append("\n**Najważniejsze:**");
 			foreach (var insight in insights)
 			{
-				sb.Append($"\n• {insight.Text}");
+				sb.Append($"\n• {DiscordMessage.Escape(insight.Text)}");
 			}
 		}
 
 		if (VetoLine(report) is { } veto)
 		{
-			sb.Append($"\n**Veto BO1:** {veto}");
+			sb.Append($"\n**Veto BO1:** {DiscordMessage.Escape(veto)}");
 		}
 
 		var players = PlayersToWatch(report);
 		if (players.Count > 0)
 		{
-			sb.Append($"\n**Uważaj na:** {string.Join(", ", players)}");
+			sb.Append($"\n**Uważaj na:** {string.Join(", ", players.Select(DiscordMessage.Escape))}");
 		}
 
 		return DiscordMessage.WithFooter(sb.ToString(), link);

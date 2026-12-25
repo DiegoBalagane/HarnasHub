@@ -1,37 +1,46 @@
-import type { AvailabilityStatus } from '../../../services/calendarApi'
+import { Badge, type BadgeTone } from '../../../components/ui/Badge'
+import type { IconName } from '../../../components/ui/iconPaths'
+import { SectionLoading } from '../../../components/ui/SectionStates'
+import { StatusChoice } from '../../../components/ui/StatusChoice'
+import type { MemberAvailability } from '../../../services/calendarApi'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useEventAvailability, useSetAvailability } from '../hooks/useCalendar'
-import { availabilityColors, availabilityLabels } from '../labels'
+import { availabilityLabels } from '../labels'
 
-const statuses: AvailabilityStatus[] = ['Available', 'Maybe', 'Unavailable']
+const badges: Record<MemberAvailability['status'], { tone: BadgeTone; icon?: IconName }> = {
+  Available: { tone: 'success', icon: 'check' },
+  Maybe: { tone: 'warning', icon: 'minus' },
+  Unavailable: { tone: 'danger', icon: 'close' },
+  NotSet: { tone: 'neutral' },
+}
 
-/** Shows every team member's availability for an event and lets the viewer set their own. */
+/** The viewer's one-tap answer for an event (their day status until they answer) and everyone else's. */
 export function AvailabilityPicker({ eventId }: { eventId: string }) {
+  const userId = useAuthStore((state) => state.userId)
   const { data: members, isLoading } = useEventAvailability(eventId, true)
   const setAvailability = useSetAvailability(eventId)
+  const me = members?.find((member) => member.userId === userId)
 
   return (
-    <div className="flex flex-col gap-3 border-t border-neutral-800 pt-3">
-      <div className="flex gap-2">
-        {statuses.map((status) => (
-          <button
-            key={status}
-            onClick={() => setAvailability.mutate(status)}
-            disabled={setAvailability.isPending}
-            className="rounded-md border border-neutral-700 px-3 py-1 text-xs hover:border-neutral-500 disabled:opacity-50"
-          >
-            {availabilityLabels[status]}
-          </button>
-        ))}
-      </div>
+    <div className="flex flex-col gap-3 border-t border-surface-border pt-3">
+      <StatusChoice
+        label="Twoja odpowiedź"
+        value={me && me.status !== 'NotSet' ? me.status : null}
+        onChange={(status) => setAvailability.mutate(status)}
+      />
+      {me?.fromDay && <p className="text-xs text-text-muted">Z Twojego dnia. Wybierz, aby nadpisać.</p>}
 
       {isLoading ? (
-        <p className="text-xs text-neutral-500">Ładowanie dostępności…</p>
+        <SectionLoading label="Ładowanie dostępności…" compact />
       ) : (
-        <ul className="flex flex-col gap-1 text-xs">
+        <ul className="flex flex-col gap-1">
           {members?.map((member) => (
-            <li key={member.userId} className="flex justify-between">
-              <span className="text-neutral-300">{member.inGameNickname ?? member.displayName}</span>
-              <span className={availabilityColors[member.status]}>{availabilityLabels[member.status]}</span>
+            <li key={member.userId} className="flex items-center justify-between gap-2 text-sm">
+              <span className="min-w-0 truncate">{member.inGameNickname ?? member.displayName}</span>
+              <span className="flex shrink-0 items-center gap-1">
+                {member.fromDay && <span className="text-xs text-text-muted">z dnia</span>}
+                <Badge {...badges[member.status]}>{availabilityLabels[member.status]}</Badge>
+              </span>
             </li>
           ))}
         </ul>

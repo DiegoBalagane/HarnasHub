@@ -2,6 +2,7 @@ import React from 'react'
 import type { MemberWeek } from '../../../../services/availabilityApi'
 import { entryFor } from '../../weekDates'
 import { AvailabilityPill } from './AvailabilityPill'
+import { Icon } from '../../../../components/ui/Icon'
 
 /** Props shared by every row renderer (grid and coach footer). */
 export interface RowShared {
@@ -34,26 +35,29 @@ export const MemberRow = React.memo(function MemberRow({
   const mine = member.userId === currentUserId
   const name = member.inGameNickname ?? member.displayName
   const rowTone = mine ? 'bg-primary-500/5' : ''
-  const border = divider ? 'border-t border-neutral-800' : ''
+  const border = divider ? 'border-t border-surface-border' : ''
 
   return (
     <>
       <div
-        className={`flex items-center gap-1.5 truncate rounded-l-md px-2 text-sm ${rowTone} ${border} ${
+        className={`sticky left-0 z-10 flex items-center gap-1.5 truncate rounded-l-md bg-surface-card px-2 text-sm ${rowTone} ${border} ${
           mine ? 'border-l-2 border-l-primary-500' : ''
         }`}
       >
-        <span title={mine ? `${name} (Ty)` : name} className={`min-w-0 truncate ${mine ? 'font-semibold text-white' : 'text-neutral-300'}`}>
+        <span
+          title={mine ? `${name} (Ty)` : name}
+          className={`min-w-0 truncate ${mine ? 'font-semibold text-white' : 'text-text-muted'}`}
+        >
           {name}
         </span>
         {/* "Ty" is already the gold left edge; markers are icons with tooltips so the nickname keeps the room. */}
         {member.hiddenFromCalendar && (
           <span
-            className="shrink-0 text-[11px] text-neutral-500"
+            className="shrink-0 text-xs text-text-subtle"
             title="Manager ukrył Cię w kalendarzu — widzisz tylko Ty"
             aria-label="ukryty w kalendarzu"
           >
-            👁‍🗨
+            <Icon name="eyeOff" className="h-4 w-4" />
           </span>
         )}
         {mine && onBulk && (
@@ -62,9 +66,9 @@ export const MemberRow = React.memo(function MemberRow({
             aria-label="Ustaw dla tygodnia…"
             title="Ustaw dla tygodnia…"
             onClick={onBulk}
-            className="ml-auto shrink-0 rounded px-1 text-xs text-neutral-400 hover:bg-neutral-800 hover:text-primary-300"
+            className="ml-auto shrink-0 rounded px-1 text-xs text-text-muted hover:bg-surface-raised hover:text-primary-300"
           >
-            ✎
+            <Icon name="edit" className="h-4 w-4" />
           </button>
         )}
       </div>

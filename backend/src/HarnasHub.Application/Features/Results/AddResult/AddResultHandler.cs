@@ -128,7 +128,7 @@ public class AddResultHandler(
 		}
 
 		var steamIds = players.Select(p => p.SteamId64).ToList();
-		var matchedUsers = await dbContext.Users
+		var matchedUsers = await dbContext.Users.AsNoTracking()
 			.Where(u => u.SteamId64 != null && steamIds.Contains(u.SteamId64))
 			.ToDictionaryAsync(u => u.SteamId64!, cancellationToken);
 

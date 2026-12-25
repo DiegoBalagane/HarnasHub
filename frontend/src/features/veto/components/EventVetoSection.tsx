@@ -6,6 +6,8 @@ import { opponentProfilePath } from '../../opponents/paths'
 import { useEventVeto } from '../hooks/useVeto'
 import { vetoActionClasses, vetoActionLabels, vetoActorLabels } from '../labels'
 import { EventVetoEditor } from './EventVetoEditor'
+import { FaceitRoomLink } from './FaceitRoomLink'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface EventVetoSectionProps {
   eventId: string
@@ -19,18 +21,21 @@ export function EventVetoSection({ eventId, opponent }: EventVetoSectionProps) {
   const { data: steps, isLoading, isError } = useEventVeto(eventId)
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3">
+    <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-raised p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">Veto</h3>
         <div className="flex items-center gap-3 text-xs">
-          <Link to={opponentProfilePath(opponent)} className="text-primary-400 hover:underline">
+          <Link
+            to={opponentProfilePath(opponent)}
+            className="inline-flex min-h-11 items-center text-primary-400 hover:underline"
+          >
             Sugestia asystenta →
           </Link>
           {canManage && steps && (
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="text-neutral-400 hover:text-neutral-200"
+              className="min-h-11 text-text-muted hover:text-text"
             >
               {steps.length === 0 ? 'Zapisz veto' : 'Edytuj veto'}
             </button>
@@ -38,9 +43,11 @@ export function EventVetoSection({ eventId, opponent }: EventVetoSectionProps) {
         </div>
       </div>
 
-      {isLoading && <p className="text-xs text-neutral-500">Ładowanie veto…</p>}
-      {isError && <p className="text-xs text-danger-400">Nie udało się pobrać veto.</p>}
-      {steps?.length === 0 && <p className="text-xs text-neutral-500">Veto nie zostało jeszcze zapisane.</p>}
+      {canManage && <FaceitRoomLink eventId={eventId} opponent={opponent} />}
+
+      {isLoading && <SectionLoading label="Ładowanie veto…" compact />}
+      {isError && <SectionError message="Nie udało się pobrać veto." compact />}
+      {steps?.length === 0 && <p className="text-xs text-text-subtle">Veto nie zostało jeszcze zapisane.</p>}
 
       {steps && steps.length > 0 && (
         <ol className="flex flex-wrap gap-1.5">

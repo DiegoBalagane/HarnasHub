@@ -1,5 +1,7 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
+using HarnasHub.Application.Features.Results.GetFaceitMatchPrefill;
 using HarnasHub.Application.Features.Results.AddResult;
 using HarnasHub.Application.Features.Results.AnalyzeDemoFromStorage;
 using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
@@ -23,11 +25,11 @@ public class MatchResultsEndpoints : IEndpoint
 	{
 		var group = app.MapGroup("/api/results").WithTags("Results").RequireAuthorization(AuthorizationPolicies.TeamMember);
 
-		group.MapGet("/", async (ISender sender, CancellationToken cancellationToken) =>
+		group.MapGet("/", async (int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetResultsQuery(), cancellationToken);
+			var result = await sender.Send(new GetResultsQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Results);
 
 		group.MapPost("/", async (AddResultRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{
@@ -72,9 +74,14 @@ public class MatchResultsEndpoints : IEndpoint
 
 			// ReadFormAsync's own MultipartBodyLengthLimit defaults to 128MB regardless of the Kestrel
 			// request-body cap raised above — must be set separately or large demos are rejected mid-read.
-			var formOptions = new FormOptions { MultipartBodyLengthLimit = 320_000_000 };
+			var formOptions = new FormOptions { MultipartBodyLengthLimit = 320_000_000, ValueCountLimit = 10 };
 			var form = await request.ReadFormAsync(formOptions, cancellationToken);
 			var file = form.Files.GetFile("demo");
+
+			if (form.Files.Count > 1)
+			{
+				return Results.BadRequest("Można wysłać tylko jeden plik demki.");
+			}
 
 			if (file is null || file.Length == 0)
 			{
@@ -83,29 +90,29 @@ public class MatchResultsEndpoints : IEndpoint
 
 			// Parsing runs as a background job (202 + job id), so the upload is buffered to a server-named temp file the job
 			// reads and deletes — the request's own form file is gone as soon as this request ends.
-			var tempPath = UploadedDemoFiles.NewTempPath();
-			await using (var demoStream = file.OpenReadStream())
-			await using (var tempFile = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-			{
-				await demoStream.CopyToAsync(tempFile, cancellationToken);
-			}
-
-			var result = await sender.Send(new StartJobCommand(new AnalyzeUploadedDemoCommand(tempPath, file.FileName)), cancellationToken);
-			if (result.IsError)
-			{
-				UploadedDemoFiles.TryDelete(tempPath);
-			}
+			await using var demoStream = file.OpenReadStream();
+			var result = await UploadedDemoFiles.HandOverAsync(
+				demoStream,
+				tempPath => sender.Send(new StartJobCommand(new AnalyzeUploadedDemoCommand(tempPath, file.FileName)), cancellationToken),
+				cancellationToken);
 
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 
 		// For demos too large for the above (the hosting platform's own edge proxy has its own size limit that no
 		// setting in this app can raise) — the browser uploads straight to object storage instead of through here.
-		group.MapPost("/analyze-demo/presign", async (ISender sender, CancellationToken cancellationToken) =>
+		group.MapPost("/analyze-demo/presign", async (PresignDemoUploadCommand command, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new PresignDemoUploadCommand(), cancellationToken);
+			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
+
+		// A renamed demo has no match id in its name: the coach pastes the room link instead.
+		group.MapPost("/faceit-match", async (GetFaceitMatchPrefillQuery query, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(query, cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.FaceitLookup);
 
 		group.MapPost("/analyze-demo/from-storage", async (
 			AnalyzeDemoFromStorageRequest request,
@@ -114,7 +121,7 @@ public class MatchResultsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new StartJobCommand(new AnalyzeDemoFromStorageCommand(request.ObjectKey, request.FileName)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 	}
 
 	#endregion

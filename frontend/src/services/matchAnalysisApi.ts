@@ -5,7 +5,8 @@ import type { GrenadeType } from './nadesApi'
 
 export type Side = 'T' | 'CT'
 export type BuyType = 'Pistol' | 'Eco' | 'SemiEco' | 'Force' | 'Full'
-export type RoundEndReason = 'Other' | 'BombExploded' | 'BombDefused' | 'Elimination' | 'TimeExpired' | 'Surrender'
+export type RoundEndReason =
+  'Other' | 'BombExploded' | 'BombDefused' | 'Elimination' | 'TimeExpired' | 'Surrender'
 export type BombSite = 'A' | 'B'
 export type InsightTone = 'Neutral' | 'Positive' | 'Negative'
 
@@ -310,9 +311,12 @@ export interface MapAnalytics {
 }
 
 export const matchAnalysisApi = {
-  getTimeline: (matchResultId: string) => apiClient.get<MatchTimeline>(API_ENDPOINTS.matchTimeline(matchResultId)),
-  getInsights: (matchResultId: string) => apiClient.get<MatchInsight[]>(API_ENDPOINTS.matchInsights(matchResultId)),
-  getAnalysis: (matchResultId: string) => apiClient.get<MatchAnalysis>(API_ENDPOINTS.matchAnalysis(matchResultId)),
+  getTimeline: (matchResultId: string) =>
+    apiClient.get<MatchTimeline>(API_ENDPOINTS.matchTimeline(matchResultId)),
+  getInsights: (matchResultId: string) =>
+    apiClient.get<MatchInsight[]>(API_ENDPOINTS.matchInsights(matchResultId)),
+  getAnalysis: (matchResultId: string) =>
+    apiClient.get<MatchAnalysis>(API_ENDPOINTS.matchAnalysis(matchResultId)),
   getMapAnalytics: (mapName: string) => apiClient.get<MapAnalytics>(API_ENDPOINTS.mapAnalytics(mapName)),
   excludePlayer: (matchResultId: string, steamId64: string) =>
     apiClient.post<void>(API_ENDPOINTS.excludeAnalysisPlayer(matchResultId), { steamId64 }),

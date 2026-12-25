@@ -30,27 +30,43 @@ export const DemoUploadRow = memo(function DemoUploadRow({ item, onDone, onFaile
     if (!isFollowing) return
     if (analysis.isSucceeded && analysis.result) onDone(item.id, analysis.result)
     else if (analysis.isFailed) onFailed(item.id, analysis.error ?? 'Błąd analizy demki.')
-  }, [isFollowing, analysis.isSucceeded, analysis.isFailed, analysis.result, analysis.error, item.id, onDone, onFailed])
+  }, [
+    isFollowing,
+    analysis.isSucceeded,
+    analysis.isFailed,
+    analysis.result,
+    analysis.error,
+    item.id,
+    onDone,
+    onFailed,
+  ])
 
   return (
-    <li className="flex flex-col gap-1 rounded-md bg-neutral-900 px-3 py-1.5">
+    <li className="flex flex-col gap-1 rounded-lg bg-surface-card px-3 py-1.5">
       <div className="flex justify-between gap-3">
-        <span className="truncate">{item.fileName}</span>
-        <span className={item.status === 'error' ? 'text-danger-400' : 'text-neutral-400'}>
+        <span className="min-w-0 truncate">{item.fileName}</span>
+        <span className={item.status === 'error' ? 'text-danger-400' : 'text-text-muted'}>
           {statusLabels[item.status]}
           {item.status === 'uploading' && ` ${Math.round(item.progress * 100)}%`}
         </span>
       </div>
       {item.status === 'uploading' && (
-        <div className="h-1 rounded bg-neutral-800">
+        <div className="h-1 rounded bg-surface-raised">
           <div className="h-1 rounded bg-primary-500" style={{ width: `${item.progress * 100}%` }} />
         </div>
       )}
       {isFollowing && (
-        <JobProgress job={analysis.job} isStarting={!analysis.job} startingLabel="Analiza w kolejce…" showHint={false} />
+        <JobProgress
+          job={analysis.job}
+          isStarting={!analysis.job}
+          startingLabel="Analiza w kolejce…"
+          showHint={false}
+        />
       )}
       {item.message && (
-        <span className={`text-xs ${item.status === 'error' ? 'text-danger-400' : 'text-warning-300'}`}>{item.message}</span>
+        <span className={`text-xs ${item.status === 'error' ? 'text-danger-400' : 'text-warning-300'}`}>
+          {item.message}
+        </span>
       )}
     </li>
   )

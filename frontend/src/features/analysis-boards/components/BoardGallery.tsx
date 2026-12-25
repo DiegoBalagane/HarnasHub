@@ -1,9 +1,12 @@
 import type { AnalysisBoard } from '../../../services/analysisBoardsApi'
 import type { MapName } from '../../../services/nadesApi'
+import { EmptyState } from '../../../components/ui/EmptyState'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { BoardCanvas } from '../canvas/BoardCanvas'
 import type { Stroke } from '../canvas/types'
 import { useAnalysisBoards, useDeleteBoard } from '../hooks/useAnalysisBoards'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { confirmAction } from '../../../components/confirmAction'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -34,29 +37,34 @@ export function BoardGallery({ mapFilter, onEdit }: BoardGalleryProps) {
   const canManage = useIsCoachOrManager()
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie tablic…</p>
+    return <SectionLoading label="Ładowanie tablic…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać tablic.</p>
+    return <SectionError message="Nie udało się pobrać tablic." />
   }
 
   if (boards?.length === 0) {
-    return <p className="text-neutral-400">Brak zapisanych tablic dla tej mapy.</p>
+    return (
+      <div className="w-full">
+        <EmptyState title="Brak zapisanych tablic." description="Tworzy je trener lub manager." />
+      </div>
+    )
   }
 
   return (
     <div className="flex w-full flex-col gap-6">
       {groupByMap(boards ?? []).map(([mapName, group]) => (
         <section key={mapName} className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-neutral-300">{mapName}</h3>
+          <h3 className="text-sm font-semibold text-text-muted">{mapName}</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {group.map((board) => (
               <div key={board.id} className="flex flex-col gap-1">
                 <button
                   type="button"
                   onClick={() => onEdit(board)}
-                  className="overflow-hidden rounded-md border border-neutral-800 transition hover:border-neutral-500"
+                  aria-label={`Otwórz tablicę: ${board.title}`}
+                  className="overflow-hidden rounded-xl border border-surface-border hover:border-control-border"
                 >
                   <BoardCanvas
                     backgroundSrc={board.backgroundImageUrl ?? `/maps/${board.mapName.toLowerCase()}.webp`}
@@ -65,17 +73,24 @@ export function BoardGallery({ mapFilter, onEdit }: BoardGalleryProps) {
                   />
                 </button>
                 <p className="truncate text-xs font-medium">{board.title}</p>
-                <p className="text-[11px] text-neutral-500">{dateFormatter.format(new Date(board.updatedAtUtc))}</p>
+                <p className="text-xs text-text-subtle">
+                  {dateFormatter.format(new Date(board.updatedAtUtc))}
+                </p>
                 {canManage && (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (window.confirm(`Usunąć tablicę „${board.title}"?`)) {
+                    onClick={async () => {
+                      if (
+                        await confirmAction({
+                          title: 'Usunąć tablicę?',
+                          message: `Tablica „${board.title}” zniknie na stałe.`,
+                        })
+                      ) {
                         deleteBoard.mutate(board.id)
                       }
                     }}
                     disabled={deleteBoard.isPending}
-                    className="self-start text-[11px] text-neutral-500 transition hover:text-danger-400 disabled:opacity-50"
+                    className="min-h-11 self-start text-xs text-text-muted hover:text-danger-400 disabled:opacity-50"
                   >
                     Usuń
                   </button>

@@ -21,12 +21,16 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 		builder.Property(u => u.AvatarUrl).HasMaxLength(500);
 		builder.Property(u => u.AccessLevel).HasConversion<string>().HasMaxLength(20);
 		builder.Property(u => u.IsCoach).IsRequired().HasDefaultValue(false);
+		builder.Property(u => u.SessionVersion).IsRequired().HasDefaultValue(0);
 		builder.Property(u => u.TeamRole).HasConversion<string>().HasMaxLength(20);
 		builder.Property(u => u.RosterSlot).HasConversion<string>().HasMaxLength(20);
 		builder.Property(u => u.PinColor).HasConversion<string>().HasMaxLength(20);
 		builder.Property(u => u.PinMark).HasMaxLength(4);
 		builder.Property(u => u.InGameNickname).HasMaxLength(50);
 		builder.Property(u => u.SteamId64).HasMaxLength(17);
+		builder.HasIndex(u => u.SteamId64).IsUnique().HasFilter("\"SteamId64\" IS NOT NULL");
+		// Existing accounts get an empty list, so the column can be added to a populated table.
+		builder.Property(u => u.PreviousSteamIds).IsRequired().HasDefaultValueSql("'{}'::text[]");
 		builder.Property(u => u.ShowInStats).IsRequired().HasDefaultValue(true);
 		builder.Property(u => u.ShowInCalendar).IsRequired().HasDefaultValue(true);
 		builder.Property(u => u.FaceitNickname).HasMaxLength(64);

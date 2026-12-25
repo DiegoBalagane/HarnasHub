@@ -1,6 +1,10 @@
+import { Badge } from '../../../components/ui/Badge'
+import { Card } from '../../../components/ui/Card'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 import type { AdminStatus } from '../../../services/adminApi'
-import { DiscordChannelsCard } from './DiscordChannelsCard'
 import { useAdminStatus } from '../hooks/useAdminStatus'
+import { DiscordChannelsCard } from './DiscordChannelsCard'
+import { TechnicalDetails } from './TechnicalDetails'
 
 interface IntegrationCard {
   key: Exclude<keyof AdminStatus, 'discordChannels'>
@@ -30,6 +34,12 @@ const cards: IntegrationCard[] = [
     setup: 'Ustaw S3__Endpoint, S3__AccessKey, S3__SecretKey i S3__BucketName.',
   },
   {
+    key: 'steamOpenIdConfigured',
+    title: 'Połącz ze Steam',
+    enables: 'Zawodnicy łączą konto Steam w ustawieniach, bez wpisywania numerów.',
+    setup: 'Ustaw SteamOpenId__ReturnUrl na https://<adres-aplikacji>/api/steam/link/callback.',
+  },
+  {
     key: 'frontendBaseUrlConfigured',
     title: 'Adres aplikacji (Frontend:BaseUrl)',
     enables: 'Linki do aplikacji w wiadomościach, m.in. link do raportu w odprawie.',
@@ -37,16 +47,16 @@ const cards: IntegrationCard[] = [
   },
 ]
 
-/** "Integracje" tab: read-only cards showing which optional integrations are configured (flags only, never secrets). */
+/** "Integracje" tab: read-only cards showing which optional integrations are switched on (flags only, never secrets). */
 export function IntegrationsTab() {
   const { data: status, isLoading, isError } = useAdminStatus()
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie statusu…</p>
+    return <SectionLoading label="Ładowanie statusu…" />
   }
 
   if (isError || !status) {
-    return <p className="text-danger-400">Nie udało się pobrać statusu integracji.</p>
+    return <SectionError message="Nie udało się pobrać statusu integracji." />
   }
 
   return (
@@ -54,19 +64,22 @@ export function IntegrationsTab() {
       {cards.map((card) => {
         const configured = status[card.key]
         return (
-          <li key={card.key} className="flex flex-col gap-1 rounded-md border border-neutral-800 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-medium text-neutral-200">{card.title}</h2>
-              <span
-                className={`rounded-full border px-2 py-0.5 text-xs ${
-                  configured ? 'border-success-500/50 text-success-400' : 'border-danger-500/50 text-danger-400'
-                }`}
-              >
-                {configured ? 'Skonfigurowano' : 'Brak konfiguracji'}
-              </span>
-            </div>
-            <p className="text-xs text-neutral-400">{card.enables}</p>
-            {!configured && <p className="text-xs text-neutral-500">{card.setup}</p>}
+          <li key={card.key}>
+            <Card className="flex h-full flex-col gap-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-medium text-text">{card.title}</h2>
+                <Badge tone={configured ? 'success' : 'danger'}>
+                  {configured ? 'Włączone' : 'Nie działa'}
+                </Badge>
+              </div>
+              <p className="text-xs text-text-muted">{card.enables}</p>
+              {!configured && (
+                <>
+                  <p className="text-xs text-text">Poproś osobę od serwera.</p>
+                  <TechnicalDetails>{card.setup}</TechnicalDetails>
+                </>
+              )}
+            </Card>
           </li>
         )
       })}

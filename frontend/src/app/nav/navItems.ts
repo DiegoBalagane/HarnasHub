@@ -1,13 +1,13 @@
 import type { NavIconName } from './NavIcon'
 
-/** A single sidebar link; `to` doubles as the route prefix used for active-state matching. */
+/** A single navigation link; `to` doubles as the route prefix used for active-state matching. */
 export interface NavItem {
   to: string
   label: string
   icon: NavIconName
 }
 
-/** A labelled block of sidebar links (label is omitted for the top-level links). */
+/** A block of sidebar links, separated from the previous one by a line (and titled when `label` is set). */
 export interface NavSection {
   label?: string
   items: NavItem[]
@@ -15,42 +15,44 @@ export interface NavSection {
   managerOnly?: boolean
 }
 
+const items = {
+  today: { to: '/dashboard', label: 'Dzisiaj', icon: 'dashboard' },
+  calendar: { to: '/calendar', label: 'Kalendarz', icon: 'calendar' },
+  tasks: { to: '/tasks', label: 'Zadania', icon: 'tasks' },
+  results: { to: '/results', label: 'Mecze', icon: 'results' },
+  opponents: { to: '/opponents', label: 'Rywale', icon: 'opponents' },
+  stats: { to: '/stats', label: 'Rozwój', icon: 'stats' },
+  playbook: { to: '/playbook', label: 'Playbook', icon: 'playbook' },
+  roster: { to: '/roster', label: 'Skład', icon: 'roster' },
+  attendance: { to: '/attendance', label: 'Frekwencja', icon: 'attendance' },
+  info: { to: '/info', label: 'Info', icon: 'info' },
+  admin: { to: '/admin', label: 'Panel admina', icon: 'admin' },
+} satisfies Record<string, NavItem>
+
 /** All sidebar sections in display order. */
 export const navSections: NavSection[] = [
-  {
-    items: [
-      { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
-      { to: '/calendar', label: 'Kalendarz', icon: 'calendar' },
-    ],
-  },
-  {
-    label: 'Mecze',
-    items: [
-      { to: '/results', label: 'Wyniki', icon: 'results' },
-      { to: '/opponents', label: 'Przeciwnicy', icon: 'opponents' },
-      { to: '/stats', label: 'Rozwój', icon: 'stats' },
-    ],
-  },
-  {
-    items: [{ to: '/playbook', label: 'Playbook', icon: 'playbook' }],
-  },
-  {
-    label: 'Drużyna',
-    items: [
-      { to: '/roster', label: 'Skład', icon: 'roster' },
-      { to: '/tasks', label: 'Zadania', icon: 'tasks' },
-      { to: '/attendance', label: 'Frekwencja', icon: 'attendance' },
-      { to: '/info', label: 'Info', icon: 'info' },
-    ],
-  },
-  {
-    label: 'Administracja',
-    managerOnly: true,
-    items: [{ to: '/admin', label: 'Panel admina', icon: 'admin' }],
-  },
+  { items: [items.today, items.calendar, items.tasks] },
+  { items: [items.results, items.opponents, items.stats] },
+  { items: [items.playbook] },
+  { items: [items.roster, items.attendance, items.info] },
+  { label: 'Administracja', managerOnly: true, items: [items.admin] },
 ]
+
+/** The four links of the phone bottom bar (the fifth slot is "Więcej"): players get tasks, coaches matches. */
+export function bottomNavItems(isCoachOrManager: boolean): NavItem[] {
+  return [items.today, items.calendar, isCoachOrManager ? items.results : items.tasks, items.playbook]
+}
 
 /** True when the current path is the item's route or one nested under it (e.g. /results/:id for /results). */
 export function isNavItemActive(item: NavItem, pathname: string): boolean {
   return pathname === item.to || pathname.startsWith(`${item.to}/`)
+}
+
+/** Title of the current page for the phone top bar. */
+export function pageTitle(pathname: string): string {
+  if (pathname === '/settings') return 'Ustawienia'
+  return (
+    navSections.flatMap((section) => section.items).find((item) => isNavItemActive(item, pathname))?.label ??
+    'HarnasHub'
+  )
 }

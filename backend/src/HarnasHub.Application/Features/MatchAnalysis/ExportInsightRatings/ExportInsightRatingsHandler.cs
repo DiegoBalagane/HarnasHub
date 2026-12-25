@@ -5,7 +5,9 @@ using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
+using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
 using HarnasHub.Core.Entities;
+using HarnasHub.Core.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -18,27 +20,31 @@ namespace HarnasHub.Application.Features.MatchAnalysis.ExportInsightRatings;
 public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileStorage fileStorage, ILogger<ExportInsightRatingsHandler> logger)
 	: IRequestHandler<ExportInsightRatingsQuery, ErrorOr<InsightTestSetDto>>
 {
+	#region Public Fields
+
+	public const int MaxMatches = 50;
+
+	#endregion
+
 	#region Public Methods
 
 	/// <inheritdoc />
 	public async Task<ErrorOr<InsightTestSetDto>> Handle(ExportInsightRatingsQuery request, CancellationToken cancellationToken)
 	{
-		var ratings = await dbContext.MatchInsightRatings.OrderBy(r => r.CreatedAtUtc).ToListAsync(cancellationToken);
-		var matchIds = ratings.Select(r => r.MatchResultId).Distinct().ToList();
-		var matches = await dbContext.MatchResults
-			.Where(m => matchIds.Contains(m.Id))
-			.OrderBy(m => m.PlayedAtUtc)
+		// Every exported match needs its whole timeline in memory, so only the newest rated matches are taken.
+		var matches = await dbContext.MatchResults.AsNoTracking()
+			.Where(m => dbContext.MatchInsightRatings.Any(r => r.MatchResultId == m.Id))
+			.OrderByDescending(m => m.PlayedAtUtc)
+			.Take(MaxMatches)
+			.ToListAsync(cancellationToken);
+		matches.Reverse();
+		var matchIds = matches.Select(m => m.Id).ToList();
+		var ratings = await dbContext.MatchInsightRatings.AsNoTracking()
+			.Where(r => matchIds.Contains(r.MatchResultId))
+			.OrderBy(r => r.CreatedAtUtc)
 			.ToListAsync(cancellationToken);
 
-		var timelines = new Dictionary<Guid, LoadedMatchTimeline>();
-		foreach (var match in matches)
-		{
-			var loaded = await MatchTimelineLoader.LoadRawAsync(dbContext, fileStorage, logger, match.Id, cancellationToken);
-			if (!loaded.IsError)
-			{
-				timelines[match.Id] = loaded.Value;
-			}
-		}
+		var timelines = await MatchTimelineLoader.LoadManyRawAsync(dbContext, fileStorage, logger, matches, cancellationToken);
 
 		var anonymizer = await BuildAnonymizerAsync(timelines.Values, cancellationToken);
 		var raters = ratings.Select(r => r.RatedByUserId).Distinct()
@@ -47,12 +53,13 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 		var byMatch = ratings.ToLookup(r => r.MatchResultId);
 
 		var exported = new List<TestSetMatchDto>();
+		var libraries = new Dictionary<MapName, IReadOnlyList<LibraryNade>>();
 		foreach (var match in matches)
 		{
 			var timeline = timelines.TryGetValue(match.Id, out var loaded)
 				? MatchTimelineMapper.Map(loaded.Stored, loaded.OurTeam.ToList())
 				: null;
-			var built = loaded is null ? null : await BuildAiInputAsync(loaded, cancellationToken);
+			var built = loaded is null ? null : await BuildAiInputAsync(loaded, libraries, cancellationToken);
 			exported.Add(new TestSetMatchDto(
 				$"match-{exported.Count + 1:D3}",
 				timeline?.MapName,
@@ -72,9 +79,15 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 	#region Private Methods
 
 	// Null when our team is unknown, so opponents are never exported as players.
-	private async Task<AiMatchInputResult?> BuildAiInputAsync(LoadedMatchTimeline loaded, CancellationToken cancellationToken)
+	private async Task<AiMatchInputResult?> BuildAiInputAsync(
+		LoadedMatchTimeline loaded, Dictionary<MapName, IReadOnlyList<LibraryNade>> libraries, CancellationToken cancellationToken)
 	{
-		var library = await LibraryNadeLoader.LoadAsync(dbContext, loaded.Stored.Timeline.MapName, cancellationToken);
+		IReadOnlyList<LibraryNade> library = [];
+		if (loaded.Stored.Timeline.MapName is { } map && !libraries.TryGetValue(map, out library!))
+		{
+			library = libraries[map] = await LibraryNadeLoader.LoadAsync(dbContext, map, cancellationToken);
+		}
+
 		var built = AiMatchInputBuilder.Build(loaded.Stored, loaded.OurTeam, library, Random.Shared);
 		return built.Input.Players.Count > 0 ? built : null;
 	}
@@ -107,7 +120,9 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 	// Names from every source the app has, since a comment may mention someone who did not play in that match.
 	private async Task<FreeTextAnonymizer> BuildAnonymizerAsync(IEnumerable<LoadedMatchTimeline> timelines, CancellationToken cancellationToken)
 	{
-		var users = await dbContext.Users.ToListAsync(cancellationToken);
+		var users = await dbContext.Users
+			.Select(u => new { u.InGameNickname, u.DisplayName, u.FaceitNickname })
+			.ToListAsync(cancellationToken);
 		var players = users.SelectMany(u => new[] { u.InGameNickname, u.DisplayName, u.FaceitNickname })
 			.Concat(await dbContext.PlayerMatchStats.Select(s => s.DemoPlayerName).Distinct().ToListAsync(cancellationToken))
 			.Concat(await dbContext.FaceitPlayers.Select(p => p.Nickname).Distinct().ToListAsync(cancellationToken))

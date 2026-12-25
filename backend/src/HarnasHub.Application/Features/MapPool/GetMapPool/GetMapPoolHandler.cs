@@ -22,7 +22,7 @@ public class GetMapPoolHandler(IApplicationDbContext dbContext)
 
 	public async Task<ErrorOr<List<MapPoolMapDto>>> Handle(GetMapPoolQuery request, CancellationToken cancellationToken)
 	{
-		var entries = await dbContext.MapPoolEntries.ToDictionaryAsync(e => e.MapName, cancellationToken);
+		var entries = await dbContext.MapPoolEntries.AsNoTracking().ToDictionaryAsync(e => e.MapName, cancellationToken);
 
 		var matchQuery = dbContext.MatchResults.Where(m => m.MapName != null);
 		if (request.Category is { } category)
@@ -30,16 +30,27 @@ public class GetMapPoolHandler(IApplicationDbContext dbContext)
 			matchQuery = matchQuery.Where(m => m.Category == category);
 		}
 
-		var matches = await matchQuery
-			.OrderByDescending(m => m.PlayedAtUtc)
-			.Select(m => new { m.MapName, m.OurScore, m.OpponentScore, m.PlayedAtUtc })
+		// Counted by the database per stored map name; only the few newest games of each come back, for the form strip.
+		var byName = await matchQuery
+			.GroupBy(m => m.MapName)
+			.Select(g => new
+			{
+				MapName = g.Key,
+				Wins = g.Count(m => m.OurScore > m.OpponentScore),
+				Losses = g.Count(m => m.OurScore < m.OpponentScore),
+				Draws = g.Count(m => m.OurScore == m.OpponentScore),
+				Recent = g.OrderByDescending(m => m.PlayedAtUtc)
+					.Take(RecentFormLength)
+					.Select(m => new { m.PlayedAtUtc, m.OurScore, m.OpponentScore })
+					.ToList()
+			})
 			.ToListAsync(cancellationToken);
 
 		// MatchResult.MapName is free text (manual entry or the demo parser's enum name) — match it to the pool leniently.
-		var matchesByMap = matches
-			.Select(m => (Parsed: MapNameParser.Parse(m.MapName), Match: m))
+		var matchesByMap = byName
+			.Select(g => (Parsed: MapNameParser.Parse(g.MapName), Group: g))
 			.Where(x => x.Parsed.HasValue)
-			.ToLookup(x => x.Parsed!.Value, x => x.Match);
+			.ToLookup(x => x.Parsed!.Value, x => x.Group);
 
 		var tacticCounts = await dbContext.Tactics
 			.GroupBy(t => t.MapName)
@@ -49,11 +60,12 @@ public class GetMapPoolHandler(IApplicationDbContext dbContext)
 		return Enum.GetValues<MapName>()
 			.Select(map =>
 			{
-				var played = matchesByMap[map].ToList();
-				var outcomes = played.Select(m => Outcome(m.OurScore, m.OpponentScore)).ToList();
-				var wins = outcomes.Count(o => o == "W");
-				var losses = outcomes.Count(o => o == "L");
-				var draws = outcomes.Count(o => o == "D");
+				var groups = matchesByMap[map].ToList();
+				var recent = groups.SelectMany(g => g.Recent).OrderByDescending(m => m.PlayedAtUtc).Take(RecentFormLength).ToList();
+				var wins = groups.Sum(g => g.Wins);
+				var losses = groups.Sum(g => g.Losses);
+				var draws = groups.Sum(g => g.Draws);
+				var played = wins + losses + draws;
 				entries.TryGetValue(map, out var entry);
 
 				var dto = new MapPoolMapDto(
@@ -63,9 +75,9 @@ public class GetMapPoolHandler(IApplicationDbContext dbContext)
 					wins,
 					losses,
 					draws,
-					played.Count == 0 ? null : Math.Round((wins + draws / 2.0) / played.Count * 100, 1),
-					outcomes.Take(RecentFormLength).ToList(),
-					played.Count == 0 ? null : played[0].PlayedAtUtc,
+					played == 0 ? null : Math.Round((wins + draws / 2.0) / played * 100, 1),
+					recent.Select(m => Outcome(m.OurScore, m.OpponentScore)).ToList(),
+					recent.Count == 0 ? null : recent[0].PlayedAtUtc,
 					tacticCounts.GetValueOrDefault(map));
 
 				return (Rank: StatusRank(entry?.Status), Dto: dto);

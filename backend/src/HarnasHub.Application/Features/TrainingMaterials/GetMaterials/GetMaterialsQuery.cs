@@ -5,4 +5,4 @@ using MediatR;
 namespace HarnasHub.Application.Features.TrainingMaterials.GetMaterials;
 
 /// <summary>Returns every training material.</summary>
-public record GetMaterialsQuery : IRequest<ErrorOr<List<TrainingMaterialDto>>>;
+public record GetMaterialsQuery(int? Limit = null, int? Offset = null) : IRequest<ErrorOr<List<TrainingMaterialDto>>>;

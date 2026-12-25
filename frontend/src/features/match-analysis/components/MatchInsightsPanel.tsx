@@ -5,6 +5,7 @@ import { useInsightRatings } from '../hooks/useInsightRatings'
 import { isMissingTimeline, useMatchInsights } from '../hooks/useMatchAnalysis'
 import { InsightRatingControls } from './InsightRatingControls'
 import { MissedInsightsSection } from './MissedInsightsSection'
+import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 
 interface MatchInsightsPanelProps {
   matchResultId: string
@@ -21,7 +22,7 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({
   const ratingError = query.error ?? rate.error ?? addMissed.error ?? remove.error
 
   if (isLoading) {
-    return <p className="text-sm text-neutral-400">Ładowanie wniosków…</p>
+    return <SectionLoading label="Ładowanie wniosków…" compact />
   }
 
   if (isMissingTimeline(error)) {
@@ -29,20 +30,23 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({
   }
 
   if (error) {
-    return <p className="text-sm text-danger-400">{error.message}</p>
+    return <SectionError message={error.message} compact />
   }
 
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Wnioski z demki</h2>
       {!insights?.length && (
-        <p className="text-sm text-neutral-400">Za mało danych w demce, by wyciągnąć wnioski.</p>
+        <p className="text-sm text-text-muted">Za mało danych w demce, by wyciągnąć wnioski.</p>
       )}
-      <ul className="grid gap-2 md:grid-cols-2">
+      <ul className="flex flex-col gap-2">
         {insights?.map((insight) => (
-          <li key={insight.code} className={`rounded-md border p-3 ${insightToneStyles[insight.tone]}`}>
+          <li
+            key={insight.code}
+            className={`min-w-0 rounded-xl border p-3 break-words ${insightToneStyles[insight.tone]}`}
+          >
             <p className="font-medium">{insight.title}</p>
-            <p className="mt-1 text-sm text-neutral-400">{insight.detail}</p>
+            <p className="mt-1 text-sm text-text-muted">{insight.detail}</p>
             {canRate && query.isSuccess && insight.code !== 'team-unknown' && (
               <InsightRatingControls
                 insightCode={insight.code}

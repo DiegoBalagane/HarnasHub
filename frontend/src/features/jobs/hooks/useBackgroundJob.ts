@@ -16,10 +16,11 @@ interface BackgroundJobOptions<TResult> {
 /** Starts a long operation (`start` uploads whatever it needs and returns the job id) and follows it to the end:
  * `isStarting` covers the upload/start request, `isRunning` the background job; the result arrives via `onSucceeded`. */
 export function useBackgroundJob<TVariables, TResult>(
-  start: (variables: TVariables) => Promise<JobAccepted>,
+  start: (variables: TVariables, onUploadProgress: (fraction: number) => void) => Promise<JobAccepted>,
   { onSucceeded, slot }: BackgroundJobOptions<TResult> = {},
 ) {
   const [localJobId, setLocalJobId] = useState<string | null>(null)
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null)
   const slotJobId = useJobStore((state) => (slot ? (state.jobsBySlot[slot] ?? null) : null))
   const setSlotJob = useJobStore((state) => state.setSlotJob)
   const markHandled = useJobStore((state) => state.markHandled)
@@ -36,7 +37,10 @@ export function useBackgroundJob<TVariables, TResult>(
   )
 
   const startMutation = useMutation({
-    mutationFn: start,
+    mutationFn: (variables: TVariables) => {
+      setUploadPercent(null)
+      return start(variables, (fraction) => setUploadPercent(Math.round(fraction * 100)))
+    },
     onSuccess: (accepted) => setJobId(accepted.jobId),
   })
   const tracked = useJob<TResult>(jobId)
@@ -67,6 +71,8 @@ export function useBackgroundJob<TVariables, TResult>(
     job: tracked.job,
     result: tracked.result,
     isStarting,
+    /** Share of the file already sent while starting; null when `start` reports none. */
+    uploadPercent: isStarting ? uploadPercent : null,
     isRunning: tracked.isActive,
     isBusy: isStarting || tracked.isActive,
     isSucceeded: tracked.isSucceeded,

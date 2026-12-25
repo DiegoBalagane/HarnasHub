@@ -19,6 +19,7 @@ public class PlayerAvailabilityDayConfiguration : IEntityTypeConfiguration<Playe
 
 		// One declaration per player per day.
 		builder.HasIndex(d => new { d.UserId, d.Date }).IsUnique();
+		builder.HasIndex(d => d.Date);
 	}
 
 	#endregion

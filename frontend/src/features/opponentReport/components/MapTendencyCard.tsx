@@ -21,7 +21,7 @@ export const MapTendencyCard = memo(function MapTendencyCard({
   canManage,
 }: MapTendencyCardProps) {
   return (
-    <article className="flex flex-col gap-4 rounded-lg border border-neutral-800 p-4">
+    <article className="flex flex-col gap-4 rounded-lg border border-surface-border p-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-base font-semibold">
           {tendencies.mapName} — Tendencje (z {tendencies.demos} demek, {tendencies.rounds} rund)
@@ -36,13 +36,13 @@ export const MapTendencyCard = memo(function MapTendencyCard({
           {tendencies.suggestions.map((suggestion) => (
             <li
               key={suggestion.kind + suggestion.text}
-              className="rounded-md border border-warning-700/60 bg-warning-950/20 px-3 py-1.5 text-sm"
+              className="rounded-lg border border-warning-700/60 bg-warning-950/20 px-3 py-1.5 text-sm"
             >
-              <span className="mr-2 rounded bg-neutral-800 px-1.5 py-0.5 text-xs">
+              <span className="mr-2 rounded bg-surface-raised px-1.5 py-0.5 text-xs">
                 {sideLabels[suggestion.side]}
               </span>
               {suggestion.text}
-              <span className="ml-2 text-xs text-neutral-400">
+              <span className="ml-2 text-xs text-text-muted">
                 ({suggestion.evidence}; pewność {confidenceLabels[suggestion.confidence]})
               </span>
             </li>
@@ -53,7 +53,7 @@ export const MapTendencyCard = memo(function MapTendencyCard({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_1fr]">
         <TendencyRadar tendencies={tendencies} />
         <div className="flex flex-col gap-2">
-          <span className="text-xs uppercase tracking-wide text-neutral-500">Standardowe granaty T</span>
+          <span className="text-xs uppercase tracking-wide text-text-subtle">Standardowe granaty T</span>
           <GrenadeClusterList
             opponentName={opponentName}
             mapName={tendencies.mapName}
@@ -67,7 +67,7 @@ export const MapTendencyCard = memo(function MapTendencyCard({
 
       {tendencies.players.length > 0 && (
         <table className="w-full text-left text-xs">
-          <thead className="text-neutral-500">
+          <thead className="text-text-subtle">
             <tr>
               <th className="py-1">Gracz</th>
               <th>Rola</th>
@@ -80,7 +80,7 @@ export const MapTendencyCard = memo(function MapTendencyCard({
           </thead>
           <tbody>
             {tendencies.players.map((player) => (
-              <tr key={player.steamId64} className="border-t border-neutral-800">
+              <tr key={player.steamId64} className="border-t border-surface-border">
                 <td className="py-1">{player.name}</td>
                 <td className="text-warning-300">{player.role ? roleLabels[player.role] : ''}</td>
                 <td>{player.rounds}</td>

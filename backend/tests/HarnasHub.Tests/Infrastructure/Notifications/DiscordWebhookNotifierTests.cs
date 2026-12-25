@@ -42,6 +42,18 @@ public class DiscordWebhookNotifierTests
 	}
 
 	[Fact]
+	public async Task Never_lets_a_message_ping_anyone()
+	{
+		var handler = new RecordingHandler();
+
+		await Notifier(handler, new DiscordSettings { WebhookUrl = "https://discord.test/f" })
+			.SendAsync(DiscordChannel.Announcements, "@everyone test");
+
+		var mentions = JsonDocument.Parse(Assert.Single(handler.Requests).Body).RootElement.GetProperty("allowed_mentions");
+		Assert.Empty(mentions.GetProperty("parse").EnumerateArray());
+	}
+
+	[Fact]
 	public async Task Falls_back_to_the_shared_webhook()
 	{
 		var handler = new RecordingHandler();

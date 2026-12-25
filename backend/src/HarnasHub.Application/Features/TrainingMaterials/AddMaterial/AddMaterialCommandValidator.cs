@@ -1,4 +1,5 @@
 using FluentValidation;
+using HarnasHub.Application.Common;
 
 namespace HarnasHub.Application.Features.TrainingMaterials.AddMaterial;
 
@@ -15,8 +16,9 @@ public class AddMaterialCommandValidator : AbstractValidator<AddMaterialCommand>
 
 		RuleFor(x => x.Url)
 			.NotEmpty().WithMessage("Link jest wymagany.")
-			.Must(url => Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link musi być poprawnym adresem URL.");
+			.Must(url => LinkRules.IsWebLink(url))
+			.WithMessage("Link musi być poprawnym adresem URL (http lub https).")
+			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 	}
 
 	#endregion

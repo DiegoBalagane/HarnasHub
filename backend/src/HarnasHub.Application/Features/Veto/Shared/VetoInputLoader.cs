@@ -18,17 +18,27 @@ public static class VetoInputLoader
 	/// <summary>Builds one <see cref="MapVetoInput"/> per pool map against the opponent with normalized key <paramref name="opponentKey"/>.</summary>
 	public static async Task<VetoInputData> LoadAsync(IApplicationDbContext dbContext, string opponentKey, CancellationToken cancellationToken)
 	{
-		var statuses = await dbContext.MapPoolEntries.ToDictionaryAsync(e => e.MapName, e => e.Status, cancellationToken);
+		var statuses = await dbContext.MapPoolEntries.AsNoTracking().ToDictionaryAsync(e => e.MapName, e => e.Status, cancellationToken);
 
 		var results = (await dbContext.MatchResults
 				.Where(m => m.MapName != null)
-				.Select(m => new { m.MapName, m.Opponent, m.OurScore, m.OpponentScore })
+				.GroupBy(m => new { m.MapName, m.Opponent })
+				.Select(g => new
+				{
+					g.Key.MapName,
+					g.Key.Opponent,
+					Wins = g.Count(m => m.OurScore > m.OpponentScore),
+					Losses = g.Count(m => m.OurScore < m.OpponentScore),
+					Draws = g.Count(m => m.OurScore == m.OpponentScore)
+				})
 				.ToListAsync(cancellationToken))
-			.Select(m => new
+			.Select(g => new
 			{
-				Map = MapNameParser.Parse(m.MapName),
-				IsAgainstOpponent = OpponentNames.ToKey(m.Opponent) == opponentKey,
-				Outcome = OpponentNames.Outcome(m.OurScore, m.OpponentScore)
+				Map = MapNameParser.Parse(g.MapName),
+				IsAgainstOpponent = OpponentNames.ToKey(g.Opponent) == opponentKey,
+				g.Wins,
+				g.Losses,
+				g.Draws
 			})
 			.Where(m => m.Map.HasValue)
 			.ToList();
@@ -56,11 +66,11 @@ public static class VetoInputLoader
 			return new MapVetoInput(
 				map,
 				statuses.TryGetValue(map, out var status) ? status : null,
-				onMap.Sum(r => r.Outcome.Wins),
-				onMap.Sum(r => r.Outcome.Losses),
-				onMap.Sum(r => r.Outcome.Draws),
-				headToHead.Sum(r => r.Outcome.Wins),
-				headToHead.Sum(r => r.Outcome.Losses),
+				onMap.Sum(r => r.Wins),
+				onMap.Sum(r => r.Losses),
+				onMap.Sum(r => r.Draws),
+				headToHead.Sum(r => r.Wins),
+				headToHead.Sum(r => r.Losses),
 				opponentSteps.Count(s => s.MapName == map && s.Action == VetoAction.Pick),
 				opponentSteps.Count(s => s.MapName == map && s.Action == VetoAction.Ban),
 				tacticCounts.GetValueOrDefault(map));

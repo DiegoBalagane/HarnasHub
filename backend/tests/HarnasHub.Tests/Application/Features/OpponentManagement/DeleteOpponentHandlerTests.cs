@@ -1,11 +1,7 @@
-using ErrorOr;
 using HarnasHub.Application.Abstractions;
-using HarnasHub.Application.Features.Calendar.DeleteEvent;
 using HarnasHub.Application.Features.OpponentManagement.DeleteOpponent;
-using HarnasHub.Application.Features.Results.DeleteResult;
 using HarnasHub.Core.Entities;
 using HarnasHub.Tests.Common;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -29,9 +25,7 @@ public class DeleteOpponentHandlerTests
 		dbContext.OpponentReportSnapshots.Add(new OpponentReportSnapshot { Id = Guid.NewGuid(), OpponentKey = "team x" });
 		dbContext.OpponentDemoAnalyses.Add(new OpponentDemoAnalysis { Id = Guid.NewGuid(), OpponentKey = "team x", TimelineObjectKey = "opponents/team-x/a.json.gz" });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
-		var sender = new RecordingSender();
-
-		var result = await CreateHandler(dbContext, sender, storage).Handle(new DeleteOpponentCommand("Team X", false), CancellationToken.None);
+		var result = await CreateHandler(dbContext, storage).Handle(new DeleteOpponentCommand("Team X", false), CancellationToken.None);
 
 		Assert.False(result.IsError);
 		Assert.False(result.Value.Hidden);
@@ -43,7 +37,6 @@ public class DeleteOpponentHandlerTests
 		Assert.Empty(dbContext.OpponentDemoAnalyses);
 		Assert.Empty(dbContext.HiddenOpponents);
 		Assert.Equal(["opponents/team-x/a.json.gz"], storage.DeletedKeys);
-		Assert.Empty(sender.Requests);
 	}
 
 	[Fact]
@@ -54,9 +47,7 @@ public class DeleteOpponentHandlerTests
 		dbContext.MatchResults.Add(Match("Team X", 13, 5, DateTime.UtcNow));
 		dbContext.Events.Add(Game("team x", DateTime.UtcNow.AddDays(1)));
 		await dbContext.SaveChangesAsync(CancellationToken.None);
-		var sender = new RecordingSender();
-
-		var result = await CreateHandler(dbContext, sender).Handle(new DeleteOpponentCommand("Team X", false), CancellationToken.None);
+		var result = await CreateHandler(dbContext).Handle(new DeleteOpponentCommand("Team X", false), CancellationToken.None);
 
 		Assert.True(result.Value.Hidden);
 		Assert.Equal(1, result.Value.DeletedNotes);
@@ -64,27 +55,27 @@ public class DeleteOpponentHandlerTests
 		Assert.Equal(1, await dbContext.MatchResults.CountAsync());
 		Assert.Equal(1, await dbContext.Events.CountAsync());
 		Assert.Equal("team x", Assert.Single(dbContext.HiddenOpponents).OpponentKey);
-		Assert.Empty(sender.Requests);
 	}
 
 	[Fact]
-	public async Task Should_delete_results_and_events_through_their_own_commands_when_history_is_included()
+	public async Task Should_delete_results_events_and_their_dependents_when_history_is_included()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var match = Match("Team X", 13, 5, DateTime.UtcNow);
 		var game = Game("TEAM X", DateTime.UtcNow.AddDays(1));
 		dbContext.MatchResults.AddRange(match, Match("Someone else", 1, 2, DateTime.UtcNow));
 		dbContext.Events.Add(game);
+		dbContext.PlayerMatchStats.Add(new PlayerMatchStat { Id = Guid.NewGuid(), MatchResultId = match.Id });
+		dbContext.Availabilities.Add(new HarnasHub.Core.Entities.Availability { Id = Guid.NewGuid(), EventId = game.Id });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
-		var sender = new RecordingSender();
-
-		var result = await CreateHandler(dbContext, sender).Handle(new DeleteOpponentCommand("Team X", true), CancellationToken.None);
+		var result = await CreateHandler(dbContext).Handle(new DeleteOpponentCommand("Team X", true), CancellationToken.None);
 
 		Assert.False(result.Value.Hidden);
 		Assert.Equal((1, 1), (result.Value.DeletedMatchResults, result.Value.DeletedEvents));
-		Assert.Contains(sender.Requests, r => r is DeleteResultCommand c && c.MatchResultId == match.Id);
-		Assert.Contains(sender.Requests, r => r is DeleteEventCommand c && c.EventId == game.Id);
-		Assert.Equal(2, sender.Requests.Count);
+		Assert.Equal("Someone else", Assert.Single(dbContext.MatchResults).Opponent);
+		Assert.Empty(dbContext.PlayerMatchStats);
+		Assert.Empty(dbContext.Events);
+		Assert.Empty(dbContext.Availabilities);
 		Assert.Empty(dbContext.HiddenOpponents);
 	}
 
@@ -96,7 +87,7 @@ public class DeleteOpponentHandlerTests
 		dbContext.HiddenOpponents.Add(new HiddenOpponent { Id = Guid.NewGuid(), OpponentKey = "team x", DisplayName = "Team X" });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		var result = await CreateHandler(dbContext, new RecordingSender()).Handle(new DeleteOpponentCommand("Team X", false), CancellationToken.None);
+		var result = await CreateHandler(dbContext).Handle(new DeleteOpponentCommand("Team X", false), CancellationToken.None);
 
 		Assert.False(result.IsError);
 		Assert.Empty(dbContext.HiddenOpponents);
@@ -109,7 +100,7 @@ public class DeleteOpponentHandlerTests
 		dbContext.OpponentDemoAnalyses.Add(new OpponentDemoAnalysis { Id = Guid.NewGuid(), OpponentKey = "team x", TimelineObjectKey = "k" });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		var result = await CreateHandler(dbContext, new RecordingSender(), new ThrowingStorage()).Handle(new DeleteOpponentCommand("team x", false), CancellationToken.None);
+		var result = await CreateHandler(dbContext, new ThrowingStorage()).Handle(new DeleteOpponentCommand("team x", false), CancellationToken.None);
 
 		Assert.False(result.IsError);
 		Assert.Empty(dbContext.OpponentDemoAnalyses);
@@ -120,7 +111,7 @@ public class DeleteOpponentHandlerTests
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 
-		var result = await CreateHandler(dbContext, new RecordingSender()).Handle(new DeleteOpponentCommand("Nobody", false), CancellationToken.None);
+		var result = await CreateHandler(dbContext).Handle(new DeleteOpponentCommand("Nobody", false), CancellationToken.None);
 
 		Assert.Equal("OpponentManagement.NotFound", result.FirstError.Code);
 	}
@@ -140,8 +131,8 @@ public class DeleteOpponentHandlerTests
 
 	#region Private Methods
 
-	private static DeleteOpponentHandler CreateHandler(TestApplicationDbContext dbContext, ISender sender, IFileStorage? storage = null) =>
-		new(dbContext, sender, new TestCurrentUserService(Guid.NewGuid()), storage ?? new TestFileStorage(), new TestRealtimeNotifier(),
+	private static DeleteOpponentHandler CreateHandler(TestApplicationDbContext dbContext, IFileStorage? storage = null) =>
+		new(dbContext, new TestDiscordNotifier(), new TestCurrentUserService(Guid.NewGuid()), storage ?? new TestFileStorage(), new TestRealtimeNotifier(),
 			NullLogger<DeleteOpponentHandler>.Instance);
 
 
@@ -149,33 +140,12 @@ public class DeleteOpponentHandlerTests
 
 	#region Nested Types
 
-	/// <summary>Records every request and reports success, so the test can assert which delete commands were dispatched.</summary>
-	private sealed class RecordingSender : ISender
-	{
-		public List<object> Requests { get; } = [];
-
-		public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
-		{
-			Requests.Add(request);
-			return Task.FromResult((TResponse)(object)(ErrorOr<Success>)Result.Success);
-		}
-
-		public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest => throw new NotImplementedException();
-
-		public Task<object?> Send(object request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-
-		public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request, CancellationToken cancellationToken = default) =>
-			throw new NotImplementedException();
-
-		public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-	}
-
 	/// <summary>Storage whose deletes always fail.</summary>
 	private sealed class ThrowingStorage : IFileStorage
 	{
 		public bool IsConfigured => true;
 
-		public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
+		public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
 
 		public Task<string> CreatePresignedDownloadUrlAsync(string objectKey, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
 
@@ -185,7 +155,7 @@ public class DeleteOpponentHandlerTests
 
 		public Task UploadAsync(string objectKey, Stream content, string contentType, CancellationToken cancellationToken) => throw new NotImplementedException();
 
-		public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken) => throw new NotImplementedException();
+		public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null) => throw new NotImplementedException();
 	}
 
 	#endregion

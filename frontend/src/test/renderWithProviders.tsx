@@ -25,7 +25,10 @@ export function renderWithProviders(ui: ReactElement, { route = '/' }: RenderOpt
 
 /** Replaces global fetch with a mock returning the given JSON body/status (restored automatically after each test). */
 export function mockFetch(body: unknown, status = 200) {
-  const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) => new Response(status === 204 ? null : JSON.stringify(body), { status }))
+  const fetchMock = vi.fn(
+    async (_input: string | URL | Request, _init?: RequestInit) =>
+      new Response(status === 204 ? null : JSON.stringify(body), { status }),
+  )
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }

@@ -60,6 +60,8 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 
                     b.HasIndex("MapName");
 
+                    b.HasIndex("UpdatedAtUtc");
+
                     b.ToTable("AnalysisBoards", (string)null);
                 });
 
@@ -89,6 +91,8 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OccurredOn");
 
                     b.HasIndex("UserId", "OccurredOn");
 
@@ -1118,6 +1122,8 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Date");
+
                     b.HasIndex("UserId", "Date")
                         .IsUnique();
 
@@ -1243,6 +1249,31 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("PlayerMatchStats", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.SteamLinkAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NonceHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("SteamLinkAttempts", (string)null);
                 });
 
             modelBuilder.Entity("HarnasHub.Core.Entities.Tactic", b =>
@@ -1504,9 +1535,20 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasMaxLength(4)
                         .HasColumnType("character varying(4)");
 
+                    b.PrimitiveCollection<List<string>>("PreviousSteamIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasDefaultValueSql("'{}'::text[]");
+
                     b.Property<string>("RosterSlot")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<int>("SessionVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<bool>("ShowInCalendar")
                         .ValueGeneratedOnAdd()
@@ -1522,6 +1564,9 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasMaxLength(17)
                         .HasColumnType("character varying(17)");
 
+                    b.Property<DateTime?>("SteamLinkedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("TeamRole")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
@@ -1530,6 +1575,10 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 
                     b.HasIndex("DiscordId")
                         .IsUnique();
+
+                    b.HasIndex("SteamId64")
+                        .IsUnique()
+                        .HasFilter("\"SteamId64\" IS NOT NULL");
 
                     b.ToTable("Users", (string)null);
                 });
@@ -1580,6 +1629,8 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EndDate");
+
                     b.HasIndex("UserId", "StartDate");
 
                     b.ToTable("Vacations", (string)null);
@@ -1590,6 +1641,15 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.HasOne("HarnasHub.Core.Entities.FaceitMatch", null)
                         .WithMany()
                         .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.SteamLinkAttempt", b =>
+                {
+                    b.HasOne("HarnasHub.Core.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

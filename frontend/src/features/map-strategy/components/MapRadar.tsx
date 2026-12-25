@@ -1,3 +1,4 @@
+import { Button } from '../../../components/ui/Button'
 import { useMemo, useRef, useState, type PointerEvent } from 'react'
 import type { SidedMapPosition, SidedMapTextAnnotation } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
@@ -5,7 +6,12 @@ import { useAnnotationDrag } from '../hooks/useAnnotationDrag'
 import { useMapZoom } from '../hooks/useMapZoom'
 import { usePinDrag } from '../hooks/usePinDrag'
 import { useUndoableNoteDelete } from '../hooks/useUndoableNoteDelete'
-import { useRemovePlayerPosition, useRemoveTextAnnotation, useSetPlayerPosition, useUpdateTextAnnotation } from '../hooks/useMapStrategy'
+import {
+  useRemovePlayerPosition,
+  useRemoveTextAnnotation,
+  useSetPlayerPosition,
+  useUpdateTextAnnotation,
+} from '../hooks/useMapStrategy'
 import { overlapOffsets } from '../pinLayout'
 import { PlayerPin } from './PlayerPin'
 import { PositionNoteEditor } from './PositionNoteEditor'
@@ -41,7 +47,15 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
     setEditingAnnotationId((current) => (current === id ? null : id)),
   )
   const { deletedNote, deleteNote, undoDelete } = useUndoableNoteDelete((position, note) =>
-    setPlayerPosition.mutate({ mapName, side: position.side, userId: position.userId, label: position.label, x: position.x, y: position.y, note }),
+    setPlayerPosition.mutate({
+      mapName,
+      side: position.side,
+      userId: position.userId,
+      label: position.label,
+      x: position.x,
+      y: position.y,
+      note,
+    }),
   )
 
   const offsets = useMemo(() => overlapOffsets(positions), [positions])
@@ -68,11 +82,14 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative w-full select-none overflow-hidden rounded-md border border-neutral-800 bg-neutral-950"
+        className="relative mx-auto w-full max-w-[max(20rem,calc(100dvh-8rem))] select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page"
       >
         <div
           ref={contentRef}
-          style={{ transform: `translate(${zoom.panX}px, ${zoom.panY}px) scale(${zoom.scale})`, transformOrigin: '0 0' }}
+          style={{
+            transform: `translate(${zoom.panX}px, ${zoom.panY}px) scale(${zoom.scale})`,
+            transformOrigin: '0 0',
+          }}
           className="relative w-full"
         >
           <img
@@ -112,13 +129,9 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
         </div>
 
         {zoom.isZoomed && (
-          <button
-            type="button"
-            onClick={zoom.resetZoom}
-            className="absolute right-2 top-2 rounded-md border border-neutral-700 bg-neutral-950/80 px-2 py-1 text-xs text-neutral-200 hover:border-neutral-500"
-          >
+          <Button variant="secondary" type="button" onClick={zoom.resetZoom}>
             Resetuj powiększenie
-          </button>
+          </Button>
         )}
       </div>
 
@@ -170,17 +183,13 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
       )}
 
       {deletedNote && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-xs text-neutral-300">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-surface-border bg-surface-page px-3 py-2 text-xs text-text-muted">
           <span>
             Usunięto notatkę dla {deletedNote.position.inGameNickname ?? deletedNote.position.displayName}.
           </span>
-          <button
-            type="button"
-            onClick={undoDelete}
-            className="shrink-0 rounded-md border border-neutral-600 px-2 py-1 font-medium text-neutral-100 transition hover:border-neutral-400"
-          >
+          <Button variant="secondary" type="button" onClick={undoDelete}>
             Cofnij
-          </button>
+          </Button>
         </div>
       )}
     </div>

@@ -1,40 +1,61 @@
-import { materialCategoryLabels } from '../labels'
+import { Button } from '../../../components/ui/Button'
+import { Card } from '../../../components/ui/Card'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { useShowMore } from '../../../components/useShowMore'
 import { useMaterials } from '../hooks/useMaterials'
+import { materialCategoryLabels } from '../labels'
 
 /** Lists training materials as clickable links, grouped visually by category. */
 export function MaterialList() {
   const { data: materials, isLoading, isError } = useMaterials()
+  const { visible, hasMore, showMore } = useShowMore(materials, 20)
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie materiałów…</p>
+    return <SectionLoading label="Ładowanie materiałów…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać materiałów.</p>
+    return <SectionError message="Nie udało się pobrać materiałów." />
   }
 
   if (materials?.length === 0) {
-    return <p className="text-neutral-400">Brak materiałów treningowych.</p>
+    return (
+      <div className="w-full">
+        <EmptyState title="Brak materiałów treningowych." description="Dodaje je trener lub manager." />
+      </div>
+    )
   }
 
   return (
     <ul className="flex w-full flex-col gap-3">
-      {materials?.map((material) => (
-        <li key={material.id} className="rounded-md border border-neutral-800 p-4">
-          <a
-            href={material.url}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-primary-400 hover:underline"
-          >
-            {material.title}
-          </a>
-          {material.category && (
-            <p className="text-sm text-neutral-500">{materialCategoryLabels[material.category]}</p>
-          )}
-          {material.description && <p className="mt-1 text-sm text-neutral-400">{material.description}</p>}
+      {visible?.map((material) => (
+        <li key={material.id}>
+          <Card>
+            <a
+              href={material.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center font-medium break-all text-primary-400 hover:underline"
+            >
+              {material.title}
+            </a>
+            {material.category && (
+              <p className="text-sm text-text-subtle">{materialCategoryLabels[material.category]}</p>
+            )}
+            {material.description && (
+              <p className="mt-1 text-sm break-words text-text-muted">{material.description}</p>
+            )}
+          </Card>
         </li>
       ))}
+      {hasMore && (
+        <li>
+          <Button variant="secondary" className="w-full" onClick={showMore}>
+            Pokaż więcej
+          </Button>
+        </li>
+      )}
     </ul>
   )
 }

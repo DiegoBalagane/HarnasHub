@@ -38,7 +38,7 @@ public static class MatchInsightRules
 		if (!timeline.OurTeamResolved)
 		{
 			return [new MatchInsightDto(TeamUnknownCode, InsightTone.Neutral, "Nie rozpoznano naszej drużyny",
-				"Żaden gracz z demki nie ma zapisanego SteamID64 w składzie, a wynik nie wskazał drużyny — uzupełnij SteamID64 w profilach graczy.", 0)];
+				"Żaden gracz z demki nie ma połączonego konta Steam, a wynik nie wskazał drużyny — poproś graczy o połączenie konta Steam w ustawieniach.", 0)];
 		}
 
 		var rounds = timeline.Rounds.Where(r => r.WeWon is not null && r.OurSide is not null).ToList();

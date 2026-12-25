@@ -71,7 +71,7 @@ export function NoteHint({ note }: NoteHintProps) {
         createPortal(
           <span
             style={{ top: position.top, left: position.left }}
-            className="fixed z-50 w-max max-w-[220px] -translate-x-1/2 whitespace-normal rounded-md border border-neutral-700 bg-neutral-900 px-2 py-1 text-left text-[11px] font-normal normal-case text-neutral-200 shadow-lg"
+            className="fixed z-50 w-max max-w-[220px] -translate-x-1/2 whitespace-normal rounded-md border border-surface-border bg-surface-card px-2 py-1 text-left text-xs font-normal normal-case text-text shadow-lg"
           >
             {note}
           </span>,

@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Calendar.Shared;
@@ -18,6 +19,7 @@ public class GetUpcomingEventsHandler(IApplicationDbContext dbContext)
 		{
 			return await dbContext.Events
 				.OrderByDescending(e => e.StartsAtUtc)
+				.Page(request.Limit, request.Offset, ListLimits.Events)
 				.Select(EventMappings.Projection)
 				.ToListAsync(cancellationToken);
 		}
@@ -27,6 +29,7 @@ public class GetUpcomingEventsHandler(IApplicationDbContext dbContext)
 		return await dbContext.Events
 			.Where(e => e.StartsAtUtc >= now)
 			.OrderBy(e => e.StartsAtUtc)
+			.Page(request.Limit, request.Offset, ListLimits.Events)
 			.Select(EventMappings.Projection)
 			.ToListAsync(cancellationToken);
 	}

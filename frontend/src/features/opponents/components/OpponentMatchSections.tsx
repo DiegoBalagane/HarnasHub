@@ -14,12 +14,15 @@ export const UpcomingGames = memo(function UpcomingGames({ events }: { events: C
   if (events.length === 0) return null
 
   return (
-    <section className="flex flex-col gap-2 rounded-md border border-primary-700/60 bg-primary-950/20 p-4">
+    <section className="flex flex-col gap-2 rounded-xl border border-primary-700/60 bg-primary-950/20 p-4">
       <h2 className="text-sm font-medium text-primary-300">Nadchodzące mecze</h2>
       <ul className="flex flex-col gap-1">
         {events.map((event) => (
           <li key={event.id}>
-            <Link to={`/calendar?event=${event.id}`} className="text-sm hover:underline">
+            <Link
+              to={`/calendar?event=${event.id}`}
+              className="flex min-h-11 items-center text-sm hover:underline"
+            >
               {event.title} · {eventTypeLabels[event.type]} ·{' '}
               {dateTimeFormatter.format(new Date(event.startsAtUtc))}
             </Link>
@@ -36,13 +39,13 @@ export const MapRecords = memo(function MapRecords({ maps }: { maps: OpponentMap
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-medium">Mapy</h2>
       {maps.length === 0 ? (
-        <p className="text-sm text-neutral-500">Brak meczów z wpisaną mapą.</p>
+        <p className="text-sm text-text-subtle">Brak meczów z wpisaną mapą.</p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {maps.map((map) => (
             <li
               key={map.mapName}
-              className="flex items-center justify-between rounded-md border border-neutral-800 px-3 py-2"
+              className="flex items-center justify-between rounded-xl bg-surface-card px-3 py-2"
             >
               <span className="text-sm">{map.mapName}</span>
               <RecordBadge wins={map.wins} losses={map.losses} draws={map.draws} />
@@ -59,7 +62,7 @@ export const MatchHistory = memo(function MatchHistory({ matches }: { matches: O
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-medium">Historia meczów</h2>
-      {matches.length === 0 && <p className="text-sm text-neutral-500">Jeszcze z nimi nie graliście.</p>}
+      {matches.length === 0 && <p className="text-sm text-text-subtle">Jeszcze z nimi nie graliście.</p>}
       <ul className="flex flex-col gap-2">
         {matches.map((match) => {
           const outcomeClass =
@@ -67,19 +70,19 @@ export const MatchHistory = memo(function MatchHistory({ matches }: { matches: O
               ? 'text-success-400'
               : match.ourScore < match.opponentScore
                 ? 'text-danger-400'
-                : 'text-neutral-400'
+                : 'text-text-muted'
 
           return (
-            <li key={match.matchResultId} className="rounded-md border border-neutral-800 px-3 py-2">
+            <li key={match.matchResultId} className="rounded-xl bg-surface-card px-3 py-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span>
-                  <span className={`font-medium tabular-nums ${outcomeClass}`}>
+                  <span className={`score font-medium tabular-nums ${outcomeClass}`}>
                     {match.ourScore}:{match.opponentScore}
                   </span>
-                  <span className="text-neutral-400"> · {match.mapName ?? 'bez mapy'}</span>
-                  <span className="text-neutral-500"> · {matchCategoryLabels[match.category]}</span>
+                  <span className="text-text-muted"> · {match.mapName ?? 'bez mapy'}</span>
+                  <span className="text-text-subtle"> · {matchCategoryLabels[match.category]}</span>
                 </span>
-                <span className="flex items-center gap-3 text-neutral-500">
+                <span className="flex items-center gap-3 text-text-subtle">
                   {match.demoUrl && (
                     <a
                       href={match.demoUrl}
@@ -94,7 +97,7 @@ export const MatchHistory = memo(function MatchHistory({ matches }: { matches: O
                 </span>
               </div>
               {match.notes && (
-                <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-400">{match.notes}</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-text-muted">{match.notes}</p>
               )}
             </li>
           )

@@ -37,6 +37,8 @@ export const API_ENDPOINTS = {
   auth: {
     discordLogin: '/api/auth/discord/login',
     refresh: '/api/auth/refresh',
+    logout: '/api/auth/logout',
+    logoutEverywhere: '/api/auth/logout-all',
   },
   roster: {
     list: '/api/roster',
@@ -50,13 +52,20 @@ export const API_ENDPOINTS = {
     steamId64: (userId: string) => `/api/roster/${userId}/steam-id`,
     visibility: (userId: string) => `/api/roster/${userId}/visibility`,
     faceitNickname: (userId: string) => `/api/roster/${userId}/faceit-nickname`,
+
+    faceitLookup: (userId: string) => `/api/roster/${userId}/faceit-lookup`,
     myNickname: '/api/roster/me/nickname',
     myPinColor: '/api/roster/me/pin-color',
     myPinMark: '/api/roster/me/pin-mark',
     mySteamId64: '/api/roster/me/steam-id',
   },
+  steamLink: {
+    start: '/api/steam/link/start',
+    complete: '/api/steam/link/complete',
+  },
   admin: {
     status: '/api/admin/status',
+    discordTest: '/api/admin/discord/test',
   },
   dashboard: '/api/dashboard',
   calendar: {
@@ -99,6 +108,7 @@ export const API_ENDPOINTS = {
   matchTacticMatches: (matchResultId: string) => `/api/results/${matchResultId}/tactic-matches`,
   attachResultDemo: (matchResultId: string) => `/api/results/${matchResultId}/demo`,
   analyzeResultDemo: '/api/results/analyze-demo',
+  resultFaceitMatch: '/api/results/faceit-match',
   presignResultDemo: '/api/results/analyze-demo/presign',
   analyzeResultDemoFromStorage: '/api/results/analyze-demo/from-storage',
   tournaments: '/api/tournaments',
@@ -156,6 +166,8 @@ export const API_ENDPOINTS = {
   },
   opponents: {
     list: '/api/opponents',
+    faceitLinkPreview: (source: string) =>
+      `/api/opponents/report/link-preview?source=${encodeURIComponent(source)}`,
     listWithHidden: '/api/opponents?includeHidden=true',
     deletePreview: (name: string) => `/api/opponents/delete-preview?name=${encodeURIComponent(name)}`,
     remove: (name: string, includeHistory: boolean) =>
@@ -201,8 +213,21 @@ export const PWA_UPDATE_SETTINGS = { checkIntervalMs: 60_000, applyImmediatelyWi
 export const JOB_SETTINGS = { pollIntervalMs: 2_000, connectedPollIntervalMs: 10_000 } as const
 
 export const STORAGE_KEYS = {
+  /** Token kept by versions before the session cookie; removed once the cookie takes over. */
   accessToken: 'harnashub.accessToken',
+  /** Profile of the signed-in account (no secrets). */
+  session: 'harnashub.session',
+  /** Set while the server has not confirmed a sign-out. */
+  logoutPending: 'harnashub.logoutPending',
+  steamBannerSnoozedUntil: (userId: string) => `harnashub.steamBannerSnoozedUntil.${userId}`,
 } as const
+
+/** How long "Później" hides the dashboard's "Connect Steam" reminder. */
+export const STEAM_BANNER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
+
+/** Public Steam profile page of a connected account. */
+export const steamProfileUrl = (steamId64: string) =>
+  `https://steamcommunity.com/profiles/${encodeURIComponent(steamId64)}`
 
 /** Sidebar navigation: localStorage key of the collapsed flag and the two widths (px) the layout offsets content by. */
 export const SIDEBAR_SETTINGS = {
@@ -210,3 +235,19 @@ export const SIDEBAR_SETTINGS = {
   expandedWidthPx: 240,
   collapsedWidthPx: 64,
 } as const
+
+/** Loading and toast timings shared by the UI components (milliseconds). */
+export const UI_TIMINGS = {
+  skeletonDelayMs: 150,
+  skeletonMinMs: 300,
+  slowNoticeMs: 8_000,
+  toastMs: 5_000,
+  undoToastMs: 8_000,
+  maxToasts: 3,
+} as const
+
+/** Server data: how long it counts as fresh and how often a network/5xx failure is retried. */
+export const QUERY_SETTINGS = { staleTimeMs: 30_000, retries: 1 } as const
+
+/** How much the visible viewport must shrink (px) to count as an open on-screen keyboard. */
+export const KEYBOARD_MIN_HEIGHT_PX = 150

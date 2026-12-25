@@ -1,6 +1,11 @@
+using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.Auth.Shared;
 using HarnasHub.Core.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -13,11 +18,30 @@ public class DiscordOAuthClient(HttpClient httpClient, IOptions<DiscordOAuthSett
 {
 	#region Public Methods
 
-	public async Task<DiscordProfile?> ExchangeCodeAsync(string code, CancellationToken cancellationToken = default)
+	public async Task<ErrorOr<DiscordProfile>> ExchangeCodeAsync(string code, CancellationToken cancellationToken = default)
+	{
+		try
+		{
+			return await ExchangeAsync(code, cancellationToken);
+		}
+		catch (Exception exception) when (exception is HttpRequestException or JsonException
+			|| (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+		{
+			// No connection, a timeout or a body that is not JSON.
+			logger.LogWarning(exception, "Discord nie odpowiedział poprawnie podczas logowania");
+			return AuthErrors.DiscordUnavailable;
+		}
+	}
+
+	#endregion
+
+	#region Private Methods
+
+	private async Task<ErrorOr<DiscordProfile>> ExchangeAsync(string code, CancellationToken cancellationToken)
 	{
 		var options = settings.Value;
 
-		var tokenResponse = await httpClient.PostAsync(
+		using var tokenResponse = await httpClient.PostAsync(
 			"https://discord.com/api/oauth2/token",
 			new FormUrlEncodedContent(new Dictionary<string, string>
 			{
@@ -31,43 +55,48 @@ public class DiscordOAuthClient(HttpClient httpClient, IOptions<DiscordOAuthSett
 
 		if (!tokenResponse.IsSuccessStatusCode)
 		{
-			logger.LogWarning("Wymiana kodu Discord OAuth nie powiodła się: {StatusCode}", tokenResponse.StatusCode);
-			return null;
+			return await TokenFailureAsync(tokenResponse, cancellationToken);
 		}
 
 		var token = await tokenResponse.Content.ReadFromJsonAsync<DiscordTokenResponse>(cancellationToken: cancellationToken);
 
 		if (token is null)
 		{
-			return null;
+			return AuthErrors.DiscordExchangeFailed;
 		}
 
-		using var userRequest = new HttpRequestMessage(HttpMethod.Get, "https://discord.com/api/users/@me");
-		userRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token.AccessToken);
-
-		var userResponse = await httpClient.SendAsync(userRequest, cancellationToken);
+		using var userResponse = await GetAsync("https://discord.com/api/users/@me", token.AccessToken, cancellationToken);
 
 		if (!userResponse.IsSuccessStatusCode)
 		{
 			logger.LogWarning("Pobranie profilu Discord nie powiodło się: {StatusCode}", userResponse.StatusCode);
-			return null;
+			return ApiFailure(userResponse.StatusCode);
 		}
 
 		var discordUser = await userResponse.Content.ReadFromJsonAsync<DiscordUserResponse>(cancellationToken: cancellationToken);
 
 		if (discordUser is null)
 		{
-			return null;
+			return AuthErrors.DiscordExchangeFailed;
 		}
 
 		if (!string.IsNullOrWhiteSpace(options.RequiredGuildId))
 		{
-			var isMember = await IsMemberOfRequiredGuildAsync(token.AccessToken, options.RequiredGuildId, cancellationToken);
+			// Needs the "guilds" OAuth scope, requested alongside "identify" (see AuthEndpoints).
+			using var guildsResponse = await GetAsync("https://discord.com/api/users/@me/guilds", token.AccessToken, cancellationToken);
 
-			if (!isMember)
+			if (!guildsResponse.IsSuccessStatusCode)
+			{
+				logger.LogWarning("Pobranie listy serwerów Discord nie powiodło się: {StatusCode}", guildsResponse.StatusCode);
+				return ApiFailure(guildsResponse.StatusCode);
+			}
+
+			var guilds = await guildsResponse.Content.ReadFromJsonAsync<List<DiscordGuildResponse>>(cancellationToken: cancellationToken);
+
+			if (guilds?.Any(g => g.Id == options.RequiredGuildId) != true)
 			{
 				logger.LogWarning("Odrzucono logowanie Discord {DiscordId} — brak członkostwa w wymaganym serwerze", discordUser.Id);
-				return null;
+				return AuthErrors.DiscordNotMember;
 			}
 		}
 
@@ -79,31 +108,40 @@ public class DiscordOAuthClient(HttpClient httpClient, IOptions<DiscordOAuthSett
 		return new DiscordProfile(discordUser.Id, displayName, avatarUrl);
 	}
 
-	#endregion
-
-	#region Private Methods
-
-	/// <summary>
-	/// Checks whether the just-authenticated user belongs to the team's Discord server. Requires the "guilds"
-	/// OAuth scope (requested alongside "identify" — see AuthEndpoints).
-	/// </summary>
-	private async Task<bool> IsMemberOfRequiredGuildAsync(string accessToken, string requiredGuildId, CancellationToken cancellationToken)
+	/// <summary>Tells a broken configuration (client secret, redirect address) apart from a used or expired code.</summary>
+	private async Task<Error> TokenFailureAsync(HttpResponseMessage response, CancellationToken cancellationToken)
 	{
-		using var guildsRequest = new HttpRequestMessage(HttpMethod.Get, "https://discord.com/api/users/@me/guilds");
-		guildsRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
-
-		var guildsResponse = await httpClient.SendAsync(guildsRequest, cancellationToken);
-
-		if (!guildsResponse.IsSuccessStatusCode)
+		if (IsTemporary(response.StatusCode))
 		{
-			logger.LogWarning("Pobranie listy serwerów Discord nie powiodło się: {StatusCode}", guildsResponse.StatusCode);
-			return false;
+			logger.LogWarning("Wymiana kodu Discord OAuth nie powiodła się: {StatusCode}", response.StatusCode);
+			return AuthErrors.DiscordUnavailable;
 		}
 
-		var guilds = await guildsResponse.Content.ReadFromJsonAsync<List<DiscordGuildResponse>>(cancellationToken: cancellationToken);
+		var failure = await response.Content.ReadFromJsonAsync<DiscordErrorResponse>(cancellationToken: cancellationToken);
+		// Only the two OAuth error fields are logged: they carry no code, token or secret.
+		logger.LogWarning("Wymiana kodu Discord OAuth nie powiodła się: {StatusCode} {Error} {Description}",
+			response.StatusCode, failure?.Error, failure?.Description);
 
-		return guilds?.Any(g => g.Id == requiredGuildId) ?? false;
+		var misconfigured = response.StatusCode == HttpStatusCode.Unauthorized
+			|| failure?.Error is "invalid_client" or "unauthorized_client" or "unsupported_grant_type" or "invalid_scope"
+			|| failure?.Description?.Contains("redirect_uri", StringComparison.Ordinal) == true;
+
+		return misconfigured ? AuthErrors.DiscordMisconfigured : AuthErrors.DiscordExchangeFailed;
 	}
+
+	private async Task<HttpResponseMessage> GetAsync(string url, string accessToken, CancellationToken cancellationToken)
+	{
+		using var request = new HttpRequestMessage(HttpMethod.Get, url);
+		request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+		return await httpClient.SendAsync(request, cancellationToken);
+	}
+
+	private static Error ApiFailure(HttpStatusCode status) =>
+		IsTemporary(status) ? AuthErrors.DiscordUnavailable : AuthErrors.DiscordExchangeFailed;
+
+	private static bool IsTemporary(HttpStatusCode status) =>
+		status == HttpStatusCode.TooManyRequests || (int)status >= 500;
 
 	#endregion
 
@@ -118,6 +156,10 @@ public class DiscordOAuthClient(HttpClient httpClient, IOptions<DiscordOAuthSett
 		[property: JsonPropertyName("avatar")] string? Avatar);
 
 	private record DiscordGuildResponse([property: JsonPropertyName("id")] string Id);
+
+	private record DiscordErrorResponse(
+		[property: JsonPropertyName("error")] string? Error,
+		[property: JsonPropertyName("error_description")] string? Description);
 
 	#endregion
 }

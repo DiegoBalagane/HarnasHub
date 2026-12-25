@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { Modal } from '../../../components/Modal'
+import { Card } from '../../../components/ui/Card'
 import type { TeamInfoEntry } from '../../../services/teamInfoApi'
 import { sortCategories } from '../entryValue'
 import { useDeleteTeamInfo, useReorderTeamInfo, useTeamInfo } from '../hooks/useTeamInfo'
 import { TeamInfoEmptyState } from './TeamInfoEmptyState'
 import { TeamInfoEntryRow } from './TeamInfoEntryRow'
 import { TeamInfoForm } from './TeamInfoForm'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface TeamInfoBoardProps {
   /** Coach/Manager: enables editing, deleting and reordering. */
@@ -37,7 +39,8 @@ export function TeamInfoBoard({ canManage, editing, isAdding, onCloseForm, onEdi
   }, [data])
 
   function move(entry: TeamInfoEntry, offset: -1 | 1) {
-    const ids = groups.find((group) => group.category === entry.category)?.entries.map((item) => item.id) ?? []
+    const ids =
+      groups.find((group) => group.category === entry.category)?.entries.map((item) => item.id) ?? []
     const index = ids.indexOf(entry.id)
     const target = index + offset
     if (index === -1 || target < 0 || target >= ids.length) return
@@ -45,18 +48,18 @@ export function TeamInfoBoard({ canManage, editing, isAdding, onCloseForm, onEdi
     reorder.mutate(ids)
   }
 
-  if (isLoading) return <p className="text-sm text-neutral-400">Ładowanie…</p>
-  if (isError) return <p className="text-sm text-danger-400">Nie udało się załadować informacji.</p>
+  if (isLoading) return <SectionLoading label="Ładowanie…" compact />
+  if (isError) return <SectionError message="Nie udało się załadować informacji." compact />
 
   return (
     <>
       {groups.length === 0 ? (
         <TeamInfoEmptyState canManage={canManage} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {groups.map(({ category, entries }) => (
-            <section key={category} className="flex flex-col gap-3 rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
-              <h2 className="font-medium">{category}</h2>
+            <Card key={category} className="flex flex-col gap-3">
+              <h2 className="text-lg font-semibold">{category}</h2>
               {entries.map((entry, index) => (
                 <TeamInfoEntryRow
                   key={entry.id}
@@ -70,7 +73,7 @@ export function TeamInfoBoard({ canManage, editing, isAdding, onCloseForm, onEdi
                   onDelete={setPendingDelete}
                 />
               ))}
-            </section>
+            </Card>
           ))}
         </div>
       )}

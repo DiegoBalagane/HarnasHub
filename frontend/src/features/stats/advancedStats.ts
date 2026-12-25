@@ -55,14 +55,16 @@ export const advancedColumns: AdvancedColumn[] = [
   {
     key: 'openingT',
     label: 'Otwarcia T',
-    title: 'Wygrane pojedynki otwierające rundę (pierwsze zabójstwo) po stronie T — wygrane/wszystkie i procent',
+    title:
+      'Wygrane pojedynki otwierające rundę (pierwsze zabójstwo) po stronie T — wygrane/wszystkie i procent',
     value: (p) => percent(p.openingWonT, p.openingWonT + p.openingLostT),
     format: (p) => formatFraction(p.openingWonT, p.openingWonT + p.openingLostT),
   },
   {
     key: 'openingCt',
     label: 'Otwarcia CT',
-    title: 'Wygrane pojedynki otwierające rundę (pierwsze zabójstwo) po stronie CT — wygrane/wszystkie i procent',
+    title:
+      'Wygrane pojedynki otwierające rundę (pierwsze zabójstwo) po stronie CT — wygrane/wszystkie i procent',
     value: (p) => percent(p.openingWonCt, p.openingWonCt + p.openingLostCt),
     format: (p) => formatFraction(p.openingWonCt, p.openingWonCt + p.openingLostCt),
   },
@@ -125,7 +127,8 @@ export const advancedColumns: AdvancedColumn[] = [
   {
     key: 'kast',
     label: 'KAST%',
-    title: 'Średni odsetek rund z zabójstwem, asystą, przeżyciem lub pomszczeniem (łącznie, bez podziału na strony)',
+    title:
+      'Średni odsetek rund z zabójstwem, asystą, przeżyciem lub pomszczeniem (łącznie, bez podziału na strony)',
     value: (p) => p.avgKast,
     format: (p) => (p.avgKast === null ? EMPTY_VALUE : `${p.avgKast.toFixed(0)}%`),
   },
@@ -146,7 +149,11 @@ export const advancedColumns: AdvancedColumn[] = [
 ]
 
 /** Players sorted by the column's value (missing values always last); ties keep the name order. */
-export function sortPlayers(players: AdvancedPlayer[], column: AdvancedColumn, desc: boolean): AdvancedPlayer[] {
+export function sortPlayers(
+  players: AdvancedPlayer[],
+  column: AdvancedColumn,
+  desc: boolean,
+): AdvancedPlayer[] {
   return [...players].sort((a, b) => {
     const left = column.value(a)
     const right = column.value(b)
@@ -174,7 +181,9 @@ export function buildHeatmap(players: AdvancedPlayer[], cells: AdvancedMapCell[]
   const maps = [...new Set(cells.map((cell) => cell.map))].sort((a, b) => a.localeCompare(b, 'pl'))
   const rows = players.map((player) => ({
     player,
-    cells: Object.fromEntries(cells.filter((cell) => cell.userId === player.userId).map((cell) => [cell.map, cell])),
+    cells: Object.fromEntries(
+      cells.filter((cell) => cell.userId === player.userId).map((cell) => [cell.map, cell]),
+    ),
   }))
   return { maps, rows }
 }

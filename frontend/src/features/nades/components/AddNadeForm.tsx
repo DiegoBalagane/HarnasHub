@@ -1,9 +1,9 @@
+import { Input, Select, Textarea } from '../../../components/ui/Input'
+import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
 import type { GrenadeType, MapName } from '../../../services/nadesApi'
 import { useAddNade } from '../hooks/useNades'
-import { grenadeTypeLabels, mapNames } from '../labels'
-
-const grenadeTypes: GrenadeType[] = ['Smoke', 'Flash', 'Molotov', 'Frag']
+import { grenadeTypeLabels, grenadeTypes, mapNames } from '../labels'
 
 interface AddNadeFormProps {
   /** Called after saving, e.g. to close the modal hosting the form. */
@@ -37,69 +37,60 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex w-full max-w-2xl flex-col gap-3 rounded-md border border-neutral-800 p-4"
-    >
-      <h2 className="font-medium">Dodaj granat</h2>
-
-      <div className="flex gap-3">
-        <select
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Select
+          aria-label="Mapa"
           value={mapName}
           onChange={(event) => setMapName(event.target.value as MapName)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
         >
           {mapNames.map((map) => (
             <option key={map} value={map}>
               {map}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <select
+        <Select
+          aria-label="Typ granatu"
           value={type}
           onChange={(event) => setType(event.target.value as GrenadeType)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
         >
           {grenadeTypes.map((grenadeType) => (
             <option key={grenadeType} value={grenadeType}>
               {grenadeTypeLabels[grenadeType]}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <input
+        <Input
+          aria-label="Nazwa pozycji (np. Mid smoke z T spawn)"
           required
           placeholder="Nazwa pozycji (np. Mid smoke z T spawn)"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
         />
       </div>
 
-      <input
+      <Input
+        aria-label="Link do YouTube (opcjonalnie)"
         placeholder="Link do YouTube (opcjonalnie)"
         value={youtubeUrl}
         onChange={(event) => setYoutubeUrl(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
       />
 
-      <textarea
+      <Textarea
+        aria-label="Opis pozycji (opcjonalnie)"
         placeholder="Opis pozycji (opcjonalnie)"
         value={description}
         onChange={(event) => setDescription(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
       />
 
       {addNade.isError && <p className="text-sm text-danger-400">Nie udało się dodać granatu.</p>}
 
-      <button
-        type="submit"
-        disabled={addNade.isPending}
-        className="self-start rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-      >
+      <Button type="submit" disabled={addNade.isPending}>
         {addNade.isPending ? 'Dodawanie…' : 'Dodaj granat'}
-      </button>
+      </Button>
     </form>
   )
 }

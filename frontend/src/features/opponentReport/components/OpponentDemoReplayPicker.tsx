@@ -1,3 +1,5 @@
+import { Select } from '../../../components/ui/Input'
+import { Button } from '../../../components/ui/Button'
 import { memo, useState } from 'react'
 import type { OpponentDemo } from '../../../services/opponentDemosApi'
 import { RoundReplayModal } from '../../match-analysis/components/RoundReplayModal'
@@ -19,21 +21,20 @@ export const OpponentDemoReplayPicker = memo(function OpponentDemoReplayPicker({
 
   return (
     <span className="flex items-center gap-1">
-      <select
+      <Select
         value={round}
         onChange={(event) => setRound(Number(event.target.value))}
         aria-label="Runda do odtworzenia"
-        className="rounded border border-neutral-800 bg-neutral-950 px-1 py-0.5 text-xs"
       >
         {Array.from({ length: demo.roundsCount }, (_, index) => index + 1).map((number) => (
           <option key={number} value={number}>
             R{number}
           </option>
         ))}
-      </select>
-      <button type="button" onClick={() => setOpen(true)} className="text-xs text-info-300 hover:underline">
+      </Select>
+      <Button variant="ghost" type="button" onClick={() => setOpen(true)}>
         Odtwórz
-      </button>
+      </Button>
       {open && (
         <RoundReplayModal
           source="OpponentDemo"

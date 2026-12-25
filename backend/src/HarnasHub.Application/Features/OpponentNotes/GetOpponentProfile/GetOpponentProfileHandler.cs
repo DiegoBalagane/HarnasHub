@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Calendar.Shared;
@@ -22,6 +23,7 @@ public class GetOpponentProfileHandler(IApplicationDbContext dbContext)
 		var notes = await dbContext.OpponentNotes
 			.Where(n => n.OpponentName.Trim().ToLower() == key)
 			.OrderByDescending(n => n.CreatedAtUtc)
+			.Take(ListLimits.OpponentNotes)
 			.Select(n => new OpponentNoteDto(n.Id, n.OpponentName, n.Content, n.MaterialUrl, n.CreatedAtUtc))
 			.ToListAsync(cancellationToken);
 

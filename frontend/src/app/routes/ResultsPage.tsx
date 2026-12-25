@@ -13,9 +13,9 @@ export function ResultsPage() {
         title="Wyniki"
         actions={
           canManage && (
-          <AddFormModal buttonLabel="+ Dodaj wynik" title="Dodaj wynik">
-            {(close) => <AddResultForm onDone={close} />}
-          </AddFormModal>
+            <AddFormModal buttonLabel="+ Dodaj wynik" title="Dodaj wynik">
+              {(close) => <AddResultForm onDone={close} />}
+            </AddFormModal>
           )
         }
       />

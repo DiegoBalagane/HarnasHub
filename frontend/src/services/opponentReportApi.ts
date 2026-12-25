@@ -277,6 +277,9 @@ export interface OpponentReport {
 }
 
 export const opponentReportApi = {
+  /** Suggested opponent name(s) for a pasted FACEIT team or room link. */
+  previewFaceitLink: (source: string) =>
+    apiClient.get<{ names: string[] }>(API_ENDPOINTS.opponents.faceitLinkPreview(source)),
   getReport: (name: string) => apiClient.get<OpponentReport>(API_ENDPOINTS.opponents.report(name)),
   /** Links the opponent from a FACEIT team URL, match room URL or nickname list. */
   /** Starts a link-and-sync job (result: OpponentFaceitLink). */
@@ -284,5 +287,6 @@ export const opponentReportApi = {
     apiClient.put<JobAccepted>(API_ENDPOINTS.opponents.reportLink, { opponentName, source }),
   /** Pulls fresh FACEIT data and regenerates the report (rate-limited on the server). */
   /** Starts a manual FACEIT refresh job (result: OpponentReport). */
-  refresh: (name: string) => apiClient.post<JobAccepted>(API_ENDPOINTS.opponents.reportRefresh(name), undefined),
+  refresh: (name: string) =>
+    apiClient.post<JobAccepted>(API_ENDPOINTS.opponents.reportRefresh(name), undefined),
 }

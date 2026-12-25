@@ -21,6 +21,9 @@ public class TestFileStorage(bool isConfigured = true, Stream? streamToReturn = 
 	/// <summary>Bytes of every object uploaded (and not deleted), by key.</summary>
 	public Dictionary<string, byte[]> Objects { get; } = [];
 
+	/// <summary>Last-modified time of an object for the age sweep; an object without one counts as old.</summary>
+	public Dictionary<string, DateTime> ModifiedUtc { get; } = [];
+
 	/// <summary>When set, <see cref="UploadAsync"/> throws it instead of storing anything.</summary>
 	public Exception? ThrowOnUpload { get; set; }
 
@@ -29,7 +32,7 @@ public class TestFileStorage(bool isConfigured = true, Stream? streamToReturn = 
 	#region Public Methods
 
 	/// <inheritdoc />
-	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, TimeSpan expiry, CancellationToken cancellationToken) =>
+	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken) =>
 		Task.FromResult(new PresignedUpload($"https://example.com/upload/{keyPrefix}", $"{keyPrefix}/{Guid.NewGuid():N}"));
 
 	/// <inheritdoc />
@@ -74,9 +77,12 @@ public class TestFileStorage(bool isConfigured = true, Stream? streamToReturn = 
 	}
 
 	/// <inheritdoc />
-	public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken)
+	public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null)
 	{
-		var keys = Objects.Keys.Where(k => k.StartsWith(keyPrefix, StringComparison.Ordinal)).ToList();
+		var keys = Objects.Keys
+			.Where(k => k.StartsWith(keyPrefix, StringComparison.Ordinal) && keep?.Contains(k) != true)
+			.Where(k => !ModifiedUtc.TryGetValue(k, out var modified) || modified < olderThanUtc)
+			.ToList();
 		foreach (var key in keys)
 		{
 			Objects.Remove(key);

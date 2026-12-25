@@ -1,6 +1,6 @@
 import React from 'react'
 import type { DayStatusView } from '../../../services/availabilityApi'
-import { dayStatusColors, dayStatusLabels, vacationColor, vacationIcon, vacationLabel } from '../labels'
+import { dayStatusColors, dayStatusLabels, vacationColor, vacationLabel } from '../labels'
 import { toShortTime } from '../weekDates'
 import { NoteHint } from './NoteHint'
 
@@ -11,7 +11,7 @@ export const DayStatusBadge = React.memo(function DayStatusBadge({ entry }: { en
 
   const color = entry.isVacation ? vacationColor : dayStatusColors[entry.status]
   const text = entry.isVacation
-    ? `${vacationIcon} ${vacationLabel}`
+    ? vacationLabel
     : entry.status === 'PartiallyAvailable' && from !== null && to !== null
       ? `${from}–${to}`
       : entry.status === 'NotSet'

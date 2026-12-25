@@ -17,6 +17,9 @@ public static class JobErrors
 	/// <summary>The caller neither started the job nor is Coach/Manager.</summary>
 	public static Error Forbidden => Error.Forbidden("Jobs.Forbidden", "Nie masz dostępu do tego zadania.");
 
+	/// <summary>The caller already has the maximum number of unfinished jobs.</summary>
+	public static Error TooManyActive => Error.Conflict("Jobs.TooManyActive", "Masz już zbyt wiele zadań w toku — poczekaj, aż któreś się zakończy.");
+
 	/// <summary>A request type was sent as a job without being registered in <c>JobRegistry</c> (programming error).</summary>
 	public static Error UnknownKind => Error.Failure("Jobs.UnknownKind", "Ta operacja nie może zostać uruchomiona w tle.");
 

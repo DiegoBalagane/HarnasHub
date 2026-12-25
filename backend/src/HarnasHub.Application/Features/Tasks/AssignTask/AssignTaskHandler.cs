@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Notifications;
 using HarnasHub.Application.Features.Tasks.Shared;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
@@ -56,7 +57,7 @@ public class AssignTaskHandler(
 		dbContext.Tasks.Add(task);
 		await dbContext.SaveChangesAsync(cancellationToken);
 
-		await discordNotifier.SendAsync(DiscordChannel.Announcements, $"📋 Nowe zadanie dla **{assignee.DisplayName}**: {task.Title}", cancellationToken);
+		await discordNotifier.SendAsync(DiscordChannel.Announcements, $"📋 Nowe zadanie dla **{DiscordMessage.Escape(assignee.DisplayName)}**: {DiscordMessage.Escape(task.Title)}", cancellationToken);
 		await realtimeNotifier.NotifyAsync("tasks", cancellationToken);
 		await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
 

@@ -80,6 +80,8 @@ public static class FaceitSync
 		DateTime nowUtc,
 		CancellationToken cancellationToken)
 	{
+		await dbContext.FaceitPlayers.Where(p => playerIds.Contains(p.Id)).LoadAsync(cancellationToken);
+
 		foreach (var playerId in playerIds.Distinct())
 		{
 			var player = await dbContext.FaceitPlayers.FindAsync([playerId], cancellationToken);
@@ -124,6 +126,8 @@ public static class FaceitSync
 			.ToHashSet();
 		var newMapGames = 0;
 		var fetched = 0;
+
+		await dbContext.FaceitPlayers.Where(p => distinctIds.Contains(p.Id)).LoadAsync(cancellationToken);
 
 		foreach (var playerId in distinctIds)
 		{

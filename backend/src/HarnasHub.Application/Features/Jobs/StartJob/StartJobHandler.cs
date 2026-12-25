@@ -7,6 +7,7 @@ using HarnasHub.Application.Features.Jobs.Shared;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 #endregion
 
@@ -20,6 +21,13 @@ public class StartJobHandler(
 	ICurrentUserService currentUser,
 	IServiceProvider services) : IRequestHandler<StartJobCommand, ErrorOr<JobAcceptedDto>>
 {
+	#region Public Fields
+
+	/// <summary>How many queued or running jobs one user may have at once.</summary>
+	public const int MaxActiveJobsPerUser = 10;
+
+	#endregion
+
 	#region Public Methods
 
 	/// <inheritdoc />
@@ -34,6 +42,15 @@ public class StartJobHandler(
 		if (errors.Count > 0)
 		{
 			return errors;
+		}
+
+		var activeJobs = await dbContext.BackgroundJobs.CountAsync(
+			j => j.RequestedByUserId == currentUser.UserId
+				&& (j.Status == BackgroundJobStatus.Queued || j.Status == BackgroundJobStatus.Running),
+			cancellationToken);
+		if (activeJobs >= MaxActiveJobsPerUser)
+		{
+			return JobErrors.TooManyActive;
 		}
 
 		var job = new BackgroundJob

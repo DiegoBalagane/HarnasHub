@@ -73,7 +73,15 @@ export function usePinDrag(
     }
 
     setPlayerPosition.mutate(
-      { mapName, side: position.side, userId: position.userId, label: position.label, x: draft.x, y: draft.y, note: position.note },
+      {
+        mapName,
+        side: position.side,
+        userId: position.userId,
+        label: position.label,
+        x: draft.x,
+        y: draft.y,
+        note: position.note,
+      },
       // Held until the server answers so the pin stays where it was dropped instead of snapping back.
       { onSettled: () => setDraft(null) },
     )

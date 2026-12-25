@@ -1,3 +1,5 @@
+import { Input, Select, Textarea } from '../../../../components/ui/Input'
+import { Button } from '../../../../components/ui/Button'
 import { useState } from 'react'
 import { useModalGuard } from '../../../../components/ModalGuardContext'
 import type { MapSide } from '../../../../services/mapStrategyApi'
@@ -17,7 +19,14 @@ interface DemoImportSaveFormProps {
 }
 
 /** Wizard last step: tactic name, economy, note and the "add to nade library" switch, then save. */
-export function DemoImportSaveForm({ mapName, side, roundNumber, grenades, onBack, onSaved }: DemoImportSaveFormProps) {
+export function DemoImportSaveForm({
+  mapName,
+  side,
+  roundNumber,
+  grenades,
+  onBack,
+  onSaved,
+}: DemoImportSaveFormProps) {
   const [name, setName] = useState(`${mapName} ${side} — runda ${roundNumber}`)
   const [economy, setEconomy] = useState<EconomyType>('FullBuy')
   const [note, setNote] = useState('')
@@ -35,66 +44,60 @@ export function DemoImportSaveForm({ mapName, side, roundNumber, grenades, onBac
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <p className="text-sm text-neutral-400">
+      <p className="text-sm text-text-muted">
         {mapName} · {side} · runda {roundNumber} · {grenades.length} granatów
       </p>
 
       <div className="flex flex-wrap gap-3">
-        <input
+        <Input
+          aria-label="Nazwa taktyki"
           required
           maxLength={100}
           placeholder="Nazwa taktyki"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
         />
-        <select
-          value={economy}
-          onChange={(event) => setEconomy(event.target.value as EconomyType)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
-        >
+        <Select value={economy} onChange={(event) => setEconomy(event.target.value as EconomyType)}>
           {economyTypes.map((type) => (
             <option key={type} value={type}>
               {economyLabels[type]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
-      <textarea
+      <Textarea
+        aria-label="Notatka (opcjonalnie)"
         maxLength={500}
         placeholder="Notatka (opcjonalnie)"
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
       />
 
-      <label className="flex items-center gap-2 text-sm text-neutral-300">
-        <input type="checkbox" checked={addToNadeLibrary} onChange={(event) => setAddToNadeLibrary(event.target.checked)} />
+      <label className="flex items-center gap-2 text-sm text-text-muted">
+        <input
+          type="checkbox"
+          checked={addToNadeLibrary}
+          onChange={(event) => setAddToNadeLibrary(event.target.checked)}
+        />
         Dodaj granaty do biblioteki (istniejące w tym samym miejscu zostaną podlinkowane)
       </label>
 
       {importTactic.isError && (
         <p className="text-sm text-danger-400">
-          {importTactic.error instanceof Error ? importTactic.error.message : 'Nie udało się zapisać taktyki.'}
+          {importTactic.error instanceof Error
+            ? importTactic.error.message
+            : 'Nie udało się zapisać taktyki.'}
         </p>
       )}
 
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="rounded-md border border-neutral-700 px-4 py-2 text-sm text-neutral-200 hover:border-neutral-500"
-        >
+        <Button variant="secondary" type="button" onClick={onBack}>
           Wstecz
-        </button>
-        <button
-          type="submit"
-          disabled={importTactic.isPending}
-          className="rounded-md bg-primary-500 px-4 py-2 text-sm font-medium text-primary-950 transition hover:bg-primary-400 disabled:opacity-50"
-        >
+        </Button>
+        <Button type="submit" disabled={importTactic.isPending}>
           {importTactic.isPending ? 'Zapisywanie…' : 'Zapisz taktykę'}
-        </button>
+        </Button>
       </div>
     </form>
   )

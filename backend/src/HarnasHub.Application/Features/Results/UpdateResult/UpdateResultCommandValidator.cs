@@ -1,4 +1,5 @@
 using FluentValidation;
+using HarnasHub.Application.Common;
 using HarnasHub.Core.Enums;
 
 namespace HarnasHub.Application.Features.Results.UpdateResult;
@@ -18,8 +19,9 @@ public class UpdateResultCommandValidator : AbstractValidator<UpdateResultComman
 		RuleFor(x => x.OpponentScore).GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.");
 
 		RuleFor(x => x.DemoUrl)
-			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link do demki musi być poprawnym adresem URL.");
+			.Must(url => string.IsNullOrWhiteSpace(url) || LinkRules.IsWebLink(url))
+			.WithMessage("Link do demki musi być poprawnym adresem URL (http lub https).")
+			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 
 		RuleFor(x => x.Category).IsInEnum().WithMessage("Nieprawidłowa kategoria rozgrywki.");
 

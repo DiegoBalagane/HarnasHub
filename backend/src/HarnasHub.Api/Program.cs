@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json.Serialization;
 using HarnasHub.Api.Common;
@@ -10,7 +11,7 @@ using HarnasHub.Infrastructure;
 using HarnasHub.Infrastructure.Database;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
-using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -23,6 +24,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<LiveConnections>();
 builder.Services.AddSingleton<IRealtimeNotifier, SignalRRealtimeNotifier>();
 
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
@@ -36,6 +38,10 @@ if (string.IsNullOrWhiteSpace(jwtSettings.Secret))
 		"Konfiguracja 'Jwt:Secret' jest pusta. Ustaw stałą wartość zmiennej środowiskowej Jwt__Secret " +
 		"(ta sama wartość na każdym środowisku/restarcie, inaczej wszystkie sesje wygasają przy każdym deployu).");
 }
+
+// An empty return address is allowed (linking stays off); a malformed one stops the start.
+(builder.Configuration.GetSection(SteamOpenIdSettings.SectionName).Get<SteamOpenIdSettings>() ?? new SteamOpenIdSettings())
+	.Validate(allowHttp: builder.Environment.IsDevelopment());
 
 builder.Services
 	.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -52,9 +58,12 @@ builder.Services
 			IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret))
 		};
 
-		// SignalR's browser transports can't set an Authorization header, so accept the JWT via query string for hub requests.
+		// The browser app authenticates with the session cookie. The hub query string is still accepted for tabs that hold
+		// a token from before the cookie existed.
+		var cookieOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 		options.Events = new JwtBearerEvents
 		{
+			OnTokenValidated = CurrentAccountValidation.ValidateAsync,
 			OnMessageReceived = context =>
 			{
 				var accessToken = context.Request.Query["access_token"];
@@ -63,6 +72,8 @@ builder.Services
 				{
 					context.Token = accessToken;
 				}
+
+				SessionCookie.ReadInto(context, cookieOrigins);
 
 				return Task.CompletedTask;
 			}
@@ -78,7 +89,8 @@ builder.Services.AddCors(options =>
 	options.AddPolicy("Frontend", policy =>
 	{
 		var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
-		policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+		policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()
+			.WithExposedHeaders(ListLimitExtensions.HeaderName);
 	});
 });
 
@@ -91,22 +103,19 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 	options.KnownProxies.Clear();
 });
 
-// Auth endpoints are a brute-force/abuse target; a generous global per-client cap protects the costly ones (demo parsing, FACEIT).
-builder.Services.AddRateLimiter(options =>
+// Rate limits: global per caller, stricter per expensive endpoint.
+builder.Services.AddApiRateLimiting();
+
+// Endpoints that take a demo raise this per request.
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 10 * 1024 * 1024);
+
+builder.Services.AddResponseCompression(options =>
 {
-	options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-	options.AddPolicy(RateLimitPolicies.Auth, context => RateLimitPartition.GetFixedWindowLimiter(
-		context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-		_ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
-
-	options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-		RateLimitPartition.GetFixedWindowLimiter(
-			context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value is { Length: > 0 } userId
-				? $"user:{userId}"
-				: $"ip:{context.Connection.RemoteIpAddress}",
-			_ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
+	options.EnableForHttps = true;
+	options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/manifest+json", "image/svg+xml", "application/problem+json"]);
 });
+builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 	options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -115,6 +124,17 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// A short lifetime is valid, but the team reads it as being thrown out: say so where the deploy logs show it.
+const int oneDayInMinutes = 24 * 60;
+if (jwtSettings.ExpiryMinutes < oneDayInMinutes)
+{
+	app.Logger.LogWarning(
+		"Jwt:ExpiryMinutes = {ExpiryMinutes} (mniej niż {MinimumMinutes}): sesje będą często wygasać. Zalecane: 43200.",
+		jwtSettings.ExpiryMinutes, oneDayInMinutes);
+}
+
+StartupWarnings.CheckRequiredGuild(app.Logger, app.Configuration, app.Environment);
 
 // Applies pending migrations on boot so a fresh deploy never needs a manual "dotnet ef database update" step.
 using (var scope = app.Services.CreateScope())
@@ -138,15 +158,20 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// CSP ships as Report-Only first: it lists the origins the SPA really uses (YouTube embeds, Discord avatars,
-// presigned S3 uploads) and is switched to enforcing once the browser console shows no violations.
+// Responses carrying tokens or team secrets stay uncompressed, so their size leaks nothing about them (BREACH).
+app.UseWhen(
+	context => !context.Request.Path.StartsWithSegments("/api/auth") && !context.Request.Path.StartsWithSegments("/api/team-info"),
+	branch => branch.UseResponseCompression());
+
+// The CSP lists the only origins the SPA uses: YouTube embeds, Discord avatars and the object store (presigned
+// uploads and board backgrounds). A new external resource has to be added here or the browser blocks it.
 var s3Endpoint = builder.Configuration["S3:Endpoint"];
 var s3Origin = Uri.TryCreate(s3Endpoint, UriKind.Absolute, out var s3Uri) ? s3Uri.GetLeftPart(UriPartial.Authority) : null;
 var contentSecurityPolicy = string.Join("; ",
 	"default-src 'self'",
 	"script-src 'self'",
 	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data: blob: https://cdn.discordapp.com https://img.youtube.com",
+	$"img-src 'self' data: blob: https://cdn.discordapp.com https://img.youtube.com {s3Origin}".TrimEnd(),
 	"font-src 'self' data:",
 	$"connect-src 'self' {s3Origin}".TrimEnd(),
 	"frame-src https://www.youtube-nocookie.com https://www.youtube.com",
@@ -161,7 +186,7 @@ var contentSecurityPolicy = string.Join("; ",
 app.Use(async (context, next) =>
 {
 	var headers = context.Response.Headers;
-	headers["Content-Security-Policy-Report-Only"] = contentSecurityPolicy;
+	headers["Content-Security-Policy"] = contentSecurityPolicy;
 	headers["X-Content-Type-Options"] = "nosniff";
 	headers["X-Frame-Options"] = "DENY";
 	headers["Referrer-Policy"] = "strict-origin-when-cross-origin";

@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useHideOpponent, useUnhideOpponent } from '../hooks/useOpponents'
 import { DeleteOpponentDialog } from './DeleteOpponentDialog'
 import { RenameOpponentDialog } from './RenameOpponentDialog'
+import { Menu, type MenuItem } from '../../../components/ui/Menu'
 
 interface OpponentActionsMenuProps {
   name: string
   isHidden?: boolean
-  /** Positioning classes of the wrapper; it must stay positioned (relative by default) for the dropdown. */
+  /** Positioning classes of the wrapper; relative by default. */
   className?: string
   /** After a rename/merge, with the new name. */
   onRenamed?: (newName: string) => void
@@ -22,50 +23,21 @@ export function OpponentActionsMenu({
   onRenamed,
   onGone,
 }: OpponentActionsMenuProps) {
-  const [open, setOpen] = useState(false)
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null)
   const hide = useHideOpponent()
   const unhide = useUnhideOpponent()
 
-  function choose(action: () => void) {
-    setOpen(false)
-    action()
-  }
+  const items: MenuItem[] = [
+    { label: 'Zmień nazwę / scal', onSelect: () => setDialog('rename') },
+    isHidden
+      ? { label: 'Przywróć', onSelect: () => unhide.mutate(name) }
+      : { label: 'Ukryj', onSelect: () => hide.mutate(name, { onSuccess: () => onGone?.() }) },
+    { label: 'Usuń', danger: true, onSelect: () => setDialog('delete') },
+  ]
 
   return (
     <div className={className}>
-      <button
-        type="button"
-        aria-label={`Akcje przeciwnika ${name}`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="rounded-md px-2 py-1 text-lg leading-none text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
-      >
-        ⋯
-      </button>
-
-      {open && (
-        <>
-          <div role="presentation" className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <ul
-            role="menu"
-            className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-neutral-800 bg-neutral-950 py-1 text-sm shadow-xl"
-          >
-            <MenuItem onClick={() => choose(() => setDialog('rename'))}>Zmień nazwę / scal</MenuItem>
-            {isHidden ? (
-              <MenuItem onClick={() => choose(() => unhide.mutate(name))}>Przywróć</MenuItem>
-            ) : (
-              <MenuItem onClick={() => choose(() => hide.mutate(name, { onSuccess: () => onGone?.() }))}>
-                Ukryj
-              </MenuItem>
-            )}
-            <MenuItem danger onClick={() => choose(() => setDialog('delete'))}>
-              Usuń
-            </MenuItem>
-          </ul>
-        </>
-      )}
+      <Menu label={`Akcje przeciwnika ${name}`} items={items} />
 
       {dialog === 'rename' && (
         <RenameOpponentDialog
@@ -88,29 +60,5 @@ export function OpponentActionsMenu({
         />
       )}
     </div>
-  )
-}
-
-/** One entry of the actions menu. */
-function MenuItem({
-  children,
-  onClick,
-  danger,
-}: {
-  children: React.ReactNode
-  onClick: () => void
-  danger?: boolean
-}) {
-  return (
-    <li role="none">
-      <button
-        type="button"
-        role="menuitem"
-        onClick={onClick}
-        className={`block w-full px-3 py-1.5 text-left transition hover:bg-neutral-800 ${danger ? 'text-danger-400' : 'text-neutral-200'}`}
-      >
-        {children}
-      </button>
-    </li>
   )
 }

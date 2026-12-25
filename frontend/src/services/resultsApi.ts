@@ -137,14 +137,22 @@ export const resultsApi = {
     apiClient.patch<MatchResult>(API_ENDPOINTS.resultById(matchResultId), payload),
   deleteResult: (matchResultId: string) => apiClient.delete<void>(API_ENDPOINTS.resultById(matchResultId)),
   /** Starts a background analysis job (result: AnalyzeDemoResult); the multipart part keeps the original file name. */
-  analyzeDemo: (demoFile: File) => {
+  analyzeDemo: (demoFile: File, onUploadProgress?: (fraction: number) => void) => {
     const formData = new FormData()
     formData.append('demo', demoFile)
-    return apiClient.postForm<JobAccepted>(API_ENDPOINTS.analyzeResultDemo, formData)
+    return apiClient.postForm<JobAccepted>(API_ENDPOINTS.analyzeResultDemo, formData, onUploadProgress)
   },
+  /** Prefill from a pasted FACEIT room link, for a demo whose name no longer says which match it was. */
+  getFaceitMatch: (matchLink: string, teamASteamIds: string[], teamBSteamIds: string[]) =>
+    apiClient.post<FaceitMatchPrefill>(API_ENDPOINTS.resultFaceitMatch, {
+      matchLink,
+      teamASteamIds,
+      teamBSteamIds,
+    }),
   /** For demos too large for analyzeDemo's own request — this asks the server for a time-limited URL, the caller
    * then PUTs the file straight to it (see uploadFileToPresignedUrl), bypassing this app's own server entirely. */
-  presignDemoUpload: () => apiClient.post<PresignedDemoUpload>(API_ENDPOINTS.presignResultDemo, {}),
+  presignDemoUpload: (sizeBytes: number) =>
+    apiClient.post<PresignedDemoUpload>(API_ENDPOINTS.presignResultDemo, { sizeBytes }),
   /** Starts a background analysis job (result: AnalyzeDemoResult) of a presigned upload; `fileName` enables FACEIT recognition. */
   analyzeDemoFromStorage: (objectKey: string, fileName?: string) =>
     apiClient.post<JobAccepted>(API_ENDPOINTS.analyzeResultDemoFromStorage, { objectKey, fileName }),

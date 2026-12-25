@@ -1,33 +1,42 @@
 import { useMemo, useState } from 'react'
+import { Badge } from '../../../components/ui/Badge'
+import { Button } from '../../../components/ui/Button'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { Field } from '../../../components/ui/Field'
+import { Select } from '../../../components/ui/Input'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { SegmentedControl } from '../../../components/ui/SegmentedControl'
+import { useShowMore } from '../../../components/useShowMore'
 import type { MapSide } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
 import type { EconomyType } from '../../../services/tacticsApi'
-import { mapNames } from '../../nades/labels'
 import { mapSideLabels, mapSides } from '../../map-strategy/labels'
-import { useTactics } from '../hooks/useTactics'
 import { useTacticEffectiveness } from '../hooks/useTacticMatching'
+import { useTactics } from '../hooks/useTactics'
 import { economyLabels, economyTypes, formatEffectiveness, UNCALIBRATED_MAP_MESSAGE } from '../labels'
 
 interface TacticListProps {
   onSelect: (tacticId: string) => void
-  /** Map pre-selected in the filter, e.g. when arriving from the map pool page. */
-  initialMapName?: MapName
-  /** Map chosen by the host page (Playbook); when set, the built-in map selector is hidden. */
+  /** Map picked on the Playbook page; undefined lists every map. */
   mapName?: MapName
 }
 
-/** Filterable grid of saved tactics — pick a map, side and/or economy, click a card to open its radar. */
-export function TacticList({ onSelect, initialMapName, mapName: controlledMapName }: TacticListProps) {
-  const [ownMapName, setMapName] = useState<MapName | ''>(initialMapName ?? '')
-  const mapName = controlledMapName ?? ownMapName
+const sideOptions = [
+  { id: '', label: 'Obie strony' },
+  ...mapSides.map((side) => ({ id: side, label: mapSideLabels[side] })),
+] satisfies { id: MapSide | ''; label: string }[]
+
+/** Filterable grid of saved tactics; a card opens its radar. */
+export function TacticList({ onSelect, mapName }: TacticListProps) {
   const [side, setSide] = useState<MapSide | ''>('')
   const [economy, setEconomy] = useState<EconomyType | ''>('')
   const {
     data: tactics,
     isLoading,
     isError,
-  } = useTactics({ mapName: mapName || undefined, side: side || undefined, economy: economy || undefined })
-  const { data: effectiveness } = useTacticEffectiveness(mapName || undefined)
+  } = useTactics({ mapName, side: side || undefined, economy: economy || undefined })
+  const { visible, hasMore, showMore } = useShowMore(tactics, 20, `${mapName}/${side}/${economy}`)
+  const { data: effectiveness } = useTacticEffectiveness(mapName)
   const effectivenessById = useMemo(
     () => new Map((effectiveness?.tactics ?? []).map((item) => [item.tacticId, item])),
     [effectiveness],
@@ -35,88 +44,66 @@ export function TacticList({ onSelect, initialMapName, mapName: controlledMapNam
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-wrap gap-3">
-        {controlledMapName === undefined && (
-          <select
-            value={mapName}
-            onChange={(event) => setMapName(event.target.value as MapName | '')}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
-          >
-            <option value="">Wszystkie mapy</option>
-            {mapNames.map((map) => (
-              <option key={map} value={map}>
-                {map}
-              </option>
-            ))}
-          </select>
-        )}
-
-        <div className="flex overflow-hidden rounded-md border border-neutral-800">
-          <button
-            type="button"
-            onClick={() => setSide('')}
-            className={`px-3 py-2 text-sm ${side === '' ? 'bg-primary-500 text-primary-950' : 'text-neutral-400 hover:text-white'}`}
-          >
-            Obie strony
-          </button>
-          {mapSides.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => setSide(option)}
-              className={`px-3 py-2 text-sm ${
-                side === option ? 'bg-primary-500 text-primary-950' : 'text-neutral-400 hover:text-white'
-              }`}
+      <div className="flex flex-wrap items-end gap-3">
+        <SegmentedControl label="Strona" options={sideOptions} value={side} onChange={setSide} />
+        <Field label="Ekonomia" className="sm:max-w-56">
+          {(control) => (
+            <Select
+              {...control}
+              value={economy}
+              onChange={(event) => setEconomy(event.target.value as EconomyType | '')}
             >
-              {mapSideLabels[option]}
-            </button>
-          ))}
-        </div>
-
-        <select
-          value={economy}
-          onChange={(event) => setEconomy(event.target.value as EconomyType | '')}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
-        >
-          <option value="">Każda ekonomia</option>
-          {economyTypes.map((type) => (
-            <option key={type} value={type}>
-              {economyLabels[type]}
-            </option>
-          ))}
-        </select>
+              <option value="">Każda ekonomia</option>
+              {economyTypes.map((type) => (
+                <option key={type} value={type}>
+                  {economyLabels[type]}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
       </div>
 
-      {isLoading && <p className="text-neutral-400">Ładowanie…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać taktyk.</p>}
-      {tactics?.length === 0 && <p className="text-neutral-400">Brak taktyk spełniających filtry.</p>}
-      {effectiveness && !effectiveness.mapCalibrated && <p className="text-xs text-warning-300">{UNCALIBRATED_MAP_MESSAGE}</p>}
+      {isLoading && <SectionLoading label="Ładowanie taktyk…" />}
+      {isError && <SectionError message="Nie udało się pobrać taktyk." />}
+      {tactics?.length === 0 && (
+        <EmptyState title="Brak taktyk spełniających filtry." description="Dodaje je trener lub manager." />
+      )}
+      {effectiveness && !effectiveness.mapCalibrated && (
+        <p className="text-xs text-warning-300">{UNCALIBRATED_MAP_MESSAGE}</p>
+      )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {tactics?.map((tactic) => (
+        {visible?.map((tactic) => (
           <button
             key={tactic.id}
             type="button"
             onClick={() => onSelect(tactic.id)}
-            className="flex flex-col gap-1 rounded-md border border-neutral-800 p-4 text-left transition hover:border-neutral-500"
+            className="flex min-w-0 flex-col gap-1 rounded-xl bg-surface-card p-4 text-left hover:bg-surface-raised"
           >
-            <div className="flex items-center justify-between">
-              <p className="font-medium">{tactic.name}</p>
-              <span className="rounded bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
-                {economyLabels[tactic.economy]}
-              </span>
-            </div>
-            <p className="text-sm text-neutral-400">
+            <span className="flex items-center justify-between gap-2">
+              <span className="min-w-0 font-medium break-words">{tactic.name}</span>
+              <Badge>{economyLabels[tactic.economy]}</Badge>
+            </span>
+            <span className="text-sm text-text-muted">
               {tactic.mapName} · {mapSideLabels[tactic.side]} · {tactic.pointCount}{' '}
               {tactic.pointCount === 1 ? 'punkt' : 'punktów'}
-            </p>
-            {tactic.note && <p className="mt-1 line-clamp-2 text-sm text-neutral-500">{tactic.note}</p>}
+            </span>
+            {tactic.note && <span className="line-clamp-2 text-sm text-text-subtle">{tactic.note}</span>}
             {effectiveness?.mapCalibrated && (
-              <p className="text-xs text-info-300">{formatEffectiveness(effectivenessById.get(tactic.id))}</p>
+              <span className="text-xs text-info-300">
+                {formatEffectiveness(effectivenessById.get(tactic.id))}
+              </span>
             )}
           </button>
         ))}
       </div>
+
+      {hasMore && (
+        <Button variant="secondary" onClick={showMore}>
+          Pokaż więcej
+        </Button>
+      )}
     </div>
   )
 }

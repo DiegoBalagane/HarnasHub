@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Tabs, type TabItem } from '../../components/ui/Tabs'
 import { IntegrationsTab } from '../../features/admin/components/IntegrationsTab'
@@ -18,19 +17,22 @@ const tabs: readonly TabItem<AdminTab>[] = [
 /** Manager-only admin panel (accounts, pin colours, integration status); everyone else is redirected to the dashboard. */
 export function AdminPage() {
   const role = useAuthStore((state) => state.role)
-  const [tab, setTab] = useState<AdminTab>('users')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = tabs.find((candidate) => candidate.id === searchParams.get('tab'))?.id ?? 'users'
 
   if (role !== 'Manager') {
     return <Navigate to="/dashboard" replace />
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <PageHeader title="Panel admina" />
-      <Tabs tabs={tabs} value={tab} onChange={setTab} />
-      {tab === 'users' && <UsersTab />}
-      {tab === 'pins' && <PinColorAssignmentPanel />}
-      {tab === 'integrations' && <IntegrationsTab />}
-    </>
+      <Tabs tabs={tabs} value={tab} onChange={(id) => setSearchParams({ tab: id })} idBase="admin" />
+      <div id="admin-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`}>
+        {tab === 'users' && <UsersTab />}
+        {tab === 'pins' && <PinColorAssignmentPanel />}
+        {tab === 'integrations' && <IntegrationsTab />}
+      </div>
+    </div>
   )
 }

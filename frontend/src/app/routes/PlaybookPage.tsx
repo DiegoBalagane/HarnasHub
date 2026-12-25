@@ -1,15 +1,20 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AnalysisBoardsSection } from '../../features/analysis-boards/components/AnalysisBoardsSection'
-import { MapPoolOverview } from '../../features/map-pool/components/MapPoolOverview'
-import { MapStatsTab } from '../../features/match-analysis/components/MapStatsTab'
-import { MapRadarView } from '../../features/map-strategy/components/MapRadarView'
-import { MaterialsTab } from '../../features/materials/components/MaterialsTab'
-import { mapNames } from '../../features/nades/labels'
-import { NadesTab } from '../../features/nades/components/NadesTab'
-import { TacticsTab } from '../../features/tactics/components/TacticsTab'
+import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { Sheet } from '../../components/ui/Sheet'
 import { Tabs } from '../../components/ui/Tabs'
+import { AnalysisBoardsSection } from '../../features/analysis-boards/components/AnalysisBoardsSection'
+import { MapGrid } from '../../features/map-pool/components/MapGrid'
+import { MapPoolOverview } from '../../features/map-pool/components/MapPoolOverview'
+import { MapRadarView } from '../../features/map-strategy/components/MapRadarView'
+import { MapStatsTab } from '../../features/match-analysis/components/MapStatsTab'
+import { MaterialsTab } from '../../features/materials/components/MaterialsTab'
+import { NadesTab } from '../../features/nades/components/NadesTab'
+import { mapNames } from '../../features/nades/labels'
+import { TacticsTab } from '../../features/tactics/components/TacticsTab'
 import type { MapName } from '../../services/nadesApi'
+import { PlaybookActions } from './PlaybookActions'
 
 /** Playbook tab ids, used as the `tab` query parameter (also targeted by the legacy route redirects). */
 const playbookTabs = [
@@ -24,53 +29,76 @@ const playbookTabs = [
 
 type PlaybookTabId = (typeof playbookTabs)[number]['id']
 
-const chipClass = (isActive: boolean) =>
-  `rounded-md border px-3 py-1.5 text-sm transition ${
-    isActive ? 'border-primary-500 bg-primary-500/15 text-primary-300' : 'border-neutral-800 text-neutral-400 hover:text-white'
-  }`
-
-/** Everything strategic in one place: pick a map (or all), then switch between positions, nades, tactics, boards, materials and the map pool. Map and tab live in the URL. */
+/** Everything strategic in one place: one map choice for all tabs; map, tab and the open item live in the URL. */
 export function PlaybookPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const mapParam = searchParams.get('map')
-  const mapName = mapNames.find((map) => map === mapParam) as MapName | undefined
-  const tabParam = searchParams.get('tab')
-  const tab: PlaybookTabId = playbookTabs.find((candidate) => candidate.id === tabParam)?.id ?? 'positions'
+  const [isPickingMap, setIsPickingMap] = useState(false)
+  const mapName = mapNames.find((map) => map === searchParams.get('map'))
+  const tab: PlaybookTabId =
+    playbookTabs.find((candidate) => candidate.id === searchParams.get('tab'))?.id ?? 'positions'
 
-  function updateParams(changes: { map?: MapName | null; tab?: PlaybookTabId }) {
+  function selectMap(map: MapName | undefined) {
     const next = new URLSearchParams(searchParams)
-    if (changes.map !== undefined) {
-      if (changes.map === null) next.delete('map')
-      else next.set('map', changes.map)
-    }
-    if (changes.tab) next.set('tab', changes.tab)
+    if (map) next.set('map', map)
+    else next.delete('map')
     setSearchParams(next, { replace: true })
+    setIsPickingMap(false)
   }
 
-  return (
-    <>
-      <PageHeader title="Playbook" />
+  function selectTab(id: PlaybookTabId) {
+    const next = new URLSearchParams(searchParams)
+    next.set('tab', id)
+    next.delete('tactic')
+    next.delete('board')
+    setSearchParams(next)
+  }
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Wybór mapy">
-        <button type="button" onClick={() => updateParams({ map: null })} className={chipClass(mapName === undefined)}>
-          Wszystkie mapy
-        </button>
-        {mapNames.map((map) => (
-          <button key={map} type="button" onClick={() => updateParams({ map })} className={chipClass(mapName === map)}>
-            {map}
-          </button>
-        ))}
+  const mapRequired = (hint: string) => <MapGrid onSelect={selectMap} hint={hint} />
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Playbook"
+        actions={
+          <>
+            {tab !== 'materials' && (
+              <Button variant="secondary" aria-haspopup="dialog" onClick={() => setIsPickingMap(true)}>
+                Mapa: {mapName ?? 'wszystkie'}
+              </Button>
+            )}
+            <PlaybookActions tab={tab} mapName={mapName} />
+          </>
+        }
+      />
+
+      <Tabs tabs={playbookTabs} value={tab} onChange={selectTab} idBase="playbook" />
+
+      <div
+        id="playbook-panel"
+        role="tabpanel"
+        aria-labelledby={`playbook-tab-${tab}`}
+        className="flex flex-col items-start gap-4"
+      >
+        {tab === 'positions' &&
+          (mapName ? <MapRadarView mapName={mapName} /> : mapRequired('Wybierz mapę, aby ustawić pozycje.'))}
+        {tab === 'nades' && <NadesTab mapName={mapName} onPickMap={selectMap} />}
+        {tab === 'tactics' && <TacticsTab mapName={mapName} />}
+        {tab === 'boards' && <AnalysisBoardsSection mapName={mapName} />}
+        {tab === 'materials' && <MaterialsTab />}
+        {tab === 'pool' && <MapPoolOverview mapName={mapName} />}
+        {tab === 'stats' &&
+          (mapName ? (
+            <MapStatsTab mapName={mapName} />
+          ) : (
+            mapRequired('Wybierz mapę, aby zobaczyć statystyki z analizowanych demek.')
+          ))}
       </div>
 
-      <Tabs tabs={playbookTabs} value={tab} onChange={(id) => updateParams({ tab: id })} />
-
-      {tab === 'positions' && <MapRadarView mapName={mapName} />}
-      {tab === 'nades' && <NadesTab mapName={mapName} />}
-      {tab === 'tactics' && <TacticsTab mapName={mapName} />}
-      {tab === 'boards' && <AnalysisBoardsSection mapName={mapName} />}
-      {tab === 'materials' && <MaterialsTab />}
-      {tab === 'pool' && <MapPoolOverview mapName={mapName} />}
-      {tab === 'stats' && <MapStatsTab mapName={mapName} />}
-    </>
+      {isPickingMap && (
+        <Sheet title="Wybierz mapę" onClose={() => setIsPickingMap(false)}>
+          <MapGrid value={mapName} onSelect={selectMap} allowAll />
+        </Sheet>
+      )}
+    </div>
   )
 }

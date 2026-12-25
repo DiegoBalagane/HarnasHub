@@ -15,9 +15,10 @@ internal static class TimelineMemoryCache
 {
 	#region Private Fields
 
-	// Deserialized timelines with position tracks run to several MB each, so the cache stays small: enough for a map's
-	// analytics window (20 matches) plus a few open match pages.
-	private const int MaxEntries = 24;
+	// Deserialized timelines with position tracks run to several MB each, so the cache stays small. It must still hold the
+	// widest scan (advanced stats, 30 matches) plus a few open match pages: a least-recently-used cache smaller than a
+	// repeated sequential scan never hits.
+	private const int MaxEntries = 34;
 
 	private static readonly ConditionalWeakTable<IFileStorage, Store> Stores = new();
 

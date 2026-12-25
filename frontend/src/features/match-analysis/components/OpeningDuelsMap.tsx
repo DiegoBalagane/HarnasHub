@@ -26,15 +26,15 @@ export const OpeningDuelsMap = memo(function OpeningDuelsMap({ mapName, duels }:
             key={value || 'all'}
             type="button"
             onClick={() => setSide(value)}
-            className={`rounded px-2 py-1 transition ${
-              side === value ? 'bg-neutral-700 text-neutral-100' : 'text-neutral-400 hover:text-neutral-200'
+            className={`max-lg:min-w-11 rounded px-2 py-1 transition ${
+              side === value ? 'bg-surface-border text-text' : 'text-text-muted hover:text-text'
             }`}
           >
             {value === '' ? 'Obie strony' : value}
           </button>
         ))}
       </div>
-      <div className="relative w-full max-w-md select-none overflow-hidden rounded-md border border-neutral-800 bg-neutral-950">
+      <div className="relative w-full max-w-md select-none overflow-hidden rounded-lg border border-surface-border bg-surface-page">
         <img
           src={`/maps/${mapName.toLowerCase()}.webp`}
           alt={`Radar mapy ${mapName}`}

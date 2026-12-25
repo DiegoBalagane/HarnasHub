@@ -83,10 +83,11 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
 
 /** Opens a SignalR connection to the team hub and wires incoming "update" topics to cache invalidation. */
 export function connectRealtime(queryClient: QueryClient): HubConnection {
-  const token = localStorage.getItem(STORAGE_KEYS.accessToken)
-
   const connection = new HubConnectionBuilder()
-    .withUrl(`${API_SETTINGS.baseUrl}/hubs/team`, { accessTokenFactory: () => token ?? '' })
+    .withUrl(`${API_SETTINGS.baseUrl}/hubs/team`, {
+      // The session cookie authenticates; only a session from before it still sends its old token.
+      accessTokenFactory: () => localStorage.getItem(STORAGE_KEYS.accessToken) ?? '',
+    })
     .withAutomaticReconnect()
     .configureLogging(LogLevel.Warning)
     .build()

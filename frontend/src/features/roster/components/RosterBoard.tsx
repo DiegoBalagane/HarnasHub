@@ -1,14 +1,17 @@
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
+import { Card } from '../../../components/ui/Card'
+import { Menu } from '../../../components/ui/Menu'
 import type { RosterSlot, TeamMember } from '../../../services/rosterApi'
-import { useRoster, useUpdateRosterSlot } from '../hooks/useRoster'
+import { useRoster } from '../hooks/useRoster'
+import { useUpdateRosterSlot } from '../hooks/useRosterOptimistic'
 
 type ColumnId = 'Main' | 'Bench' | 'Unassigned'
 const maxMainRosterSize = 5
 
-const columns: { id: ColumnId; title: string }[] = [
-  { id: 'Main', title: `Główny skład (max ${maxMainRosterSize})` },
-  { id: 'Bench', title: 'Ławka' },
-  { id: 'Unassigned', title: 'Pozostali' },
+const columns: { id: ColumnId; title: string; moveLabel: string }[] = [
+  { id: 'Main', title: `Główny skład (max ${maxMainRosterSize})`, moveLabel: 'Przenieś do głównego składu' },
+  { id: 'Bench', title: 'Ławka', moveLabel: 'Przenieś na ławkę' },
+  { id: 'Unassigned', title: 'Pozostali', moveLabel: 'Przenieś do pozostałych' },
 ]
 
 function columnFor(member: TeamMember): ColumnId {
@@ -17,86 +20,102 @@ function columnFor(member: TeamMember): ColumnId {
   return 'Unassigned'
 }
 
-/** Column drop target that holds one card per roster slot; the Main column dims and stops highlighting drops once it's full. */
-function Column({
-  id,
-  title,
-  members,
-  isFull,
+/** Draggable name plus a "…" menu that moves the member without dragging. */
+function MemberCard({
+  member,
+  isMainFull,
+  onMove,
 }: {
-  id: ColumnId
-  title: string
-  members: TeamMember[]
-  isFull: boolean
+  member: TeamMember
+  isMainFull: boolean
+  onMove: (column: ColumnId) => void
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id, disabled: isFull })
-
-  return (
-    <div
-      ref={setNodeRef}
-      className={`flex min-h-[120px] flex-1 flex-col gap-2 rounded-md border p-3 transition ${
-        isOver ? 'border-primary-500 bg-neutral-900' : 'border-neutral-800'
-      } ${isFull ? 'opacity-60' : ''}`}
-    >
-      <h3 className="text-xs font-medium text-neutral-400">
-        {title}
-        {isFull && <span className="ml-1 text-neutral-600">— pełny</span>}
-      </h3>
-      {members.map((member) => (
-        <MemberCard key={member.id} member={member} />
-      ))}
-      {members.length === 0 && <p className="text-xs text-neutral-600">Przeciągnij tu zawodnika</p>}
-    </div>
-  )
-}
-
-/** Draggable card for one roster member. */
-function MemberCard({ member }: { member: TeamMember }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: member.id })
   const name = member.inGameNickname ?? member.displayName
 
   return (
     <div
       ref={setNodeRef}
-      {...listeners}
-      {...attributes}
       style={
         transform ? { transform: `translate(${transform.x}px, ${transform.y}px)`, zIndex: 10 } : undefined
       }
-      className={`cursor-grab touch-none rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm active:cursor-grabbing ${
-        isDragging ? 'opacity-50' : ''
-      }`}
+      className={`flex items-center gap-1 rounded-lg bg-surface-raised pl-3 ${isDragging ? 'opacity-50' : ''}`}
     >
-      {name}
-      {member.rosterSlot === 'StandIn' && <span className="ml-2 text-xs text-neutral-500">(stand-in)</span>}
+      <div
+        {...listeners}
+        {...attributes}
+        className="flex min-h-11 min-w-0 flex-1 cursor-grab touch-none items-center text-sm active:cursor-grabbing"
+      >
+        <span className="truncate">{name}</span>
+        {member.rosterSlot === 'StandIn' && <span className="ml-2 text-xs text-text-muted">(stand-in)</span>}
+      </div>
+      <Menu
+        label={`Przenieś: ${name}`}
+        items={columns
+          .filter((column) => column.id !== columnFor(member))
+          .map((column) => ({
+            label: column.moveLabel,
+            disabled: column.id === 'Main' && isMainFull,
+            onSelect: () => onMove(column.id),
+          }))}
+      />
     </div>
   )
 }
 
-/** Drag-and-drop board for Coach/Manager to assign Main/Bench by dragging cards between columns; dropping into "Pozostali" clears the slot back to unassigned (a stand-in tag is set separately from the roster list). */
+/** Column drop target; the Main column stops accepting drops once it is full. */
+function Column({
+  id,
+  title,
+  isFull,
+  children,
+}: {
+  id: ColumnId
+  title: string
+  isFull: boolean
+  children: React.ReactNode[]
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id, disabled: isFull })
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`flex min-h-30 min-w-0 flex-1 flex-col gap-2 rounded-lg border p-2 transition-colors ${
+        isOver ? 'border-primary-500' : 'border-surface-border'
+      }`}
+    >
+      <h3 className="text-sm font-medium text-text-muted">
+        {title}
+        {isFull && ' — pełny'}
+      </h3>
+      {children}
+      {children.length === 0 && <p className="text-sm text-text-muted">Nikogo tu nie ma</p>}
+    </div>
+  )
+}
+
+/** Coach/Manager board assigning Main and Bench, by dragging or from each card's menu. */
 export function RosterBoard() {
   const { data: roster } = useRoster()
   const updateRosterSlot = useUpdateRosterSlot()
 
   const members = (roster ?? []).filter((member) => member.role !== 'Guest')
-  const mainCount = members.filter((member) => member.rosterSlot === 'Main').length
+  const isMainFull = members.filter((member) => member.rosterSlot === 'Main').length >= maxMainRosterSize
 
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event
+  function move(userId: string, column: ColumnId) {
+    const member = members.find((candidate) => candidate.id === userId)
+    if (!member || columnFor(member) === column) return
 
-    if (!over) return
+    const rosterSlot: RosterSlot | null = column === 'Unassigned' ? null : column
+    updateRosterSlot.mutate({ userId, rosterSlot })
+  }
 
-    const member = members.find((candidate) => candidate.id === active.id)
-
-    if (!member || columnFor(member) === over.id) return
-
-    const nextSlot: RosterSlot | null = over.id === 'Unassigned' ? null : (over.id as RosterSlot)
-    updateRosterSlot.mutate({ userId: member.id, rosterSlot: nextSlot })
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (over) move(String(active.id), over.id as ColumnId)
   }
 
   return (
-    <div className="flex w-full flex-col gap-2">
-      {updateRosterSlot.isError && <p className="text-sm text-danger-400">{updateRosterSlot.error.message}</p>}
+    <Card>
       <DndContext onDragEnd={handleDragEnd}>
         <div className="flex flex-col gap-3 sm:flex-row">
           {columns.map((column) => (
@@ -104,12 +123,22 @@ export function RosterBoard() {
               key={column.id}
               id={column.id}
               title={column.title}
-              members={members.filter((member) => columnFor(member) === column.id)}
-              isFull={column.id === 'Main' && mainCount >= maxMainRosterSize}
-            />
+              isFull={column.id === 'Main' && isMainFull}
+            >
+              {members
+                .filter((member) => columnFor(member) === column.id)
+                .map((member) => (
+                  <MemberCard
+                    key={member.id}
+                    member={member}
+                    isMainFull={isMainFull}
+                    onMove={(target) => move(member.id, target)}
+                  />
+                ))}
+            </Column>
           ))}
         </div>
       </DndContext>
-    </div>
+    </Card>
   )
 }

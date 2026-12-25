@@ -23,8 +23,8 @@ public static class DemoReviewFormatter
 	public static string Format(
 		string opponent, int ourScore, int opponentScore, string? mapName, IReadOnlyList<MatchInsightDto> insights, string? matchUrl)
 	{
-		var map = string.IsNullOrWhiteSpace(mapName) ? "" : $" ({mapName.Trim()})";
-		var lines = new List<string> { $"🎬 **Analiza demki: vs {opponent}** {ourScore}:{opponentScore}{map}" };
+		var map = string.IsNullOrWhiteSpace(mapName) ? "" : $" ({DiscordMessage.Escape(mapName.Trim())})";
+		var lines = new List<string> { $"🎬 **Analiza demki: vs {DiscordMessage.Escape(opponent)}** {ourScore}:{opponentScore}{map}" };
 
 		var top = insights.Where(i => i.Code != "team-unknown").Take(MaxInsights).ToList();
 		if (top.Count == 0)
@@ -34,7 +34,7 @@ public static class DemoReviewFormatter
 		else
 		{
 			lines.Add("**Najważniejsze wnioski:**");
-			lines.AddRange(top.Select(i => $"{ToneIcon(i.Tone)} **{i.Title}** — {i.Detail}"));
+			lines.AddRange(top.Select(i => $"{ToneIcon(i.Tone)} **{DiscordMessage.Escape(i.Title)}** — {DiscordMessage.Escape(i.Detail)}"));
 		}
 
 		var link = string.IsNullOrWhiteSpace(matchUrl) ? null : $"\n🔗 Pełna analiza: {matchUrl}";

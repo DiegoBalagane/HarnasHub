@@ -1,7 +1,8 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import type { MatchTimeline } from '../../../services/matchAnalysisApi'
 import type { RoundTacticMatch } from '../../../services/tacticMatchingApi'
 import { useMatchTacticMatches } from '../../tactics/hooks/useTacticMatching'
+import { useRoundKeys } from '../hooks/useRoundKeys'
 import { buyTypeLabels, buyTypeShort } from '../labels'
 import { RoundReplayModal } from './RoundReplayModal'
 import { RoundRow } from './RoundRow'
@@ -9,12 +10,19 @@ import { RoundRow } from './RoundRow'
 interface RoundTimelineProps {
   matchResultId: string
   timeline: MatchTimeline
+  /** The expanded round (from the URL). */
+  selectedRound: number | null
+  onSelectRound: (round: number | null) => void
 }
 
 /** Round-by-round match timeline: one expandable row per round with result, sides, buys, end reason, plant site and the
  * automatically matched Playbook tactic; an expanded round can be replayed in 2D. */
-export const RoundTimeline = memo(function RoundTimeline({ matchResultId, timeline }: RoundTimelineProps) {
-  const [expandedRound, setExpandedRound] = useState<number | null>(null)
+export const RoundTimeline = memo(function RoundTimeline({
+  matchResultId,
+  timeline,
+  selectedRound,
+  onSelectRound,
+}: RoundTimelineProps) {
   const [replayRound, setReplayRound] = useState<number | null>(null)
   const { data: tacticMatches } = useMatchTacticMatches(matchResultId)
   const matchesByRound = useMemo(
@@ -24,15 +32,29 @@ export const RoundTimeline = memo(function RoundTimeline({ matchResultId, timeli
       ),
     [tacticMatches],
   )
-  const toggle = useCallback((roundNumber: number) => {
-    setExpandedRound((current) => (current === roundNumber ? null : roundNumber))
-  }, [])
+  const toggle = useCallback(
+    (roundNumber: number) => onSelectRound(selectedRound === roundNumber ? null : roundNumber),
+    [onSelectRound, selectedRound],
+  )
   const closeReplay = useCallback(() => setReplayRound(null), [])
+  useRoundKeys({
+    enabled: replayRound === null,
+    round: selectedRound,
+    roundsCount: timeline.rounds.length,
+    onSelect: onSelectRound,
+    onReplay: setReplayRound,
+  })
+
+  // A linked or keyboard-picked round is brought into view.
+  useEffect(() => {
+    if (selectedRound === null) return
+    document.getElementById(`round-${selectedRound}`)?.scrollIntoView?.({ block: 'nearest' })
+  }, [selectedRound])
 
   return (
     <section className="flex flex-col gap-3">
       {!timeline.ourTeamResolved && (
-        <p className="rounded-md border border-warning-900/60 p-2 text-sm text-warning-300">
+        <p className="rounded-xl bg-warning-500/10 p-3 text-sm text-warning-300">
           Nie rozpoznano naszej drużyny — „my” to drużyna, która zaczęła po stronie T.
         </p>
       )}
@@ -43,12 +65,12 @@ export const RoundTimeline = memo(function RoundTimeline({ matchResultId, timeli
         </p>
       )}
       {tacticMatches?.mapCalibrated && !tacticMatches.hasPositions && (
-        <p className="text-xs text-neutral-400">
+        <p className="text-xs text-text-muted">
           Demka przeanalizowana bez pozycji graczy — podmień ją, aby odtwarzać rundy 2D i dopasowywać taktyki
           po pozycjach.
         </p>
       )}
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         Kupno (my vs rywal):{' '}
         {(Object.keys(buyTypeShort) as (keyof typeof buyTypeShort)[])
           .map((buyType) => `${buyTypeShort[buyType]} = ${buyTypeLabels[buyType]}`)
@@ -59,7 +81,7 @@ export const RoundTimeline = memo(function RoundTimeline({ matchResultId, timeli
           <RoundRow
             key={round.number}
             round={round}
-            expanded={expandedRound === round.number}
+            expanded={selectedRound === round.number}
             onToggle={toggle}
             onReplay={setReplayRound}
             tacticMatch={matchesByRound.get(round.number)}

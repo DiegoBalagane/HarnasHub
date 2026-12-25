@@ -1,103 +1,104 @@
 import { useState } from 'react'
 import { YoutubeEmbed } from '../../../components/YoutubeEmbed'
+import { confirmAction } from '../../../components/confirmAction'
+import { useShowMore } from '../../../components/useShowMore'
+import { Button } from '../../../components/ui/Button'
+import { Card } from '../../../components/ui/Card'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { Field } from '../../../components/ui/Field'
+import { Select } from '../../../components/ui/Input'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import type { GrenadeType, MapName, NadeEntry } from '../../../services/nadesApi'
+import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
-import type { GrenadeType, MapName } from '../../../services/nadesApi'
 import { useDeleteNade, useNades } from '../hooks/useNades'
-import { grenadeTypeLabels, mapNames } from '../labels'
-
-const grenadeTypes: GrenadeType[] = ['Smoke', 'Flash', 'Molotov', 'Frag']
-const coachRoles = new Set(['Coach', 'Manager'])
+import { grenadeTypeLabels, grenadeTypes } from '../labels'
 
 interface NadeLibraryProps {
-  /** Map chosen by the host page (Playbook); when set, the built-in map selector is hidden. */
+  /** Map picked on the Playbook page; undefined lists every map. */
   mapName?: MapName
 }
 
-/** Filterable per-map nade library with inline YouTube previews. */
-export function NadeLibrary({ mapName: controlledMapName }: NadeLibraryProps) {
-  const [ownMapName, setMapName] = useState<MapName | ''>('')
-  const mapName = controlledMapName ?? ownMapName
+/** Filterable nade library with inline YouTube previews. */
+export function NadeLibrary({ mapName }: NadeLibraryProps) {
   const [type, setType] = useState<GrenadeType | ''>('')
-  const {
-    data: nades,
-    isLoading,
-    isError,
-  } = useNades({ mapName: mapName || undefined, type: type || undefined })
-  const { userId, role } = useAuthStore()
+  const { data: nades, isLoading, isError } = useNades({ mapName, type: type || undefined })
+  // Each card may embed a video, so the first page is short.
+  const { visible, hasMore, showMore } = useShowMore(nades, 10, `${mapName}/${type}`)
+  const userId = useAuthStore((state) => state.userId)
   const deleteNade = useDeleteNade()
-  const canModerate = role !== null && coachRoles.has(role)
+  const canModerate = useIsCoachOrManager()
+
+  async function handleDelete(nade: NadeEntry) {
+    const confirmed = await confirmAction({
+      title: 'Usunąć granat?',
+      message: `„${nade.title}” zniknie na stałe.`,
+    })
+    if (confirmed) deleteNade.mutate(nade.id)
+  }
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex gap-3">
-        {controlledMapName === undefined && (
-          <select
-            value={mapName}
-            onChange={(event) => setMapName(event.target.value as MapName | '')}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+      <Field label="Typ granatu" className="sm:max-w-56">
+        {(control) => (
+          <Select
+            {...control}
+            value={type}
+            onChange={(event) => setType(event.target.value as GrenadeType | '')}
           >
-            <option value="">Wszystkie mapy</option>
-            {mapNames.map((map) => (
-              <option key={map} value={map}>
-                {map}
+            <option value="">Wszystkie typy</option>
+            {grenadeTypes.map((grenadeType) => (
+              <option key={grenadeType} value={grenadeType}>
+                {grenadeTypeLabels[grenadeType]}
               </option>
             ))}
-          </select>
+          </Select>
         )}
+      </Field>
 
-        <select
-          value={type}
-          onChange={(event) => setType(event.target.value as GrenadeType | '')}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
-        >
-          <option value="">Wszystkie typy</option>
-          {grenadeTypes.map((grenadeType) => (
-            <option key={grenadeType} value={grenadeType}>
-              {grenadeTypeLabels[grenadeType]}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {isLoading && <p className="text-neutral-400">Ładowanie…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać granatów.</p>}
+      {isLoading && <SectionLoading label="Ładowanie granatów…" />}
+      {isError && <SectionError message="Nie udało się pobrać granatów." />}
       {nades?.length === 0 && (
-        <p className="text-neutral-400">
-          Brak granatów dla tych filtrów — dodaj pierwszy przyciskiem „+ Dodaj granat”.
-        </p>
+        <EmptyState
+          title="Brak granatów dla tych filtrów."
+          description="Dodaj pierwszy przyciskiem „+ Dodaj granat”."
+        />
       )}
 
-      <ul className="flex flex-col gap-3">
-        {nades?.map((nade) => {
-          const canDelete = canModerate || nade.createdByUserId === userId
-
-          return (
-            <li key={nade.id} className="rounded-md border border-neutral-800 p-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="font-medium">{nade.title}</p>
-                  <p className="text-sm text-neutral-400">
+      <ul className="grid items-start gap-3 lg:grid-cols-2">
+        {visible?.map((nade) => (
+          <li key={nade.id} className="min-w-0">
+            <Card>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-medium break-words">{nade.title}</p>
+                  <p className="text-sm text-text-muted">
                     {nade.mapName} · {grenadeTypeLabels[nade.type]}
                   </p>
                 </div>
-                {canDelete && (
-                  <button
-                    onClick={() => deleteNade.mutate(nade.id)}
+                {(canModerate || nade.createdByUserId === userId) && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     disabled={deleteNade.isPending}
-                    className="text-xs text-neutral-500 hover:text-danger-400"
+                    onClick={() => handleDelete(nade)}
                   >
                     Usuń
-                  </button>
+                  </Button>
                 )}
               </div>
-
-              {nade.description && <p className="mt-2 text-sm text-neutral-400">{nade.description}</p>}
-
+              {nade.description && <p className="mt-2 text-sm text-text-muted">{nade.description}</p>}
               {nade.youtubeUrl && <YoutubeEmbed url={nade.youtubeUrl} title={nade.title} className="mt-3" />}
-            </li>
-          )
-        })}
+            </Card>
+          </li>
+        ))}
       </ul>
+
+      {hasMore && (
+        <Button variant="secondary" onClick={showMore}>
+          Pokaż więcej
+        </Button>
+      )}
     </div>
   )
 }

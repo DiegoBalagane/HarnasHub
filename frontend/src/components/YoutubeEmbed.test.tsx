@@ -13,7 +13,10 @@ describe('YoutubeEmbed', () => {
     `https://www.youtube.com/embed/${ID}`,
   ])('shows a thumbnail facade for %s', (url) => {
     render(<YoutubeEmbed url={url} title="Lineup" />)
-    expect(screen.getByAltText('Lineup')).toHaveAttribute('src', `https://img.youtube.com/vi/${ID}/hqdefault.jpg`)
+    expect(screen.getByAltText('Lineup')).toHaveAttribute(
+      'src',
+      `https://img.youtube.com/vi/${ID}/hqdefault.jpg`,
+    )
     expect(document.querySelector('iframe')).toBeNull()
   })
 

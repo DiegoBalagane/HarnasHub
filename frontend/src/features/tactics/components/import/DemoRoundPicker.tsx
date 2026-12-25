@@ -21,13 +21,13 @@ export const DemoRoundPicker = memo(function DemoRoundPicker({
 }: DemoRoundPickerProps) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex overflow-hidden self-start rounded-md border border-neutral-800">
+      <div className="flex overflow-hidden self-start rounded-lg border border-surface-border">
         {mapSides.map((option) => (
           <button
             key={option}
             type="button"
             onClick={() => onSideChange(option)}
-            className={`px-3 py-1.5 text-sm ${side === option ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-400 hover:text-white'}`}
+            className={`px-3 py-1.5 text-sm ${side === option ? 'bg-text text-surface-page' : 'text-text-muted hover:text-white'}`}
           >
             {mapSideLabels[option]}
           </button>
@@ -42,10 +42,10 @@ export const DemoRoundPicker = memo(function DemoRoundPicker({
               <button
                 type="button"
                 onClick={() => onRoundChange(round.number)}
-                className={`flex w-full items-center justify-between gap-2 rounded-md border px-2 py-1.5 text-left text-xs ${
+                className={`flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg border px-2 py-1.5 text-left text-xs ${
                   round.number === selectedRound
-                    ? 'border-neutral-400 bg-neutral-800 text-white'
-                    : 'border-neutral-800 text-neutral-300 hover:border-neutral-600'
+                    ? 'border-control-border bg-surface-raised text-white'
+                    : 'border-surface-border text-text-muted hover:border-control-border'
                 }`}
               >
                 <span className="font-medium">Runda {round.number}</span>
@@ -55,7 +55,7 @@ export const DemoRoundPicker = memo(function DemoRoundPicker({
                 <span className={round.winnerSide === 'T' ? 'text-side-t' : 'text-side-ct'}>
                   {round.winnerSide ? `wygrali ${round.winnerSide}` : '—'}
                 </span>
-                <span className="text-neutral-500">{sideNades} gr.</span>
+                <span className="text-text-subtle">{sideNades} gr.</span>
               </button>
             </li>
           )

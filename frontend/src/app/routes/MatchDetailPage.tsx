@@ -1,94 +1,91 @@
-import { scoreToneClass } from '../../features/results/scoreTone'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Modal } from '../../components/Modal'
+import { AsyncContent } from '../../components/ui/AsyncContent'
+import { Card } from '../../components/ui/Card'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { useIsCoachOrManager } from '../../features/auth/hooks/useIsCoachOrManager'
+import { MatchHeader } from '../../features/match-analysis/components/MatchHeader'
 import { MatchTabs } from '../../features/match-analysis/components/MatchTabs'
-import { opponentProfilePath } from '../../features/opponents/paths'
+import { useMatchView } from '../../features/match-analysis/hooks/useMatchView'
 import { EditResultForm } from '../../features/results/components/EditResultForm'
 import { useResults } from '../../features/results/hooks/useResults'
-import { matchCategoryLabels } from '../../features/results/labels'
 import { MatchStatsPanel } from '../../features/stats/components/MatchStatsPanel'
 
-const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long', timeStyle: 'short' })
-
-/** Single match page: score, opponent link, map, then tabs — overview (notes + demo insights), round timeline and per-player stats with the death map. Reads the result from the shared results query. */
+/** Single match page: score and round strip, then tabs — overview, rounds, players and the AI report. The tab, round and
+ * player are kept in the URL. Reads the result from the shared results query. */
 export function MatchDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const { data: results, isLoading, isError } = useResults()
+  const results = useResults()
   const canManage = useIsCoachOrManager()
+  const view = useMatchView()
   const [isEditing, setIsEditing] = useState(false)
-  const result = results?.find((candidate) => candidate.id === id)
-
-  if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie meczu…</p>
-  }
-
-  if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać meczu.</p>
-  }
-
-  if (!result) {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="text-neutral-400">Nie znaleziono takiego meczu.</p>
-        <Link to="/results" className="text-sm text-primary-400 hover:underline">
-          ← Wróć do wyników
-        </Link>
-      </div>
-    )
-  }
-
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <Link to="/results" className="self-start text-sm text-neutral-500 hover:text-white">
-        ← Wyniki
-      </Link>
+    <AsyncContent
+      isLoading={results.isPending}
+      isError={results.isLoadingError}
+      errorMessage="Nie udało się pobrać meczu."
+      onRetry={() => void results.refetch()}
+    >
+      {() => {
+        const all = results.data ?? []
+        const index = all.findIndex((candidate) => candidate.id === id)
+        const result = all[index]
 
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">
-            vs {result.opponent}{' '}
-            <span className={scoreToneClass(result.ourScore, result.opponentScore)}>
-              {result.ourScore}:{result.opponentScore}
-            </span>
-          </h1>
-          <p className="mt-1 text-sm text-neutral-400">
-            {dateFormatter.format(new Date(result.playedAtUtc))} · {matchCategoryLabels[result.category]}
-            {result.mapName ? ` · ${result.mapName}` : ''}
-            {result.tournamentName ? ` · ${result.tournamentName}` : ''}
-            {result.leagueName ? ` · ${result.leagueName}` : ''}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 text-sm">
-          <Link
-            to={opponentProfilePath(result.opponent)}
-            className="rounded-md border border-neutral-800 px-3 py-1.5 text-primary-400 transition hover:border-neutral-600"
-          >
-            Profil przeciwnika →
-          </Link>
-          {canManage && (
-            <button
-              type="button"
-              onClick={() => setIsEditing((current) => !current)}
-              className="rounded-md border border-neutral-800 px-3 py-1.5 text-neutral-300 transition hover:border-neutral-600"
-            >
-              {isEditing ? 'Zamknij edycję' : 'Edytuj'}
-            </button>
-          )}
-        </div>
-      </header>
-
-      {isEditing && <EditResultForm result={result} onClose={() => setIsEditing(false)} />}
-
-      <MatchTabs
-        matchResultId={result.id}
-        overview={
-          result.notes && <p className="rounded-md border border-neutral-800 p-3 text-sm text-neutral-300">{result.notes}</p>
+        if (!result) {
+          return (
+            <EmptyState
+              icon="results"
+              title="Nie znaleziono takiego meczu."
+              action={
+                <Link to="/results" className="inline-flex min-h-11 items-center text-primary-400">
+                  Wróć do wyników
+                </Link>
+              }
+            />
+          )
         }
-        players={<MatchStatsPanel matchResultId={result.id} mapName={result.mapName} />}
-      />
-    </div>
+
+        return (
+          <div className="flex w-full min-w-0 flex-col gap-5" key={result.id}>
+            <MatchHeader
+              result={result}
+              olderId={all[index + 1]?.id}
+              newerId={all[index - 1]?.id}
+              canManage={canManage}
+              onEdit={() => setIsEditing(true)}
+              selectedRound={view.tab === 'rounds' ? view.round : null}
+              onSelectRound={view.openRound}
+            />
+
+            {isEditing && (
+              <Modal title="Edytuj wynik" onClose={() => setIsEditing(false)}>
+                <EditResultForm result={result} onClose={() => setIsEditing(false)} />
+              </Modal>
+            )}
+
+            <MatchTabs
+              matchResultId={result.id}
+              tab={view.tab}
+              onTabChange={view.setTab}
+              round={view.round}
+              onRoundChange={view.setRound}
+              overview={
+                result.notes && <Card className="text-sm break-words text-text-muted">{result.notes}</Card>
+              }
+              players={
+                <MatchStatsPanel
+                  matchResultId={result.id}
+                  mapName={result.mapName}
+                  selectedPlayer={view.player}
+                  onSelectPlayer={view.setPlayer}
+                />
+              }
+            />
+          </div>
+        )
+      }}
+    </AsyncContent>
   )
 }

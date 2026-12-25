@@ -1,68 +1,51 @@
-import { taskStatusColors, taskStatusLabels } from '../labels'
-import { useMyTasks, useSubmitTask } from '../hooks/useTasks'
+import { Card } from '../../../components/ui/Card'
+import { EmptyState } from '../../../components/ui/EmptyState'
+import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
+import { toIsoDate } from '../../availability/weekDates'
+import { useMyTasks } from '../hooks/useTasks'
+import { groupTasks, taskSectionTitles } from '../taskSections'
+import { TaskRow } from './TaskRow'
 
-const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
-
-/** Lists the current user's own tasks, with a button to submit open/rework ones for the coach's review. */
+/** The current user's tasks: late ones first, finished ones folded away. */
 export function TaskList() {
-  const { data: tasks, isLoading, isError } = useMyTasks()
-  const submitTask = useSubmitTask()
+  const { data: tasks, isPending, isError } = useMyTasks()
 
-  if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie zadań…</p>
+  if (isPending) return <SectionLoading label="Ładowanie zadań…" />
+  if (isError) return <SectionError message="Nie udało się pobrać zadań." />
+  if (tasks.length === 0) {
+    return <EmptyState icon="tasks" title="Nie masz zadań." description="Trener doda je tutaj." />
   }
 
-  if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać zadań.</p>
-  }
-
-  if (tasks?.length === 0) {
-    return <p className="text-neutral-400">Brak przypisanych zadań.</p>
-  }
+  const today = toIsoDate(new Date())
 
   return (
-    <ul className="flex w-full flex-col gap-3">
-      {tasks?.map((task) => (
-        <li
-          key={task.id}
-          className="flex items-start justify-between rounded-md border border-neutral-800 p-4"
-        >
-          <div>
-            <p
-              className={task.status === 'Done' ? 'font-medium line-through text-neutral-500' : 'font-medium'}
-            >
-              {task.title}
-            </p>
-            <p className={`text-xs ${taskStatusColors[task.status]}`}>{taskStatusLabels[task.status]}</p>
-            {task.description && <p className="text-sm text-neutral-400">{task.description}</p>}
-            {task.trainingMaterialUrl && (
-              <a
-                href={task.trainingMaterialUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 inline-block text-sm text-primary-400 hover:text-primary-300"
-              >
-                📎 {task.trainingMaterialTitle}
-              </a>
-            )}
-            {task.dueAtUtc && (
-              <p className="text-xs text-neutral-500">
-                Termin: {dateFormatter.format(new Date(task.dueAtUtc))}
-              </p>
-            )}
-          </div>
+    <div className="flex w-full flex-col gap-4">
+      {groupTasks(tasks, today).map((section) => {
+        const rows = (
+          <ul className="flex flex-col gap-2">
+            {section.tasks.map((task) => (
+              <TaskRow key={task.id} task={task} today={today} />
+            ))}
+          </ul>
+        )
+        const title = `${taskSectionTitles[section.id]} (${section.tasks.length})`
 
-          {(task.status === 'Todo' || task.status === 'NeedsRework') && (
-            <button
-              onClick={() => submitTask.mutate(task.id)}
-              disabled={submitTask.isPending}
-              className="rounded-md border border-neutral-700 px-3 py-1 text-xs hover:border-neutral-500 disabled:opacity-50"
-            >
-              Zrealizowane
-            </button>
-          )}
-        </li>
-      ))}
-    </ul>
+        return (
+          <Card key={section.id}>
+            {section.id === 'done' ? (
+              <details>
+                <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{title}</summary>
+                {rows}
+              </details>
+            ) : (
+              <>
+                <h2 className="mb-2 font-semibold">{title}</h2>
+                {rows}
+              </>
+            )}
+          </Card>
+        )
+      })}
+    </div>
   )
 }

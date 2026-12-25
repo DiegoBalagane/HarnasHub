@@ -8,4 +8,7 @@ namespace HarnasHub.Application.Abstractions;
 public interface IRealtimeNotifier
 {
 	Task NotifyAsync(string topic, CancellationToken cancellationToken = default);
+
+	/// <summary>Closes every live connection of one user, whose sessions have just ended.</summary>
+	void Disconnect(Guid userId);
 }
