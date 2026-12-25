@@ -144,7 +144,8 @@ export const resultsApi = {
   },
   /** For demos too large for analyzeDemo's own request — this asks the server for a time-limited URL, the caller
    * then PUTs the file straight to it (see uploadFileToPresignedUrl), bypassing this app's own server entirely. */
-  presignDemoUpload: () => apiClient.post<PresignedDemoUpload>(API_ENDPOINTS.presignResultDemo, {}),
+  presignDemoUpload: (sizeBytes: number) =>
+    apiClient.post<PresignedDemoUpload>(API_ENDPOINTS.presignResultDemo, { sizeBytes }),
   /** Starts a background analysis job (result: AnalyzeDemoResult) of a presigned upload; `fileName` enables FACEIT recognition. */
   analyzeDemoFromStorage: (objectKey: string, fileName?: string) =>
     apiClient.post<JobAccepted>(API_ENDPOINTS.analyzeResultDemoFromStorage, { objectKey, fileName }),

@@ -177,9 +177,13 @@ export const opponentDemosApi = {
   /** Uploads one .dem straight to object storage (with progress), then starts its background analysis (result: OpponentDemo);
    * the original file name lets the server recognise a FACEIT match and confirm the opponent side. */
   uploadAndAnalyze: async (opponentName: string, file: File, onProgress: (fraction: number) => void) => {
-    const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload()
+    const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(file.size)
     await uploadWithProgress(uploadUrl, file, onProgress)
-    return apiClient.post<JobAccepted>(API_ENDPOINTS.opponents.analyzeDemo, { opponentName, objectKey, fileName: file.name })
+    return apiClient.post<JobAccepted>(API_ENDPOINTS.opponents.analyzeDemo, {
+      opponentName,
+      objectKey,
+      fileName: file.name,
+    })
   },
   setTeam: (demoId: string, team: DemoTeam) =>
     apiClient.put<OpponentDemo>(API_ENDPOINTS.opponents.demoTeam(demoId), { team }),

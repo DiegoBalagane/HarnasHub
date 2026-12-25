@@ -38,7 +38,7 @@ async function startDemoAnalysis(demoFile: File): Promise<JobAccepted> {
     return resultsApi.analyzeDemo(demoFile)
   }
 
-  const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload()
+  const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)
   await uploadFileToPresignedUrl(uploadUrl, demoFile)
   return resultsApi.analyzeDemoFromStorage(objectKey, demoFile.name)
 }

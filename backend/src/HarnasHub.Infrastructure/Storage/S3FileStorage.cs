@@ -65,7 +65,7 @@ public class S3FileStorage : IFileStorage
 
 	#region Public Methods
 
-	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, TimeSpan expiry, CancellationToken cancellationToken)
+	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken)
 	{
 		var objectKey = $"{keyPrefix}/{Guid.NewGuid():N}";
 
@@ -79,6 +79,9 @@ public class S3FileStorage : IFileStorage
 			// Left unset deliberately: the browser's PUT must not send a Content-Type the signature didn't
 			// account for, and demo files have no single canonical MIME type worth pinning here anyway.
 		};
+
+		// Signed, so the store rejects a body of any other size than the one the validator accepted.
+		request.Headers.ContentLength = sizeBytes;
 
 		var url = _client.Value.GetPreSignedURL(request);
 		return Task.FromResult(new PresignedUpload(url, objectKey));

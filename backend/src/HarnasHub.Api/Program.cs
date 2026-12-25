@@ -157,15 +157,15 @@ app.UseWhen(
 	context => !context.Request.Path.StartsWithSegments("/api/auth") && !context.Request.Path.StartsWithSegments("/api/team-info"),
 	branch => branch.UseResponseCompression());
 
-// CSP ships as Report-Only first: it lists the origins the SPA really uses (YouTube embeds, Discord avatars,
-// presigned S3 uploads) and is switched to enforcing once the browser console shows no violations.
+// The CSP lists the only origins the SPA uses: YouTube embeds, Discord avatars and the object store (presigned
+// uploads and board backgrounds). A new external resource has to be added here or the browser blocks it.
 var s3Endpoint = builder.Configuration["S3:Endpoint"];
 var s3Origin = Uri.TryCreate(s3Endpoint, UriKind.Absolute, out var s3Uri) ? s3Uri.GetLeftPart(UriPartial.Authority) : null;
 var contentSecurityPolicy = string.Join("; ",
 	"default-src 'self'",
 	"script-src 'self'",
 	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data: blob: https://cdn.discordapp.com https://img.youtube.com",
+	$"img-src 'self' data: blob: https://cdn.discordapp.com https://img.youtube.com {s3Origin}".TrimEnd(),
 	"font-src 'self' data:",
 	$"connect-src 'self' {s3Origin}".TrimEnd(),
 	"frame-src https://www.youtube-nocookie.com https://www.youtube.com",
@@ -180,7 +180,7 @@ var contentSecurityPolicy = string.Join("; ",
 app.Use(async (context, next) =>
 {
 	var headers = context.Response.Headers;
-	headers["Content-Security-Policy-Report-Only"] = contentSecurityPolicy;
+	headers["Content-Security-Policy"] = contentSecurityPolicy;
 	headers["X-Content-Type-Options"] = "nosniff";
 	headers["X-Frame-Options"] = "DENY";
 	headers["Referrer-Policy"] = "strict-origin-when-cross-origin";

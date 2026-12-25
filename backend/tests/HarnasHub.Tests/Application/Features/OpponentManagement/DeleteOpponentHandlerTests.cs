@@ -145,7 +145,7 @@ public class DeleteOpponentHandlerTests
 	{
 		public bool IsConfigured => true;
 
-		public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
+		public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
 
 		public Task<string> CreatePresignedDownloadUrlAsync(string objectKey, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
 

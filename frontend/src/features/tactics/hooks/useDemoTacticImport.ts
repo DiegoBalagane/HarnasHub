@@ -5,7 +5,7 @@ import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
 
 /** Uploads a demo to object storage and starts the grenade extraction job. */
 async function startExtraction(demoFile: File) {
-  const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload()
+  const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)
   await uploadFileToPresignedUrl(uploadUrl, demoFile)
   return tacticsApi.extractDemoNades(objectKey)
 }
