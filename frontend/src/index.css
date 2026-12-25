@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@import './styles/fonts.css';
+@import './styles/base.css';
+@import './styles/motion.css';
 
 /*
  * Semantic colour tokens. Use these instead of raw palette names:
@@ -6,7 +9,8 @@
  *  danger  = errors, delete, losses, negative insights (red)
  *  success = wins, positive insights; warning = caveats; info = neutral highlights
  *  brand   = the red "Hub" in the logo only
- *  side-t / side-ct = Counter-Strike sides
+ *  side-t / side-ct = Counter-Strike sides only; status-vacation = vacation
+ *  surface-* / control-border / text* = page, cards, raised layers, field borders and the three text levels
  */
 @theme {
   --color-primary-50: #fffbeb;
@@ -71,21 +75,55 @@
 
   --color-brand: #ef4444;
   --color-side-t: #f97316;
-  --color-side-ct: #0ea5e9;
+  --color-side-ct: #38a9e8;
 
-  --color-surface-page: #0a0a0a;
-  --color-surface-sidebar: #0d0d0d;
-  --color-surface-card: #171717;
-  --color-surface-border: #262626;
-  --color-text-muted: #a3a3a3;
+  --color-surface-page: #11151b;
+  --color-surface-sidebar: #0d1116;
+  --color-surface-card: #1a2029;
+  --color-surface-raised: #242c37;
+  --color-surface-border: #323c49;
+  --color-control-border: #66758a;
+  --color-text: #eef1f5;
+  --color-text-muted: #a7b1bf;
+  --color-text-subtle: #8792a2;
+  --color-status-vacation: #c4a1ff;
+  --color-discord: #5865f2;
+
+  /* Transitional: screens not yet moved to the semantic tokens pick up the same blue-grey scale. */
+  --color-neutral-50: #f6f8fa;
+  --color-neutral-100: #eef1f5;
+  --color-neutral-200: #dde2e9;
+  --color-neutral-300: #c3cbd6;
+  --color-neutral-400: #a7b1bf;
+  --color-neutral-500: #8792a2;
+  --color-neutral-600: #66758a;
+  --color-neutral-700: #323c49;
+  --color-neutral-800: #242c37;
+  --color-neutral-900: #1a2029;
+  --color-neutral-950: #11151b;
+
+  --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --shadow-layer: 0 12px 32px rgb(0 0 0 / 0.45);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
   color-scheme: dark;
+  /* Height taken by the fixed bottom navigation; toasts and banners sit above it. */
+  --bottom-nav-height: 3.5rem;
+  --bottom-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --bottom-offset: 0px;
+  }
 }
 
 body {
-  @apply bg-surface-page text-neutral-100;
+  @apply bg-surface-page text-text;
 }
 
 /* Keyboard focus ring in the primary colour for every interactive element. */
