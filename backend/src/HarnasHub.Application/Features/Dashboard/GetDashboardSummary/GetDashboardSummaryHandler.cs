@@ -103,14 +103,15 @@ public class GetDashboardSummaryHandler(IApplicationDbContext dbContext, ICurren
 			.FirstOrDefaultAsync(cancellationToken);
 
 		var attendanceCutoff = today.AddDays(-30);
-		var recentIncidentTypes = await dbContext.AttendanceIncidents
+		var incidentCounts = await dbContext.AttendanceIncidents
 			.Where(incident => incident.OccurredOn >= attendanceCutoff
 				&& dbContext.Users.Any(user => user.Id == incident.UserId && user.ShowInCalendar))
-			.Select(incident => incident.Type)
-			.ToListAsync(cancellationToken);
+			.GroupBy(incident => incident.Type)
+			.Select(g => new { Type = g.Key, Count = g.Count() })
+			.ToDictionaryAsync(x => x.Type, x => x.Count, cancellationToken);
 		var attendance = new TeamAttendanceSummaryDto(
-			recentIncidentTypes.Count(type => type == AttendanceIncidentType.Late),
-			recentIncidentTypes.Count(type => type == AttendanceIncidentType.Absent));
+			incidentCounts.GetValueOrDefault(AttendanceIncidentType.Late),
+			incidentCounts.GetValueOrDefault(AttendanceIncidentType.Absent));
 
 		return new DashboardSummaryDto(
 			nextEvent,

@@ -98,7 +98,8 @@ public class DownloadOpponentDemosHandler(
 		string key, string? faceitTeamId, IReadOnlySet<string> roster, DownloadOpponentDemosCommand request, CancellationToken cancellationToken)
 	{
 		var since = DateTime.UtcNow - FaceitSync.HistoryWindow;
-		var matches = await dbContext.FaceitMatches.AsNoTracking().Where(m => m.PlayedAtUtc >= since).ToListAsync(cancellationToken);
+		var matches = await FaceitMatchQueries.LoadRelevantAsync(
+			dbContext, since, faceitTeamId, roster.ToList(), roster, DateTime.UtcNow, cancellationToken);
 		var analysed = (await dbContext.OpponentDemoAnalyses.AsNoTracking()
 				.Where(a => a.OpponentKey == key && a.FaceitMatchId != null)
 				.Select(a => new { a.FaceitMatchId, a.FaceitMapNumber })
