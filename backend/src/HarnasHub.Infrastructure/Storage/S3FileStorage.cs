@@ -17,14 +17,17 @@ public class S3FileStorage : IFileStorage
 	private static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(2);
 	private readonly S3Settings _settings;
 	private readonly Lazy<AmazonS3Client> _client;
+	// A page is waiting for the answer, so an unreachable storage must fail long before the transfer timeout.
+	private readonly TimeSpan _openTimeout;
 
 	#endregion
 
 	#region Constructors
 
-	public S3FileStorage(IOptions<S3Settings> settings)
+	public S3FileStorage(IOptions<S3Settings> settings, TimeSpan? openTimeout = null)
 	{
 		_settings = settings.Value;
+		_openTimeout = openTimeout ?? TimeSpan.FromSeconds(10);
 
 		// Built lazily so an unconfigured deployment (IsConfigured false) never even constructs a client
 		// pointed at an empty endpoint.
@@ -103,7 +106,19 @@ public class S3FileStorage : IFileStorage
 
 	public async Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken)
 	{
-		var response = await _client.Value.GetObjectAsync(_settings.BucketName, objectKey, cancellationToken);
+		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		timeout.CancelAfter(_openTimeout);
+		GetObjectResponse response;
+
+		try
+		{
+			response = await _client.Value.GetObjectAsync(_settings.BucketName, objectKey, timeout.Token);
+		}
+		catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+		{
+			throw new TimeoutException($"Magazyn plików nie odpowiedział w czasie ({objectKey}).", exception);
+		}
+
 		if (response.ContentLength > BoundedStreamCopy.MaxDemoBytes)
 		{
 			response.Dispose();
