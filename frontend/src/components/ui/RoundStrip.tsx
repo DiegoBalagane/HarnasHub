@@ -28,7 +28,8 @@ export const RoundStrip = memo(function RoundStrip({
   size = 'sm',
   halfLength = 12,
 }: RoundStripProps) {
-  return (
+  const gap = (index: number) => (index === halfLength ? 'ml-1.5' : '')
+  const strip = (
     <div
       role={onSelect ? 'group' : 'img'}
       aria-label={
@@ -43,7 +44,7 @@ export const RoundStrip = memo(function RoundStrip({
             style={{ animationDelay: `${index * 8}ms` }}
           />
         )
-        const frame = `flex h-full min-w-0 flex-1 items-end ${size === 'sm' ? 'max-w-2' : ''} ${index === halfLength ? 'ml-1.5' : ''}`
+        const frame = `flex h-full min-w-0 flex-1 items-end ${size === 'sm' ? 'max-w-2' : ''} ${gap(index)}`
 
         return onSelect ? (
           <button
@@ -63,6 +64,22 @@ export const RoundStrip = memo(function RoundStrip({
           </span>
         )
       })}
+    </div>
+  )
+
+  if (size === 'sm') return strip
+
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-1">
+      <div aria-hidden="true" className="flex gap-px text-[0.625rem] leading-none text-text-muted">
+        {rounds.map((round, index) => (
+          <span key={round.number} className={`w-0 flex-1 whitespace-nowrap ${gap(index)}`}>
+            {index === halfLength || round.side !== rounds[index - 1]?.side ? round.side : ''}
+          </span>
+        ))}
+      </div>
+      {strip}
+      <p className="text-xs text-text-subtle">Wysoki słupek — wygrana runda, niski — przegrana.</p>
     </div>
   )
 })

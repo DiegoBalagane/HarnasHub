@@ -2,7 +2,7 @@ import { Button } from '../../../components/ui/Button'
 import { memo } from 'react'
 import type { AiFinding } from '../../../services/aiInsightsApi'
 import type { InsightRating, RateInsightInput } from '../../../services/insightRatingsApi'
-import { aiConfidenceLabels, formatAiEvidence, insightToneStyles } from '../labels'
+import { aiConfidenceLabels, formatAiEvidence, insightToneLabels, insightToneStyles } from '../labels'
 import { InsightRatingControls } from './InsightRatingControls'
 
 interface AiFindingCardProps {
@@ -29,6 +29,9 @@ export const AiFindingCard = memo(function AiFindingCard({
 
   return (
     <li className={`min-w-0 rounded-lg border p-3 ${insightToneStyles[tone]}`}>
+      {insightToneLabels[tone] && (
+        <p className="text-xs font-semibold text-text-muted">{insightToneLabels[tone]}</p>
+      )}
       <p className="text-sm break-words">{finding.text}</p>
       <ul className="mt-2 text-xs text-text-muted">
         {finding.metrics.map((metric) => (

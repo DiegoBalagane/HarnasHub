@@ -6,7 +6,7 @@ import { RoundStrip, ScoreBar, type RoundMark } from '../../../components/ui/Rou
 import type { MatchResult } from '../../../services/resultsApi'
 import { opponentProfilePath } from '../../opponents/paths'
 import { matchCategoryLabels } from '../../results/labels'
-import { scoreToneClass } from '../../results/scoreTone'
+import { scoreOutcomeLabel, scoreToneClass } from '../../results/scoreTone'
 import { useMatchTimeline } from '../hooks/useMatchAnalysis'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long', timeStyle: 'short' })
@@ -87,6 +87,9 @@ export const MatchHeader = memo(function MatchHeader({
             {result.opponent}
           </span>
         </h1>
+        <p className={`text-sm font-semibold ${scoreToneClass(result.ourScore, result.opponentScore)}`}>
+          {scoreOutcomeLabel(result.ourScore, result.opponentScore)}
+        </p>
         <p className="text-sm break-words text-text-muted">
           {[
             result.mapName,

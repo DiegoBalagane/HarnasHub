@@ -49,6 +49,13 @@ export const insightToneStyles: Record<InsightTone, string> = {
   Neutral: 'border-surface-border bg-surface-card/40',
 }
 
+/** The tone in words, shown beside the tint; a neutral card needs none. */
+export const insightToneLabels: Record<InsightTone, string | null> = {
+  Negative: 'Do poprawy',
+  Positive: 'Mocna strona',
+  Neutral: null,
+}
+
 /** Polish names of the confidence of an AI finding. */
 export const aiConfidenceLabels: Record<AiFinding['confidence'], string> = {
   low: 'niska',

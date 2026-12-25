@@ -11,7 +11,11 @@ interface ReplayKillFeedProps {
 
 function PlayerName({ player }: { player: ReplayPlayer | undefined }) {
   if (!player) return <span className="text-text-muted">świat</span>
-  return <span style={{ color: sideColors[player.side] }}>{player.name}</span>
+  return (
+    <span style={{ color: sideColors[player.side] }}>
+      {player.name} ({player.side})
+    </span>
+  )
 }
 
 /** Kills of the round: past ones bright, upcoming dimmed; clicking one jumps the replay just before it. */

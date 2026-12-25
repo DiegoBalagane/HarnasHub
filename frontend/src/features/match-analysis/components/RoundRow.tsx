@@ -52,8 +52,12 @@ export const RoundRow = memo(function RoundRow({
   onReplay,
   tacticMatch,
 }: RoundRowProps) {
-  const resultColor =
-    round.weWon === null ? 'bg-surface-border' : round.weWon ? 'bg-success-500' : 'bg-danger-500'
+  const outcome =
+    round.weWon === null
+      ? { label: '—', className: 'text-text-subtle' }
+      : round.weWon
+        ? { label: 'Wygrana', className: 'text-success-300' }
+        : { label: 'Przegrana', className: 'text-danger-300' }
 
   return (
     <li
@@ -67,7 +71,7 @@ export const RoundRow = memo(function RoundRow({
         className="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 text-left text-sm hover:bg-surface-raised"
       >
         <span className="w-8 font-mono text-text-muted">R{round.number}</span>
-        <span className={`h-3 w-3 rounded-full ${resultColor}`} />
+        <span className={`w-20 text-xs font-semibold ${outcome.className}`}>{outcome.label}</span>
         <span className="w-14 font-mono">
           {round.ourScoreAfter}:{round.opponentScoreAfter}
         </span>
@@ -115,6 +119,9 @@ export const RoundRow = memo(function RoundRow({
               <span className="mr-2 font-mono text-text-subtle">
                 {formatRoundTime(kill.secondsIntoRound)}
               </span>
+              {kill.byUs !== null && (
+                <span className="mr-2 text-xs font-semibold">{kill.byUs ? 'my' : 'rywal'}</span>
+              )}
               {kill.killerName ?? 'świat'} → {kill.victimName}
               <span className="text-text-subtle">
                 {' '}

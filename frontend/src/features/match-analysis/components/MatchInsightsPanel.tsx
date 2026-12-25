@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
-import { insightToneStyles } from '../labels'
+import { insightToneLabels, insightToneStyles } from '../labels'
 import { useInsightRatings } from '../hooks/useInsightRatings'
 import { isMissingTimeline, useMatchInsights } from '../hooks/useMatchAnalysis'
 import { InsightRatingControls } from './InsightRatingControls'
@@ -45,6 +45,9 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({
             key={insight.code}
             className={`min-w-0 rounded-xl border p-3 break-words ${insightToneStyles[insight.tone]}`}
           >
+            {insightToneLabels[insight.tone] && (
+              <p className="text-xs font-semibold text-text-muted">{insightToneLabels[insight.tone]}</p>
+            )}
             <p className="font-medium">{insight.title}</p>
             <p className="mt-1 text-sm text-text-muted">{insight.detail}</p>
             {canRate && query.isSuccess && insight.code !== 'team-unknown' && (

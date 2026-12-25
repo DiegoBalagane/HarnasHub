@@ -121,7 +121,7 @@ export const MatchPlayerAnalysis = memo(function MatchPlayerAnalysis({
               />
               <Value
                 label="Team flashe"
-                value={hasFlashes ? player.teamFlashes : '—'}
+                value={hasFlashes ? `${player.teamFlashes}${player.teamFlashes > 2 ? ' — dużo' : ''}` : '—'}
                 warn={player.teamFlashes > 2}
               />
             </dl>

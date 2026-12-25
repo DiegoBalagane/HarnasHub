@@ -2,6 +2,7 @@ import { memo } from 'react'
 import type { MatchAnalysis } from '../../../services/matchAnalysisApi'
 import type { MapName } from '../../../services/nadesApi'
 import { isMissingTimeline, useMatchDeepAnalysis } from '../hooks/useMatchAnalysis'
+import { ClutchSection } from './ClutchSection'
 import { GrenadeLibrarySection } from './GrenadeLibrarySection'
 import { OpeningDuelsMap } from './OpeningDuelsMap'
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
@@ -53,25 +54,6 @@ function SummarySection({ analysis }: { analysis: MatchAnalysis }) {
           }
         />
       </div>
-      {clutches.clutches.some((clutch) => clutch.isOurs) && (
-        <ul className="flex flex-wrap gap-2 text-xs">
-          {clutches.clutches
-            .filter((clutch) => clutch.isOurs)
-            .map((clutch) => (
-              <li
-                key={`${clutch.roundNumber}-${clutch.steamId64}`}
-                className={`max-w-full rounded-lg border px-2 py-1 break-words ${
-                  clutch.won
-                    ? 'border-success-900/60 text-success-300'
-                    : 'border-danger-900/60 text-danger-300'
-                }`}
-              >
-                R{clutch.roundNumber}: {clutch.name} 1v{clutch.versus} —{' '}
-                {clutch.won ? 'wygrany' : 'przegrany'}
-              </li>
-            ))}
-        </ul>
-      )}
     </section>
   )
 }
@@ -87,25 +69,30 @@ function OpeningsSection({ analysis }: { analysis: MatchAnalysis }) {
       <h2 className="text-lg font-semibold">Otwierające pojedynki</h2>
       <div className="grid gap-4 md:grid-cols-2">
         {mapName && <OpeningDuelsMap mapName={mapName} duels={openings.duels} />}
-        <ul className="flex flex-col gap-1 text-sm">
-          {openings.buckets.map((bucket) => (
-            <li
-              key={`${bucket.side}-${bucket.zone}`}
-              className="flex min-w-0 justify-between gap-3 rounded-lg bg-surface-card px-3 py-2"
-            >
-              <span>
-                {bucket.side} · {bucket.zone ?? 'poza strefami'}
-              </span>
-              <span className="text-text-muted">
-                {bucket.won}–{bucket.lost} ({percent(bucket.won, bucket.won + bucket.lost)})
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="flex min-w-0 flex-col gap-1 text-sm">
+          <p className="flex justify-between gap-3 px-3 text-xs text-text-subtle">
+            <span>Strona · strefa</span>
+            <span>wygrane–przegrane</span>
+          </p>
+          <ul aria-label="Strefy otwarć" className="flex flex-col gap-1">
+            {[...openings.buckets]
+              .sort((a, b) => b.won + b.lost - (a.won + a.lost))
+              .map((bucket) => (
+                <li
+                  key={`${bucket.side}-${bucket.zone}`}
+                  className="flex min-w-0 justify-between gap-3 rounded-lg bg-surface-card px-3 py-2"
+                >
+                  <span className="min-w-0 break-words">
+                    {bucket.side} · {bucket.zone ?? 'poza strefami'}
+                  </span>
+                  <span className="whitespace-nowrap text-text-muted">
+                    {bucket.won}–{bucket.lost} ({percent(bucket.won, bucket.won + bucket.lost)})
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </div>
       </div>
-      <p className="text-xs text-text-subtle">
-        Zielone punkty — wygrane otwarcia, czerwone — przegrane (miejsce śmierci ofiary).
-      </p>
     </section>
   )
 }
@@ -135,6 +122,7 @@ export const MatchDeepAnalysisPanel = memo(function MatchDeepAnalysisPanel({
   return (
     <div className="flex flex-col gap-6">
       <SummarySection analysis={analysis} />
+      <ClutchSection matchResultId={matchResultId} clutches={analysis.clutches} />
       <OpeningsSection analysis={analysis} />
       {analysis.grenades && analysis.mapName && (
         <GrenadeLibrarySection mapName={analysis.mapName as MapName} comparison={analysis.grenades} />

@@ -134,6 +134,7 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
           // The radar is square, so capping its width keeps the whole map on a laptop screen.
           <div className="mx-auto w-full max-w-[max(20rem,calc(100dvh-18rem))]">
             <ReplayCanvas replay={replay} mapName={replay.mapName as string} subscribe={playback.subscribe} />
+            <p className="mt-1 text-xs text-text-subtle">Koło — T, kwadrat — CT, biała obwódka — my.</p>
           </div>
         ) : (
           <div className="hidden md:block" />
