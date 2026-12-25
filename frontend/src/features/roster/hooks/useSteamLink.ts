@@ -42,7 +42,7 @@ export function useUnlinkSteam() {
   const userId = useAuthStore((state) => state.userId)
 
   return useMutation({
-    mutationFn: rosterApi.unlinkMySteam,
+    mutationFn: (previousBelongedToMember: boolean) => rosterApi.unlinkMySteam(previousBelongedToMember),
     onSuccess: () => {
       if (userId) localStorage.removeItem(STORAGE_KEYS.steamBannerSnoozedUntil(userId))
       return queryClient.invalidateQueries({ queryKey: ['roster'] })

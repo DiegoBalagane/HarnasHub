@@ -18,6 +18,14 @@ public static class RosterErrors
 		"Roster.SteamAccountTaken",
 		$"To konto Steam jest już przypisane do: {displayName}.");
 
+	public static Error NoSteamAccount => Error.Validation(
+		"Roster.NoSteamAccount",
+		"Zawodnik nie ma połączonego konta Steam.");
+
+	public static Error FaceitAccountNotFound => Error.NotFound(
+		"Roster.FaceitAccountNotFound",
+		"FACEIT nie ma konta powiązanego z tym kontem Steam — wpisz nick ręcznie.");
+
 	public static Error CannotChangeOwnRole => Error.Validation(
 		"Roster.CannotChangeOwnRole",
 		"Nie możesz zmienić własnej roli — poproś innego managera.");

@@ -14,7 +14,7 @@ export function PinColorPicker({ value, onChange, disabled, size = 'md' }: PinCo
   const dimension = size === 'sm' ? 'h-5 w-5' : 'h-8 w-8'
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       {pinColors.map((color) => (
         <button
           key={color}

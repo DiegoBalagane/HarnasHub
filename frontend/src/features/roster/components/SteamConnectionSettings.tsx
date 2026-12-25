@@ -16,6 +16,7 @@ export function SteamConnectionSettings() {
   const { connect, isRedirecting, error: connectError } = useSteamConnect()
   const unlink = useUnlinkSteam()
   const [isConfirmingUnlink, setConfirmingUnlink] = useState(false)
+  const [wasTheirs, setWasTheirs] = useState(false)
   const cancelUnlink = useCallback(() => setConfirmingUnlink(false), [])
   const me = roster?.find((member) => member.id === userId)
 
@@ -56,7 +57,10 @@ export function SteamConnectionSettings() {
             size="sm"
             variant="ghost"
             disabled={unlink.isPending}
-            onClick={() => setConfirmingUnlink(true)}
+            onClick={() => {
+              setWasTheirs(false)
+              setConfirmingUnlink(true)
+            }}
           >
             Odłącz
           </Button>
@@ -75,11 +79,27 @@ export function SteamConnectionSettings() {
       {isConfirmingUnlink && (
         <ConfirmDialog
           title="Odłączyć konto Steam?"
-          message="Zapisane statystyki zostaną. Nowe demki nie dopasują Cię automatycznie."
+          message={
+            <>
+              <p>Zapisane statystyki zostaną. Nowe demki nie dopasują Cię automatycznie.</p>
+              {!me.steamLinkedAtUtc && (
+                <label className="mt-2 flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    checked={wasTheirs}
+                    onChange={(event) => setWasTheirs(event.target.checked)}
+                  />
+                  <span>
+                    To było moje konto Steam. Przy usunięciu konta w HarnasHub usuń też jego statystyki.
+                  </span>
+                </label>
+              )}
+            </>
+          }
           confirmLabel="Odłącz"
           onConfirm={() => {
             setConfirmingUnlink(false)
-            unlink.mutate()
+            unlink.mutate(!me.steamLinkedAtUtc && wasTheirs)
           }}
           onCancel={cancelUnlink}
         />

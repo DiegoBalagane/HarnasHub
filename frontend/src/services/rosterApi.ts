@@ -68,7 +68,10 @@ export const rosterApi = {
   updateMyPinMark: (pinMark: string | null) =>
     apiClient.patch<TeamMember>(API_ENDPOINTS.roster.myPinMark, { pinMark }),
   /** Disconnects the caller's Steam account; saved statistics stay. */
-  unlinkMySteam: () => apiClient.delete<TeamMember>(API_ENDPOINTS.roster.mySteamId64),
+  unlinkMySteam: (previousBelongedToMember = false) =>
+    apiClient.delete<TeamMember>(
+      `${API_ENDPOINTS.roster.mySteamId64}${previousBelongedToMember ? '?previousBelongedToMember=true' : ''}`,
+    ),
   /** Manager only — sets a team member's SteamID64 on their behalf; a null/blank value clears it. */
   updateSteamId64: (userId: string, steamId64: string | null, previousBelongedToMember = false) =>
     apiClient.patch<TeamMember>(API_ENDPOINTS.roster.steamId64(userId), {
@@ -81,6 +84,9 @@ export const rosterApi = {
   /** Manager only; sets (or, with null, clears) a member's manual FACEIT nickname. */
   updateFaceitNickname: (userId: string, nickname: string | null) =>
     apiClient.patch<TeamMember>(API_ENDPOINTS.roster.faceitNickname(userId), { nickname }),
+  /** Manager only; looks up the FACEIT nickname behind the member's SteamID64 without saving it. */
+  findFaceitNickname: (userId: string) =>
+    apiClient.get<{ nickname: string }>(API_ENDPOINTS.roster.faceitLookup(userId)),
   /** Manager only; permanently deletes the account and its personal data. Team artifacts they created are kept. */
   deleteMember: (userId: string) => apiClient.delete<void>(API_ENDPOINTS.roster.byId(userId)),
 }

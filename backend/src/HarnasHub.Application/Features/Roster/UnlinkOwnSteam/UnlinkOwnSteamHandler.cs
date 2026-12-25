@@ -29,7 +29,7 @@ public class UnlinkOwnSteamHandler(
 			return RosterErrors.UserNotFound;
 		}
 
-		user.ChangeSteamId(null, null);
+		user.ChangeSteamId(null, null, request.PreviousBelongedToMember);
 		dbContext.SteamLinkAttempts.RemoveRange(
 			await dbContext.SteamLinkAttempts.Where(a => a.UserId == userId).ToListAsync(cancellationToken));
 		await dbContext.SaveChangesAsync(cancellationToken);
