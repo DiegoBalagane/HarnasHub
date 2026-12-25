@@ -69,7 +69,7 @@ export function IntegrationsTab() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-medium text-text">{card.title}</h2>
                 <Badge tone={configured ? 'success' : 'danger'}>
-                  {configured ? 'Włączone' : 'Nie działa'}
+                  {configured ? 'Włączone' : 'Nieskonfigurowane'}
                 </Badge>
               </div>
               <p className="text-xs text-text-muted">{card.enables}</p>

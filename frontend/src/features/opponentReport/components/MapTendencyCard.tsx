@@ -23,7 +23,7 @@ export const MapTendencyCard = memo(function MapTendencyCard({
         Szczegóły: {tendencies.mapName}
         <span className="text-sm font-normal text-text-muted">
           (z {tendencies.demos} {plural(tendencies.demos, 'demki', 'demek', 'demek')}, {tendencies.rounds}{' '}
-          rund)
+          {plural(tendencies.rounds, 'runda', 'rundy', 'rund')})
         </span>
       </summary>
 

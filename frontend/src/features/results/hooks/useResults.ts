@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { DEMO_DIRECT_UPLOAD_MAX_BYTES } from '../../../constants'
 import type { JobAccepted } from '../../../services/jobsApi'
 import {
@@ -36,15 +37,22 @@ export function useAddResult() {
 async function startDemoAnalysis(
   demoFile: File,
   onUploadProgress: (fraction: number) => void,
+  signal: AbortSignal,
 ): Promise<JobAccepted> {
   if (demoFile.size <= DEMO_DIRECT_UPLOAD_MAX_BYTES) {
-    return resultsApi.analyzeDemo(demoFile, onUploadProgress)
+    return resultsApi.analyzeDemo(demoFile, onUploadProgress, signal)
   }
 
   const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)
-  await uploadWithProgress(uploadUrl, demoFile, onUploadProgress)
-  return resultsApi.analyzeDemoFromStorage(objectKey, demoFile.name)
+  await uploadWithProgress(uploadUrl, demoFile, onUploadProgress, signal)
+  const accepted = await resultsApi.analyzeDemoFromStorage(objectKey, demoFile.name)
+  // Cancelled while the job was being started: the form must not pick it up again.
+  signal.throwIfAborted()
+  return accepted
 }
+
+/** Lives outside the form, so an upload left running by a closed modal can still be cancelled after reopening. */
+let demoUpload: AbortController | null = null
 
 /** Slot of the add-result demo analysis: keeps the job alive when the modal is closed and restores it on reopening. */
 export const ANALYZE_DEMO_SLOT = 'add-result-demo'
@@ -52,7 +60,22 @@ export const ANALYZE_DEMO_SLOT = 'add-result-demo'
 /** Parses an uploaded demo (as a background job) into a map/score/team-split preview exposed as `result` —
  * nothing is saved until addResult is submitted. The job id lives in a session slot, so it survives closing the form. */
 export function useAnalyzeDemo() {
-  return useBackgroundJob<File, AnalyzeDemoResult>(startDemoAnalysis, { slot: ANALYZE_DEMO_SLOT })
+  const job = useBackgroundJob<File, AnalyzeDemoResult>(
+    (demoFile, onUploadProgress) => {
+      demoUpload = new AbortController()
+      return startDemoAnalysis(demoFile, onUploadProgress, demoUpload.signal)
+    },
+    { slot: ANALYZE_DEMO_SLOT },
+  )
+  const { reset } = job
+  /** Stops the upload, or stops following an analysis already running on the server. */
+  const cancel = useCallback(() => {
+    // Reset first: it detaches the mutation, so the abort is not shown as an error.
+    reset()
+    demoUpload?.abort()
+  }, [reset])
+
+  return { ...job, cancel }
 }
 
 /** Edits a logged result's metadata and refreshes the results list. */

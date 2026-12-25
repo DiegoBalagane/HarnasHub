@@ -45,6 +45,16 @@ describe('MatchTabs', () => {
     expect(screen.queryByText('podsumowanie')).toBeNull()
   })
 
+  it('shows an unreadable timeline once, without retries or side insights', async () => {
+    const fetchMock = mockFetch({ detail: 'Brak pliku osi czasu.' }, 400)
+    render('overview')
+
+    expect(await screen.findByText('Brak pliku osi czasu.')).toBeInTheDocument()
+    expect(screen.queryByText('boczne wnioski')).toBeNull()
+    const timelineCalls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/timeline'))
+    expect(timelineCalls).toHaveLength(1)
+  })
+
   it('puts the key moments in the report for a coach', () => {
     render('ai')
 

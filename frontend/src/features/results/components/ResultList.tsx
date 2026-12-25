@@ -44,7 +44,7 @@ export function ResultList() {
             title="Brak zapisanych wyników."
             description={
               canManage
-                ? 'Dodaj pierwszy przyciskiem „+ Dodaj wynik”. Statystyki graczy pojawią się po zaimportowaniu demki.'
+                ? 'Dodaj pierwszy przyciskiem „+ Dodaj mecz”. Statystyki graczy pojawią się po zaimportowaniu demki.'
                 : 'Trener doda je tutaj.'
             }
           />

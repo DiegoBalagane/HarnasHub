@@ -37,7 +37,7 @@ public static partial class MatchInsightRules
 
 			var tone = won == 0 && total >= 3 ? InsightTone.Negative : rate >= 0.5 ? InsightTone.Positive : InsightTone.Neutral;
 			yield return new MatchInsightDto($"buy-{group.Key.ToString().ToLowerInvariant()}", tone,
-				$"{won}/{total} wygranych na {BuyName(group.Key)}",
+				$"{BuyTitle(group.Key)}: {won} z {total} wygranych",
 				$"Rundy, w których kupiliście {BuyName(group.Key)}: wygrane {won} z {total} ({Percent(won, total)}).", total)
 			{ Rounds = Evidence(tone, group) };
 		}
@@ -87,6 +87,15 @@ public static partial class MatchInsightRules
 				"Każda runda przeciwko oszczędzającemu rywalowi wygrana.", antiEcos.Count);
 		yield return insight with { Rounds = Evidence(tone, antiEcos) };
 	}
+
+	private static string BuyTitle(BuyType buyType) => buyType switch
+	{
+		BuyType.Eco => "Eco",
+		BuyType.SemiEco => "Semi-eco",
+		BuyType.Force => "Force buy",
+		BuyType.Full => "Pełny zakup",
+		_ => "Pistolety"
+	};
 
 	private static string BuyName(BuyType buyType) => buyType switch
 	{

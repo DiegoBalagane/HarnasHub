@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { RATING_HINT } from '../../../constants'
 import { Select } from '../../../components/ui/Input'
 import { AddDemoEmptyState } from './AddDemoEmptyState'
 import type { PlayerLeaderboardEntry } from '../../../services/statsApi'
@@ -50,7 +51,7 @@ const columns: { key: SortKey; label: string; title: string }[] = [
     label: 'FlashA',
     title: 'Średnie asysty za oślepienie na mecz (tylko mecze z importu demki)',
   },
-  { key: 'avgRating', label: 'Rating', title: 'Średni rating' },
+  { key: 'avgRating', label: 'Rating HH', title: `Średnia. ${RATING_HINT}` },
 ]
 
 function sortValue(entry: PlayerLeaderboardEntry, key: SortKey): number {

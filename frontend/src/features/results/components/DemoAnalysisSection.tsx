@@ -5,7 +5,9 @@ import type {
   FaceitFactionPrefill,
   FaceitMatchPrefill,
 } from '../../../services/resultsApi'
+import { Button } from '../../../components/ui/Button'
 import { JobProgress } from '../../jobs/components/JobProgress'
+import { DemoTeamPicker } from './DemoTeamPicker'
 import { FaceitMatchLinkField } from './FaceitMatchLinkField'
 
 /** Props of {@link DemoAnalysisSection}. */
@@ -13,6 +15,8 @@ interface DemoAnalysisSectionProps {
   /** Changing it remounts the file input (the only way to clear a chosen file). */
   inputKey: number
   onFileSelected: (file: File) => void
+  /** Stops the upload or analysis in progress. */
+  onCancel: () => void
   job?: Pick<Job, 'status' | 'progress' | 'stage'>
   isStarting: boolean
   uploadPercent: number | null
@@ -32,6 +36,7 @@ interface DemoAnalysisSectionProps {
 export const DemoAnalysisSection = memo(function DemoAnalysisSection({
   inputKey,
   onFileSelected,
+  onCancel,
   job,
   isStarting,
   uploadPercent,
@@ -46,6 +51,7 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
 }: DemoAnalysisSectionProps) {
   const faceit = analysis?.faceitMatch ?? null
   const [isDragging, setIsDragging] = useState(false)
+  const isBusy = isStarting || job?.status === 'Queued' || job?.status === 'Running'
 
   return (
     <>
@@ -91,6 +97,11 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
         startingLabel="Wgrywanie demki…"
         error={error}
       />
+      {isBusy && !error && (
+        <Button variant="secondary" size="sm" className="self-start" onClick={onCancel}>
+          {isStarting ? 'Przerwij wgrywanie' : 'Porzuć analizę'}
+        </Button>
+      )}
 
       {analysis && (
         <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-raised p-3 text-sm">
@@ -98,32 +109,7 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
             Rund w demce: {analysis.roundsPlayed}
             {analysis.mapName ? ` · Mapa: ${analysis.mapName}` : ''} — która drużyna to my?
           </p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            {(['A', 'B'] as const).map((team) => {
-              const preview = team === 'A' ? analysis.teamA : analysis.teamB
-              return (
-                <label
-                  key={team}
-                  className={`min-h-11 min-w-0 flex-1 cursor-pointer rounded-lg border px-3 py-2 transition-colors focus-within:outline-2 focus-within:outline-primary-500 ${
-                    selectedTeam === team
-                      ? 'border-primary-500 bg-primary-950/30'
-                      : 'border-control-border bg-surface-card'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="demoTeam"
-                    className="sr-only"
-                    checked={selectedTeam === team}
-                    onChange={() => onPickTeam(team)}
-                  />
-                  <span className="block break-words text-text">
-                    {preview.playerNames.join(', ')} — {preview.ourScore}:{preview.opponentScore}
-                  </span>
-                </label>
-              )
-            })}
-          </div>
+          <DemoTeamPicker analysis={analysis} selectedTeam={selectedTeam} onPickTeam={onPickTeam} />
           <p className="text-xs text-text-subtle">
             Wybór wypełnia pola wyniku niżej — możesz je jeszcze poprawić ręcznie przed zapisem.
           </p>

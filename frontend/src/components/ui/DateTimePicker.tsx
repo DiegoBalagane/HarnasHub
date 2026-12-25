@@ -125,7 +125,8 @@ function PickerPopover({
       parseTimeText(time) ?? (showTime ? snapTime(toLocalValue(new Date()).slice(11), step) : '')
     if (mode === 'date') onCommit(date)
     else if (mode === 'time') onCommit(effectiveTime)
-    else onCommit(joinLocalValue(date || today, effectiveTime))
+    // A time skipped by the DST change does not exist; show the one that will really be saved.
+    else onCommit(toLocalValue(new Date(joinLocalValue(date || today, effectiveTime))))
   }
 
   const canConfirm =

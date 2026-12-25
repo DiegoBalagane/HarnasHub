@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { REPLAY_SETTINGS } from '../../../constants'
 import type { ReplaySource, RoundReplay as RoundReplayData } from '../../../services/replayApi'
@@ -38,6 +38,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
 /** Loads one round and renders its player; round navigation lives outside the player so playback state resets per round. */
 export function RoundReplay({ source, sourceId, roundNumber, onRoundChange }: RoundReplayProps) {
   const { data, isLoading, error } = useRoundReplay(source, sourceId, roundNumber)
+  // Held here, above the per-round player, so the chosen speed survives a round change.
+  const [speed, setSpeed] = useState(1)
 
   return (
     <div className="flex flex-col gap-3">
@@ -68,6 +70,8 @@ export function RoundReplay({ source, sourceId, roundNumber, onRoundChange }: Ro
           replay={data}
           source={source}
           sourceId={sourceId}
+          speed={speed}
+          onSpeedChange={setSpeed}
         />
       )}
     </div>
@@ -78,11 +82,19 @@ interface ReplayPlayerProps {
   replay: RoundReplayData
   source: ReplaySource
   sourceId: string
+  speed: number
+  onSpeedChange: (speed: number) => void
 }
 
 /** The 2D player itself: radar canvas, controls with space/←/→ shortcuts, kill feed and "board from this round". */
-const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: ReplayPlayerProps) {
-  const playback = useReplayPlayback(replay.durationSeconds)
+const ReplayPlayer = memo(function ReplayPlayer({
+  replay,
+  source,
+  sourceId,
+  speed,
+  onSpeedChange,
+}: ReplayPlayerProps) {
+  const playback = useReplayPlayback(replay.durationSeconds, speed)
   const { second, togglePlay, seek, timeRef } = playback
   const canManage = useIsCoachOrManager()
   const createBoard = useCreateBoardFromRound(source, sourceId, replay.roundNumber)
@@ -93,6 +105,8 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
       if (isTypingTarget(event.target)) return
       const step = event.shiftKey ? REPLAY_SETTINGS.fastSeekStepSeconds : REPLAY_SETTINGS.seekStepSeconds
       if (event.code === 'Space') {
+        // A focused button keeps its own space press.
+        if (event.target instanceof HTMLElement && event.target.closest('button, a')) return
         event.preventDefault()
         togglePlay()
       } else if (event.key === 'ArrowLeft') {
@@ -124,10 +138,10 @@ const ReplayPlayer = memo(function ReplayPlayer({ replay, source, sourceId }: Re
         second={second}
         durationSeconds={replay.durationSeconds}
         playing={playback.playing}
-        speed={playback.speed}
+        speed={speed}
         onTogglePlay={togglePlay}
         onSeek={seek}
-        onSpeedChange={playback.setSpeed}
+        onSpeedChange={onSpeedChange}
       />
       <div className="grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {hasPositions ? (

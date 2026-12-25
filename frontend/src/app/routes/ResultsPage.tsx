@@ -10,10 +10,10 @@ export function ResultsPage() {
   return (
     <>
       <PageHeader
-        title="Wyniki"
+        title="Mecze"
         actions={
           canManage && (
-            <AddFormModal buttonLabel="+ Dodaj wynik" title="Dodaj wynik">
+            <AddFormModal buttonLabel="+ Dodaj mecz" title="Dodaj mecz">
               {(close) => <AddResultForm onDone={close} />}
             </AddFormModal>
           )

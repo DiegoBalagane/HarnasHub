@@ -160,6 +160,7 @@ export function uploadWithProgress(
   uploadUrl: string,
   file: Blob,
   onProgress: (fraction: number) => void,
+  signal?: AbortSignal,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
@@ -172,6 +173,9 @@ export function uploadWithProgress(
         ? resolve()
         : reject(new Error(`Wgrywanie pliku do magazynu nie powiodło się (status ${xhr.status}).`))
     xhr.onerror = () => reject(new Error('Wgrywanie pliku do magazynu nie powiodło się.'))
+    xhr.onabort = () => reject(new DOMException('Upload aborted', 'AbortError'))
+    if (signal?.aborted) return reject(new DOMException('Upload aborted', 'AbortError'))
+    signal?.addEventListener('abort', () => xhr.abort())
     xhr.send(file)
   })
 }

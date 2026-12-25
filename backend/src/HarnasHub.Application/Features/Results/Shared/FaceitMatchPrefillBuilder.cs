@@ -32,7 +32,8 @@ public static class FaceitMatchPrefillBuilder
 			match.StartedAtUtc ?? match.FinishedAtUtc,
 			PickedMap(match.PickedMaps, found.Reference.MapNumber),
 			found.OurFactionIndex,
-			factions);
+			factions,
+			FaceitHistoryPager.IsMatchmaking(match.CompetitionType));
 	}
 
 	#endregion

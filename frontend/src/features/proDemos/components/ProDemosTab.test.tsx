@@ -125,7 +125,7 @@ describe('ProDemosTab', () => {
     const row = (name: string) => screen.getByRole('rowheader', { name }).closest('tr')!
     expect(within(row('KAST (T)')).getByText('74%')).toBeInTheDocument()
     expect(within(row('KAST (T)')).getByText('70%–78%')).toBeInTheDocument()
-    expect(row("Retake'i (T)")).toHaveTextContent('za mało danych (2 z 5 graczy)')
+    expect(row("Retake'i (T)")).toHaveTextContent('za mało rund na gracza (pełna próba: 2 z 5 graczy)')
   })
 
   it('shows the rows again when the chosen role is no longer in the data', () => {

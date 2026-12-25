@@ -34,7 +34,7 @@ public class MatchInsightRulesTests
 
 		var force = Assert.Single(insights, i => i.Code == "buy-force");
 		Assert.Equal(InsightTone.Negative, force.Tone);
-		Assert.StartsWith("0/3", force.Title);
+		Assert.Equal("Force buy: 0 z 3 wygranych", force.Title);
 	}
 
 	[Fact]

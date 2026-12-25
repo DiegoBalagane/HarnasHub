@@ -11,8 +11,10 @@ export function isMissingTimeline(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
 
-function retryUnlessMissing(failureCount: number, error: Error) {
-  return !isMissingTimeline(error) && failureCount < 2
+/** A 4xx answer (no timeline, unreadable timeline file) will not change on a repeat, so only other failures retry. */
+function retryUnlessRejected(failureCount: number, error: Error) {
+  const rejected = error instanceof ApiError && error.status >= 400 && error.status < 500
+  return !rejected && failureCount < 2
 }
 
 /** Fetches a match's round-by-round timeline (404 = no demo attached yet, see isMissingTimeline). */
@@ -20,7 +22,7 @@ export function useMatchTimeline(matchResultId: string) {
   return useQuery({
     queryKey: ['match-analysis', matchResultId, 'timeline'],
     queryFn: () => matchAnalysisApi.getTimeline(matchResultId),
-    retry: retryUnlessMissing,
+    retry: retryUnlessRejected,
   })
 }
 
@@ -29,7 +31,7 @@ export function useMatchInsights(matchResultId: string) {
   return useQuery({
     queryKey: ['match-analysis', matchResultId, 'insights'],
     queryFn: () => matchAnalysisApi.getInsights(matchResultId),
-    retry: retryUnlessMissing,
+    retry: retryUnlessRejected,
   })
 }
 
@@ -63,7 +65,7 @@ export function useMatchDeepAnalysis(matchResultId: string) {
   return useQuery({
     queryKey: ['match-analysis', matchResultId, 'analysis'],
     queryFn: () => matchAnalysisApi.getAnalysis(matchResultId),
-    retry: retryUnlessMissing,
+    retry: retryUnlessRejected,
   })
 }
 

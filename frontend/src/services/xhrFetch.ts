@@ -1,7 +1,12 @@
 /** fetch() for request bodies whose upload progress matters: XMLHttpRequest is the only transport that reports it. */
 export function xhrFetch(
   url: string,
-  init: { method?: string; headers: Record<string, string>; body: XMLHttpRequestBodyInit },
+  init: {
+    method?: string
+    headers: Record<string, string>
+    body: XMLHttpRequestBodyInit
+    signal?: AbortSignal | null
+  },
   onUploadProgress: (fraction: number) => void,
 ): Promise<Response> {
   return new Promise((resolve, reject) => {
@@ -24,6 +29,9 @@ export function xhrFetch(
       resolve(new Response(xhr.status === 204 ? null : xhr.responseText, { status: xhr.status, headers }))
     }
     xhr.onerror = () => reject(new TypeError('Failed to fetch'))
+    xhr.onabort = () => reject(new DOMException('Upload aborted', 'AbortError'))
+    if (init.signal?.aborted) return reject(new DOMException('Upload aborted', 'AbortError'))
+    init.signal?.addEventListener('abort', () => xhr.abort())
     xhr.send(init.body)
   })
 }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import type { OpponentDemoSource } from '../../../services/opponentDemoInsightsApi'
 import type { OpponentDemo } from '../../../services/opponentDemosApi'
-import { sourceStatusLabels } from '../demoLabels'
+import { plural, sourceStatusLabels } from '../demoLabels'
 import { useDeleteOpponentDemo, useSetOpponentDemoTeam } from '../hooks/useOpponentDemos'
 import { OpponentDemoReplayPicker } from './OpponentDemoReplayPicker'
 
@@ -81,7 +81,8 @@ export const DemoSourceList = memo(function DemoSourceList({
                 <span className="font-medium">{source.mapName ?? demo?.rawMapName ?? 'nieznana mapa'}</span>
                 <span className="text-text-muted">
                   {' '}
-                  · {source.roundsCount} rund · {source.kind === 'FaceitDownload' ? 'FACEIT' : 'wgrana'}
+                  · {source.roundsCount} {plural(source.roundsCount, 'runda', 'rundy', 'rund')} ·{' '}
+                  {source.kind === 'FaceitDownload' ? 'FACEIT' : 'wgrana'}
                   {source.playedAtUtc
                     ? ` · ${dateFormatter.format(new Date(source.playedAtUtc))}`
                     : demo && ` · wgrano ${uploadedFormatter.format(new Date(demo.createdAtUtc))}`}

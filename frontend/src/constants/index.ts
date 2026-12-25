@@ -26,6 +26,13 @@ export const MODEL_PANEL = { minOwnTestMatches: 10 } as const
 /** Server-side cap on an event game plan's notes (SetEventGamePlanCommandValidator). */
 export const GAME_PLAN_NOTES_MAX_LENGTH = 4000
 
+/** Explains the "Rating HH" columns: the value is this app's own formula, not FACEIT's or HLTV's. */
+export const RATING_HINT =
+  'Własne przybliżenie HLTV Rating (różni się od ratingu FACEIT): im wyżej, tym lepiej; 1.00 to poziom przeciętny'
+
+/** Mirrors the server's task validation limits. */
+export const TASK_LIMITS = { titleMaxLength: 150 } as const
+
 /** Server-side cap on the pasted FACEIT link source (LinkOpponentFaceitCommandValidator). */
 export const FACEIT_LINK_SOURCE_MAX_LENGTH = 1000
 

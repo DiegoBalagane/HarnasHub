@@ -10,7 +10,7 @@ interface ReplayKillFeedProps {
 }
 
 function PlayerName({ player }: { player: ReplayPlayer | undefined }) {
-  if (!player) return <span className="text-text-muted">świat</span>
+  if (!player) return null
   return (
     <span style={{ color: sideColors[player.side] }}>
       {player.name} ({player.side})
@@ -34,9 +34,14 @@ export const ReplayKillFeed = memo(function ReplayKillFeed({ replay, second, onS
             className={`min-h-9 w-full break-words text-left transition hover:text-white ${kill.second < second + 1 ? '' : 'opacity-40'}`}
           >
             <span className="mr-2 font-mono text-text-subtle">{formatRoundTime(kill.second)}</span>
-            <PlayerName player={kill.killer === null ? undefined : replay.players[kill.killer]} />
-            <span className="text-text-subtle"> → </span>
+            {kill.killer !== null && (
+              <>
+                <PlayerName player={replay.players[kill.killer]} />
+                <span className="text-text-subtle"> → </span>
+              </>
+            )}
             <PlayerName player={replay.players[kill.victim]} />
+            {kill.killer === null && <span className="text-text-subtle"> — śmierć bez zabójcy</span>}
             <span className="text-text-subtle">
               {' '}
               [{kill.weapon}

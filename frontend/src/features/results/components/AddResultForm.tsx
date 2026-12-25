@@ -1,15 +1,15 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useModalGuard } from '../../../components/ModalGuardContext'
 import { Button } from '../../../components/ui/Button'
 import { Field } from '../../../components/ui/Field'
 import { Textarea } from '../../../components/ui/Input'
 import { ApiError } from '../../../services/apiClient'
-import type { MatchResult } from '../../../services/resultsApi'
 import { useLinkOpponentFaceit } from '../../opponentReport/hooks/useOpponentReport'
-import { linkSourceOf } from '../faceitPrefill'
+import { linkSourceOf, toDateTimeLocal } from '../faceitPrefill'
 import { useAddResult, useAnalyzeDemo } from '../hooks/useResults'
 import { useResultDraft } from '../hooks/useResultDraft'
-import { isDraftComplete } from '../resultDraft'
+import { missingDraftFields } from '../resultDraft'
 import { DemoAnalysisSection } from './DemoAnalysisSection'
 import { ResultFields } from './ResultFields'
 
@@ -23,7 +23,7 @@ interface AddResultFormProps {
  * editable, so what is in the form at submit time is exactly what gets saved. */
 export function AddResultForm({ onDone }: AddResultFormProps) {
   const [isManual, setIsManual] = useState(false)
-  const [saved, setSaved] = useState<MatchResult | null>(null)
+  const navigate = useNavigate()
   // A file input keeps showing the chosen file name after its state is cleared — remounting it is the only way to reset it.
   const [demoInputKey, setDemoInputKey] = useState(0)
   const addResult = useAddResult()
@@ -37,12 +37,17 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
 
   function handleDemoSelected(file: File) {
     form.clearAnalysis()
+    if (file.lastModified) form.suggestPlayedAt(toDateTimeLocal(new Date(file.lastModified).toISOString()))
     analyzeDemo.start(file)
+  }
+
+  function handleCancelAnalysis() {
+    analyzeDemo.cancel()
+    setDemoInputKey((key) => key + 1)
   }
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
-    setSaved(null)
     const linkSource = linkOpponent && faction ? linkSourceOf(faction) : null
     const team = selectedTeam && analysis ? (selectedTeam === 'A' ? analysis.teamA : analysis.teamB) : null
     addResult.mutate(
@@ -69,12 +74,14 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
           setIsManual(false)
           setDemoInputKey((key) => key + 1)
           analyzeDemo.reset()
-          setSaved(result)
           onDone?.()
+          navigate(`/results/${result.id}`)
         },
       },
     )
   }
+
+  const missing = missingDraftFields(draft)
 
   useModalGuard({
     isBusy: analyzeDemo.isBusy || addResult.isPending,
@@ -87,6 +94,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
       <DemoAnalysisSection
         inputKey={demoInputKey}
         onFileSelected={handleDemoSelected}
+        onCancel={handleCancelAnalysis}
         job={analyzeDemo.job}
         isStarting={analyzeDemo.isStarting}
         uploadPercent={analyzeDemo.uploadPercent}
@@ -104,12 +112,6 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
         <Button variant="secondary" onClick={() => setIsManual(true)}>
           Wpisz ręcznie
         </Button>
-      )}
-
-      {saved && (
-        <p role="status" className="text-sm text-success-400">
-          Zapisano: {saved.mapName ?? 'bez mapy'}, {saved.ourScore}:{saved.opponentScore}
-        </p>
       )}
 
       {showFields && (
@@ -131,10 +133,13 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
           <Button
             type="submit"
             isLoading={addResult.isPending}
-            disabled={analyzeDemo.isBusy || !isDraftComplete(draft)}
+            disabled={analyzeDemo.isBusy || missing.length > 0}
           >
             Zapisz wynik
           </Button>
+          {missing.length > 0 && (
+            <p className="text-xs text-text-muted">Żeby zapisać, uzupełnij: {missing.join(', ')}.</p>
+          )}
         </>
       )}
     </form>

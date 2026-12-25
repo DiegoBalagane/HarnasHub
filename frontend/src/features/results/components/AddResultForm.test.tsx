@@ -15,6 +15,7 @@ vi.mock('../hooks/useResults', () => ({
   useAnalyzeDemo: () => ({
     start: vi.fn(),
     reset: analysisState.reset,
+    cancel: vi.fn(),
     job: undefined,
     result: analysisState.result,
     isStarting: false,
@@ -38,7 +39,7 @@ vi.mock('../../opponentReport/hooks/useOpponentReport', () => ({
 
 const notesLabel = 'Notatki pomeczowe (opcjonalnie)'
 
-function analysis(): AnalyzeDemoResult {
+function analysis(isMatchmaking = false): AnalyzeDemoResult {
   return {
     roundsPlayed: 24,
     mapName: 'Mirage',
@@ -54,6 +55,7 @@ function analysis(): AnalyzeDemoResult {
       playedAtUtc: '2026-10-01T18:00:00Z',
       mapName: 'Mirage',
       ourFactionIndex: 0,
+      isMatchmaking,
       factions: [
         { name: 'Us', demoTeam: 'A', playerIds: [], nicknames: ['u'], linkedOpponentName: null },
         { name: 'Them', demoTeam: 'B', playerIds: [], nicknames: ['t'], linkedOpponentName: null },
@@ -94,6 +96,29 @@ describe('AddResultForm demo analysis prefill', () => {
     expect(await screen.findByText(/Rund w demce: 24/)).toBeInTheDocument()
     expect(screen.getByLabelText('Rodzaj')).toHaveValue('Tournament')
     expect(screen.getByLabelText('Nasz wynik')).toHaveValue(13)
+  })
+
+  it.each([
+    { isMatchmaking: false, checked: true },
+    { isMatchmaking: true, checked: false },
+  ])(
+    'offers the FACEIT link checked=$checked when matchmaking=$isMatchmaking',
+    async ({ isMatchmaking, checked }) => {
+      analysisState.result = analysis(isMatchmaking)
+      renderWithProviders(<AddResultForm />)
+
+      const box = await screen.findByRole('checkbox', { name: /Powiąż przeciwnika z FACEIT/ })
+      expect((box as HTMLInputElement).checked).toBe(checked)
+    },
+  )
+
+  it('says what is still missing before saving', async () => {
+    renderWithProviders(<AddResultForm />)
+    await userEvent.click(screen.getByRole('button', { name: 'Wpisz ręcznie' }))
+    await userEvent.type(screen.getByLabelText('Nasz wynik'), '13')
+
+    expect(screen.getByText('Żeby zapisać, uzupełnij: przeciwnik, wynik przeciwnika.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Zapisz wynik' })).toBeDisabled()
   })
 
   it('starts with the demo step and shows the fields only after choosing to type', async () => {

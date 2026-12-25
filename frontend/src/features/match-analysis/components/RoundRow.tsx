@@ -122,7 +122,9 @@ export const RoundRow = memo(function RoundRow({
               {kill.byUs !== null && (
                 <span className="mr-2 text-xs font-semibold">{kill.byUs ? 'my' : 'rywal'}</span>
               )}
-              {kill.killerName ?? 'świat'} → {kill.victimName}
+              {kill.killerName
+                ? `${kill.killerName} → ${kill.victimName}`
+                : `${kill.victimName} — śmierć bez zabójcy`}
               <span className="text-text-subtle">
                 {' '}
                 [{kill.weapon}]{killTags(kill)}

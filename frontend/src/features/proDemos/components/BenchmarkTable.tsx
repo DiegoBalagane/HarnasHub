@@ -41,7 +41,7 @@ function Row({ value, minimumPlayers }: { value: ProBenchmarkValue; minimumPlaye
       </th>
       {value.median === null ? (
         <td colSpan={2} className="py-1 pr-3 text-text-muted">
-          za mało danych ({value.players} z {minimumPlayers} graczy)
+          za mało rund na gracza (pełna próba: {value.players} z {minimumPlayers} graczy)
         </td>
       ) : (
         <>
@@ -75,8 +75,8 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
     <Card className="flex flex-col gap-3">
       <h2 className="text-base font-semibold text-text">Wartości odniesienia</h2>
       <p className="text-sm text-text-muted">
-        Policzone z {data.demoCount} demek. Jeden gracz to jedna obserwacja; wartość pojawia się od{' '}
-        {data.minimumPlayers} graczy z pełną próbą.
+        Policzone z {data.demoCount} {data.demoCount === 1 ? 'demki' : 'demek'}. Jeden gracz to jedna
+        obserwacja; wartość pojawia się od {data.minimumPlayers} graczy z pełną próbą.
       </p>
       {data.values.length === 0 ? (
         <EmptyState title="Nie ma jeszcze wartości." description="Wgraj demki pro powyżej." />

@@ -49,6 +49,8 @@ export function MatchTabs({
   const canManage = useIsCoachOrManager()
   const { data: timeline, isLoading, error } = useMatchTimeline(matchResultId)
   const missing = isMissingTimeline(error)
+  // Shown once, in the tab itself — the side insights would only repeat the same message.
+  const failed = error !== null && !missing
   const tabs = canManage ? matchTabs : matchTabs.filter((item) => item.id !== 'ai')
   const active = !canManage && tab === 'ai' ? 'overview' : tab
 
@@ -75,6 +77,7 @@ export function MatchTabs({
           {active === 'overview' && (
             <>
               {overview}
+              {failed && <SectionError message={error.message} />}
               {timeline && !timeline.ourTeamResolved && (
                 <UnrecognizedPlayers
                   players={timelinePlayers(timeline)}
@@ -92,7 +95,7 @@ export function MatchTabs({
             <>
               {isLoading && <SectionLoading label="Ładowanie osi czasu…" />}
               {missing && noTimeline}
-              {error && !missing && <SectionError message={error.message} />}
+              {failed && <SectionError message={error.message} />}
               {timeline && (
                 <RoundTimeline
                   matchResultId={matchResultId}
@@ -127,7 +130,7 @@ export function MatchTabs({
             ))}
         </div>
 
-        {!missing && active !== 'ai' && (
+        {!missing && !failed && active !== 'ai' && (
           <aside
             className={`min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto ${
               active === 'overview' ? '-order-1 lg:order-none' : 'hidden'

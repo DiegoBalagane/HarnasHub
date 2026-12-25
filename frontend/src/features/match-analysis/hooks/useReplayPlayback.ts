@@ -4,14 +4,13 @@ import { clampTime } from '../replay/replayMath'
 type TimeListener = (t: number) => void
 
 /** Playback clock of a replay. The fractional time lives in a ref and is pushed to subscribers (the canvas) on every
- * animation frame; React state only changes when the whole second, play state or speed changes, so the scrubber and
+ * animation frame; React state only changes when the whole second or play state changes, so the scrubber and
  * kill feed re-render at most a few times per second instead of 60. */
-export function useReplayPlayback(durationSeconds: number) {
+export function useReplayPlayback(durationSeconds: number, speed: number) {
   const timeRef = useRef(0)
   const listeners = useRef(new Set<TimeListener>())
   const [second, setSecond] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [speed, setSpeed] = useState(1)
 
   const publish = useCallback((t: number) => {
     timeRef.current = t
@@ -55,5 +54,5 @@ export function useReplayPlayback(durationSeconds: number) {
     return () => cancelAnimationFrame(frame)
   }, [playing, speed, durationSeconds, publish])
 
-  return { timeRef, second, playing, speed, setSpeed, togglePlay, seek, subscribe }
+  return { timeRef, second, playing, togglePlay, seek, subscribe }
 }

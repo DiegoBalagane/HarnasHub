@@ -56,7 +56,7 @@ export const MatchHeader = memo(function MatchHeader({
           to="/results"
           className="inline-flex min-h-11 items-center text-sm text-text-muted hover:text-text"
         >
-          ← Wyniki
+          ← Mecze
         </Link>
         <div className="flex items-center gap-1">
           <IconButton

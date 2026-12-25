@@ -112,7 +112,11 @@ export function connectRealtime(queryClient: QueryClient): HubConnection {
   connection
     .start()
     .then(() => (realtimeConnected = true))
-    .catch((error) => console.error('Nie udało się połączyć z live-update:', error))
+    .catch((error) => {
+      // stop() during negotiation (sign-out, a remount) is intentional, not a failed connection.
+      if (error instanceof Error && error.name === 'AbortError') return
+      console.error('Nie udało się połączyć z live-update:', error)
+    })
 
   return connection
 }

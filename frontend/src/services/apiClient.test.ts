@@ -20,6 +20,14 @@ describe('apiClient', () => {
     await expect(apiClient.delete('/api/x')).resolves.toBeUndefined()
   })
 
+  it('explains a failed connection in Polish', async () => {
+    mockFetch({}).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await expect(apiClient.get('/api/x')).rejects.toMatchObject({
+      status: 0,
+      message: 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.',
+    })
+  })
+
   it('prefers the first validation error message', async () => {
     mockFetch({ errors: { Name: ['Nazwa jest wymagana.'] }, title: 'Bad' }, 400)
     await expect(apiClient.post('/api/x', {})).rejects.toMatchObject({
@@ -35,6 +43,8 @@ describe('apiClient', () => {
     expect((error as ApiError).message).toBe('Szczegol')
 
     mockFetch({}, 500)
-    await expect(apiClient.get('/api/x')).rejects.toMatchObject({ message: 'Wystąpił błąd zapytania.' })
+    await expect(apiClient.get('/api/x')).rejects.toMatchObject({
+      message: 'Nie udało się wykonać tej operacji. Spróbuj ponownie.',
+    })
   })
 })

@@ -62,7 +62,8 @@ export const OpponentPlayersSection = memo(function OpponentPlayersSection({
           >
             <span className="font-medium break-words">{player.name}</span>
             <span className="text-xs text-text-muted">
-              {player.rounds} rund · {player.demos} {plural(player.demos, 'demka', 'demki', 'demek')}
+              {player.rounds} {plural(player.rounds, 'runda', 'rundy', 'rund')} · {player.demos}{' '}
+              {plural(player.demos, 'demka', 'demki', 'demek')}
               {player.matchesAgainstUs > 0 && ` (z nami: ${player.matchesAgainstUs})`}
               {player.maps.length > 0 && ` · ${player.maps.join(', ')}`}
             </span>

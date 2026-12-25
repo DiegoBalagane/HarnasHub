@@ -35,6 +35,12 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
     setDraft((current) => ({ ...current, ...patch }))
   }
 
+  /** A date guessed from the demo file; the FACEIT match time and the coach's own entry both win over it. */
+  function suggestPlayedAt(playedAt: string) {
+    if (touchedRef.current.has('playedAt')) return
+    setDraft((current) => ({ ...current, playedAt }))
+  }
+
   function applyFaceitOpponent(prefill: FaceitMatchPrefill, team: 'A' | 'B' | '') {
     const theirs = opponentFaction(prefill, team)
     if (!theirs) return
@@ -44,7 +50,7 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
       current.opponent === '' || current.opponent === previous ? { ...current, opponent: name } : current,
     )
     prefilledOpponentRef.current = name
-    setLinkOpponent(theirs.linkedOpponentName === null)
+    setLinkOpponent(theirs.linkedOpponentName === null && !prefill.isMatchmaking)
   }
 
   function applyAnalysis(result: AnalyzeDemoResult) {
@@ -140,6 +146,7 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
     linkOpponent,
     setLinkOpponent,
     clearAnalysis,
+    suggestPlayedAt,
     reset,
     isDirty,
   }

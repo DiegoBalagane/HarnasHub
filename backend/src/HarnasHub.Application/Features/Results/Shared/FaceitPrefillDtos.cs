@@ -17,7 +17,8 @@ public record FaceitFactionPrefillDto(
 
 /// <summary>Form prefill from the FACEIT match a demo's file name points at; every value is only a suggestion the coach can
 /// edit. <paramref name="OurFactionIndex"/> is null when our roster couldn't be found in the room — the client then takes
-/// the faction whose <see cref="FaceitFactionPrefillDto.DemoTeam"/> differs from the picked demo team as the opponent.</summary>
+/// the faction whose <see cref="FaceitFactionPrefillDto.DemoTeam"/> differs from the picked demo team as the opponent.
+/// <paramref name="IsMatchmaking"/> marks a public queue match, whose opponents are random players not worth linking.</summary>
 public record FaceitMatchPrefillDto(
 	string MatchId,
 	string? CompetitionName,
@@ -25,4 +26,5 @@ public record FaceitMatchPrefillDto(
 	DateTime? PlayedAtUtc,
 	string? MapName,
 	int? OurFactionIndex,
-	IReadOnlyList<FaceitFactionPrefillDto> Factions);
+	IReadOnlyList<FaceitFactionPrefillDto> Factions,
+	bool IsMatchmaking);

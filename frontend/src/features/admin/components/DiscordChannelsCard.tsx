@@ -64,7 +64,7 @@ export const DiscordChannelsCard = memo(function DiscordChannelsCard({ channels 
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm text-text">{info.title}</h3>
                   <Badge tone={configured ? 'success' : 'danger'}>
-                    {configured ? 'Włączone' : 'Nie działa'}
+                    {configured ? 'Włączone' : 'Nieskonfigurowane'}
                   </Badge>
                 </div>
                 <p className="text-xs text-text-muted">{info.enables}</p>

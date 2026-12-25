@@ -25,13 +25,18 @@ export const emptyResultDraft: ResultDraft = {
   leagueId: '',
 }
 
+/** Names of the fields still needed before a result can be saved. */
+export function missingDraftFields(draft: ResultDraft): string[] {
+  return [
+    draft.opponent === '' && 'przeciwnik',
+    draft.ourScore === '' && 'nasz wynik',
+    draft.opponentScore === '' && 'wynik przeciwnika',
+    draft.category === 'Tournament' && draft.tournamentId === '' && 'turniej',
+    draft.category === 'League' && draft.leagueId === '' && 'liga',
+  ].filter((name): name is string => name !== false)
+}
+
 /** True when the draft has everything a result needs before it can be saved. */
 export function isDraftComplete(draft: ResultDraft): boolean {
-  return (
-    draft.opponent !== '' &&
-    draft.ourScore !== '' &&
-    draft.opponentScore !== '' &&
-    (draft.category !== 'Tournament' || draft.tournamentId !== '') &&
-    (draft.category !== 'League' || draft.leagueId !== '')
-  )
+  return missingDraftFields(draft).length === 0
 }

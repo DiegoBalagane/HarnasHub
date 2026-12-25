@@ -4,6 +4,8 @@ import { DatePicker } from '../../../components/ui/DateTimePicker'
 import { Field } from '../../../components/ui/Field'
 import { Input, Select, Textarea } from '../../../components/ui/Input'
 import { Checkbox } from '../../../components/ui/Toggle'
+import { TASK_LIMITS } from '../../../constants'
+import { ApiError } from '../../../services/apiClient'
 import { useMaterials } from '../../materials/hooks/useMaterials'
 import { useRoster } from '../../roster/hooks/useRoster'
 import { useAssignTask } from '../hooks/useTasks'
@@ -23,7 +25,7 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
   const [trainingMaterialId, setTrainingMaterialId] = useState('')
   const [dueAtUtc, setDueAtUtc] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const assignTask = useAssignTask()
 
   function toggleAssignee(userId: string) {
@@ -34,7 +36,7 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
-    setSubmitError(false)
+    setSubmitError(null)
     setIsSubmitting(true)
 
     try {
@@ -55,8 +57,8 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
       setTrainingMaterialId('')
       setDueAtUtc('')
       onDone?.()
-    } catch {
-      setSubmitError(true)
+    } catch (error) {
+      setSubmitError(error instanceof ApiError ? error.message : 'Nie udało się przydzielić zadania.')
     } finally {
       setIsSubmitting(false)
     }
@@ -66,7 +68,13 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
     <form onSubmit={handleSubmit} className="flex w-full max-w-xl flex-col gap-3">
       <Field label="Tytuł zadania">
         {(control) => (
-          <Input {...control} required value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Input
+            {...control}
+            required
+            maxLength={TASK_LIMITS.titleMaxLength}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
         )}
       </Field>
 
@@ -114,7 +122,11 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
         onChange={setDueAtUtc}
       />
 
-      {submitError && <p className="text-sm text-danger-400">Nie udało się przydzielić zadania.</p>}
+      {submitError && (
+        <p role="alert" className="text-sm text-danger-400">
+          {submitError}
+        </p>
+      )}
 
       <Button type="submit" isLoading={isSubmitting} disabled={assignedToUserIds.length === 0}>
         {assignedToUserIds.length > 1

@@ -57,7 +57,11 @@ export function FormCard({ summary, latest }: FormCardProps) {
       )}
       {mine && (
         <Link to="/stats" className={rowClass}>
-          <span className="text-sm text-text-muted">Twój rating, ostatnie {mine.matchesCounted}</span>
+          <span className="text-sm text-text-muted">
+            {mine.matchesCounted === 1
+              ? 'Twój rating z ostatniego meczu'
+              : `Twój rating z ostatnich ${mine.matchesCounted} meczów`}
+          </span>
           <span className="font-semibold">{mine.avgRating.toFixed(2)}</span>
         </Link>
       )}
