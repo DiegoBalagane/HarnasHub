@@ -47,7 +47,7 @@ export const OpponentDemoList = memo(function OpponentDemoList({
                   type="button"
                   disabled={remove.isPending}
                   onClick={() => remove.mutate(demo.id)}
-                  className="text-xs text-danger-400 hover:underline disabled:opacity-50"
+                  className="min-w-11 text-xs text-danger-400 hover:underline disabled:opacity-50"
                 >
                   Usuń
                 </button>

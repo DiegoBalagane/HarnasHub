@@ -98,3 +98,13 @@ textarea {
     min-width: 2.75rem;
   }
 }
+
+/* Narrower headings and scores (`wdth` 80); body text keeps the normal width. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  .score {
+    font-stretch: 80%;
+  }
+}

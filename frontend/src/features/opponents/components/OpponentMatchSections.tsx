@@ -73,7 +73,7 @@ export const MatchHistory = memo(function MatchHistory({ matches }: { matches: O
             <li key={match.matchResultId} className="rounded-md border border-surface-border px-3 py-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span>
-                  <span className={`font-medium tabular-nums ${outcomeClass}`}>
+                  <span className={`score font-medium tabular-nums ${outcomeClass}`}>
                     {match.ourScore}:{match.opponentScore}
                   </span>
                   <span className="text-text-muted"> · {match.mapName ?? 'bez mapy'}</span>

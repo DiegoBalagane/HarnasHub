@@ -39,7 +39,7 @@ function TabsInner<T extends string>({ tabs, value, onChange, className = '', id
             aria-selected={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(tab.id)}
-            className={`min-h-11 shrink-0 border-b-2 px-3 text-sm whitespace-nowrap transition-colors duration-[180ms] focus-visible:-outline-offset-2 ${
+            className={`min-h-11 min-w-11 shrink-0 border-b-2 px-3 text-sm whitespace-nowrap transition-colors duration-[180ms] focus-visible:-outline-offset-2 ${
               active ? 'border-primary-500 text-text' : 'border-transparent text-text-muted hover:text-text'
             }`}
           >

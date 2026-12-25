@@ -49,7 +49,7 @@ export function MatchDetailPage() {
         <div>
           <h1 className="text-2xl font-semibold">
             vs {result.opponent}{' '}
-            <span className={scoreToneClass(result.ourScore, result.opponentScore)}>
+            <span className={`score ${scoreToneClass(result.ourScore, result.opponentScore)}`}>
               {result.ourScore}:{result.opponentScore}
             </span>
           </h1>

@@ -128,7 +128,7 @@ function ResultCard({ result }: ResultCardProps) {
         >
           <p className="font-medium">
             vs {result.opponent}{' '}
-            <span className={scoreToneClass(result.ourScore, result.opponentScore)}>
+            <span className={`score ${scoreToneClass(result.ourScore, result.opponentScore)}`}>
               {result.ourScore}:{result.opponentScore}
             </span>
           </p>
