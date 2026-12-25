@@ -12,15 +12,18 @@ public class TestDiscordNotifier : IDiscordNotifier
 
 	public List<(DiscordChannel Channel, string Message)> Sent { get; } = [];
 
+	/// <summary>What sends report — false simulates a webhook Discord rejects.</summary>
+	public bool Delivers { get; set; } = true;
+
 	#endregion
 
 	#region Public Methods
 
-	public Task SendAsync(DiscordChannel channel, string message, CancellationToken cancellationToken = default)
+	public Task<bool> SendAsync(DiscordChannel channel, string message, CancellationToken cancellationToken = default)
 	{
 		Messages.Add(message);
 		Sent.Add((channel, message));
-		return Task.CompletedTask;
+		return Task.FromResult(Delivers);
 	}
 
 	#endregion

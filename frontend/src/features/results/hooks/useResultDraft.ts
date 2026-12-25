@@ -93,6 +93,19 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
     if (analysis.faceitMatch) applyFaceitOpponent(analysis.faceitMatch, team)
   }
 
+  /** A match the coach pointed at by link fills the same fields a recognised file name would; the team pick stays. */
+  function applyFaceitMatch(match: FaceitMatchPrefill) {
+    if (!analysis) return
+    const ourDemoTeam =
+      match.ourFactionIndex === null ? null : (match.factions[match.ourFactionIndex]?.demoTeam ?? null)
+    applyAnalysis({
+      ...analysis,
+      faceitMatch: match,
+      faceitNote: null,
+      suggestedTeam: selectedTeam || ourDemoTeam || analysis.suggestedTeam,
+    })
+  }
+
   function clearAnalysis() {
     setAnalysis(null)
     setSelectedTeam('')
@@ -123,6 +136,7 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
     selectedTeam,
     faction,
     pickTeam,
+    applyFaceitMatch,
     linkOpponent,
     setLinkOpponent,
     clearAnalysis,

@@ -1,5 +1,5 @@
 import { Textarea } from '../../../components/ui/Input'
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FACEIT_LINK_SOURCE_MAX_LENGTH } from '../../../constants'
 import { Button } from '../../../components/ui/Button'
@@ -9,7 +9,9 @@ import { DemoUploadRow } from '../../opponentReport/components/DemoUploadRow'
 import { useUploadOpponentDemos } from '../../opponentReport/hooks/useOpponentDemos'
 import { useLinkOpponentFaceit } from '../../opponentReport/hooks/useOpponentReport'
 import { opponentReportPath } from '../paths'
+import { useFaceitLinkPreview } from '../hooks/useFaceitLinkPreview'
 import { useOpponents } from '../hooks/useOpponents'
+import { OpponentDemoPicker } from './OpponentDemoPicker'
 import { OpponentNameInput } from './OpponentNameInput'
 
 const inputClass =
@@ -27,9 +29,12 @@ interface AddOpponentFormProps {
  * the two is required. */
 export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
   const navigate = useNavigate()
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [name, setName] = useState('')
+  // null until the coach types or picks a name — until then the FACEIT suggestion fills the field.
+  const [typedName, setName] = useState<string | null>(null)
   const [source, setSource] = useState('')
+  const preview = useFaceitLinkPreview(source.trim())
+  const suggestions = preview.data?.names ?? []
+  const name = typedName ?? (suggestions.length === 1 ? suggestions[0] : '')
   const [files, setFiles] = useState<File[]>([])
   const [submitted, setSubmitted] = useState(false)
   const { data: opponents } = useOpponents()
@@ -61,15 +66,6 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
     if (isFinished && !hasProblem) navigate(opponentReportPath(trimmedName))
   }, [isFinished, hasProblem, navigate, trimmedName])
 
-  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const picked = Array.from(event.target.files ?? [])
-    event.target.value = ''
-    setFiles((current) => [
-      ...current,
-      ...picked.filter((file) => !current.some((c) => c.name === file.name && c.size === file.size)),
-    ])
-  }
-
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setSubmitted(true)
@@ -81,6 +77,36 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full min-w-0 flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <label htmlFor="new-opponent-faceit" className="text-sm font-medium">
+          Link FACEIT albo nicki (opcjonalnie)
+        </label>
+        <Textarea
+          aria-label="Link do drużyny, link do pokoju meczu albo nicki: nick1, nick2, nick3"
+          id="new-opponent-faceit"
+          value={source}
+          onChange={(event) => setSource(event.target.value)}
+          rows={2}
+          maxLength={FACEIT_LINK_SOURCE_MAX_LENGTH}
+          disabled={submitted}
+          placeholder="Link do drużyny, link do pokoju meczu albo nicki: nick1, nick2, nick3"
+        />
+        {preview.isFetching && <p className="text-xs text-text-muted">Sprawdzam nazwę na FACEIT…</p>}
+        {preview.isError && (
+          <p className="text-xs text-warning-300">Nie udało się pobrać nazwy z FACEIT — wpisz ją ręcznie.</p>
+        )}
+        {suggestions.length > 1 && !submitted && (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+            Kto jest przeciwnikiem?
+            {suggestions.map((suggestion) => (
+              <Button key={suggestion} variant="secondary" size="sm" onClick={() => setName(suggestion)}>
+                {suggestion}
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-col gap-1">
         <label htmlFor="new-opponent-name" className="text-sm font-medium">
           Nazwa przeciwnika
@@ -107,58 +133,9 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
         )}
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="new-opponent-faceit" className="text-sm font-medium">
-          FACEIT (opcjonalnie)
-        </label>
-        <Textarea
-          aria-label="Link do drużyny, link do pokoju meczu albo nicki: nick1, nick2, nick3"
-          id="new-opponent-faceit"
-          value={source}
-          onChange={(event) => setSource(event.target.value)}
-          rows={2}
-          maxLength={FACEIT_LINK_SOURCE_MAX_LENGTH}
-          disabled={submitted}
-          placeholder="Link do drużyny, link do pokoju meczu albo nicki: nick1, nick2, nick3"
-        />
-      </div>
-
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">Demki (opcjonalnie)</span>
-        <input
-          ref={fileInputRef}
-          aria-label="Pliki demek"
-          type="file"
-          accept=".dem"
-          multiple
-          className="hidden"
-          onChange={handleFiles}
-        />
-        {!submitted && (
-          <Button variant="secondary" className="self-start" onClick={() => fileInputRef.current?.click()}>
-            Wybierz pliki .dem
-          </Button>
-        )}
-        {!submitted && files.length > 0 && (
-          <ul className="flex flex-col gap-1 text-sm">
-            {files.map((file) => (
-              <li
-                key={`${file.name}:${file.size}`}
-                className="flex items-center justify-between gap-3 rounded-lg bg-surface-raised pl-3"
-              >
-                <span className="min-w-0 truncate">{file.name}</span>
-                <Button
-                  variant="ghost"
-                  type="button"
-                  aria-label={`Usuń ${file.name}`}
-                  onClick={() => setFiles((current) => current.filter((f) => f !== file))}
-                >
-                  ×
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {!submitted && <OpponentDemoPicker files={files} onChange={setFiles} />}
         {submitted && uploads.items.length > 0 && (
           <ul className="flex flex-col gap-1 text-sm">
             {uploads.items.map((item) => (

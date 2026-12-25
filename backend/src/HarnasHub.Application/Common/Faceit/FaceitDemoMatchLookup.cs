@@ -48,11 +48,14 @@ public class FaceitDemoMatchLookup(IFaceitClient faceitClient, IApplicationDbCon
 	/// <summary>Looks the demo's FACEIT match up; see <see cref="FaceitDemoLookupResult"/> for the possible outcomes.</summary>
 	public async Task<FaceitDemoLookupResult> FindAsync(string? fileName, CancellationToken cancellationToken)
 	{
-		if (FaceitDemoFileName.Parse(fileName) is not { } reference)
-		{
-			return FaceitDemoLookupResult.None;
-		}
+		return FaceitDemoFileName.Parse(fileName) is { } reference
+			? await FindAsync(reference, cancellationToken)
+			: FaceitDemoLookupResult.None;
+	}
 
+	/// <summary>Looks up an already identified match room.</summary>
+	public async Task<FaceitDemoLookupResult> FindAsync(FaceitDemoFileReference reference, CancellationToken cancellationToken)
+	{
 		if (!faceitClient.IsConfigured)
 		{
 			return new FaceitDemoLookupResult(null, NotConfiguredNote);

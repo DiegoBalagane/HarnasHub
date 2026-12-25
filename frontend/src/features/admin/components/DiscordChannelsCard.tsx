@@ -1,7 +1,8 @@
 import { memo } from 'react'
 import { Badge } from '../../../components/ui/Badge'
 import { Card } from '../../../components/ui/Card'
-import type { DiscordChannelsStatus } from '../../../services/adminApi'
+import type { DiscordChannel, DiscordChannelsStatus } from '../../../services/adminApi'
+import { DiscordTestButton } from './DiscordTestButton'
 import { TechnicalDetails } from './TechnicalDetails'
 
 interface ChannelInfo {
@@ -9,30 +10,35 @@ interface ChannelInfo {
   title: string
   enables: string
   envVar: string
+  channel: DiscordChannel
 }
 
 /** The four Discord notification channels, what each receives and the env var configuring its webhook. */
 const discordChannelInfos: ChannelInfo[] = [
   {
     key: 'announcements',
+    channel: 'Announcements',
     title: 'Ogłoszenia',
     enables: 'Nowe wydarzenia (poza meczami), zadania i zwykłe przypomnienia.',
     envVar: 'Discord__Webhooks__Announcements',
   },
   {
     key: 'matchSchedule',
+    channel: 'MatchSchedule',
     title: 'Terminarz meczów',
     enables: 'Mecze (dodanie, zmiana, usunięcie), przypomnienia o meczach i wyniki.',
     envVar: 'Discord__Webhooks__MatchSchedule',
   },
   {
     key: 'demoReview',
+    channel: 'DemoReview',
     title: 'Analiza demek',
     enables: 'Podsumowanie po przeanalizowaniu demki dołączonej do wyniku meczu.',
     envVar: 'Discord__Webhooks__DemoReview',
   },
   {
     key: 'opponentScouting',
+    channel: 'OpponentScouting',
     title: 'Scouting rywali',
     enables: 'Odprawa przed meczem i podsumowanie tendencji po analizie demek rywala.',
     envVar: 'Discord__Webhooks__OpponentScouting',
@@ -63,6 +69,7 @@ export const DiscordChannelsCard = memo(function DiscordChannelsCard({ channels 
                 </div>
                 <p className="text-xs text-text-muted">{info.enables}</p>
                 {!configured && <p className="text-xs text-text">Poproś osobę od serwera.</p>}
+                {configured && <DiscordTestButton channel={info.channel} title={info.title} />}
                 <TechnicalDetails>{info.envVar} (wspólny zapas: Discord__WebhookUrl)</TechnicalDetails>
               </li>
             )

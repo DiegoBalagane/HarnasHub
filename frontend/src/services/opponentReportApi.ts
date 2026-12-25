@@ -277,6 +277,9 @@ export interface OpponentReport {
 }
 
 export const opponentReportApi = {
+  /** Suggested opponent name(s) for a pasted FACEIT team or room link. */
+  previewFaceitLink: (source: string) =>
+    apiClient.get<{ names: string[] }>(API_ENDPOINTS.opponents.faceitLinkPreview(source)),
   getReport: (name: string) => apiClient.get<OpponentReport>(API_ENDPOINTS.opponents.report(name)),
   /** Links the opponent from a FACEIT team URL, match room URL or nickname list. */
   /** Starts a link-and-sync job (result: OpponentFaceitLink). */

@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Badge } from '../../../components/ui/Badge'
+import { Button } from '../../../components/ui/Button'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { Field } from '../../../components/ui/Field'
 import { Select } from '../../../components/ui/Input'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl'
+import { useShowMore } from '../../../components/useShowMore'
 import type { MapSide } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
 import type { EconomyType } from '../../../services/tacticsApi'
@@ -33,6 +35,7 @@ export function TacticList({ onSelect, mapName }: TacticListProps) {
     isLoading,
     isError,
   } = useTactics({ mapName, side: side || undefined, economy: economy || undefined })
+  const { visible, hasMore, showMore } = useShowMore(tactics, 20, `${mapName}/${side}/${economy}`)
   const { data: effectiveness } = useTacticEffectiveness(mapName)
   const effectivenessById = useMemo(
     () => new Map((effectiveness?.tactics ?? []).map((item) => [item.tacticId, item])),
@@ -71,7 +74,7 @@ export function TacticList({ onSelect, mapName }: TacticListProps) {
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {tactics?.map((tactic) => (
+        {visible?.map((tactic) => (
           <button
             key={tactic.id}
             type="button"
@@ -95,6 +98,12 @@ export function TacticList({ onSelect, mapName }: TacticListProps) {
           </button>
         ))}
       </div>
+
+      {hasMore && (
+        <Button variant="secondary" onClick={showMore}>
+          Pokaż więcej
+        </Button>
+      )}
     </div>
   )
 }

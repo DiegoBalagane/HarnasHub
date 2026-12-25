@@ -38,7 +38,7 @@ async function startDemoAnalysis(
   onUploadProgress: (fraction: number) => void,
 ): Promise<JobAccepted> {
   if (demoFile.size <= DEMO_DIRECT_UPLOAD_MAX_BYTES) {
-    return resultsApi.analyzeDemo(demoFile)
+    return resultsApi.analyzeDemo(demoFile, onUploadProgress)
   }
 
   const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)

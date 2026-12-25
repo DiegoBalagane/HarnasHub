@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { YoutubeEmbed } from '../../../components/YoutubeEmbed'
 import { confirmAction } from '../../../components/confirmAction'
+import { useShowMore } from '../../../components/useShowMore'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { EmptyState } from '../../../components/ui/EmptyState'
@@ -22,6 +23,8 @@ interface NadeLibraryProps {
 export function NadeLibrary({ mapName }: NadeLibraryProps) {
   const [type, setType] = useState<GrenadeType | ''>('')
   const { data: nades, isLoading, isError } = useNades({ mapName, type: type || undefined })
+  // Each card may embed a video, so the first page is short.
+  const { visible, hasMore, showMore } = useShowMore(nades, 10, `${mapName}/${type}`)
   const userId = useAuthStore((state) => state.userId)
   const deleteNade = useDeleteNade()
   const canModerate = useIsCoachOrManager()
@@ -63,7 +66,7 @@ export function NadeLibrary({ mapName }: NadeLibraryProps) {
       )}
 
       <ul className="grid items-start gap-3 lg:grid-cols-2">
-        {nades?.map((nade) => (
+        {visible?.map((nade) => (
           <li key={nade.id} className="min-w-0">
             <Card>
               <div className="flex items-start justify-between gap-2">
@@ -90,6 +93,12 @@ export function NadeLibrary({ mapName }: NadeLibraryProps) {
           </li>
         ))}
       </ul>
+
+      {hasMore && (
+        <Button variant="secondary" onClick={showMore}>
+          Pokaż więcej
+        </Button>
+      )}
     </div>
   )
 }
