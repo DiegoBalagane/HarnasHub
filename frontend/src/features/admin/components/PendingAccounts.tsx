@@ -32,7 +32,7 @@ function PendingAccountRow({ member }: { member: TeamMember }) {
   return (
     <li className="flex flex-wrap items-center gap-3">
       {member.avatarUrl && <img src={member.avatarUrl} alt="" className="h-6 w-6 rounded-full" />}
-      <span className="min-w-0 flex-1 truncate text-sm">{member.displayName}</span>
+      <span className="min-w-0 basis-full text-sm break-words sm:basis-0 sm:grow">{member.displayName}</span>
       {grantableLevels.map((level) => (
         <Button
           key={level}

@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { ApiError } from '../../../services/apiClient'
 import { matchAnalysisApi, type MatchDemoAnalysis } from '../../../services/matchAnalysisApi'
-import { resultsApi, uploadFileToPresignedUrl } from '../../../services/resultsApi'
+import { resultsApi } from '../../../services/resultsApi'
+import { uploadWithProgress } from '../../../services/opponentDemosApi'
 import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
 
 /** True for the 404 the API returns when a match simply has no timeline yet — an expected state, not a failure. */
@@ -38,9 +39,9 @@ export function useAttachDemo(matchResultId: string) {
   const queryClient = useQueryClient()
 
   const start = useCallback(
-    async (demoFile: File) => {
+    async (demoFile: File, onUploadProgress: (fraction: number) => void) => {
       const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)
-      await uploadFileToPresignedUrl(uploadUrl, demoFile)
+      await uploadWithProgress(uploadUrl, demoFile, onUploadProgress)
       return matchAnalysisApi.attachDemo(matchResultId, objectKey)
     },
     [matchResultId],

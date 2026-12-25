@@ -9,6 +9,8 @@ interface JobProgressProps {
   isStarting?: boolean
   /** Label shown while starting, e.g. "Wgrywanie demki…". */
   startingLabel?: string
+  /** Percentage of the file already uploaded, shown while starting. */
+  uploadPercent?: number | null
   /** Polish error to show instead of the bar. */
   error?: string | null
   /** Whether to add the "you can keep using the app" hint (off for compact lists). */
@@ -20,6 +22,7 @@ export const JobProgress = memo(function JobProgress({
   job,
   isStarting = false,
   startingLabel = 'Uruchamianie…',
+  uploadPercent = null,
   error,
   showHint = true,
 }: JobProgressProps) {
@@ -34,7 +37,7 @@ export const JobProgress = memo(function JobProgress({
   const isRunning = job !== undefined && (job.status === 'Queued' || job.status === 'Running')
   if (!isStarting && !isRunning) return null
 
-  const percent = isRunning ? Math.max(0, Math.min(100, job.progress)) : 0
+  const percent = isRunning ? Math.max(0, Math.min(100, job.progress)) : uploadPercent
   const label = isRunning
     ? (job.stage ?? (job.status === 'Queued' ? 'W kolejce' : 'Przetwarzanie'))
     : startingLabel
@@ -43,19 +46,19 @@ export const JobProgress = memo(function JobProgress({
     <div className="flex flex-col gap-1 text-sm text-text-muted">
       <div className="flex justify-between gap-3">
         <span>{label}</span>
-        {isRunning && <span>{percent}%</span>}
+        {percent !== null && <span>{percent}%</span>}
       </div>
       <div
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={isRunning ? percent : undefined}
+        aria-valuenow={percent ?? undefined}
         className="h-1.5 overflow-hidden rounded bg-surface-raised"
       >
         <div
-          className={`h-full rounded bg-primary-500 transition-[width] duration-500 ${isRunning ? '' : 'w-1/3 animate-pulse'}`}
-          style={isRunning ? { width: `${percent}%` } : undefined}
+          className={`h-full rounded bg-primary-500 transition-[width] duration-500 ${percent === null ? 'w-1/3 animate-pulse' : ''}`}
+          style={percent === null ? undefined : { width: `${percent}%` }}
         />
       </div>
       {showHint && (

@@ -89,6 +89,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
         onFileSelected={handleDemoSelected}
         job={analyzeDemo.job}
         isStarting={analyzeDemo.isStarting}
+        uploadPercent={analyzeDemo.uploadPercent}
         error={analyzeDemo.error}
         analysis={analysis}
         selectedTeam={selectedTeam}

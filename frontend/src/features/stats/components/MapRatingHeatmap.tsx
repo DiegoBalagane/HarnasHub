@@ -32,7 +32,9 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
           {heatmap.rows.map(({ player, cells: row }) => (
             <tr key={player.userId}>
               <td className="sticky left-0 z-10 bg-surface-page py-0.5 pr-3 font-medium whitespace-nowrap text-text-muted">
-                {player.name}
+                <span className="block max-w-28 truncate sm:max-w-56" title={player.name}>
+                  {player.name}
+                </span>
               </td>
               {heatmap.maps.map((map) => {
                 const cell = row[map]

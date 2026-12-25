@@ -60,7 +60,9 @@ function AdvancedStatsTableInner({ players }: AdvancedStatsTableProps) {
           {sorted.map((player) => (
             <tr key={player.userId} className="border-t border-surface-card text-text-muted">
               <td className="sticky left-0 z-10 bg-surface-page py-2 pr-3 font-medium whitespace-nowrap">
-                {player.name}
+                <span className="block max-w-28 truncate sm:max-w-56" title={player.name}>
+                  {player.name}
+                </span>
               </td>
               {advancedColumns.map((column) => (
                 <td key={column.key} className="whitespace-nowrap pr-3">

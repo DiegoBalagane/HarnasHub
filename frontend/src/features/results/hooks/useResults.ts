@@ -3,11 +3,11 @@ import { DEMO_DIRECT_UPLOAD_MAX_BYTES } from '../../../constants'
 import type { JobAccepted } from '../../../services/jobsApi'
 import {
   resultsApi,
-  uploadFileToPresignedUrl,
   type AddResultPayload,
   type AnalyzeDemoResult,
   type UpdateResultPayload,
 } from '../../../services/resultsApi'
+import { uploadWithProgress } from '../../../services/opponentDemosApi'
 import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
 
 /** Fetches every logged result, most recent first. */
@@ -33,13 +33,16 @@ export function useAddResult() {
 /** Uploads a demo and starts its background analysis. Demos over DEMO_DIRECT_UPLOAD_MAX_BYTES go through object storage
  * instead of this app's own server, since the hosting platform's edge proxy rejects large request bodies well before our
  * own (much higher) server-side limit. The original file name travels along for FACEIT match recognition. */
-async function startDemoAnalysis(demoFile: File): Promise<JobAccepted> {
+async function startDemoAnalysis(
+  demoFile: File,
+  onUploadProgress: (fraction: number) => void,
+): Promise<JobAccepted> {
   if (demoFile.size <= DEMO_DIRECT_UPLOAD_MAX_BYTES) {
     return resultsApi.analyzeDemo(demoFile)
   }
 
   const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)
-  await uploadFileToPresignedUrl(uploadUrl, demoFile)
+  await uploadWithProgress(uploadUrl, demoFile, onUploadProgress)
   return resultsApi.analyzeDemoFromStorage(objectKey, demoFile.name)
 }
 

@@ -83,7 +83,9 @@ export const MatchHeader = memo(function MatchHeader({
           >
             {result.ourScore}:{result.opponentScore}
           </span>
-          <span className="min-w-0 text-lg font-semibold break-words">{result.opponent}</span>
+          <span className="line-clamp-2 min-w-0 text-lg font-semibold break-words" title={result.opponent}>
+            {result.opponent}
+          </span>
         </h1>
         <p className="text-sm break-words text-text-muted">
           {[

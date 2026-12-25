@@ -34,6 +34,7 @@ export const AttachDemoButton = memo(function AttachDemoButton({
         job={attachDemo.job}
         isStarting={attachDemo.isStarting}
         startingLabel="Wgrywanie demki…"
+        uploadPercent={attachDemo.uploadPercent}
         error={attachDemo.error}
       />
       {attachDemo.isSucceeded && attachDemo.result && !attachDemo.result.ourTeamResolved && (

@@ -10,6 +10,7 @@ interface DemoAnalysisSectionProps {
   onFileSelected: (file: File) => void
   job?: Pick<Job, 'status' | 'progress' | 'stage'>
   isStarting: boolean
+  uploadPercent: number | null
   error: string | null
   analysis: AnalyzeDemoResult | null
   selectedTeam: 'A' | 'B' | ''
@@ -27,6 +28,7 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
   onFileSelected,
   job,
   isStarting,
+  uploadPercent,
   error,
   analysis,
   selectedTeam,
@@ -75,7 +77,13 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
         />
       </label>
 
-      <JobProgress job={job} isStarting={isStarting} startingLabel="Wgrywanie demki…" error={error} />
+      <JobProgress
+        job={job}
+        isStarting={isStarting}
+        uploadPercent={uploadPercent}
+        startingLabel="Wgrywanie demki…"
+        error={error}
+      />
 
       {analysis && (
         <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-raised p-3 text-sm">
