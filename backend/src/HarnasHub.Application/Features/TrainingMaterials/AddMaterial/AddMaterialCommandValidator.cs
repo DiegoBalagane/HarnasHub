@@ -16,7 +16,8 @@ public class AddMaterialCommandValidator : AbstractValidator<AddMaterialCommand>
 		RuleFor(x => x.Url)
 			.NotEmpty().WithMessage("Link jest wymagany.")
 			.Must(url => Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link musi być poprawnym adresem URL.");
+			.WithMessage("Link musi być poprawnym adresem URL.")
+			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 	}
 
 	#endregion

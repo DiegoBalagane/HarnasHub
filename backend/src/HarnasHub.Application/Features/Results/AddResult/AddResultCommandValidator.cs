@@ -31,7 +31,8 @@ public class AddResultCommandValidator : AbstractValidator<AddResultCommand>
 
 		RuleFor(x => x.DemoUrl)
 			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link do demki musi być poprawnym adresem URL.");
+			.WithMessage("Link do demki musi być poprawnym adresem URL.")
+			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 
 		RuleFor(x => x.DemoPlayers)
 			.Must(players => players is null || players.Count <= MaxDemoPlayers).WithMessage("Zbyt wielu graczy z demki.");

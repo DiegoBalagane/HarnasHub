@@ -19,7 +19,8 @@ public class AddNadeCommandValidator : AbstractValidator<AddNadeCommand>
 
 		RuleFor(x => x.YoutubeUrl)
 			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link do wideo musi być poprawnym adresem URL.");
+			.WithMessage("Link do wideo musi być poprawnym adresem URL.")
+			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 	}
 
 	#endregion

@@ -19,7 +19,8 @@ public class UpdateResultCommandValidator : AbstractValidator<UpdateResultComman
 
 		RuleFor(x => x.DemoUrl)
 			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
-			.WithMessage("Link do demki musi być poprawnym adresem URL.");
+			.WithMessage("Link do demki musi być poprawnym adresem URL.")
+			.MaximumLength(500).WithMessage("Link może mieć maksymalnie 500 znaków.");
 
 		RuleFor(x => x.Category).IsInEnum().WithMessage("Nieprawidłowa kategoria rozgrywki.");
 
