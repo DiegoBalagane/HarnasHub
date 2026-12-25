@@ -1,23 +1,25 @@
+#region Usings
+
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Roster.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace HarnasHub.Application.Features.Roster.UpdateOwnSteamId64;
+#endregion
 
-/// <summary>Handles <see cref="UpdateOwnSteamId64Command"/> by storing the caller's own SteamID64.</summary>
-public class UpdateOwnSteamId64Handler(
+namespace HarnasHub.Application.Features.Roster.UnlinkOwnSteam;
+
+/// <summary>Handles <see cref="UnlinkOwnSteamCommand"/>: clears the link and any pending attempt; safe to repeat.</summary>
+public class UnlinkOwnSteamHandler(
 	IApplicationDbContext dbContext,
 	ICurrentUserService currentUser,
 	IRealtimeNotifier realtimeNotifier)
-	: IRequestHandler<UpdateOwnSteamId64Command, ErrorOr<TeamMemberDto>>
+	: IRequestHandler<UnlinkOwnSteamCommand, ErrorOr<TeamMemberDto>>
 {
 	#region Public Methods
 
-	public async Task<ErrorOr<TeamMemberDto>> Handle(
-		UpdateOwnSteamId64Command request,
-		CancellationToken cancellationToken)
+	public async Task<ErrorOr<TeamMemberDto>> Handle(UnlinkOwnSteamCommand request, CancellationToken cancellationToken)
 	{
 		var userId = currentUser.UserId;
 		var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
@@ -27,7 +29,9 @@ public class UpdateOwnSteamId64Handler(
 			return RosterErrors.UserNotFound;
 		}
 
-		user.SteamId64 = string.IsNullOrWhiteSpace(request.SteamId64) ? null : request.SteamId64.Trim();
+		user.ChangeSteamId(null, null);
+		dbContext.SteamLinkAttempts.RemoveRange(
+			await dbContext.SteamLinkAttempts.Where(a => a.UserId == userId).ToListAsync(cancellationToken));
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("roster", cancellationToken);
 
