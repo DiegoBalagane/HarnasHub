@@ -19,9 +19,10 @@ public static class JobRunner
 		string payloadJson,
 		ISender sender,
 		ILogger logger,
-		CancellationToken stoppingToken)
+		CancellationToken stoppingToken,
+		CancellationToken cancelToken = default)
 	{
-		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+		using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, cancelToken);
 		timeout.CancelAfter(definition.Timeout);
 
 		try
@@ -32,6 +33,10 @@ public static class JobRunner
 		{
 			logger.LogWarning("Zadanie {Kind} przerwane zatrzymaniem serwera", definition.Kind);
 			return JobOutcome.Failure(JobOutcome.ShutdownMessage);
+		}
+		catch (OperationCanceledException) when (cancelToken.IsCancellationRequested)
+		{
+			return JobOutcome.Failure(JobOutcome.CancelledMessage);
 		}
 		catch (OperationCanceledException) when (timeout.IsCancellationRequested)
 		{

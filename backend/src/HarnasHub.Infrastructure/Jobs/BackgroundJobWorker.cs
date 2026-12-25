@@ -24,6 +24,7 @@ public sealed class BackgroundJobWorker(
 	IServiceScopeFactory scopeFactory,
 	IRealtimeNotifier realtimeNotifier,
 	IOptions<BackgroundJobOptions> options,
+	JobCancellations cancellations,
 	ILogger<BackgroundJobWorker> logger) : BackgroundService
 {
 	#region Private Fields
@@ -97,6 +98,8 @@ public sealed class BackgroundJobWorker(
 
 	private async Task ProcessAsync(Guid jobId, CancellationToken stoppingToken)
 	{
+		// Taken before the job is marked running, so a cancel arriving in between is not lost.
+		var cancelToken = cancellations.Token(jobId);
 		try
 		{
 			var (job, definition) = await StartAsync(jobId, stoppingToken);
@@ -113,7 +116,7 @@ public sealed class BackgroundJobWorker(
 			{
 				scope.ServiceProvider.GetRequiredService<JobExecutionContext>().Begin(job.Id, job.RequestedByUserId, sink);
 				var sender = scope.ServiceProvider.GetRequiredService<ISender>();
-				outcome = await JobRunner.ExecuteAsync(definition, job.PayloadJson, sender, logger, stoppingToken);
+				outcome = await JobRunner.ExecuteAsync(definition, job.PayloadJson, sender, logger, stoppingToken, cancelToken);
 			}
 
 			await sink.DrainAsync();
@@ -122,6 +125,10 @@ public sealed class BackgroundJobWorker(
 		catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
 		{
 			logger.LogError(ex, "Obsługa zadania w tle {JobId} nie powiodła się", jobId);
+		}
+		finally
+		{
+			cancellations.Release(jobId);
 		}
 	}
 

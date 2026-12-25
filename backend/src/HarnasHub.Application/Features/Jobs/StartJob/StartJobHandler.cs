@@ -44,6 +44,14 @@ public class StartJobHandler(
 			return errors;
 		}
 
+		if (definition.Exclusive && await dbContext.BackgroundJobs.AnyAsync(
+			j => j.Kind == definition.Kind
+				&& (j.Status == BackgroundJobStatus.Queued || j.Status == BackgroundJobStatus.Running),
+			cancellationToken))
+		{
+			return JobErrors.AlreadyRunning;
+		}
+
 		var activeJobs = await dbContext.BackgroundJobs.CountAsync(
 			j => j.RequestedByUserId == currentUser.UserId
 				&& (j.Status == BackgroundJobStatus.Queued || j.Status == BackgroundJobStatus.Running),

@@ -31,6 +31,9 @@ public interface IJobDefinition
 	/// <summary>Hard time limit of one execution.</summary>
 	TimeSpan Timeout { get; }
 
+	/// <summary>Whether only one job of this kind may be queued or running at a time, whoever started it.</summary>
+	bool Exclusive { get; }
+
 	#endregion
 
 	#region Public Methods
@@ -48,7 +51,7 @@ public interface IJobDefinition
 }
 
 /// <summary>Typed <see cref="IJobDefinition"/> for a request returning <c>ErrorOr&lt;TResult&gt;</c>.</summary>
-public sealed class JobDefinition<TRequest, TResult>(string kind, JobLane lane, string initialStage, TimeSpan timeout) : IJobDefinition
+public sealed class JobDefinition<TRequest, TResult>(string kind, JobLane lane, string initialStage, TimeSpan timeout, bool exclusive = false) : IJobDefinition
 	where TRequest : IRequest<ErrorOr<TResult>>
 {
 	#region Public Properties
@@ -67,6 +70,9 @@ public sealed class JobDefinition<TRequest, TResult>(string kind, JobLane lane, 
 
 	/// <inheritdoc />
 	public TimeSpan Timeout { get; } = timeout;
+
+	/// <inheritdoc />
+	public bool Exclusive { get; } = exclusive;
 
 	#endregion
 

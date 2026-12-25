@@ -3,6 +3,20 @@
 // request bodies well before this app's own (much higher) Kestrel limit ever comes into play.
 export const DEMO_DIRECT_UPLOAD_MAX_BYTES = 250 * 1024 * 1024
 
+/** Pro demo upload for model training: the server allows 10 unfinished jobs and 60 demo requests per 10 minutes, so
+ * only this many files go at once and a refused request is repeated later. */
+export const MODEL_UPLOAD = {
+  concurrentUploads: 2,
+  maxActiveFiles: 8,
+  pollIntervalMs: 2_000,
+  retryDelayMs: 30_000,
+  maxRetries: 40,
+  maxPollFailures: 5,
+} as const
+
+/** Sizes of the model panel; the own-match count mirrors the server's activation criteria. */
+export const MODEL_PANEL = { demosPageSize: 20, minOwnTestMatches: 10 } as const
+
 /** Server-side cap on an event game plan's notes (SetEventGamePlanCommandValidator). */
 export const GAME_PLAN_NOTES_MAX_LENGTH = 4000
 
@@ -70,6 +84,15 @@ export const API_ENDPOINTS = {
   admin: {
     status: '/api/admin/status',
     discordTest: '/api/admin/discord/test',
+    model: {
+      demos: '/api/admin/model/demos',
+      demoById: (id: string) => `/api/admin/model/demos/${id}`,
+      train: '/api/admin/model/train',
+      cancelTraining: '/api/admin/model/train/cancel',
+      versions: '/api/admin/model/versions',
+      activate: (id: string) => `/api/admin/model/versions/${id}/activate`,
+      deactivate: '/api/admin/model/versions/deactivate',
+    },
   },
   dashboard: '/api/dashboard',
   calendar: {

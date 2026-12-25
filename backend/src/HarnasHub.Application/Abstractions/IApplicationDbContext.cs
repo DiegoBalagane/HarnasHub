@@ -43,6 +43,8 @@ public interface IApplicationDbContext
 	DbSet<HiddenOpponent> HiddenOpponents { get; }
 	DbSet<TeamInfoEntry> TeamInfoEntries { get; }
 	DbSet<SteamLinkAttempt> SteamLinkAttempts { get; }
+	DbSet<TrainingDemo> TrainingDemos { get; }
+	DbSet<RoundModelVersion> RoundModelVersions { get; }
 
 	Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

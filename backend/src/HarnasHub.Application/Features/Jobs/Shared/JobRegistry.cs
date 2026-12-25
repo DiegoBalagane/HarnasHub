@@ -10,6 +10,9 @@ using HarnasHub.Application.Features.OpponentReport.SyncOpponentFaceit;
 using HarnasHub.Application.Features.Results.AnalyzeDemoFromStorage;
 using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using HarnasHub.Application.Features.Results.Shared;
+using HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
+using HarnasHub.Application.Features.RoundModel.Shared;
+using HarnasHub.Application.Features.RoundModel.TrainRoundModel;
 using HarnasHub.Application.Features.Tactics.ExtractDemoNades;
 using HarnasHub.Application.Features.Tactics.Shared;
 
@@ -43,7 +46,11 @@ public static class JobRegistry
 		new JobDefinition<LinkAndSyncOpponentFaceitCommand, OpponentFaceitLinkDto>(
 			JobKinds.LinkOpponentFaceit, JobLane.Faceit, "Wyszukiwanie graczy na FACEIT", TimeSpan.FromMinutes(10)),
 		new JobDefinition<SyncOpponentFaceitCommand, OpponentReportDto>(
-			JobKinds.RefreshOpponentFaceit, JobLane.Faceit, "Łączenie z FACEIT", TimeSpan.FromMinutes(10))
+			JobKinds.RefreshOpponentFaceit, JobLane.Faceit, "Łączenie z FACEIT", TimeSpan.FromMinutes(10)),
+		new JobDefinition<AnalyzeTrainingDemoCommand, TrainingDemoAnalysisDto>(
+			JobKinds.AnalyzeTrainingDemo, JobLane.Demo, DownloadingDemo, DemoTimeout),
+		new JobDefinition<TrainRoundModelCommand, TrainRoundModelResultDto>(
+			JobKinds.TrainRoundModel, JobLane.Demo, "Przygotowanie treningu", DemoTimeout, exclusive: true)
 	];
 
 	private static readonly Dictionary<string, IJobDefinition> ByKindMap = Definitions.ToDictionary(d => d.Kind);
@@ -97,6 +104,12 @@ public static class JobKinds
 
 	/// <summary>Manual refresh of an opponent's FACEIT data.</summary>
 	public const string RefreshOpponentFaceit = "opponents.faceit-refresh";
+
+	/// <summary>One pro demo analysed for model training.</summary>
+	public const string AnalyzeTrainingDemo = "round-model.analyze-demo";
+
+	/// <summary>The round win model trained and tested.</summary>
+	public const string TrainRoundModel = "round-model.train";
 
 	#endregion
 }

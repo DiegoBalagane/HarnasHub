@@ -16,7 +16,7 @@ public record DataSplit(IReadOnlyList<SplitEntry> Entries)
 {
 	#region Public Fields
 
-	/// <summary>Share of new matches that goes to the test part.</summary>
+	/// <summary>Share of all matches the test part aims for.</summary>
 	public const double TestShare = 0.3;
 
 	/// <summary>A split with no history.</summary>
@@ -27,7 +27,8 @@ public record DataSplit(IReadOnlyList<SplitEntry> Entries)
 	#region Public Methods
 
 	/// <summary>Extends <paramref name="previous"/> with <paramref name="matches"/>. Matches linked by series or match key
-	/// move together: a known group keeps its part (test wins), and of the new groups the newest go to test.</summary>
+	/// move together: a known group keeps its part (test wins), and of the new groups the newest go to test until the test
+	/// part holds <see cref="TestShare"/> of all the matches given.</summary>
 	public static DataSplit Create(IReadOnlyList<RoundModelMatch> matches, DataSplit previous)
 	{
 		var groups = Group(
@@ -43,8 +44,10 @@ public record DataSplit(IReadOnlyList<SplitEntry> Entries)
 			.ThenBy(g => g.Key, StringComparer.Ordinal)
 			.ToList();
 
-		var target = (int)Math.Round(newGroups.Sum(g => g.Count()) * TestShare, MidpointRounding.AwayFromZero);
-		var taken = 0;
+		// The target counts every match of this run, old and new, so demos added a few at a time still grow the test part.
+		var sizes = matches.DistinctBy(m => m.MatchKey).CountBy(m => groups[m.MatchKey]).ToDictionary();
+		var target = (int)Math.Round(sizes.Values.Sum() * TestShare, MidpointRounding.AwayFromZero);
+		var taken = sizes.Where(g => testGroups.Contains(g.Key)).Sum(g => g.Value);
 		foreach (var group in newGroups.TakeWhile(_ => taken < target))
 		{
 			taken += group.Count();

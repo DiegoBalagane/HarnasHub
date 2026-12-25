@@ -224,7 +224,7 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 
 ## Model szansy na rundę
 
-**Stan:** gotowa jest sama logika (`Features/RoundModel/`). Nie ma jeszcze endpointów, tabel, zadania treningu ani UI, więc żaden model nie działa. Jakości na prawdziwych danych nie znamy.
+**Stan:** gotowe są logika (`Features/RoundModel/`), dwie tabele, endpointy `/api/admin/model` i zakładka „Model” w panelu admina. Wyników modelu nikt poza panelem jeszcze nie pokazuje, a jakości na prawdziwych danych nie znamy, bo nie wgrano jeszcze demek pro. Na osiach czasu naszych meczów z lokalnej bazy (3 pliki, 2 różne mecze, 2026-12-25) użytecznych było 59 z 62 rund.
 
 **Co liczy:** szansę, że strona T wygra rundę z danej sytuacji. Etykietą jest wynik rundy z demki. Model nie mówi, które zagranie było błędem.
 
@@ -236,7 +236,7 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 
 **Trening** (`RoundModelTraining`): regresja logistyczna z karą L2, metodą Newtona, bez losowości. Każda runda waży 1. Ten sam mecz wgrany dwa razy liczy się raz, jako nasz. Karę wybiera 5-krotna walidacja całymi seriami, tylko na treningu. Na sztucznym zbiorze 140 meczów po 24 rundy całość trwa ok. 1 s (lokalny komputer, bez czytania demek).
 
-**Podział** (`DataSplit`): z nowych serii najnowsze ok. 30% meczów idzie do testu. Seria nigdy nie jest w obu częściach, a mecz, który raz trafił do testu, zostaje w nim także po usunięciu i ponownym wgraniu (o ile ma ten sam klucz meczu).
+**Podział** (`DataSplit`): do testu trafiają najnowsze z nowych serii, aż test ma ok. 30% wszystkich meczów (liczonych razem z dawnymi, więc dokładanie po jednej serii też go powiększa). Seria nigdy nie jest w obu częściach, a mecz, który raz trafił do testu, zostaje w nim także po usunięciu i ponownym wgraniu (o ile ma ten sam klucz meczu).
 
 **Warunek włączenia** (`ModelEvaluator`); każdy punkt ma wynik i powód po polsku:
 
@@ -249,6 +249,24 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 | Kalibracja | średni błąd ≤ 5 p.p. **[szacunek]** |
 | Nasze mecze | od 10 w teście: nie gorszy od tabeli |
 | Włączona wersja | nie gorszy od niej na tym samym teście |
+
+### Panel admina (tylko Manager)
+
+| Endpoint pod `/api/admin/model` | Działanie |
+|---|---|
+| `GET /demos` | lista demek, liczniki na mapę i czy danych starcza na trening |
+| `POST /demos` | analiza wgranego pliku (`objectKey`, data meczu, źródło) jako zadanie |
+| `PUT /demos/{id}`, `DELETE /demos/{id}` | poprawka daty i źródła; usunięcie wpisu i pliku (wersje zostają) |
+| `POST /train`, `POST /train/cancel` | trening jako zadanie, jeden naraz; anulowanie |
+| `GET /versions` | wersje z wynikami i identyfikatorem trwającego treningu |
+| `POST /versions/{id}/activate`, `POST /versions/deactivate` | włączenie (tylko wersja, która przeszła i ma dzisiejsze cechy) i wyłączenie |
+
+- **Demka:** wgrywana jak inne (presign `/api/results/analyze-demo/presign`), parsowana z pozycjami (`DemoParseOptions.MatchAnalysis`). Nicki i SteamID są zamieniane na numery przed zapisem pod `training/demos/`, a `.dem` kasowany zawsze.
+- **Duplikaty:** `ContentHash` (SHA-256 pliku) i `GameSignature` (mapa, zwycięzcy rund, sekundy i bronie zabójstw; bez SteamID), oba unikalne w bazie. `SeriesKey` to skrót dziesięciu SteamID. Nasze mecze i demki pro liczą te klucze tą samą funkcją (`RoundModelKeys`).
+- **Trening** (`TrainRoundModelHandler`, limit 15 min): wymaga 100 meczów i 2000 rund według bazy, czyta osie czasu po kolei z pominięciem `TimelineMemoryCache`, pomija nieczytelne i podaje ich liczbę. Podział dziedziczy po **najnowszej** wersji (nie włączonej); uszkodzony przerywa trening. Wersja jest zapisywana także, gdy nie spełnia warunków.
+- **Włączona wersja:** najwyżej jedna (filtrowany indeks unikalny). Kod czytający model bierze ją przez `ActiveRoundModel.LoadAsync`; `null` oznacza funkcję wyłączoną.
+- **Wgrywanie w przeglądarce:** po 2 pliki naraz, najwyżej 8 niezakończonych; odmowę przez limit serwera kolejka ponawia sama. Kartę trzeba zostawić otwartą.
+- **Licencje:** warunki użycia demek admin sprawdza sam; aplikacja niczego nie pobiera.
 
 ## 8. Etapy i kryteria akceptacji
 

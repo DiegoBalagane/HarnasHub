@@ -61,6 +61,23 @@ public class JobRunnerTests
 		Assert.Equal(JobOutcome.ShutdownMessage, outcome.ErrorMessage);
 	}
 
+	[Fact]
+	public async Task ExecuteAsync_CancelToken_EndsWithTheCancelledMessage()
+	{
+		using var cancel = new CancellationTokenSource();
+		cancel.Cancel();
+		var definition = new FakeDefinition(async (_, token) =>
+		{
+			await Task.Delay(Timeout.Infinite, token);
+			return JobOutcome.Success("{}");
+		});
+
+		var outcome = await JobRunner.ExecuteAsync(
+			definition, "{}", new TestSender<int>(0), NullLogger.Instance, CancellationToken.None, cancel.Token);
+
+		Assert.Equal(JobOutcome.CancelledMessage, outcome.ErrorMessage);
+	}
+
 	#endregion
 
 	#region Private Methods
@@ -83,6 +100,8 @@ public class JobRunnerTests
 		public string InitialStage => "Start";
 
 		public TimeSpan Timeout { get; } = timeout ?? TimeSpan.FromMinutes(1);
+
+		public bool Exclusive => false;
 
 		public Task<List<Error>> ValidateAsync(object request, IServiceProvider services, CancellationToken cancellationToken) =>
 			Task.FromResult(new List<Error>());

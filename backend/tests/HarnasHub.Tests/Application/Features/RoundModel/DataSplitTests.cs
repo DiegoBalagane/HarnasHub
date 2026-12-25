@@ -34,6 +34,24 @@ public class DataSplitTests
 	}
 
 	[Fact]
+	public void Create_GrowsTheTestPartWhenSeriesAreAddedOneAtATime()
+	{
+		var all = SyntheticMatches.Create(80, rounds: 1);
+		var split = DataSplit.Create(all.Take(20).ToList(), DataSplit.Empty);
+
+		for (var count = 22; count <= all.Count; count += 2)
+		{
+			var next = DataSplit.Create(all.Take(count).ToList(), split);
+
+			Assert.All(all.Take(count - 2), m => Assert.Equal(split.IsTest(m.MatchKey), next.IsTest(m.MatchKey)));
+			split = next;
+		}
+
+		// 30% of 80, give or take the last whole series.
+		Assert.InRange(all.Count(m => split.IsTest(m.MatchKey)), 24, 25);
+	}
+
+	[Fact]
 	public void Create_RemembersTestMatchesThatWereRemovedAndUploadedAgain()
 	{
 		var matches = SyntheticMatches.Create(20, rounds: 1);

@@ -169,6 +169,12 @@ Porównanie wyników z HarnasHuba z zaufanym serwisem statystyk na tych samych d
 ## Podsumowanie meczu z ocenami trenera
 - [x] **Podsumowanie w zakładce „Raport”** (Coach/Manager): zdanie o rundach, do 3 ćwiczeń, „Co poszło źle / dobrze” z rundami; liczone z reguł od pierwszego meczu, bez zewnętrznego AI. Kolejność uczy się z ocen trenera z innych meczów (bez modelu ML i bez migracji).
 
+## Własny model: szansa na rundę
+- [x] Logika modelu i warunek włączenia (`Features/RoundModel`).
+- [x] Demki pro i wersje modelu w panelu admina (`/admin?tab=model`, migracja `AddRoundModelTables`).
+- [ ] Kluczowe momenty na stronie meczu z akceptacją trenera.
+- [ ] Pierwszy prawdziwy trening: admin wgrywa ok. 105–140 demek pro (robota ręczna).
+
 ## Propozycje UX (do rozważenia, nie tylko dla powyższego)
 - [x] Zablokowana pierwsza kolumna siatki dostępności, własny tydzień jako lista „Mój tydzień” na telefonie i baner o braku odpowiedzi na wydarzenie za mniej niż 48 h — zrobione w przebudowie ekranu „Dzisiaj” i kalendarza.
 - Reszta (ranking/ELO, prawdziwe push, upload demek do R2) — patrz niżej, bez zmian względem poprzednich faz.
