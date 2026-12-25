@@ -9,3 +9,7 @@ docs/
 *.md
 CLAUDE.md
 .claude/
+**/.env
+**/.env.*
+*.pem
+*.pfx
