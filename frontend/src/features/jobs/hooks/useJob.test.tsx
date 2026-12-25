@@ -10,7 +10,9 @@ import { useBackgroundJob } from './useBackgroundJob'
 import { jobPollInterval, useJob } from './useJob'
 
 function wrapper({ children }: { children: ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } })
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
+  })
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>
 }
 
@@ -72,9 +74,12 @@ describe('useBackgroundJob', () => {
     mockFetch(job({ id: 'job-7', status: 'Succeeded', progress: 100, result: { rounds: 13 } }))
     const start = vi.fn(async (_file: string) => ({ jobId: 'job-7' }))
     const onSucceeded = vi.fn()
-    const { result, rerender } = renderHook(() => useBackgroundJob<string, { rounds: number }>(start, { onSucceeded }), {
-      wrapper,
-    })
+    const { result, rerender } = renderHook(
+      () => useBackgroundJob<string, { rounds: number }>(start, { onSucceeded }),
+      {
+        wrapper,
+      },
+    )
 
     act(() => result.current.start('demo.dem'))
 
@@ -89,7 +94,8 @@ describe('useBackgroundJob', () => {
     useJobStore.setState({ jobsBySlot: {}, handledJobIds: {} })
     mockFetch(job({ id: 'job-9' }))
     const { result } = renderHook(
-      () => useBackgroundJob<void, unknown>(async () => ({ jobId: 'job-9' }), { slot: 'faceit-refresh:rivals' }),
+      () =>
+        useBackgroundJob<void, unknown>(async () => ({ jobId: 'job-9' }), { slot: 'faceit-refresh:rivals' }),
       { wrapper },
     )
 

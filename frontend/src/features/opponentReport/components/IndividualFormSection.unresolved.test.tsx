@@ -7,7 +7,11 @@ import { IndividualFormSection } from './IndividualFormSection'
 
 const unresolved: UnresolvedRosterPlayer[] = [
   { userId: '1', displayName: 'Zenek', reason: 'brak SteamID i nicku FACEIT' },
-  { userId: '2', displayName: 'Antek', reason: 'SteamID bez konta FACEIT — ustaw nick FACEIT w panelu admina' },
+  {
+    userId: '2',
+    displayName: 'Antek',
+    reason: 'SteamID bez konta FACEIT — ustaw nick FACEIT w panelu admina',
+  },
 ]
 
 describe('IndividualFormSection unresolved players', () => {
@@ -26,7 +30,10 @@ describe('IndividualFormSection unresolved players', () => {
 
     await userEvent.click(screen.getByRole('tab', { name: 'My' }))
 
-    expect(screen.getByRole('link', { name: 'Ustaw nick FACEIT w panelu admina' })).toHaveAttribute('href', '/admin')
+    expect(screen.getByRole('link', { name: 'Ustaw nick FACEIT w panelu admina' })).toHaveAttribute(
+      'href',
+      '/admin',
+    )
   })
 
   it('hides the admin link for non-managers and the list on the opponent tab', async () => {

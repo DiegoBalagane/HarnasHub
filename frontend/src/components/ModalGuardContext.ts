@@ -11,7 +11,9 @@ export interface ModalGuardState {
 }
 
 /** Lets a form inside a Modal report its busy/dirty state (null outside a modal). */
-export const ModalGuardContext = createContext<((key: string, state: ModalGuardState | null) => void) | null>(null)
+export const ModalGuardContext = createContext<((key: string, state: ModalGuardState | null) => void) | null>(
+  null,
+)
 
 /** Reports busy/dirty state of a form to the enclosing Modal (several reporters combine: any busy/dirty counts); a no-op when rendered outside one. */
 export function useModalGuard({ isBusy, isDirty, onDiscard }: ModalGuardState) {

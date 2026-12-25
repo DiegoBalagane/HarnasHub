@@ -3,7 +3,14 @@ import type { ReplayGrenade, RoundReplay } from '../../../services/replayApi'
 import { buildSeries, clampTime, deathSeconds, grenadeStateAt, positionAt } from './replayMath'
 
 function replay(overrides: object): RoundReplay {
-  return { durationSeconds: 4, players: [{}, {}], frames: [], kills: [], grenades: [], ...overrides } as unknown as RoundReplay
+  return {
+    durationSeconds: 4,
+    players: [{}, {}],
+    frames: [],
+    kills: [],
+    grenades: [],
+    ...overrides,
+  } as unknown as RoundReplay
 }
 
 describe('buildSeries / positionAt', () => {
@@ -40,7 +47,13 @@ describe('buildSeries / positionAt', () => {
 describe('deathSeconds', () => {
   it('records only the first death per victim', () => {
     const deaths = deathSeconds(
-      replay({ kills: [{ victim: 1, second: 7 }, { victim: 1, second: 9 }, { victim: 0, second: 3 }] }),
+      replay({
+        kills: [
+          { victim: 1, second: 7 },
+          { victim: 1, second: 9 },
+          { victim: 0, second: 3 },
+        ],
+      }),
     )
     expect(deaths.get(1)).toBe(7)
     expect(deaths.get(0)).toBe(3)

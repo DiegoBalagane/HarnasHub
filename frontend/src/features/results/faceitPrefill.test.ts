@@ -11,8 +11,20 @@ function prefill(overrides: Partial<FaceitMatchPrefill> = {}): FaceitMatchPrefil
     mapName: 'Mirage',
     ourFactionIndex: null,
     factions: [
-      { name: 'team_Alpha', demoTeam: 'B', playerIds: ['a1'], nicknames: ['Alpha'], linkedOpponentName: null },
-      { name: 'team_Charlie', demoTeam: 'A', playerIds: ['b1', 'b2'], nicknames: ['Charlie', 'Delta'], linkedOpponentName: 'Rivals' },
+      {
+        name: 'team_Alpha',
+        demoTeam: 'B',
+        playerIds: ['a1'],
+        nicknames: ['Alpha'],
+        linkedOpponentName: null,
+      },
+      {
+        name: 'team_Charlie',
+        demoTeam: 'A',
+        playerIds: ['b1', 'b2'],
+        nicknames: ['Charlie', 'Delta'],
+        linkedOpponentName: 'Rivals',
+      },
     ],
     ...overrides,
   }

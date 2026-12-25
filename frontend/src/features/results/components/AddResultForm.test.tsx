@@ -5,7 +5,10 @@ import type { AnalyzeDemoResult } from '../../../services/resultsApi'
 import { mockFetch, renderWithProviders } from '../../../test/renderWithProviders'
 import { AddResultForm } from './AddResultForm'
 
-const analysisState = vi.hoisted(() => ({ result: undefined as AnalyzeDemoResult | undefined, reset: vi.fn() }))
+const analysisState = vi.hoisted(() => ({
+  result: undefined as AnalyzeDemoResult | undefined,
+  reset: vi.fn(),
+}))
 
 vi.mock('../hooks/useResults', () => ({
   useAddResult: () => ({ mutate: vi.fn(), isPending: false, isError: false, error: null }),
@@ -21,9 +24,17 @@ vi.mock('../hooks/useResults', () => ({
     error: null,
   }),
 }))
-vi.mock('../hooks/useTournaments', async (importOriginal) => ({ ...(await importOriginal<object>()), useTournaments: () => ({ data: [] }) }))
-vi.mock('../hooks/useLeagues', async (importOriginal) => ({ ...(await importOriginal<object>()), useLeagues: () => ({ data: [] }) }))
-vi.mock('../../opponentReport/hooks/useOpponentReport', () => ({ useLinkOpponentFaceit: () => ({ start: vi.fn() }) }))
+vi.mock('../hooks/useTournaments', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useTournaments: () => ({ data: [] }),
+}))
+vi.mock('../hooks/useLeagues', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useLeagues: () => ({ data: [] }),
+}))
+vi.mock('../../opponentReport/hooks/useOpponentReport', () => ({
+  useLinkOpponentFaceit: () => ({ start: vi.fn() }),
+}))
 
 const notesPlaceholder = 'Notatki pomeczowe (opcjonalnie)'
 

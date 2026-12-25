@@ -284,5 +284,6 @@ export const opponentReportApi = {
     apiClient.put<JobAccepted>(API_ENDPOINTS.opponents.reportLink, { opponentName, source }),
   /** Pulls fresh FACEIT data and regenerates the report (rate-limited on the server). */
   /** Starts a manual FACEIT refresh job (result: OpponentReport). */
-  refresh: (name: string) => apiClient.post<JobAccepted>(API_ENDPOINTS.opponents.reportRefresh(name), undefined),
+  refresh: (name: string) =>
+    apiClient.post<JobAccepted>(API_ENDPOINTS.opponents.reportRefresh(name), undefined),
 }

@@ -22,7 +22,9 @@ describe('ExcludePlayerButton', () => {
     canManage = true
     const fetchMock = mockFetch(null, 204)
 
-    renderWithProviders(<ExcludePlayerButton matchResultId="m1" steamId64="76561198210690651" name="Trener" />)
+    renderWithProviders(
+      <ExcludePlayerButton matchResultId="m1" steamId64="76561198210690651" name="Trener" />,
+    )
     await userEvent.click(screen.getByRole('button', { name: /wyklucz trener/i }))
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())

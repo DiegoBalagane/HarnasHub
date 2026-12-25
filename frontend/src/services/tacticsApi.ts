@@ -116,7 +116,8 @@ export interface ImportTacticFromDemoPayload {
 export const tacticsApi = {
   /** Parses a demo already uploaded through the presigned demo upload; the server deletes the object afterwards. */
   /** Starts a background job (result: DemoNades) parsing a presigned-uploaded demo. */
-  extractDemoNades: (objectKey: string) => apiClient.post<JobAccepted>(API_ENDPOINTS.tactics.importDemoExtract, { objectKey }),
+  extractDemoNades: (objectKey: string) =>
+    apiClient.post<JobAccepted>(API_ENDPOINTS.tactics.importDemoExtract, { objectKey }),
   importFromDemo: (payload: ImportTacticFromDemoPayload) =>
     apiClient.post<TacticDetail>(API_ENDPOINTS.tactics.importDemo, payload),
   getTactics: (filters: { mapName?: MapName; side?: MapSide; economy?: EconomyType }) => {
@@ -128,7 +129,8 @@ export const tacticsApi = {
     return apiClient.get<Tactic[]>(`${API_ENDPOINTS.tactics.list}${query ? `?${query}` : ''}`)
   },
   getTacticDetail: (tacticId: string) => apiClient.get<TacticDetail>(API_ENDPOINTS.tactics.byId(tacticId)),
-  createTactic: (payload: CreateTacticPayload) => apiClient.post<TacticDetail>(API_ENDPOINTS.tactics.list, payload),
+  createTactic: (payload: CreateTacticPayload) =>
+    apiClient.post<TacticDetail>(API_ENDPOINTS.tactics.list, payload),
   updateTactic: (tacticId: string, payload: UpdateTacticPayload) =>
     apiClient.put<TacticDetail>(API_ENDPOINTS.tactics.byId(tacticId), payload),
   deleteTactic: (tacticId: string) => apiClient.delete<void>(API_ENDPOINTS.tactics.byId(tacticId)),

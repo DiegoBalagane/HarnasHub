@@ -38,10 +38,11 @@ public class User
 	#region Public Methods
 
 	/// <summary>The only way to change the Steam link: remembers a replaced Steam-confirmed id and sets the confirmation date.
-	/// A manual value is not remembered: it may be a typo pointing at somebody else, whose data must survive this account.</summary>
-	public void ChangeSteamId(string? steamId64, DateTime? linkedAtUtc)
+	/// A manual value is remembered only with <paramref name="rememberUnconfirmed"/>: it may be a typo pointing at
+	/// somebody else, whose data must survive this account.</summary>
+	public void ChangeSteamId(string? steamId64, DateTime? linkedAtUtc, bool rememberUnconfirmed = false)
 	{
-		if (SteamLinkedAtUtc is not null && SteamId64 is { Length: > 0 } previous && previous != steamId64 && !PreviousSteamIds.Contains(previous))
+		if ((SteamLinkedAtUtc is not null || rememberUnconfirmed) && SteamId64 is { Length: > 0 } previous && previous != steamId64 && !PreviousSteamIds.Contains(previous))
 		{
 			PreviousSteamIds = [.. PreviousSteamIds, previous];
 		}

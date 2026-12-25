@@ -15,8 +15,24 @@ const data: AdvancedStats = {
   ],
   mapCells: [{ userId: 'u1', map: 'Mirage', matches: 2, avgRating: 1.3, avgAdr: 85 }],
   form: [
-    { userId: 'u1', matchResultId: 'm1', playedAtUtc: '2026-01-01T00:00:00Z', opponent: 'Foo', map: 'Mirage', rating: 1.2, adr: 80 },
-    { userId: 'u1', matchResultId: 'm2', playedAtUtc: '2026-01-08T00:00:00Z', opponent: 'Bar', map: 'Mirage', rating: 1.4, adr: 90 },
+    {
+      userId: 'u1',
+      matchResultId: 'm1',
+      playedAtUtc: '2026-01-01T00:00:00Z',
+      opponent: 'Foo',
+      map: 'Mirage',
+      rating: 1.2,
+      adr: 80,
+    },
+    {
+      userId: 'u1',
+      matchResultId: 'm2',
+      playedAtUtc: '2026-01-08T00:00:00Z',
+      opponent: 'Bar',
+      map: 'Mirage',
+      rating: 1.4,
+      adr: 90,
+    },
   ],
 }
 
@@ -26,7 +42,10 @@ describe('AdvancedStatsTab', () => {
     renderWithProviders(<AdvancedStatsTab />)
 
     expect((await screen.findAllByText('Alice')).length).toBeGreaterThan(0)
-    expect(screen.getByRole('columnheader', { name: /Pomszczenia/ })).toHaveAttribute('title', expect.stringContaining('pomścił'))
+    expect(screen.getByRole('columnheader', { name: /Pomszczenia/ })).toHaveAttribute(
+      'title',
+      expect.stringContaining('pomścił'),
+    )
     expect(screen.getByRole('columnheader', { name: /Zgony pomszczone/ })).toBeInTheDocument()
     expect(screen.getAllByText('4/10 (40%)').length).toBeGreaterThan(0)
     expect(screen.getByText('Rating na mapach')).toBeInTheDocument()
@@ -38,7 +57,11 @@ describe('AdvancedStatsTab', () => {
     renderWithProviders(<AdvancedStatsTab />)
     await screen.findAllByText('Alice')
 
-    const names = () => within(screen.getAllByRole('table')[0]).getAllByRole('row').slice(1).map((row) => row.querySelector('td')?.textContent)
+    const names = () =>
+      within(screen.getAllByRole('table')[0])
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.querySelector('td')?.textContent)
     expect(names()).toEqual(['Alice', 'Bob'])
     await userEvent.click(screen.getByRole('columnheader', { name: /Rating/ }))
     expect(names()).toEqual(['Bob', 'Alice'])

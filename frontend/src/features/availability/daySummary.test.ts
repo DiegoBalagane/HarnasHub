@@ -9,7 +9,9 @@ function member(rosterSlot: string | null, entry: Partial<DayEntry> | null): Mem
     userId: String(Math.random()),
     displayName: 'P',
     rosterSlot,
-    days: entry ? [{ date, status: 'NotSet', from: null, to: null, isVacation: false, note: null, ...entry }] : [],
+    days: entry
+      ? [{ date, status: 'NotSet', from: null, to: null, isVacation: false, note: null, ...entry }]
+      : [],
   } as unknown as MemberWeek
 }
 
@@ -53,7 +55,7 @@ describe('computeDaySummary', () => {
     expect(summary.commonWindow).toBeNull()
   })
 
-  it('ignores the viewer\'s own row when they are hidden from the calendar', () => {
+  it("ignores the viewer's own row when they are hidden from the calendar", () => {
     const hidden = { ...member('Main', { status: 'Available' }), hiddenFromCalendar: true }
     const summary = computeDaySummary([hidden, member('Main', { status: 'Available' })], date)
 

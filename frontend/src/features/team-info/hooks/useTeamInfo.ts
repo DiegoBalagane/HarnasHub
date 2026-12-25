@@ -21,7 +21,8 @@ export function useCreateTeamInfo() {
 export function useUpdateTeamInfo() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: TeamInfoPayload }) => teamInfoApi.update(id, payload),
+    mutationFn: ({ id, payload }: { id: string; payload: TeamInfoPayload }) =>
+      teamInfoApi.update(id, payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
   })
 }

@@ -15,7 +15,9 @@ describe('weekModel', () => {
   it('maps entries to pill kinds', () => {
     const base = { from: null, to: null, isVacation: false }
     expect(pillView({ ...base, status: 'Available' }).kind).toBe('available')
-    expect(pillView({ ...base, status: 'PartiallyAvailable', from: '16:00:00', to: '21:00:00' }).text).toBe('16–21')
+    expect(pillView({ ...base, status: 'PartiallyAvailable', from: '16:00:00', to: '21:00:00' }).text).toBe(
+      '16–21',
+    )
     expect(pillView({ ...base, status: 'Off', isVacation: true }).kind).toBe('vacation')
     expect(pillView({ ...base, status: 'Off' }).kind).toBe('off')
     expect(pillView({ ...base, status: 'NotSet' }).kind).toBe('none')
@@ -30,7 +32,9 @@ describe('weekModel', () => {
   })
 
   it('summarises a whole week', () => {
-    expect(summarizeWeek(makeMember('c', 'Capybar', { base: { status: 'Off' } }), dates)).toBe('off cały tydzień')
+    expect(summarizeWeek(makeMember('c', 'Capybar', { base: { status: 'Off' } }), dates)).toBe(
+      'off cały tydzień',
+    )
     const mixed = makeMember('c', 'Capybar', { overrides: { [testToday]: { status: 'Available' } } })
     expect(summarizeWeek(mixed, dates)).toBe('dostępny 1 z 7 dni')
   })
@@ -39,7 +43,10 @@ describe('weekModel', () => {
 describe('bulkDays', () => {
   it('excludes past days and vacation days from the eligible set', () => {
     const week = buildWeekDates('2026-10-05')
-    const member = makeMember('me', 'Ja', { start: '2026-10-05', overrides: { '2026-10-09': { isVacation: true, status: 'Off' } } })
+    const member = makeMember('me', 'Ja', {
+      start: '2026-10-05',
+      overrides: { '2026-10-09': { isVacation: true, status: 'Off' } },
+    })
     const eligible = eligibleBulkDays(member, week, testToday)
 
     expect(eligible).not.toContain('2026-10-05')
@@ -50,7 +57,13 @@ describe('bulkDays', () => {
 
   it('splits chips into workdays and weekend', () => {
     // 2026-10-07 is a Wednesday, so Sat/Sun are the 10th and 11th.
-    expect(chipSelection('workdays', dates)).toEqual(['2026-10-07', '2026-10-08', '2026-10-09', '2026-10-12', '2026-10-13'])
+    expect(chipSelection('workdays', dates)).toEqual([
+      '2026-10-07',
+      '2026-10-08',
+      '2026-10-09',
+      '2026-10-12',
+      '2026-10-13',
+    ])
     expect(chipSelection('weekend', dates)).toEqual(['2026-10-10', '2026-10-11'])
     expect(chipSelection('all', dates)).toEqual(dates)
   })

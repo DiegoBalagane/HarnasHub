@@ -19,4 +19,5 @@ export function formatEffectiveness(effectiveness: TacticEffectiveness | undefin
 }
 
 /** Shown wherever effectiveness is requested for a map whose radar fit isn't verified. */
-export const UNCALIBRATED_MAP_MESSAGE = 'Mapa niekalibrowana — pozycje niedostępne, skuteczność taktyk nie jest liczona.'
+export const UNCALIBRATED_MAP_MESSAGE =
+  'Mapa niekalibrowana — pozycje niedostępne, skuteczność taktyk nie jest liczona.'

@@ -19,7 +19,9 @@ function makeEntry(overrides: Partial<TeamInfoEntry>): TeamInfoEntry {
 
 function renderRow(entry: TeamInfoEntry, canManage = false) {
   const handlers = { onMoveUp: vi.fn(), onMoveDown: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn() }
-  render(<TeamInfoEntryRow entry={entry} canManage={canManage} isFirst={false} isLast={false} {...handlers} />)
+  render(
+    <TeamInfoEntryRow entry={entry} canManage={canManage} isFirst={false} isLast={false} {...handlers} />,
+  )
   return handlers
 }
 
@@ -35,7 +37,10 @@ describe('TeamInfoEntryRow', () => {
   it('offers a Połącz button for connect commands', () => {
     renderRow(makeEntry({ value: 'connect 1.2.3.4:27015' }))
 
-    expect(screen.getByRole('link', { name: 'Połącz' })).toHaveAttribute('href', 'steam://connect/1.2.3.4:27015')
+    expect(screen.getByRole('link', { name: 'Połącz' })).toHaveAttribute(
+      'href',
+      'steam://connect/1.2.3.4:27015',
+    )
   })
 
   it('shows multi-line values in a monospace block', () => {
