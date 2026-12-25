@@ -94,6 +94,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
         analysis={analysis}
         selectedTeam={selectedTeam}
         onPickTeam={form.pickTeam}
+        onFaceitMatch={form.applyFaceitMatch}
         opponentFaction={faction}
         linkOpponent={linkOpponent}
         onLinkOpponentChange={form.setLinkOpponent}

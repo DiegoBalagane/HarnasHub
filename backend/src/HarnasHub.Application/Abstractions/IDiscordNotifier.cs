@@ -6,5 +6,5 @@ namespace HarnasHub.Application.Abstractions;
 public interface IDiscordNotifier
 {
 	/// <summary>Sends <paramref name="message"/> (truncated to Discord's limit) to <paramref name="channel"/>.</summary>
-	Task SendAsync(DiscordChannel channel, string message, CancellationToken cancellationToken = default);
+	Task<bool> SendAsync(DiscordChannel channel, string message, CancellationToken cancellationToken = default);
 }

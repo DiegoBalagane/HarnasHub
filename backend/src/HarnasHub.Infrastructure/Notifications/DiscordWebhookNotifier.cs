@@ -19,14 +19,14 @@ public class DiscordWebhookNotifier(HttpClient httpClient, IOptions<DiscordSetti
 	#region Public Methods
 
 	/// <inheritdoc />
-	public async Task SendAsync(DiscordChannel channel, string message, CancellationToken cancellationToken = default)
+	public async Task<bool> SendAsync(DiscordChannel channel, string message, CancellationToken cancellationToken = default)
 	{
 		var webhookUrl = settings.Value.GetWebhookUrl(channel);
 
 		if (webhookUrl.Length == 0)
 		{
 			logger.LogInformation("Discord webhook kanału {Channel} nie jest skonfigurowany — pomijam wiadomość: {Message}", channel, message);
-			return;
+			return false;
 		}
 
 		try
@@ -37,12 +37,15 @@ public class DiscordWebhookNotifier(HttpClient httpClient, IOptions<DiscordSetti
 			{
 				logger.LogWarning("Discord webhook kanału {Channel} zwrócił {StatusCode}", channel, response.StatusCode);
 			}
+
+			return response.IsSuccessStatusCode;
 		}
 		// A client timeout also surfaces as OperationCanceledException and must not fail the request.
 		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{
 			// A failed Discord notification must never break the operation that triggered it.
 			logger.LogError(ex, "Nie udało się wysłać wiadomości na Discorda (kanał {Channel})", channel);
+			return false;
 		}
 	}
 

@@ -64,6 +64,7 @@ export const API_ENDPOINTS = {
   },
   admin: {
     status: '/api/admin/status',
+    discordTest: '/api/admin/discord/test',
   },
   dashboard: '/api/dashboard',
   calendar: {
@@ -106,6 +107,7 @@ export const API_ENDPOINTS = {
   matchTacticMatches: (matchResultId: string) => `/api/results/${matchResultId}/tactic-matches`,
   attachResultDemo: (matchResultId: string) => `/api/results/${matchResultId}/demo`,
   analyzeResultDemo: '/api/results/analyze-demo',
+  resultFaceitMatch: '/api/results/faceit-match',
   presignResultDemo: '/api/results/analyze-demo/presign',
   analyzeResultDemoFromStorage: '/api/results/analyze-demo/from-storage',
   tournaments: '/api/tournaments',
@@ -163,6 +165,8 @@ export const API_ENDPOINTS = {
   },
   opponents: {
     list: '/api/opponents',
+    faceitLinkPreview: (source: string) =>
+      `/api/opponents/report/link-preview?source=${encodeURIComponent(source)}`,
     listWithHidden: '/api/opponents?includeHidden=true',
     deletePreview: (name: string) => `/api/opponents/delete-preview?name=${encodeURIComponent(name)}`,
     remove: (name: string, includeHistory: boolean) =>

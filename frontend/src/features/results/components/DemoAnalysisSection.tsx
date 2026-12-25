@@ -1,7 +1,12 @@
 import { memo, useState } from 'react'
 import type { Job } from '../../../services/jobsApi'
-import type { AnalyzeDemoResult, FaceitFactionPrefill } from '../../../services/resultsApi'
+import type {
+  AnalyzeDemoResult,
+  FaceitFactionPrefill,
+  FaceitMatchPrefill,
+} from '../../../services/resultsApi'
 import { JobProgress } from '../../jobs/components/JobProgress'
+import { FaceitMatchLinkField } from './FaceitMatchLinkField'
 
 /** Props of {@link DemoAnalysisSection}. */
 interface DemoAnalysisSectionProps {
@@ -15,6 +20,7 @@ interface DemoAnalysisSectionProps {
   analysis: AnalyzeDemoResult | null
   selectedTeam: 'A' | 'B' | ''
   onPickTeam: (team: 'A' | 'B') => void
+  onFaceitMatch: (match: FaceitMatchPrefill) => void
   /** The opponent's FACEIT faction when the file name identified a FACEIT match and the opponent side is known. */
   opponentFaction: FaceitFactionPrefill | null
   linkOpponent: boolean
@@ -33,6 +39,7 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
   analysis,
   selectedTeam,
   onPickTeam,
+  onFaceitMatch,
   opponentFaction,
   linkOpponent,
   onLinkOpponentChange,
@@ -139,6 +146,7 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
               Powiąż przeciwnika z FACEIT ({opponentFaction.nicknames.join(', ')})
             </label>
           )}
+          {!faceit && <FaceitMatchLinkField analysis={analysis} onFound={onFaceitMatch} />}
           {analysis.faceitNote && <p className="text-xs text-text-subtle">{analysis.faceitNote}</p>}
         </div>
       )}

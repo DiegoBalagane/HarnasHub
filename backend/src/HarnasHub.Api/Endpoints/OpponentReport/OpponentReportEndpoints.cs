@@ -2,6 +2,7 @@ using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.OpponentReport.GetOpponentReport;
 using HarnasHub.Application.Features.OpponentReport.LinkAndSyncOpponentFaceit;
+using HarnasHub.Application.Features.OpponentReport.PreviewFaceitLink;
 using HarnasHub.Application.Features.OpponentReport.SyncOpponentFaceit;
 using MediatR;
 
@@ -22,6 +23,12 @@ public class OpponentReportEndpoints : IEndpoint
 			var result = await sender.Send(new GetOpponentReportQuery(name), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
+
+		group.MapGet("/link-preview", async (string source, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new PreviewFaceitLinkQuery(source), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
 
 		group.MapPut("/link", async (LinkOpponentFaceitRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

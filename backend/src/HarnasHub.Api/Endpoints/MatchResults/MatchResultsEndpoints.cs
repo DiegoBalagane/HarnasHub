@@ -1,6 +1,7 @@
 using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
+using HarnasHub.Application.Features.Results.GetFaceitMatchPrefill;
 using HarnasHub.Application.Features.Results.AddResult;
 using HarnasHub.Application.Features.Results.AnalyzeDemoFromStorage;
 using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
@@ -112,6 +113,13 @@ public class MatchResultsEndpoints : IEndpoint
 			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
+
+		// A renamed demo has no match id in its name: the coach pastes the room link instead.
+		group.MapPost("/faceit-match", async (GetFaceitMatchPrefillQuery query, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(query, cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
 
 		group.MapPost("/analyze-demo/from-storage", async (
 			AnalyzeDemoFromStorageRequest request,

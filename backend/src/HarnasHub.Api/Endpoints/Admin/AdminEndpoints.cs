@@ -1,5 +1,6 @@
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Admin.GetAdminStatus;
+using HarnasHub.Application.Features.Admin.SendDiscordTest;
 using MediatR;
 
 namespace HarnasHub.Api.Endpoints.Admin;
@@ -20,6 +21,12 @@ public class AdminEndpoints : IEndpoint
 			return result.Match(
 				success => Results.Ok(success),
 				errors => errors.ToProblemResult());
+		});
+
+		group.MapPost("/discord/test", async (SendDiscordTestCommand command, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(command, cancellationToken);
+			return result.Match(_ => Results.NoContent(), errors => errors.ToProblemResult());
 		});
 	}
 

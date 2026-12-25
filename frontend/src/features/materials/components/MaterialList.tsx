@@ -1,12 +1,15 @@
+import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { useShowMore } from '../../../components/useShowMore'
 import { useMaterials } from '../hooks/useMaterials'
 import { materialCategoryLabels } from '../labels'
 
 /** Lists training materials as clickable links, grouped visually by category. */
 export function MaterialList() {
   const { data: materials, isLoading, isError } = useMaterials()
+  const { visible, hasMore, showMore } = useShowMore(materials, 20)
 
   if (isLoading) {
     return <SectionLoading label="Ładowanie materiałów…" />
@@ -26,7 +29,7 @@ export function MaterialList() {
 
   return (
     <ul className="flex w-full flex-col gap-3">
-      {materials?.map((material) => (
+      {visible?.map((material) => (
         <li key={material.id}>
           <Card>
             <a
@@ -46,6 +49,13 @@ export function MaterialList() {
           </Card>
         </li>
       ))}
+      {hasMore && (
+        <li>
+          <Button variant="secondary" className="w-full" onClick={showMore}>
+            Pokaż więcej
+          </Button>
+        </li>
+      )}
     </ul>
   )
 }
