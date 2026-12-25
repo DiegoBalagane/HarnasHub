@@ -1,6 +1,8 @@
+using ErrorOr;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Auth.DiscordLogin;
 using HarnasHub.Application.Features.Auth.RefreshSession;
+using HarnasHub.Application.Features.Auth.Shared;
 using HarnasHub.Core.Options;
 using MediatR;
 using Microsoft.AspNetCore.WebUtilities;
@@ -24,9 +26,9 @@ public class AuthEndpoints : IEndpoint
 			return result.Match(
 				success => Results.Ok(success),
 				errors => errors.ToProblemResult());
-		}).WithTags("Auth").RequireAuthorization().RequireRateLimiting(RateLimitPolicies.Auth);
+		}).WithTags("Auth").RequireAuthorization().RequireRateLimiting(RateLimitPolicies.SessionRefresh);
 
-		var group = app.MapGroup("/api/auth/discord").WithTags("Auth").RequireRateLimiting(RateLimitPolicies.Auth);
+		var group = app.MapGroup("/api/auth/discord").WithTags("Auth").RequireRateLimiting(RateLimitPolicies.SignIn);
 
 		group.MapGet("/login", (HttpContext http, IOptions<DiscordOAuthSettings> settings) =>
 		{
@@ -69,14 +71,14 @@ public class AuthEndpoints : IEndpoint
 
 			if (!IsStateValid(expectedState, state))
 			{
-				return Results.Redirect($"{frontendUrl}/login?error=discord_failed");
+				return Results.Redirect($"{frontendUrl}/login?error=discord_state");
 			}
 
 			var result = await sender.Send(new DiscordLoginCommand(code), cancellationToken);
 
 			return result.Match(
 				success => Results.Redirect($"{frontendUrl}/auth/callback#token={Uri.EscapeDataString(success.AccessToken)}"),
-				errors => Results.Redirect($"{frontendUrl}/login?error=discord_failed"));
+				errors => Results.Redirect($"{frontendUrl}/login?error={LoginErrorCode(errors[0])}"));
 		});
 	}
 
@@ -92,6 +94,17 @@ public class AuthEndpoints : IEndpoint
 			System.Text.Encoding.UTF8.GetBytes(expected),
 			System.Text.Encoding.UTF8.GetBytes(actual));
 	}
+
+	#endregion
+
+	#region Private Methods
+
+	/// <summary>The `?error=` value the login page turns into a message.</summary>
+	private static string LoginErrorCode(Error error) =>
+		error == AuthErrors.DiscordUnavailable ? "discord_unavailable"
+		: error == AuthErrors.DiscordNotMember ? "discord_not_member"
+		: error == AuthErrors.DiscordMisconfigured ? "discord_config"
+		: "discord_failed";
 
 	#endregion
 

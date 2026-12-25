@@ -23,7 +23,7 @@ public class User
 	public string? SteamId64 { get; set; }
 	/// <summary>When Steam itself confirmed <see cref="SteamId64"/>; null for a manual or older, unconfirmed value.</summary>
 	public DateTime? SteamLinkedAtUtc { get; set; }
-	/// <summary>Every SteamID64 this account used before, so deleting the account also removes data stored under them.</summary>
+	/// <summary>Steam-confirmed SteamID64s this account used before, so deleting the account also removes data stored under them.</summary>
 	public List<string> PreviousSteamIds { get; set; } = [];
 	/// <summary>Whether the player appears in team stats (leaderboard, opponent report "our" side, dashboard rankings); hiding never deletes data.</summary>
 	public bool ShowInStats { get; set; } = true;
@@ -37,10 +37,11 @@ public class User
 
 	#region Public Methods
 
-	/// <summary>The only way to change the Steam link: remembers the replaced id and sets the confirmation date.</summary>
+	/// <summary>The only way to change the Steam link: remembers a replaced Steam-confirmed id and sets the confirmation date.
+	/// A manual value is not remembered: it may be a typo pointing at somebody else, whose data must survive this account.</summary>
 	public void ChangeSteamId(string? steamId64, DateTime? linkedAtUtc)
 	{
-		if (SteamId64 is { Length: > 0 } previous && previous != steamId64 && !PreviousSteamIds.Contains(previous))
+		if (SteamLinkedAtUtc is not null && SteamId64 is { Length: > 0 } previous && previous != steamId64 && !PreviousSteamIds.Contains(previous))
 		{
 			PreviousSteamIds = [.. PreviousSteamIds, previous];
 		}

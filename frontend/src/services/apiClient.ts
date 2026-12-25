@@ -1,6 +1,6 @@
-import { useAuthStore } from '../features/auth/stores/useAuthStore'
 import { useListLimitStore } from '../components/useListLimitStore'
-import { API_SETTINGS, STORAGE_KEYS } from '../constants'
+import { API_ENDPOINTS, API_SETTINGS, STORAGE_KEYS } from '../constants'
+import { renewSession } from './sessionRenewal'
 
 export class ApiError extends Error {
   readonly status: number
@@ -11,14 +11,12 @@ export class ApiError extends Error {
   }
 }
 
-/** Thin fetch wrapper: adds the base URL, JWT header, and JSON parsing/error handling shared by every API module. */
-async function request<TResponse>(path: string, init?: RequestInit): Promise<TResponse> {
-  const token = localStorage.getItem(STORAGE_KEYS.accessToken)
+function send(path: string, token: string | null, init?: RequestInit): Promise<Response> {
   // A FormData body needs the browser to set its own multipart boundary — an explicit
   // Content-Type here would break that, so it's only added for JSON bodies.
   const isFormData = init?.body instanceof FormData
 
-  const response = await fetch(`${API_SETTINGS.baseUrl}${path}`, {
+  return fetch(`${API_SETTINGS.baseUrl}${path}`, {
     ...init,
     headers: {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
@@ -26,18 +24,34 @@ async function request<TResponse>(path: string, init?: RequestInit): Promise<TRe
       ...init?.headers,
     },
   })
+}
+
+/**
+ * Answers a 401 on a request that carried a token: repeats it once if another tab has already stored a newer token
+ * or the session could be renewed. A 401 is returned before the server does anything, so repeating is safe.
+ */
+async function retryAfter401(path: string, usedToken: string, init?: RequestInit): Promise<Response | null> {
+  if (localStorage.getItem(STORAGE_KEYS.accessToken) === usedToken) {
+    const outcome = await renewSession()
+    // For the refresh endpoint the renewal was the request itself, and its answer is already stored.
+    if (outcome !== 'renewed' || path === API_ENDPOINTS.auth.refresh) return null
+  }
+
+  const token = localStorage.getItem(STORAGE_KEYS.accessToken)
+  return token ? send(path, token, init) : null
+}
+
+/** Thin fetch wrapper: adds the base URL, JWT header, and JSON parsing/error handling shared by every API module. */
+async function request<TResponse>(path: string, init?: RequestInit): Promise<TResponse> {
+  const token = localStorage.getItem(STORAGE_KEYS.accessToken)
+  let response = await send(path, token, init)
+
+  // A 403 is deliberately left alone: that's a Guest hitting team data, handled by ProtectedRoute.
+  if (response.status === 401 && token) {
+    response = (await retryAfter401(path, token, init)) ?? response
+  }
 
   if (!response.ok) {
-    // A 401 on a request that carried a token means the token expired/was revoked — drop the whole session
-    // (not just the stored token) so the user lands on a readable login screen instead of silent failures.
-    // A 403 is deliberately left alone: that's a Guest hitting team data, handled by ProtectedRoute.
-    if (response.status === 401 && token) {
-      useAuthStore.getState().clearSession()
-      if (!window.location.pathname.startsWith('/login')) {
-        window.location.assign('/login')
-      }
-    }
-
     const problem = await response.json().catch(() => null)
     // A ValidationProblemDetails carries the domain's own (Polish) message under errors[code][0] and leaves detail
     // empty — without this, every validation failure would surface as ASP.NET's generic English title instead.

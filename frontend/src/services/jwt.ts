@@ -22,10 +22,17 @@ function claimAsList(value: unknown): string[] {
   return []
 }
 
+// A JWT is base64url (`-`, `_`, no padding) over UTF-8; `atob` alone rejects the former and garbles the latter.
+function decodePayload(segment: string): string {
+  const base64 = segment.replace(/-/g, '+').replace(/_/g, '/')
+  const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))
+  return new TextDecoder('utf-8').decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)))
+}
+
 /** Decodes the session fields out of a JWT's payload without verifying its signature (verification is the server's job). */
 export function decodeSessionFromToken(token: string): DecodedSession | null {
   try {
-    const payload = JSON.parse(atob(token.split('.')[1]))
+    const payload = JSON.parse(decodePayload(token.split('.')[1]))
     const roles = claimAsList(payload[ROLE_CLAIM])
 
     return {
