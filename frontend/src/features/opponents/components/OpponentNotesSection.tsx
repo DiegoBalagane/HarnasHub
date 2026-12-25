@@ -4,6 +4,7 @@ import { Modal } from '../../../components/Modal'
 import type { OpponentNote } from '../../../services/opponentsApi'
 import { useDeleteOpponentNote } from '../hooks/useOpponents'
 import { OpponentNoteForm } from './OpponentNoteForm'
+import { Icon } from '../../../components/ui/Icon'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 
@@ -35,7 +36,7 @@ export function OpponentNotesSection({ opponentName, notes, canManage }: Opponen
         )}
       </div>
 
-      {notes.length === 0 && <p className="text-sm text-neutral-500">Brak notatek o tym przeciwniku.</p>}
+      {notes.length === 0 && <p className="text-sm text-text-subtle">Brak notatek o tym przeciwniku.</p>}
 
       <ul className="flex flex-col gap-3">
         {notes.map((note) => (
@@ -85,31 +86,31 @@ interface NoteCardProps {
 /** One scouting note with its date, optional material link and Coach/Manager actions. */
 const NoteCard = memo(function NoteCard({ note, canManage, onEdit, onDelete }: NoteCardProps) {
   return (
-    <li className="rounded-md border border-neutral-800 p-4">
+    <li className="rounded-md border border-surface-border p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm text-neutral-500">{dateFormatter.format(new Date(note.createdAtUtc))}</span>
+        <span className="text-sm text-text-subtle">{dateFormatter.format(new Date(note.createdAtUtc))}</span>
         {canManage && (
           <div className="flex gap-1">
             <button
               type="button"
               title="Edytuj notatkę"
               onClick={onEdit}
-              className="rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-neutral-800 hover:text-neutral-200"
+              className="rounded-md px-2 py-1 text-sm text-text-subtle transition hover:bg-surface-raised hover:text-text"
             >
-              ✎
+              <Icon name="edit" className="h-4 w-4" />
             </button>
             <button
               type="button"
               title="Usuń notatkę"
               onClick={onDelete}
-              className="rounded-md px-2 py-1 text-sm text-neutral-500 transition hover:bg-neutral-800 hover:text-danger-400"
+              className="rounded-md px-2 py-1 text-sm text-text-subtle transition hover:bg-surface-raised hover:text-danger-400"
             >
-              ✕
+              <Icon name="close" className="h-4 w-4" />
             </button>
           </div>
         )}
       </div>
-      <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-300">{note.content}</p>
+      <p className="mt-1 whitespace-pre-wrap text-sm text-text-muted">{note.content}</p>
       {note.materialUrl && (
         <a
           href={note.materialUrl}

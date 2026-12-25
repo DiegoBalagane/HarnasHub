@@ -26,7 +26,9 @@ type PlaybookTabId = (typeof playbookTabs)[number]['id']
 
 const chipClass = (isActive: boolean) =>
   `rounded-md border px-3 py-1.5 text-sm transition ${
-    isActive ? 'border-primary-500 bg-primary-500/15 text-primary-300' : 'border-neutral-800 text-neutral-400 hover:text-white'
+    isActive
+      ? 'border-primary-500 bg-primary-500/15 text-primary-300'
+      : 'border-surface-border text-text-muted hover:text-white'
   }`
 
 /** Everything strategic in one place: pick a map (or all), then switch between positions, nades, tactics, boards, materials and the map pool. Map and tab live in the URL. */
@@ -52,11 +54,20 @@ export function PlaybookPage() {
       <PageHeader title="Playbook" />
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Wybór mapy">
-        <button type="button" onClick={() => updateParams({ map: null })} className={chipClass(mapName === undefined)}>
+        <button
+          type="button"
+          onClick={() => updateParams({ map: null })}
+          className={chipClass(mapName === undefined)}
+        >
           Wszystkie mapy
         </button>
         {mapNames.map((map) => (
-          <button key={map} type="button" onClick={() => updateParams({ map })} className={chipClass(mapName === map)}>
+          <button
+            key={map}
+            type="button"
+            onClick={() => updateParams({ map })}
+            className={chipClass(mapName === map)}
+          >
             {map}
           </button>
         ))}

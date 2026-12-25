@@ -126,7 +126,7 @@ describe('AiInsightsPanel', () => {
 
     renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
 
-    expect(await screen.findByText('▲ lepiej')).toBeInTheDocument()
+    expect(await screen.findByText('lepiej')).toBeInTheDocument()
     expect(screen.getByText(/20% → 60%/)).toBeInTheDocument()
   })
 
@@ -220,7 +220,7 @@ describe('AiInsightsPanel', () => {
 
     renderWithProviders(<AiInsightsPanel matchResultId="m1" />)
 
-    expect(await screen.findByText('▲ lepiej')).toBeInTheDocument()
+    expect(await screen.findByText('lepiej')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Janosik' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Do poprawy' })).toBeNull()
   })

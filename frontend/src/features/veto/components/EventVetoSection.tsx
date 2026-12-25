@@ -6,6 +6,7 @@ import { opponentProfilePath } from '../../opponents/paths'
 import { useEventVeto } from '../hooks/useVeto'
 import { vetoActionClasses, vetoActionLabels, vetoActorLabels } from '../labels'
 import { EventVetoEditor } from './EventVetoEditor'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface EventVetoSectionProps {
   eventId: string
@@ -19,7 +20,7 @@ export function EventVetoSection({ eventId, opponent }: EventVetoSectionProps) {
   const { data: steps, isLoading, isError } = useEventVeto(eventId)
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3">
+    <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">Veto</h3>
         <div className="flex items-center gap-3 text-xs">
@@ -30,7 +31,7 @@ export function EventVetoSection({ eventId, opponent }: EventVetoSectionProps) {
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="text-neutral-400 hover:text-neutral-200"
+              className="text-text-muted hover:text-text"
             >
               {steps.length === 0 ? 'Zapisz veto' : 'Edytuj veto'}
             </button>
@@ -38,9 +39,9 @@ export function EventVetoSection({ eventId, opponent }: EventVetoSectionProps) {
         </div>
       </div>
 
-      {isLoading && <p className="text-xs text-neutral-500">Ładowanie veto…</p>}
-      {isError && <p className="text-xs text-danger-400">Nie udało się pobrać veto.</p>}
-      {steps?.length === 0 && <p className="text-xs text-neutral-500">Veto nie zostało jeszcze zapisane.</p>}
+      {isLoading && <SectionLoading label="Ładowanie veto…" compact />}
+      {isError && <SectionError message="Nie udało się pobrać veto." compact />}
+      {steps?.length === 0 && <p className="text-xs text-text-subtle">Veto nie zostało jeszcze zapisane.</p>}
 
       {steps && steps.length > 0 && (
         <ol className="flex flex-wrap gap-1.5">

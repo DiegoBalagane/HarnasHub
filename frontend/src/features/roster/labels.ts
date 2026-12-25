@@ -58,7 +58,7 @@ export const pinColors: PinColor[] = ['Orange', 'Yellow', 'Purple', 'Green', 'Bl
 export const pinColorSwatch: Record<PinColor, string> = {
   Orange: 'bg-orange-500',
   Yellow: 'bg-yellow-400',
-  Purple: 'bg-purple-500',
+  Purple: 'bg-status-vacation',
   Green: 'bg-green-500',
   Blue: 'bg-blue-500',
 }

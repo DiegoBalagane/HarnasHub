@@ -11,6 +11,7 @@ import { RecordBadge } from '../../features/opponents/components/RecordBadge'
 import { useOpponentProfile } from '../../features/opponents/hooks/useOpponents'
 import { opponentProfilePath, opponentReportPath } from '../../features/opponents/paths'
 import { VetoSuggestionPanel } from '../../features/veto/components/VetoSuggestionPanel'
+import { SectionLoading, SectionError } from '../../components/ui/SectionStates'
 
 /** One opponent's full picture: record, per-map results, upcoming games, match history and scouting notes. */
 export function OpponentProfilePage() {
@@ -22,20 +23,20 @@ export function OpponentProfilePage() {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <Link to="/opponents" className="self-start text-sm text-neutral-400 hover:text-white">
+      <Link to="/opponents" className="self-start text-sm text-text-muted hover:text-white">
         ← Wszyscy przeciwnicy
       </Link>
 
-      {name.trim() === '' && <p className="text-neutral-400">Nie wybrano przeciwnika.</p>}
-      {isLoading && <p className="text-neutral-400">Ładowanie profilu…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać profilu przeciwnika.</p>}
+      {name.trim() === '' && <p className="text-text-muted">Nie wybrano przeciwnika.</p>}
+      {isLoading && <SectionLoading label="Ładowanie profilu…" />}
+      {isError && <SectionError message="Nie udało się pobrać profilu przeciwnika." />}
 
       {profile && (
         <>
           <header className="flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-2xl font-semibold">
               {profile.name}
-              {profile.isHidden && <span className="ml-2 text-sm font-normal text-neutral-500">ukryty</span>}
+              {profile.isHidden && <span className="ml-2 text-sm font-normal text-text-subtle">ukryty</span>}
             </h1>
             <RecordBadge wins={profile.wins} losses={profile.losses} draws={profile.draws} />
             <Link to={opponentReportPath(profile.name)} className="text-sm text-primary-300 hover:underline">

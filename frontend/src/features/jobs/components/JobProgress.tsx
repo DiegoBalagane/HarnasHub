@@ -35,10 +35,12 @@ export const JobProgress = memo(function JobProgress({
   if (!isStarting && !isRunning) return null
 
   const percent = isRunning ? Math.max(0, Math.min(100, job.progress)) : 0
-  const label = isRunning ? (job.stage ?? (job.status === 'Queued' ? 'W kolejce' : 'Przetwarzanie')) : startingLabel
+  const label = isRunning
+    ? (job.stage ?? (job.status === 'Queued' ? 'W kolejce' : 'Przetwarzanie'))
+    : startingLabel
 
   return (
-    <div className="flex flex-col gap-1 text-sm text-neutral-400">
+    <div className="flex flex-col gap-1 text-sm text-text-muted">
       <div className="flex justify-between gap-3">
         <span>{label}</span>
         {isRunning && <span>{percent}%</span>}
@@ -49,7 +51,7 @@ export const JobProgress = memo(function JobProgress({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={isRunning ? percent : undefined}
-        className="h-1.5 overflow-hidden rounded bg-neutral-800"
+        className="h-1.5 overflow-hidden rounded bg-surface-raised"
       >
         <div
           className={`h-full rounded bg-primary-500 transition-[width] duration-500 ${isRunning ? '' : 'w-1/3 animate-pulse'}`}
@@ -57,7 +59,9 @@ export const JobProgress = memo(function JobProgress({
         />
       </div>
       {showHint && (
-        <span className="text-xs text-neutral-500">Możesz w tym czasie korzystać z aplikacji — wynik pojawi się tutaj.</span>
+        <span className="text-xs text-text-subtle">
+          Możesz w tym czasie korzystać z aplikacji — wynik pojawi się tutaj.
+        </span>
       )}
     </div>
   )

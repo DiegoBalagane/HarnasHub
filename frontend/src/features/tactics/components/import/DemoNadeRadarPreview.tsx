@@ -17,7 +17,7 @@ export const DemoNadeRadarPreview = memo(function DemoNadeRadarPreview({
   selectedIds,
 }: DemoNadeRadarPreviewProps) {
   return (
-    <div className="relative w-full select-none overflow-hidden rounded-md border border-neutral-800 bg-neutral-950">
+    <div className="relative w-full select-none overflow-hidden rounded-md border border-surface-border bg-surface-page">
       <img
         src={`/maps/${mapName.toLowerCase()}.webp`}
         alt={`Radar mapy ${mapName}`}
@@ -25,7 +25,11 @@ export const DemoNadeRadarPreview = memo(function DemoNadeRadarPreview({
         className="block h-auto w-full"
       />
 
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      >
         {grenades.map((grenade) => (
           <g key={grenade.id} opacity={selectedIds.has(grenade.id) ? 1 : 0.2}>
             <line
@@ -52,7 +56,7 @@ export const DemoNadeRadarPreview = memo(function DemoNadeRadarPreview({
         <div
           key={grenade.id}
           title={`${grenade.throwerName} · ${grenade.type}`}
-          className={`absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/40 text-[10px] font-bold text-neutral-950 shadow ${
+          className={`absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/40 text-[10px] font-bold text-surface-page shadow ${
             grenadeTypeColors[grenade.type]
           } ${selectedIds.has(grenade.id) ? '' : 'opacity-25'}`}
           style={{ left: `${grenade.landX * 100}%`, top: `${grenade.landY * 100}%` }}

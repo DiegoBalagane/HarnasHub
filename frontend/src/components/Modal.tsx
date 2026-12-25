@@ -3,6 +3,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { ModalGuardContext, type ModalGuardState } from './ModalGuardContext'
 import { IconButton } from './ui/IconButton'
 import { useDialog } from './useDialog'
+import { isAtLeast, useExitClose } from './useExitClose'
 
 interface ModalProps {
   title: string
@@ -20,7 +21,11 @@ export function Modal({ title, onClose, children, wide, extraWide }: ModalProps)
   const [guards, setGuards] = useState<Record<string, ModalGuardState>>({})
   const [isConfirming, setIsConfirming] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
+  const leave = useExitClose(panelRef, onClose, () =>
+    isAtLeast(640) ? { opacity: 0 } : { transform: 'translateY(100%)' },
+  )
   const reporters = Object.values(guards)
   const isBusy = reporters.some((state) => state.isBusy)
   const needsConfirm = isBusy || reporters.some((state) => state.isDirty)
@@ -31,10 +36,10 @@ export function Modal({ title, onClose, children, wide, extraWide }: ModalProps)
     })
   }, [])
 
-  const requestClose = useCallback(() => {
+  function requestClose() {
     if (needsConfirm) setIsConfirming(true)
-    else onClose()
-  }, [needsConfirm, onClose])
+    else leave()
+  }
 
   useDialog(dialogRef, requestClose)
 
@@ -54,6 +59,7 @@ export function Modal({ title, onClose, children, wide, extraWide }: ModalProps)
         >
           <div className="sm:flex sm:min-h-full sm:items-center sm:justify-center">
             <div
+              ref={panelRef}
               data-dialog-panel
               tabIndex={-1}
               onClick={(event) => event.stopPropagation()}

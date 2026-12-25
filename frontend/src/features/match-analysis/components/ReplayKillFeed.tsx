@@ -10,14 +10,14 @@ interface ReplayKillFeedProps {
 }
 
 function PlayerName({ player }: { player: ReplayPlayer | undefined }) {
-  if (!player) return <span className="text-neutral-400">świat</span>
+  if (!player) return <span className="text-text-muted">świat</span>
   return <span style={{ color: sideColors[player.side] }}>{player.name}</span>
 }
 
 /** Kills of the round: past ones bright, upcoming dimmed; clicking one jumps the replay just before it. */
 export const ReplayKillFeed = memo(function ReplayKillFeed({ replay, second, onSeek }: ReplayKillFeedProps) {
   if (replay.kills.length === 0) {
-    return <p className="text-sm text-neutral-500">Brak zabójstw w tej rundzie.</p>
+    return <p className="text-sm text-text-subtle">Brak zabójstw w tej rundzie.</p>
   }
 
   return (
@@ -29,11 +29,11 @@ export const ReplayKillFeed = memo(function ReplayKillFeed({ replay, second, onS
             onClick={() => onSeek(Math.max(0, Math.floor(kill.second) - 2))}
             className={`w-full text-left transition hover:text-white ${kill.second < second + 1 ? '' : 'opacity-40'}`}
           >
-            <span className="mr-2 font-mono text-neutral-500">{formatRoundTime(kill.second)}</span>
+            <span className="mr-2 font-mono text-text-subtle">{formatRoundTime(kill.second)}</span>
             <PlayerName player={kill.killer === null ? undefined : replay.players[kill.killer]} />
-            <span className="text-neutral-500"> → </span>
+            <span className="text-text-subtle"> → </span>
             <PlayerName player={replay.players[kill.victim]} />
-            <span className="text-neutral-500">
+            <span className="text-text-subtle">
               {' '}
               [{kill.weapon}
               {kill.headshot ? ', HS' : ''}

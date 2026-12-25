@@ -3,7 +3,7 @@ import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useUpdateOwnNickname } from '../hooks/useRoster'
 
 const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 /** Settings form for the caller's in-game nickname: set/change it, or clear it back to the Discord name. */
 export function NicknameSettings() {
@@ -33,11 +33,11 @@ export function NicknameSettings() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full max-w-md flex-col gap-3 rounded-md border border-neutral-800 p-4"
+      className="flex w-full max-w-md flex-col gap-3 rounded-md border border-surface-border p-4"
     >
       <div>
         <h2 className="font-medium">Nick w grze</h2>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-text-subtle">
           Ten nick wyświetla się w kalendarzu, składzie i na mapach zamiast Twojej nazwy z Discorda (
           {displayName}).
         </p>
@@ -66,7 +66,7 @@ export function NicknameSettings() {
             type="button"
             onClick={handleClear}
             disabled={updateNickname.isPending}
-            className="rounded-md border border-neutral-700 px-4 py-2 text-sm text-neutral-300 transition hover:border-neutral-500 disabled:opacity-50"
+            className="rounded-md border border-surface-border px-4 py-2 text-sm text-text-muted transition hover:border-control-border disabled:opacity-50"
           >
             Usuń nick
           </button>

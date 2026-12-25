@@ -1,5 +1,7 @@
 import { taskStatusColors, taskStatusLabels } from '../labels'
 import { useMyTasks, useSubmitTask } from '../hooks/useTasks'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { Icon } from '../../../components/ui/Icon'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 
@@ -9,15 +11,15 @@ export function TaskList() {
   const submitTask = useSubmitTask()
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie zadań…</p>
+    return <SectionLoading label="Ładowanie zadań…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać zadań.</p>
+    return <SectionError message="Nie udało się pobrać zadań." />
   }
 
   if (tasks?.length === 0) {
-    return <p className="text-neutral-400">Brak przypisanych zadań.</p>
+    return <p className="text-text-muted">Brak przypisanych zadań.</p>
   }
 
   return (
@@ -25,16 +27,16 @@ export function TaskList() {
       {tasks?.map((task) => (
         <li
           key={task.id}
-          className="flex items-start justify-between rounded-md border border-neutral-800 p-4"
+          className="flex items-start justify-between rounded-md border border-surface-border p-4"
         >
           <div>
             <p
-              className={task.status === 'Done' ? 'font-medium line-through text-neutral-500' : 'font-medium'}
+              className={task.status === 'Done' ? 'font-medium line-through text-text-subtle' : 'font-medium'}
             >
               {task.title}
             </p>
             <p className={`text-xs ${taskStatusColors[task.status]}`}>{taskStatusLabels[task.status]}</p>
-            {task.description && <p className="text-sm text-neutral-400">{task.description}</p>}
+            {task.description && <p className="text-sm text-text-muted">{task.description}</p>}
             {task.trainingMaterialUrl && (
               <a
                 href={task.trainingMaterialUrl}
@@ -42,11 +44,11 @@ export function TaskList() {
                 rel="noreferrer"
                 className="mt-1 inline-block text-sm text-primary-400 hover:text-primary-300"
               >
-                📎 {task.trainingMaterialTitle}
+                <Icon name="link" className="inline h-4 w-4 align-text-bottom" /> {task.trainingMaterialTitle}
               </a>
             )}
             {task.dueAtUtc && (
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-text-subtle">
                 Termin: {dateFormatter.format(new Date(task.dueAtUtc))}
               </p>
             )}
@@ -56,7 +58,7 @@ export function TaskList() {
             <button
               onClick={() => submitTask.mutate(task.id)}
               disabled={submitTask.isPending}
-              className="rounded-md border border-neutral-700 px-3 py-1 text-xs hover:border-neutral-500 disabled:opacity-50"
+              className="rounded-md border border-surface-border px-3 py-1 text-xs hover:border-control-border disabled:opacity-50"
             >
               Zrealizowane
             </button>

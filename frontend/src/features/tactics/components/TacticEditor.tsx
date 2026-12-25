@@ -7,6 +7,7 @@ import { useTacticEffectiveness } from '../hooks/useTacticMatching'
 import { economyLabels, economyTypes, formatEffectiveness, UNCALIBRATED_MAP_MESSAGE } from '../labels'
 import { TacticPin } from './TacticPin'
 import { TacticPointEditor } from './TacticPointEditor'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface TacticEditorProps {
   tacticId: string
@@ -149,8 +150,8 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
     deleteTactic.mutate(tacticId, { onSuccess: onClose })
   }
 
-  if (isLoading) return <p className="text-neutral-400">Ładowanie…</p>
-  if (isError || !tactic) return <p className="text-danger-400">Nie udało się pobrać taktyki.</p>
+  if (isLoading) return <SectionLoading label="Ładowanie…" />
+  if (isError || !tactic) return <SectionError message="Nie udało się pobrać taktyki." />
 
   const selectedIndex = points.findIndex((point) => point.id === selectedPointId)
   const selectedPoint = selectedIndex >= 0 ? points[selectedIndex] : null
@@ -158,10 +159,10 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
   return (
     <div className="flex w-full flex-col gap-4">
       <div className="flex items-center justify-between">
-        <button type="button" onClick={onClose} className="text-sm text-neutral-400 hover:text-white">
+        <button type="button" onClick={onClose} className="text-sm text-text-muted hover:text-white">
           ← Wróć do listy
         </button>
-        <span className="text-xs text-neutral-500">
+        <span className="text-xs text-text-subtle">
           {tactic.mapName} · {mapSideLabels[tactic.side]}
           {effectiveness &&
             (effectiveness.mapCalibrated
@@ -171,18 +172,18 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
       </div>
 
       {canEdit ? (
-        <div className="flex flex-col gap-3 rounded-md border border-neutral-800 p-4">
+        <div className="flex flex-col gap-3 rounded-md border border-surface-border p-4">
           <div className="flex flex-wrap gap-3">
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Nazwa taktyki"
-              className="flex-1 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+              className="flex-1 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
             />
             <select
               value={economy}
               onChange={(event) => setEconomy(event.target.value as EconomyType)}
-              className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+              className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
             >
               {economyTypes.map((type) => (
                 <option key={type} value={type}>
@@ -196,7 +197,7 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
             value={note}
             onChange={(event) => setNote(event.target.value)}
             placeholder="Notatka ogólna (opcjonalnie)"
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+            className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
           />
 
           {updateTactic.isError && <p className="text-sm text-danger-400">Nie udało się zapisać taktyki.</p>}
@@ -214,25 +215,25 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
               type="button"
               onClick={handleDelete}
               disabled={deleteTactic.isPending}
-              className="rounded-md border border-neutral-700 px-4 py-2 text-sm text-neutral-300 transition hover:border-danger-500 hover:text-danger-400 disabled:opacity-50"
+              className="rounded-md border border-surface-border px-4 py-2 text-sm text-text-muted transition hover:border-danger-500 hover:text-danger-400 disabled:opacity-50"
             >
               Usuń taktykę
             </button>
           </div>
         </div>
       ) : (
-        <div className="rounded-md border border-neutral-800 p-4">
+        <div className="rounded-md border border-surface-border p-4">
           <div className="flex items-center justify-between">
             <p className="text-lg font-medium">{tactic.name}</p>
-            <span className="rounded bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
+            <span className="rounded bg-surface-raised px-2 py-0.5 text-xs text-text-muted">
               {economyLabels[tactic.economy]}
             </span>
           </div>
-          {tactic.note && <p className="mt-1 text-sm text-neutral-400">{tactic.note}</p>}
+          {tactic.note && <p className="mt-1 text-sm text-text-muted">{tactic.note}</p>}
         </div>
       )}
 
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         {canEdit
           ? 'Kliknij puste miejsce na radarze, aby dodać punkt. Przeciągnij pinezkę, aby ją przesunąć, kliknij, aby edytować opis.'
           : 'Kliknij pinezkę, aby zobaczyć opis tego punktu.'}
@@ -243,7 +244,7 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => setDraft(null)}
-        className="relative w-full select-none overflow-hidden rounded-md border border-neutral-800 bg-neutral-950"
+        className="relative w-full select-none overflow-hidden rounded-md border border-surface-border bg-surface-page"
       >
         <img
           src={`/maps/${tactic.mapName.toLowerCase()}.webp`}
@@ -292,9 +293,9 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
           {points.map(
             (point, index) =>
               point.description && (
-                <li key={point.id} className="rounded-md border border-neutral-800 px-3 py-2 text-sm">
-                  <span className="font-medium text-neutral-200">Punkt {index + 1}</span>
-                  <p className="mt-0.5 text-neutral-400">{point.description}</p>
+                <li key={point.id} className="rounded-md border border-surface-border px-3 py-2 text-sm">
+                  <span className="font-medium text-text">Punkt {index + 1}</span>
+                  <p className="mt-0.5 text-text-muted">{point.description}</p>
                 </li>
               ),
           )}

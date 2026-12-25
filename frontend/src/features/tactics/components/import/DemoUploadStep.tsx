@@ -22,7 +22,7 @@ export function DemoUploadStep({ onExtracted }: DemoUploadStepProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <p className="text-sm text-neutral-400">
+      <p className="text-sm text-text-muted">
         Wgraj demkę (.dem) — po analizie wybierzesz rundę, stronę i granaty, które trafią do nowej taktyki.
       </p>
 
@@ -30,10 +30,15 @@ export function DemoUploadStep({ onExtracted }: DemoUploadStepProps) {
         type="file"
         accept=".dem"
         onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-        className="text-sm text-neutral-300 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-800 file:px-3 file:py-2 file:text-neutral-100"
+        className="text-sm text-text-muted file:mr-3 file:rounded-md file:border-0 file:bg-surface-raised file:px-3 file:py-2 file:text-text"
       />
 
-      <JobProgress job={extract.job} isStarting={extract.isStarting} startingLabel="Wgrywanie demki…" error={extract.error} />
+      <JobProgress
+        job={extract.job}
+        isStarting={extract.isStarting}
+        startingLabel="Wgrywanie demki…"
+        error={extract.error}
+      />
 
       <button
         type="submit"

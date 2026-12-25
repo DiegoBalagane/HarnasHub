@@ -1,4 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { animateOut } from '../animateOut'
+import { useTopDialog } from '../dialogStack'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { IconButton } from './IconButton'
@@ -15,6 +18,17 @@ export function ToastViewport() {
   const toasts = useToastStore((state) => state.toasts)
   const dismiss = useToastStore((state) => state.dismiss)
   const ref = useRef<HTMLDivElement>(null)
+  // A modal dialog makes the rest of the page inert, so toasts move into the one on top to stay clickable.
+  const host = useTopDialog()
+
+  function leave(button: HTMLElement, id: number) {
+    animateOut(
+      button.closest<HTMLElement>('[data-toast]'),
+      { opacity: 0, transform: 'translateY(8px)' },
+      150,
+      () => dismiss(id),
+    )
+  }
 
   // The top layer keeps toasts visible over open dialogs; re-showing moves them above a newer one.
   useEffect(() => {
@@ -22,9 +36,9 @@ export function ToastViewport() {
     if (!element || typeof element.showPopover !== 'function') return
     if (element.matches(':popover-open')) element.hidePopover()
     element.showPopover()
-  }, [toasts])
+  }, [toasts, host])
 
-  return (
+  const viewport = (
     <div
       ref={ref}
       popover="manual"
@@ -35,6 +49,7 @@ export function ToastViewport() {
         {toasts.map((item) => (
           <div
             key={item.id}
+            data-toast
             className="anim-toast pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-surface-border bg-surface-raised py-1 pr-1 pl-3 shadow-layer"
           >
             <Icon name={toneIcons[item.tone].name} className={`h-5 w-5 ${toneIcons[item.tone].className}`} />
@@ -43,18 +58,24 @@ export function ToastViewport() {
               <Button
                 variant="ghost"
                 className="text-primary-400!"
-                onClick={() => {
+                onClick={(event) => {
                   item.onUndo?.()
-                  dismiss(item.id)
+                  leave(event.currentTarget, item.id)
                 }}
               >
                 Cofnij
               </Button>
             )}
-            <IconButton icon="close" label="Zamknij komunikat" onClick={() => dismiss(item.id)} />
+            <IconButton
+              icon="close"
+              label="Zamknij komunikat"
+              onClick={(event) => leave(event.currentTarget, item.id)}
+            />
           </div>
         ))}
       </div>
     </div>
   )
+
+  return host ? createPortal(viewport, host) : viewport
 }

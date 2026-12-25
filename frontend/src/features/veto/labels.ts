@@ -25,5 +25,5 @@ export const vetoActionClasses: Record<VetoAction | 'Neutral', string> = {
   Pick: 'border-success-600 bg-success-950/50 text-success-300',
   Ban: 'border-danger-700 bg-danger-950/50 text-danger-300',
   Decider: 'border-info-600 bg-info-950/50 text-info-300',
-  Neutral: 'border-neutral-700 text-neutral-400',
+  Neutral: 'border-surface-border text-text-muted',
 }

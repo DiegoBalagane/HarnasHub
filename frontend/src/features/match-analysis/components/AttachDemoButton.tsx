@@ -32,7 +32,7 @@ export const AttachDemoButton = memo(function AttachDemoButton({
         type="button"
         disabled={attachDemo.isBusy}
         onClick={() => inputRef.current?.click()}
-        className="self-start rounded-md border border-neutral-800 px-3 py-1.5 text-sm text-primary-400 transition hover:border-neutral-600 disabled:opacity-50"
+        className="self-start rounded-md border border-surface-border px-3 py-1.5 text-sm text-primary-400 transition hover:border-control-border disabled:opacity-50"
       >
         {attachDemo.isBusy ? 'Analiza demki w toku…' : label}
       </button>

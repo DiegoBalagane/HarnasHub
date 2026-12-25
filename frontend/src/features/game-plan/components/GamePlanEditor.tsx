@@ -8,7 +8,7 @@ import { useTactics } from '../../tactics/hooks/useTactics'
 import { useSetGamePlan } from '../hooks/useGamePlan'
 
 const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 interface GamePlanEditorProps {
   plan: EventGamePlan
@@ -75,7 +75,7 @@ export function GamePlanEditor({ plan, onDone }: GamePlanEditorProps) {
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">Taktyki ({tacticIds.length})</legend>
         {visibleTactics?.length === 0 && (
-          <p className="text-xs text-neutral-500">Brak taktyk dla tej mapy.</p>
+          <p className="text-xs text-text-subtle">Brak taktyk dla tej mapy.</p>
         )}
         <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
           {visibleTactics?.map((tactic) => (
@@ -86,7 +86,7 @@ export function GamePlanEditor({ plan, onDone }: GamePlanEditorProps) {
                 onChange={() => setTacticIds((current) => toggle(current, tactic.id))}
               />
               {tactic.name}
-              <span className="text-xs text-neutral-500">
+              <span className="text-xs text-text-subtle">
                 {tactic.mapName} · {mapSideLabels[tactic.side]}
               </span>
             </label>
@@ -96,7 +96,7 @@ export function GamePlanEditor({ plan, onDone }: GamePlanEditorProps) {
 
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-sm font-medium">Tablice analiz ({boardIds.length})</legend>
-        {visibleBoards?.length === 0 && <p className="text-xs text-neutral-500">Brak tablic dla tej mapy.</p>}
+        {visibleBoards?.length === 0 && <p className="text-xs text-text-subtle">Brak tablic dla tej mapy.</p>}
         <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
           {visibleBoards?.map((board) => (
             <label key={board.id} className="flex items-center gap-2 text-sm">
@@ -106,7 +106,7 @@ export function GamePlanEditor({ plan, onDone }: GamePlanEditorProps) {
                 onChange={() => setBoardIds((current) => toggle(current, board.id))}
               />
               {board.title}
-              <span className="text-xs text-neutral-500">{board.mapName}</span>
+              <span className="text-xs text-text-subtle">{board.mapName}</span>
             </label>
           ))}
         </div>

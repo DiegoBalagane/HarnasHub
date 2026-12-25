@@ -37,7 +37,7 @@ export function AddPositionControl({ mapName, side, placedUserIds }: AddPosition
       <select
         value={userId}
         onChange={(event) => setUserId(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       >
         <option value="">Wybierz zawodnika…</option>
         {selectable.map((member) => (
@@ -51,7 +51,7 @@ export function AddPositionControl({ mapName, side, placedUserIds }: AddPosition
         type="button"
         onClick={handleAdd}
         disabled={!userId || setPlayerPosition.isPending}
-        className="rounded-md bg-neutral-100 px-3 py-2 text-sm font-medium text-neutral-900 disabled:opacity-40"
+        className="rounded-md bg-text px-3 py-2 text-sm font-medium text-surface-page disabled:opacity-40"
       >
         Dodaj pozycję
       </button>

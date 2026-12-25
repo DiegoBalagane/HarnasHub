@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { faceitMatchRoomUrl } from '../../../constants'
 import type { FormGame } from '../../../services/opponentReportApi'
+import { Icon } from '../../../components/ui/Icon'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short' })
 
@@ -12,7 +13,10 @@ interface FaceitMatchLinksProps {
 
 /** Their recent FACEIT team matches with a link to each match room, so a coach can download the demo by hand and
  * upload it — the manual path while automatic FACEIT downloads aren't available. Already analysed matches are marked. */
-export const FaceitMatchLinks = memo(function FaceitMatchLinks({ games, analysedMatchIds }: FaceitMatchLinksProps) {
+export const FaceitMatchLinks = memo(function FaceitMatchLinks({
+  games,
+  analysedMatchIds,
+}: FaceitMatchLinksProps) {
   if (games.length === 0) {
     return null
   }
@@ -23,8 +27,9 @@ export const FaceitMatchLinks = memo(function FaceitMatchLinks({ games, analysed
     <div className="flex flex-col gap-2 rounded-md border border-surface-border bg-surface-card p-4">
       <div>
         <h3 className="text-sm font-medium">Ich ostatnie mecze na FACEIT</h3>
-        <p className="mt-1 text-xs text-neutral-400">
-          Otwórz pokój meczu, pobierz demkę i wgraj ją powyżej — mecz i drużyna rywala rozpoznają się same z nazwy pliku.
+        <p className="mt-1 text-xs text-text-muted">
+          Otwórz pokój meczu, pobierz demkę i wgraj ją powyżej — mecz i drużyna rywala rozpoznają się same z
+          nazwy pliku.
           {missing > 0 && ` Do przeanalizowania: ${missing} z ${games.length}.`}
         </p>
       </div>
@@ -36,12 +41,14 @@ export const FaceitMatchLinks = memo(function FaceitMatchLinks({ games, analysed
               <span className={`w-5 font-semibold ${game.won ? 'text-success-400' : 'text-danger-400'}`}>
                 {game.won ? 'W' : 'L'}
               </span>
-              <span className="w-20 text-neutral-300">{game.mapName ?? '—'}</span>
+              <span className="w-20 text-text-muted">{game.mapName ?? '—'}</span>
               <span className="w-14 tabular-nums">
                 {game.roundsFor}:{game.roundsAgainst}
               </span>
-              <span className="text-neutral-500">{dateFormatter.format(new Date(game.playedAtUtc))}</span>
-              {game.competitionName && <span className="truncate text-xs text-neutral-500">{game.competitionName}</span>}
+              <span className="text-text-subtle">{dateFormatter.format(new Date(game.playedAtUtc))}</span>
+              {game.competitionName && (
+                <span className="truncate text-xs text-text-subtle">{game.competitionName}</span>
+              )}
               <span className="ml-auto">
                 {analysed ? (
                   <span className="rounded-full border border-success-700 px-2 py-0.5 text-xs text-success-300">
@@ -54,7 +61,7 @@ export const FaceitMatchLinks = memo(function FaceitMatchLinks({ games, analysed
                     rel="noreferrer"
                     className="text-xs text-primary-400 hover:underline"
                   >
-                    Pokój meczu ↗
+                    Pokój meczu <Icon name="external" className="inline h-4 w-4 align-text-bottom" />
                   </a>
                 )}
               </span>

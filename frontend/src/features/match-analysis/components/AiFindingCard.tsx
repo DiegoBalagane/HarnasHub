@@ -29,24 +29,24 @@ export const AiFindingCard = memo(function AiFindingCard({
   return (
     <li className={`min-w-0 rounded-md border p-3 ${insightToneStyles[tone]}`}>
       <p className="text-sm break-words">{finding.text}</p>
-      <ul className="mt-2 text-xs text-neutral-400">
+      <ul className="mt-2 text-xs text-text-muted">
         {finding.metrics.map((metric) => (
           <li key={metric.id}>{formatAiEvidence(metric)}</li>
         ))}
       </ul>
-      <p className="mt-1 text-xs text-neutral-400">
+      <p className="mt-1 text-xs text-text-muted">
         Pewność: {aiConfidenceLabels[finding.confidence]}
         {finding.confidence === 'low' && ' — mała próba, to jeszcze nie nawyk'}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-1 text-xs">
-        <span className="text-neutral-500">Rundy:</span>
+        <span className="text-text-subtle">Rundy:</span>
         {finding.rounds.map((round) => (
           <button
             key={round}
             type="button"
             aria-label={`Odtwórz rundę ${round}`}
             onClick={() => onOpenRound(round)}
-            className="min-w-8 rounded-md border border-neutral-700 px-2 py-1 text-primary-400 hover:border-neutral-500"
+            className="min-w-8 rounded-md border border-surface-border px-2 py-1 text-primary-400 hover:border-control-border"
           >
             {round}
           </button>

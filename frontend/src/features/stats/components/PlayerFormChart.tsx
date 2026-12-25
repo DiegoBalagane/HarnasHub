@@ -60,7 +60,9 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
               aria-pressed={active}
               onClick={() => toggle(player.userId)}
               className={`rounded-md border px-2 py-1 text-xs transition ${
-                active ? 'border-neutral-500 text-neutral-100' : 'border-neutral-800 text-neutral-500 hover:text-neutral-300'
+                active
+                  ? 'border-control-border text-text'
+                  : 'border-surface-border text-text-subtle hover:text-text-muted'
               }`}
             >
               <span
@@ -74,7 +76,7 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
       </div>
 
       {matchIds.length === 0 ? (
-        <p className="text-neutral-400">Wybierz zawodnika, żeby zobaczyć jego formę.</p>
+        <p className="text-text-muted">Wybierz zawodnika, żeby zobaczyć jego formę.</p>
       ) : (
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -85,7 +87,14 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
         >
           {ticks.map((tick) => (
             <g key={tick}>
-              <line x1={PAD_LEFT} y1={yOf(tick)} x2={WIDTH - PAD_RIGHT} y2={yOf(tick)} stroke="#27272a" strokeWidth={1} />
+              <line
+                x1={PAD_LEFT}
+                y1={yOf(tick)}
+                x2={WIDTH - PAD_RIGHT}
+                y2={yOf(tick)}
+                stroke="#27272a"
+                strokeWidth={1}
+              />
               <text x={PAD_LEFT - 8} y={yOf(tick) + 3} textAnchor="end" fontSize={10} fill="#71717a">
                 {tick.toFixed(2)}
               </text>
@@ -98,7 +107,14 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
               .join(' ')
             return (
               <g key={s.userId}>
-                <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d={path}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
                 {s.points.map((p) => (
                   <circle
                     key={p.point.matchResultId}
@@ -116,8 +132,8 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
       )}
 
       {hover && (
-        <div className="mt-2 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs text-neutral-300">
-          <p className="text-neutral-400">
+        <div className="mt-2 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-xs text-text-muted">
+          <p className="text-text-muted">
             {dateFormatter.format(new Date(hover.playedAtUtc))} · {hover.opponent} · {hover.map}
           </p>
           <p>

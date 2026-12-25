@@ -1,5 +1,6 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { useDialog } from '../useDialog'
+import { isAtLeast, useExitClose } from '../useExitClose'
 import { IconButton } from './IconButton'
 import { useSheetDrag } from './useSheetDrag'
 
@@ -18,15 +19,18 @@ export function Sheet({ title, onClose, children, footer, closeLabel = 'Zamknij'
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  useDialog(dialogRef, onClose)
-  const drag = useSheetDrag(panelRef, onClose)
+  const close = useExitClose(panelRef, onClose, () => ({
+    transform: isAtLeast(1024) ? 'translateX(100%)' : 'translateY(100%)',
+  }))
+  useDialog(dialogRef, close)
+  const drag = useSheetDrag(panelRef, close)
 
   return (
     <dialog ref={dialogRef} className="overlay" aria-labelledby={titleId}>
       <div
         role="presentation"
         className="flex h-full flex-col justify-end lg:flex-row lg:items-stretch"
-        onClick={onClose}
+        onClick={close}
       >
         <div
           ref={panelRef}
@@ -44,7 +48,7 @@ export function Sheet({ title, onClose, children, footer, closeLabel = 'Zamknij'
               <h2 id={titleId} className="min-w-0 truncate text-lg font-semibold text-text">
                 {title}
               </h2>
-              <IconButton icon="close" label={closeLabel} onClick={onClose} />
+              <IconButton icon="close" label={closeLabel} onClick={close} />
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">

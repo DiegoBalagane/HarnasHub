@@ -7,6 +7,7 @@ import { useDeleteTeamInfo, useReorderTeamInfo, useTeamInfo } from '../hooks/use
 import { TeamInfoEmptyState } from './TeamInfoEmptyState'
 import { TeamInfoEntryRow } from './TeamInfoEntryRow'
 import { TeamInfoForm } from './TeamInfoForm'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface TeamInfoBoardProps {
   /** Coach/Manager: enables editing, deleting and reordering. */
@@ -37,7 +38,8 @@ export function TeamInfoBoard({ canManage, editing, isAdding, onCloseForm, onEdi
   }, [data])
 
   function move(entry: TeamInfoEntry, offset: -1 | 1) {
-    const ids = groups.find((group) => group.category === entry.category)?.entries.map((item) => item.id) ?? []
+    const ids =
+      groups.find((group) => group.category === entry.category)?.entries.map((item) => item.id) ?? []
     const index = ids.indexOf(entry.id)
     const target = index + offset
     if (index === -1 || target < 0 || target >= ids.length) return
@@ -45,8 +47,8 @@ export function TeamInfoBoard({ canManage, editing, isAdding, onCloseForm, onEdi
     reorder.mutate(ids)
   }
 
-  if (isLoading) return <p className="text-sm text-neutral-400">Ładowanie…</p>
-  if (isError) return <p className="text-sm text-danger-400">Nie udało się załadować informacji.</p>
+  if (isLoading) return <SectionLoading label="Ładowanie…" compact />
+  if (isError) return <SectionError message="Nie udało się załadować informacji." compact />
 
   return (
     <>
@@ -55,7 +57,10 @@ export function TeamInfoBoard({ canManage, editing, isAdding, onCloseForm, onEdi
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {groups.map(({ category, entries }) => (
-            <section key={category} className="flex flex-col gap-3 rounded-lg border border-neutral-800 bg-neutral-900/50 p-4">
+            <section
+              key={category}
+              className="flex flex-col gap-3 rounded-lg border border-surface-border bg-surface-card/50 p-4"
+            >
               <h2 className="font-medium">{category}</h2>
               {entries.map((entry, index) => (
                 <TeamInfoEntryRow

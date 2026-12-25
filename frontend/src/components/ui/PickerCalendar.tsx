@@ -61,25 +61,31 @@ export function PickerCalendar({ selected, focused, today, onFocusedChange, onSe
           type="button"
           aria-label="Poprzedni miesiąc"
           onClick={() => onFocusedChange(shiftMonthKeepingDay(focused, -1))}
-          className="rounded px-3 py-1 text-neutral-300 hover:bg-neutral-800"
+          className="rounded px-3 py-1 text-text-muted hover:bg-surface-raised"
         >
           ‹
         </button>
-        <span aria-live="polite" className="text-sm font-medium capitalize text-neutral-100">
+        <span aria-live="polite" className="text-sm font-medium capitalize text-text">
           {monthTitle.format(parseIsoDate(focused))}
         </span>
         <button
           type="button"
           aria-label="Następny miesiąc"
           onClick={() => onFocusedChange(shiftMonthKeepingDay(focused, 1))}
-          className="rounded px-3 py-1 text-neutral-300 hover:bg-neutral-800"
+          className="rounded px-3 py-1 text-text-muted hover:bg-surface-raised"
         >
           ›
         </button>
       </div>
 
-      <div ref={gridRef} role="grid" aria-label="Kalendarz" onKeyDown={handleKeyDown} className="flex flex-col gap-0.5">
-        <div role="row" className="grid grid-cols-7 text-center text-[11px] text-neutral-500">
+      <div
+        ref={gridRef}
+        role="grid"
+        aria-label="Kalendarz"
+        onKeyDown={handleKeyDown}
+        className="flex flex-col gap-0.5"
+      >
+        <div role="row" className="grid grid-cols-7 text-center text-[11px] text-text-subtle">
           {weekdayHeaders.map((header) => (
             <span key={header} role="columnheader" className="py-1">
               {header}
@@ -95,10 +101,10 @@ export function PickerCalendar({ selected, focused, today, onFocusedChange, onSe
               const tone = isSelected
                 ? 'bg-primary-500 font-semibold text-primary-950'
                 : isToday
-                  ? 'border border-primary-500 text-primary-300 hover:bg-neutral-800'
+                  ? 'border border-primary-500 text-primary-300 hover:bg-surface-raised'
                   : inMonth
-                    ? 'text-neutral-200 hover:bg-neutral-800'
-                    : 'text-neutral-600 hover:bg-neutral-800'
+                    ? 'text-text hover:bg-surface-raised'
+                    : 'text-text-subtle hover:bg-surface-raised'
               return (
                 <div key={iso} role="gridcell" className="flex justify-center">
                   <button

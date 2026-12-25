@@ -6,6 +6,7 @@ import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useNades, useUpdateNadePosition } from '../hooks/useNades'
 import { grenadeTypeColors, grenadeTypeLabels, mapNames } from '../labels'
 import { NadePin } from './NadePin'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const grenadeTypes: GrenadeType[] = ['Smoke', 'Flash', 'Molotov', 'Frag']
 
@@ -145,7 +146,7 @@ export function NadeMapView({ mapName: controlledMapName }: NadeMapViewProps) {
               setSelectedNadeId(null)
               setArmedNadeId(null)
             }}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+            className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
           >
             {mapNames.map((map) => (
               <option key={map} value={map}>
@@ -163,8 +164,8 @@ export function NadeMapView({ mapName: controlledMapName }: NadeMapViewProps) {
               onClick={() => toggleType(type)}
               className={`flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition ${
                 visibleTypes.has(type)
-                  ? 'border-neutral-600 text-neutral-100'
-                  : 'border-neutral-800 text-neutral-600'
+                  ? 'border-control-border text-text'
+                  : 'border-surface-border text-text-subtle'
               }`}
             >
               <span className={`h-2 w-2 rounded-full ${grenadeTypeColors[type]}`} />
@@ -174,8 +175,8 @@ export function NadeMapView({ mapName: controlledMapName }: NadeMapViewProps) {
         </div>
       </div>
 
-      {isLoading && <p className="text-neutral-400">Ładowanie…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać granatów.</p>}
+      {isLoading && <SectionLoading label="Ładowanie…" />}
+      {isError && <SectionError message="Nie udało się pobrać granatów." />}
 
       {nades && (
         <>
@@ -184,7 +185,7 @@ export function NadeMapView({ mapName: controlledMapName }: NadeMapViewProps) {
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={() => setDraft(null)}
-            className="relative w-full select-none overflow-hidden rounded-md border border-neutral-800 bg-neutral-950"
+            className="relative w-full select-none overflow-hidden rounded-md border border-surface-border bg-surface-page"
           >
             <img
               src={`/maps/${mapName.toLowerCase()}.webp`}
@@ -212,7 +213,7 @@ export function NadeMapView({ mapName: controlledMapName }: NadeMapViewProps) {
             })}
           </div>
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-text-subtle">
             {armedNadeId
               ? 'Kliknij na mapie, aby ustawić pozycję wybranego granatu.'
               : positioned.length === 0
@@ -221,23 +222,23 @@ export function NadeMapView({ mapName: controlledMapName }: NadeMapViewProps) {
           </p>
 
           {selectedNade && (
-            <div className="rounded-md border border-neutral-800 p-4">
+            <div className="rounded-md border border-surface-border p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">{selectedNade.title}</p>
-                  <p className="text-sm text-neutral-400">{grenadeTypeLabels[selectedNade.type]}</p>
+                  <p className="text-sm text-text-muted">{grenadeTypeLabels[selectedNade.type]}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedNadeId(null)}
-                  className="shrink-0 text-xs text-neutral-500 hover:text-white"
+                  className="shrink-0 text-xs text-text-subtle hover:text-white"
                 >
                   Zamknij
                 </button>
               </div>
 
               {selectedNade.description && (
-                <p className="mt-2 text-sm text-neutral-400">{selectedNade.description}</p>
+                <p className="mt-2 text-sm text-text-muted">{selectedNade.description}</p>
               )}
 
               {selectedNade.youtubeUrl && (
@@ -249,7 +250,7 @@ export function NadeMapView({ mapName: controlledMapName }: NadeMapViewProps) {
                   type="button"
                   onClick={() => clearPosition(selectedNade)}
                   disabled={updatePosition.isPending}
-                  className="mt-3 text-xs text-neutral-500 hover:text-danger-400"
+                  className="mt-3 text-xs text-text-subtle hover:text-danger-400"
                 >
                   Usuń pozycję z mapy
                 </button>
@@ -259,26 +260,26 @@ export function NadeMapView({ mapName: controlledMapName }: NadeMapViewProps) {
 
           {unpositioned.length > 0 && (
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium text-neutral-300">Bez pozycji na mapie</p>
+              <p className="text-sm font-medium text-text-muted">Bez pozycji na mapie</p>
               <ul className="flex flex-col gap-2">
                 {unpositioned.map((nade) => (
                   <li
                     key={nade.id}
-                    className="flex items-center justify-between gap-3 rounded-md border border-neutral-800 px-3 py-2 text-sm"
+                    className="flex items-center justify-between gap-3 rounded-md border border-surface-border px-3 py-2 text-sm"
                   >
                     <span>
                       <span
                         className={`mr-2 inline-block h-2 w-2 rounded-full ${grenadeTypeColors[nade.type]}`}
                       />
                       {nade.title}
-                      <span className="ml-2 text-xs text-neutral-500">{grenadeTypeLabels[nade.type]}</span>
+                      <span className="ml-2 text-xs text-text-subtle">{grenadeTypeLabels[nade.type]}</span>
                     </span>
                     {canEditNade(nade) && (
                       <button
                         type="button"
                         onClick={() => setArmedNadeId(nade.id)}
                         disabled={armedNadeId === nade.id}
-                        className="shrink-0 rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-300 transition hover:border-neutral-500 disabled:opacity-50"
+                        className="shrink-0 rounded-md border border-surface-border px-2 py-1 text-xs text-text-muted transition hover:border-control-border disabled:opacity-50"
                       >
                         {armedNadeId === nade.id ? 'Kliknij na mapie…' : 'Ustaw pozycję'}
                       </button>

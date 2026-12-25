@@ -5,6 +5,7 @@ import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useDeleteMember, useRoster } from '../../roster/hooks/useRoster'
 import { PendingAccounts } from './PendingAccounts'
 import { UserRow, userGridColumns } from './UserRow'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 /** "Użytkownicy" tab: pending accounts on top, then one searchable table of every account. */
 export function UsersTab() {
@@ -25,21 +26,22 @@ export function UsersTab() {
   }, [roster, search])
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie użytkowników…</p>
+    return <SectionLoading label="Ładowanie użytkowników…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać listy użytkowników.</p>
+    return <SectionError message="Nie udało się pobrać listy użytkowników." />
   }
 
   return (
     <div className="flex flex-col gap-4">
       <PendingAccounts />
 
-      <p className="max-w-3xl text-xs text-neutral-400">
-        Statystyki — gdy odznaczone, gracz znika z rankingu i raportu rywala (jego „Moje statystyki” zostają). Kalendarz — gdy
-        odznaczone, znika z kalendarza dostępności, list dnia i liczników (własną dostępność nadal może ustawiać). Dane nie są
-        usuwane, ukrycie można cofnąć w każdej chwili. Nick FACEIT — dla graczy bez SteamID lub z SteamID niepowiązanym z FACEIT.
+      <p className="max-w-3xl text-xs text-text-muted">
+        Statystyki — gdy odznaczone, gracz znika z rankingu i raportu rywala (jego „Moje statystyki” zostają).
+        Kalendarz — gdy odznaczone, znika z kalendarza dostępności, list dnia i liczników (własną dostępność
+        nadal może ustawiać). Dane nie są usuwane, ukrycie można cofnąć w każdej chwili. Nick FACEIT — dla
+        graczy bez SteamID lub z SteamID niepowiązanym z FACEIT.
       </p>
 
       <input
@@ -48,14 +50,14 @@ export function UsersTab() {
         onChange={(event) => setSearch(event.target.value)}
         placeholder="Szukaj po nicku lub nazwie z Discorda"
         aria-label="Szukaj użytkownika"
-        className="w-full max-w-sm rounded-md border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm outline-none focus:border-neutral-500"
+        className="w-full max-w-sm rounded-md border border-surface-border bg-surface-card px-3 py-1.5 text-sm outline-none focus:border-control-border"
       />
 
       {deleteMember.isError && <p className="text-sm text-danger-400">{deleteMember.error.message}</p>}
 
-      <div className="w-full overflow-x-auto rounded-md border border-neutral-800">
+      <div className="w-full overflow-x-auto rounded-md border border-surface-border">
         <div
-          className={`grid min-w-[1400px] ${userGridColumns} gap-x-3 border-b border-neutral-800 px-4 py-2 text-xs text-neutral-500`}
+          className={`grid min-w-[1400px] ${userGridColumns} gap-x-3 border-b border-surface-border px-4 py-2 text-xs text-text-subtle`}
         >
           <span>Użytkownik</span>
           <span>Uprawnienia</span>
@@ -67,12 +69,12 @@ export function UsersTab() {
           <span>Nick FACEIT</span>
           <span className="text-right">Akcje</span>
         </div>
-        <ul className="flex min-w-[1400px] flex-col divide-y divide-neutral-800">
+        <ul className="flex min-w-[1400px] flex-col divide-y divide-surface-border">
           {filtered.map((member) => (
             <UserRow key={member.id} member={member} isSelf={member.id === userId} onDelete={setDeleting} />
           ))}
         </ul>
-        {filtered.length === 0 && <p className="px-4 py-3 text-sm text-neutral-500">Brak wyników.</p>}
+        {filtered.length === 0 && <p className="px-4 py-3 text-sm text-text-subtle">Brak wyników.</p>}
       </div>
 
       {deleting && (
@@ -80,8 +82,9 @@ export function UsersTab() {
           title="Usunąć konto?"
           message={
             <>
-              Na pewno usunąć <span className="font-medium">{deleting.inGameNickname ?? deleting.displayName}</span>?
-              Wyniki, granaty i taktyki które dodał zostają — konto i jego dane osobiste znikają bezpowrotnie.
+              Na pewno usunąć{' '}
+              <span className="font-medium">{deleting.inGameNickname ?? deleting.displayName}</span>? Wyniki,
+              granaty i taktyki które dodał zostają — konto i jego dane osobiste znikają bezpowrotnie.
             </>
           }
           confirmLabel="Tak, usuń"

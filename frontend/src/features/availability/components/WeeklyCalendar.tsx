@@ -13,9 +13,11 @@ import { CellPopover } from './week/CellPopover'
 import { RosterFooter } from './week/RosterFooter'
 import { WeekGrid } from './week/WeekGrid'
 import { WeekToolbar, type AvailabilityTab } from './week/WeekToolbar'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const rangeFormatter = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: '2-digit' })
-const dayArrowClass = 'rounded-md border border-neutral-700 px-3 py-1 text-sm text-neutral-300 hover:border-neutral-500'
+const dayArrowClass =
+  'rounded-md border border-surface-border px-3 py-1 text-sm text-text-muted hover:border-control-border'
 
 /** Weekly availability: compact day headers with fill bars, slim status pills, a cell popover editor and a one-line coach footer. On phones it shows a single day with prev/next arrows. */
 export function WeeklyCalendar() {
@@ -35,7 +37,10 @@ export function WeeklyCalendar() {
   const weekDates = useMemo(() => buildWeekDates(weekStart), [weekStart])
   const todayIso = toIsoDate(new Date())
   const isHistory = tab === 'history'
-  const visibleDates = useMemo(() => (isDesktop ? weekDates : [weekDates[dayIndex]]), [isDesktop, weekDates, dayIndex])
+  const visibleDates = useMemo(
+    () => (isDesktop ? weekDates : [weekDates[dayIndex]]),
+    [isDesktop, weekDates, dayIndex],
+  )
 
   const eventsByDate = useMemo(() => {
     const grouped = new Map<string, CalendarEvent[]>()
@@ -52,7 +57,10 @@ export function WeeklyCalendar() {
         // Main squad above the bench, Coach always last, matching the backend's own ordering.
         const sectionDiff = compareSections(left, right)
         if (sectionDiff !== 0) return sectionDiff
-        return (left.inGameNickname ?? left.displayName).localeCompare(right.inGameNickname ?? right.displayName, 'pl')
+        return (left.inGameNickname ?? left.displayName).localeCompare(
+          right.inGameNickname ?? right.displayName,
+          'pl',
+        )
       }),
     [data],
   )
@@ -103,7 +111,7 @@ export function WeeklyCalendar() {
   }
 
   return (
-    <section className="flex w-full flex-col gap-2 rounded-md border border-neutral-800 p-3 lg:h-[calc(100dvh-13rem)]">
+    <section className="flex w-full flex-col gap-2 rounded-md border border-surface-border p-3 lg:h-[calc(100dvh-13rem)]">
       <WeekToolbar
         tab={tab}
         onTabChange={switchTab}
@@ -115,20 +123,34 @@ export function WeeklyCalendar() {
         onToday={() => goToWeek(currentWeekStart)}
       />
 
-      {isHistory && <p className="text-xs text-neutral-500">Historia jest tylko do odczytu — edycja dotyczy dzisiaj i kolejnych dni.</p>}
-      {isLoading && <p className="text-neutral-400">Ładowanie dostępności…</p>}
-      {isError && <p className="text-danger-400">Nie udało się pobrać dostępności.</p>}
-      {!isLoading && !isError && members.length === 0 && <p className="text-neutral-400">Brak członków drużyny do wyświetlenia.</p>}
+      {isHistory && (
+        <p className="text-xs text-text-subtle">
+          Historia jest tylko do odczytu — edycja dotyczy dzisiaj i kolejnych dni.
+        </p>
+      )}
+      {isLoading && <SectionLoading label="Ładowanie dostępności…" />}
+      {isError && <SectionError message="Nie udało się pobrać dostępności." />}
+      {!isLoading && !isError && members.length === 0 && (
+        <p className="text-text-muted">Brak członków drużyny do wyświetlenia.</p>
+      )}
 
       {hasData && !isDesktop && (
         <div className="flex items-center justify-between gap-2">
-          <button type="button" aria-label="Poprzedni dzień" className={dayArrowClass} onClick={() => stepDay(-1)}>
+          <button
+            type="button"
+            aria-label="Poprzedni dzień"
+            className={dayArrowClass}
+            onClick={() => stepDay(-1)}
+          >
             ‹
           </button>
-          <span className="text-xs text-neutral-400">
-            Dzień {dayIndex + 1} z 7
-          </span>
-          <button type="button" aria-label="Następny dzień" className={dayArrowClass} onClick={() => stepDay(1)}>
+          <span className="text-xs text-text-muted">Dzień {dayIndex + 1} z 7</span>
+          <button
+            type="button"
+            aria-label="Następny dzień"
+            className={dayArrowClass}
+            onClick={() => stepDay(1)}
+          >
             ›
           </button>
         </div>
@@ -149,7 +171,12 @@ export function WeeklyCalendar() {
 
       {cell && myRow && (
         <CellPopover anchor={cell.rect} onClose={closeCell}>
-          <DayAvailabilityEditor key={cell.date} date={cell.date} entry={entryFor(myRow, cell.date)} onClose={closeCell} />
+          <DayAvailabilityEditor
+            key={cell.date}
+            date={cell.date}
+            entry={entryFor(myRow, cell.date)}
+            onClose={closeCell}
+          />
         </CellPopover>
       )}
 

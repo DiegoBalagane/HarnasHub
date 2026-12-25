@@ -49,14 +49,17 @@ export const WeekView = memo(function WeekView({
           const counts = availability?.[date]
 
           return (
-            <div key={date} className={`px-1 py-1.5 text-center ${date === todayIso ? 'bg-primary-500/10' : ''}`}>
-              <p className="text-[11px] text-neutral-400">{weekdayLabelFor(date)}</p>
-              <p className={`text-sm font-medium ${date === todayIso ? 'text-primary-400' : 'text-neutral-200'}`}>
+            <div
+              key={date}
+              className={`px-1 py-1.5 text-center ${date === todayIso ? 'bg-primary-500/10' : ''}`}
+            >
+              <p className="text-[11px] text-text-muted">{weekdayLabelFor(date)}</p>
+              <p className={`text-sm font-medium ${date === todayIso ? 'text-primary-400' : 'text-text'}`}>
                 {dayFormatter.format(parseIsoDate(date))}
               </p>
               {counts && counts.total > 0 && (
                 <p
-                  className={`truncate text-[10px] ${counts.available === counts.total ? 'text-success-400' : 'text-neutral-500'}`}
+                  className={`truncate text-[10px] ${counts.available === counts.total ? 'text-success-400' : 'text-text-subtle'}`}
                 >
                   {counts.available}/{counts.total} dostępnych
                 </p>
@@ -70,7 +73,11 @@ export const WeekView = memo(function WeekView({
         <div className={gridColumns} style={{ height: hours.length * hourHeightPx }}>
           <div>
             {hours.map((hour) => (
-              <div key={hour} style={{ height: hourHeightPx }} className="pr-1 text-right text-[10px] text-neutral-500">
+              <div
+                key={hour}
+                style={{ height: hourHeightPx }}
+                className="pr-1 text-right text-[10px] text-text-subtle"
+              >
                 {String(hour).padStart(2, '0')}:00
               </div>
             ))}
@@ -88,10 +95,14 @@ export const WeekView = memo(function WeekView({
                     aria-label={`Dodaj wydarzenie ${date} ${String(hour).padStart(2, '0')}:00`}
                     onClick={() => onCreateAt(date, hour)}
                     style={{ height: hourHeightPx }}
-                    className="block w-full border-t border-surface-border/70 hover:bg-neutral-900"
+                    className="block w-full border-t border-surface-border/70 hover:bg-surface-card"
                   />
                 ) : (
-                  <div key={hour} style={{ height: hourHeightPx }} className="border-t border-surface-border/70" />
+                  <div
+                    key={hour}
+                    style={{ height: hourHeightPx }}
+                    className="border-t border-surface-border/70"
+                  />
                 ),
               )}
               {layoutDayEvents(byDate.get(date) ?? [], startHour).map((placed) => (

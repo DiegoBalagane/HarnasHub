@@ -1,5 +1,6 @@
 import { Button } from '../../../../components/ui/Button'
 import type { CalendarView } from '../../calendarGrid'
+import { Icon } from '../../../../components/ui/Icon'
 
 const viewOptions: readonly { id: CalendarView; label: string }[] = [
   { id: 'month', label: 'Miesiąc' },
@@ -25,14 +26,18 @@ export function CalendarHeader({ label, view, onViewChange, onPrev, onNext, onTo
           Dziś
         </Button>
         <Button variant="ghost" size="sm" aria-label="Poprzedni" onClick={onPrev}>
-          ◀
+          <Icon name="chevronLeft" className="h-4 w-4" />
         </Button>
         <Button variant="ghost" size="sm" aria-label="Następny" onClick={onNext}>
-          ▶
+          <Icon name="chevronRight" className="h-4 w-4" />
         </Button>
         <h2 className="text-base font-semibold text-white first-letter:uppercase">{label}</h2>
       </div>
-      <div role="group" aria-label="Widok kalendarza" className="flex gap-0.5 rounded-md border border-neutral-800 p-0.5 text-xs">
+      <div
+        role="group"
+        aria-label="Widok kalendarza"
+        className="flex gap-0.5 rounded-md border border-surface-border p-0.5 text-xs"
+      >
         {viewOptions.map((option) => (
           <button
             key={option.id}
@@ -40,7 +45,7 @@ export function CalendarHeader({ label, view, onViewChange, onPrev, onNext, onTo
             aria-pressed={view === option.id}
             onClick={() => onViewChange(option.id)}
             className={`rounded px-3 py-1 transition ${
-              view === option.id ? 'bg-neutral-800 text-white' : 'text-neutral-500 hover:text-neutral-200'
+              view === option.id ? 'bg-surface-raised text-white' : 'text-text-subtle hover:text-text'
             }`}
           >
             {option.label}

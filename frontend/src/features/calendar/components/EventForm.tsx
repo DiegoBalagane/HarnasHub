@@ -10,7 +10,7 @@ const eventTypes: EventType[] = ['Training', 'PickupGame', 'Match', 'Tournament'
 /** Event types played against a specific opposing team — only these get an opponent field. */
 const opponentEventTypes: EventType[] = ['Match', 'Tournament', 'Scrim']
 const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 export interface EventFormInitialValues {
   title: string
@@ -32,15 +32,18 @@ interface EventFormProps {
 }
 
 /** Shared title/type/time/location/link fields for both creating and editing a calendar event. */
-export function EventForm({ initialValues, onSubmit, onCancel, isPending, isError, submitLabel }: EventFormProps) {
+export function EventForm({
+  initialValues,
+  onSubmit,
+  onCancel,
+  isPending,
+  isError,
+  submitLabel,
+}: EventFormProps) {
   const [title, setTitle] = useState(initialValues?.title ?? '')
   const [type, setType] = useState<EventType>(initialValues?.type ?? 'Training')
-  const [startsAt, setStartsAt] = useState(
-    isoUtcToLocalValue(initialValues?.startsAtUtc),
-  )
-  const [endsAt, setEndsAt] = useState(
-    isoUtcToLocalValue(initialValues?.endsAtUtc),
-  )
+  const [startsAt, setStartsAt] = useState(isoUtcToLocalValue(initialValues?.startsAtUtc))
+  const [endsAt, setEndsAt] = useState(isoUtcToLocalValue(initialValues?.endsAtUtc))
   const [location, setLocation] = useState(initialValues?.location ?? '')
   const [url, setUrl] = useState(initialValues?.url ?? '')
   const [opponent, setOpponent] = useState(initialValues?.opponent ?? '')
@@ -73,7 +76,11 @@ export function EventForm({ initialValues, onSubmit, onCancel, isPending, isErro
           onChange={(event) => setTitle(event.target.value)}
           className={`flex-1 ${inputClass}`}
         />
-        <select value={type} onChange={(event) => setType(event.target.value as EventType)} className={inputClass}>
+        <select
+          value={type}
+          onChange={(event) => setType(event.target.value as EventType)}
+          className={inputClass}
+        >
           {eventTypes.map((eventType) => (
             <option key={eventType} value={eventType}>
               {eventTypeLabels[eventType]}
@@ -83,13 +90,26 @@ export function EventForm({ initialValues, onSubmit, onCancel, isPending, isErro
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <label className="flex flex-1 flex-col gap-1 text-xs text-neutral-500">
+        <label className="flex flex-1 flex-col gap-1 text-xs text-text-subtle">
           Początek
-          <DateTimePicker label="Początek" placeholder="Wybierz termin" value={startsAt} onChange={setStartsAt} className={inputClass} />
+          <DateTimePicker
+            label="Początek"
+            placeholder="Wybierz termin"
+            value={startsAt}
+            onChange={setStartsAt}
+            className={inputClass}
+          />
         </label>
-        <label className="flex flex-1 flex-col gap-1 text-xs text-neutral-500">
+        <label className="flex flex-1 flex-col gap-1 text-xs text-text-subtle">
           Koniec (opcjonalnie)
-          <DateTimePicker label="Koniec" placeholder="Brak końca" clearable value={endsAt} onChange={setEndsAt} className={inputClass} />
+          <DateTimePicker
+            label="Koniec"
+            placeholder="Brak końca"
+            clearable
+            value={endsAt}
+            onChange={setEndsAt}
+            className={inputClass}
+          />
         </label>
       </div>
 
@@ -131,7 +151,7 @@ export function EventForm({ initialValues, onSubmit, onCancel, isPending, isErro
           <button
             type="button"
             onClick={onCancel}
-            className="self-start rounded-md border border-neutral-700 px-4 py-2 text-sm text-neutral-300 transition hover:border-neutral-500"
+            className="self-start rounded-md border border-surface-border px-4 py-2 text-sm text-text-muted transition hover:border-control-border"
           >
             Anuluj
           </button>
