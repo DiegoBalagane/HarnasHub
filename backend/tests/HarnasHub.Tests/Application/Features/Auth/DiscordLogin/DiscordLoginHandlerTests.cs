@@ -1,5 +1,7 @@
+using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Auth.DiscordLogin;
+using HarnasHub.Application.Features.Auth.Shared;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Common;
@@ -80,8 +82,8 @@ public class DiscordLoginHandlerTests
 	/// <summary>Returns a fixed Discord profile (or none) instead of calling Discord.</summary>
 	private sealed class StubDiscordOAuthClient(DiscordProfile? profile) : IDiscordOAuthClient
 	{
-		public Task<DiscordProfile?> ExchangeCodeAsync(string code, CancellationToken cancellationToken = default) =>
-			Task.FromResult(profile);
+		public Task<ErrorOr<DiscordProfile>> ExchangeCodeAsync(string code, CancellationToken cancellationToken = default) =>
+			Task.FromResult<ErrorOr<DiscordProfile>>(profile is null ? AuthErrors.DiscordExchangeFailed : profile);
 	}
 
 	/// <summary>Produces a deterministic placeholder token so the handler can be exercised without signing keys.</summary>

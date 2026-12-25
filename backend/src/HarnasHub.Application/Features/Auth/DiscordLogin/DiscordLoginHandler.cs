@@ -18,12 +18,14 @@ public class DiscordLoginHandler(
 
 	public async Task<ErrorOr<AuthResultDto>> Handle(DiscordLoginCommand request, CancellationToken cancellationToken)
 	{
-		var profile = await discordOAuthClient.ExchangeCodeAsync(request.Code, cancellationToken);
+		var exchange = await discordOAuthClient.ExchangeCodeAsync(request.Code, cancellationToken);
 
-		if (profile is null)
+		if (exchange.IsError)
 		{
-			return AuthErrors.DiscordExchangeFailed;
+			return exchange.Errors;
 		}
+
+		var profile = exchange.Value;
 
 		var user = await dbContext.Users.FirstOrDefaultAsync(u => u.DiscordId == profile.DiscordId, cancellationToken);
 

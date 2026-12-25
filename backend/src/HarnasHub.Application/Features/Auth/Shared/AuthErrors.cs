@@ -9,7 +9,20 @@ public static class AuthErrors
 		"Auth.DiscordExchangeFailed",
 		"Nie udało się zalogować przez Discorda — spróbuj ponownie, albo upewnij się, że jesteś na serwerze Discord drużyny.");
 
-	public static Error UserNotFound => Error.NotFound(
+	public static Error DiscordUnavailable => Error.Failure(
+		"Auth.DiscordUnavailable",
+		"Discord nie odpowiada. Spróbuj za chwilę.");
+
+	public static Error DiscordNotMember => Error.Failure(
+		"Auth.DiscordNotMember",
+		"Nie ma Cię na serwerze Discord drużyny.");
+
+	public static Error DiscordMisconfigured => Error.Failure(
+		"Auth.DiscordMisconfigured",
+		"Logowanie jest źle skonfigurowane. Daj znać managerowi.");
+
+	// 401, so that the next session refresh of a deleted account signs it out.
+	public static Error UserNotFound => Error.Unauthorized(
 		"Auth.UserNotFound",
 		"Twoje konto nie zostało znalezione — zaloguj się ponownie.");
 }
