@@ -1,4 +1,4 @@
-import type { AccessLevel, PinColor, RosterSlot, TeamRole } from '../../services/rosterApi'
+import type { AccessLevel, PinColor, RosterSlot, TeamMember, TeamRole } from '../../services/rosterApi'
 
 /** Polish labels for the access-level shown next to every member; independent of the Coach tag (see `isCoachLabel`). */
 export const accessLevelLabels: Record<AccessLevel, string> = {
@@ -36,13 +36,17 @@ export const teamRoleLabels: Record<TeamRole, string> = {
 export const rosterSlotLabels: Record<RosterSlot, string> = {
   Main: 'Główny skład',
   Bench: 'Ławka',
-  StandIn: 'Stand-in',
+  StandIn: 'Ławka',
 }
 
-/** Selectable roster slots, in the order they appear in the roster dropdown. */
-export const rosterSlots: RosterSlot[] = ['Main', 'Bench', 'StandIn']
+/** Roster badge text: anyone outside the main five sits on the bench; Guests and a coach outside the five get none. */
+export function squadLabel(member: Pick<TeamMember, 'role' | 'rosterSlot' | 'isCoach'>): string | null {
+  if (member.role === 'Guest') return null
+  if (member.rosterSlot === 'Main') return rosterSlotLabels.Main
+  return member.isCoach ? null : rosterSlotLabels.Bench
+}
 
-/** Polish labels for the map-radar pin colour a Main-roster player can pick. */
+/** Polish labels for the map-radar pin colour a member can pick. */
 export const pinColorLabels: Record<PinColor, string> = {
   Orange: 'Pomarańczowy',
   Yellow: 'Żółty',

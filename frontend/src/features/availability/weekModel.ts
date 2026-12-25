@@ -1,7 +1,7 @@
-import type { DayStatusView, MemberWeek } from '../../services/availabilityApi'
+import type { DayStatusView } from '../../services/availabilityApi'
 import { dayStatusLabels, vacationLabel } from './labels'
 import type { DaySummary } from './daySummary'
-import { entryFor, toShortTime } from './weekDates'
+import { toShortTime } from './weekDates'
 
 export type PillKind = 'available' | 'partial' | 'vacation' | 'off' | 'none'
 
@@ -62,27 +62,7 @@ export function describeDay(summary: DaySummary, absentNames: string[], eventTit
   return lines.join('\n')
 }
 
-/** One-phrase summary of a member's whole week, e.g. "off cały tydzień". */
-export function summarizeWeek(member: MemberWeek, dates: string[]): string {
-  const kinds = dates.map((date) => pillView(entryFor(member, date)).kind)
-  const first = kinds[0]
-
-  if (kinds.every((kind) => kind === first)) {
-    const phrases: Record<PillKind, string> = {
-      available: 'dostępny cały tydzień',
-      partial: 'częściowo dostępny cały tydzień',
-      vacation: 'urlop cały tydzień',
-      off: 'off cały tydzień',
-      none: 'brak odpowiedzi',
-    }
-    return phrases[first]
-  }
-
-  const playing = kinds.filter((kind) => kind === 'available' || kind === 'partial').length
-  return `dostępny ${playing} z ${dates.length} dni`
-}
-
-/** Column template shared by the grid header, player rows and the coach footer. */
+/** Column template shared by the grid header and player rows. */
 export function gridColumns(dayCount: number): string {
   return `minmax(130px,170px) repeat(${dayCount}, minmax(0,1fr))`
 }

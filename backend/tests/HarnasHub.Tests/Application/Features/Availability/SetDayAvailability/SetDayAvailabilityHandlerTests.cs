@@ -131,11 +131,10 @@ public class SetDayAvailabilityHandlerTests
 	}
 
 	[Fact]
-	public async Task Should_allow_a_coach_to_edit_a_past_date()
+	public async Task Should_reject_the_coach()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 
-		// A coach keeps the Player access level — the coach tag alone has to unlock past-date edits.
 		var handler = new SetDayAvailabilityHandler(
 			dbContext,
 			new TestCurrentUserService(_userId, "Player", isCoach: true),
@@ -146,8 +145,8 @@ public class SetDayAvailabilityHandlerTests
 			new SetDayAvailabilityCommand(pastDay, DayAvailabilityStatus.Off, null, null, null),
 			CancellationToken.None);
 
-		Assert.False(result.IsError);
-		Assert.Equal(pastDay, (await dbContext.PlayerAvailabilityDays.SingleAsync()).Date);
+		Assert.Equal("Availability.CoachHasNoAvailability", result.FirstError.Code);
+		Assert.Empty(dbContext.PlayerAvailabilityDays);
 	}
 
 	[Fact]

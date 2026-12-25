@@ -18,10 +18,7 @@ function MemberList({ title, members }: { title: string; members: MemberDayStatu
       <ul className="flex flex-col gap-1">
         {sorted.map((member) => (
           <li key={member.userId} className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm">
-              {nameOf(member)}
-              {member.isCoach && <span className="text-text-muted"> (trener)</span>}
-            </span>
+            <span className="truncate text-sm">{nameOf(member)}</span>
             <span className="w-28 shrink-0">
               <DayStatusBadge entry={member} />
             </span>
@@ -42,8 +39,7 @@ interface SquadCardProps {
 /** "4 z 5 dostępnych" with avatars; the full lists for today and tomorrow unfold on demand. */
 export function SquadCard({ today, tomorrow, showUnanswered }: SquadCardProps) {
   const { data: roster } = useRoster()
-  const players = today.members.filter((member) => !member.isCoach)
-  const available = availableMembers(players)
+  const available = availableMembers(today.members)
   const waiting = unansweredMembers(today.members)
   const avatarOf = (userId: string) => roster?.find((member) => member.id === userId)?.avatarUrl
 
@@ -52,7 +48,7 @@ export function SquadCard({ today, tomorrow, showUnanswered }: SquadCardProps) {
   return (
     <Card className="flex flex-col gap-2" aria-labelledby="squad-title">
       <h2 id="squad-title" className="font-semibold">
-        Skład dziś: {available.length} z {players.length} dostępnych
+        Skład dziś: {available.length} z {today.members.length} dostępnych
       </h2>
       <ul aria-label="Dostępni dziś" className="flex flex-wrap gap-1">
         {available.map((member) => {

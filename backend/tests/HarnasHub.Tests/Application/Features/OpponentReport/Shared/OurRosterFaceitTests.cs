@@ -86,7 +86,9 @@ public class OurRosterFaceitTests
 			NewUser("Resolved", steamId: "111", slot: RosterSlot.Main),
 			NewUser("Hidden", slot: RosterSlot.Main, showInStats: false),
 			NewUser("StandIn", slot: RosterSlot.StandIn),
-			NewUser("Guest", slot: RosterSlot.Main, accessLevel: AccessLevel.Guest));
+			NewUser("Guest", slot: RosterSlot.Main, accessLevel: AccessLevel.Guest),
+			NewUser("Unassigned"),
+			NewUser("Coach", isCoach: true));
 		dbContext.FaceitPlayers.Add(new FaceitPlayer { Id = "u1", Nickname = "R", SteamId64 = "111", UpdatedAtUtc = Now });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
@@ -97,7 +99,9 @@ public class OurRosterFaceitTests
 			[
 				("BadNick", OurRosterFaceit.NicknameNotFoundReason),
 				("Nothing", OurRosterFaceit.NoIdentifiersReason),
-				("OnlySteam", OurRosterFaceit.SteamNotLinkedReason)
+				("OnlySteam", OurRosterFaceit.SteamNotLinkedReason),
+				("StandIn", OurRosterFaceit.NoIdentifiersReason),
+				("Unassigned", OurRosterFaceit.NoIdentifiersReason)
 			],
 			unresolved.OrderBy(u => u.DisplayName).Select(u => (u.DisplayName, u.Reason)));
 	}
@@ -126,13 +130,15 @@ public class OurRosterFaceitTests
 		string? faceitNickname = null,
 		RosterSlot? slot = null,
 		bool showInStats = true,
-		AccessLevel accessLevel = AccessLevel.Player) => new()
+		AccessLevel accessLevel = AccessLevel.Player,
+		bool isCoach = false) => new()
 		{
 			Id = Guid.NewGuid(),
 			DiscordId = Guid.NewGuid().ToString("N"),
 			DisplayName = name,
 			AccessLevel = accessLevel,
 			RosterSlot = slot,
+			IsCoach = isCoach,
 			SteamId64 = steamId,
 			FaceitNickname = faceitNickname,
 			ShowInStats = showInStats,

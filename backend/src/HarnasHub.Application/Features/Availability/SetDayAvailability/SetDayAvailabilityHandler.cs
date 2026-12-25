@@ -18,7 +18,12 @@ public class SetDayAvailabilityHandler(
 
 	public async Task<ErrorOr<Success>> Handle(SetDayAvailabilityCommand request, CancellationToken cancellationToken)
 	{
-		var isCoachOrManager = currentUser.Role == "Manager" || currentUser.IsCoach;
+		if (currentUser.IsCoach)
+		{
+			return AvailabilityErrors.CoachHasNoAvailability;
+		}
+
+		var isCoachOrManager = currentUser.Role == "Manager";
 
 		if (!isCoachOrManager && request.Date < DateOnly.FromDateTime(DateTime.UtcNow))
 		{

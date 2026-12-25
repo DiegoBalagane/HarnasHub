@@ -99,6 +99,41 @@ public class SetIsCoachHandlerTests
 		Assert.Equal("Roster.UserNotFound", result.FirstError.Code);
 	}
 
+	[Fact]
+	public async Task Should_reject_a_second_coach()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var current = CreateUser(Guid.NewGuid(), "Stary");
+		current.IsCoach = true;
+		var candidate = CreateUser(Guid.NewGuid(), "Nowy");
+		dbContext.Users.AddRange(current, candidate);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		var handler = new SetIsCoachHandler(dbContext, new TestRealtimeNotifier());
+
+		var result = await handler.Handle(new SetIsCoachCommand(candidate.Id, true), CancellationToken.None);
+
+		Assert.Equal("Roster.CoachAlreadyAssigned", result.FirstError.Code);
+		Assert.Contains("Stary", result.FirstError.Description);
+		Assert.False(candidate.IsCoach);
+	}
+
+	[Fact]
+	public async Task Should_allow_confirming_the_current_coach()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var coach = CreateUser(Guid.NewGuid(), "Zenek");
+		coach.IsCoach = true;
+		dbContext.Users.Add(coach);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		var handler = new SetIsCoachHandler(dbContext, new TestRealtimeNotifier());
+
+		var result = await handler.Handle(new SetIsCoachCommand(coach.Id, true), CancellationToken.None);
+
+		Assert.False(result.IsError);
+	}
+
 	#endregion
 
 	#region Private Methods

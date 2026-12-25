@@ -1,13 +1,12 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Roster.Shared;
-using HarnasHub.Core.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
 namespace HarnasHub.Application.Features.Roster.UpdateOwnPinColor;
 
-/// <summary>Handles <see cref="UpdateOwnPinColorCommand"/> by storing the caller's own pin colour — rejected unless they're on the Main roster.</summary>
+/// <summary>Handles <see cref="UpdateOwnPinColorCommand"/> by storing the caller's own pin colour.</summary>
 public class UpdateOwnPinColorHandler(
 	IApplicationDbContext dbContext,
 	ICurrentUserService currentUser,
@@ -26,11 +25,6 @@ public class UpdateOwnPinColorHandler(
 		if (user is null)
 		{
 			return RosterErrors.UserNotFound;
-		}
-
-		if (request.NewPinColor.HasValue && user.RosterSlot != RosterSlot.Main)
-		{
-			return RosterErrors.PinColorRequiresMainRoster;
 		}
 
 		user.PinColor = request.NewPinColor;

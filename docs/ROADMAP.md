@@ -43,7 +43,7 @@ Uwaga: każdy z serwera Discord drużyny może się zalogować, ale dostaje kont
 - [x] Kalendarz: autosave statusu dnia (bez domyślnie zaznaczonej opcji), blokada edycji dni z przeszłości + zakładka „Historia", podświetlony własny wiersz, licznik dostępnych i wspólne okno godzinowe pod każdym dniem
 - [x] Urlop można edytować w miejscu, nie tylko usunąć i dodać od nowa
 - [x] Sekcja `/settings` (koło zębate): ustawienie/zmiana/**usunięcie** własnego nicku; nick własny wszędzie zamiast nazwy z Discorda (też w kalendarzu, RSVP eventu, pinach na mapie)
-- [x] Skład: `RosterSlot` (Main/Bench/StandIn, main ograniczony do 5, StandIn poza kalendarzem, main sortowany nad ławką), przeciąganie kart między kolumnami, role dodatkowe w grze (multi-select obok roli głównej), własny kolor pinezki na radarze dla main składu, notatki „co robić" przy pozycjach na mapie
+- [x] Skład: `RosterSlot` (Main/Bench/StandIn, main ograniczony do 5, StandIn poza kalendarzem, main sortowany nad ławką), przeciąganie kart między kolumnami, role dodatkowe w grze (multi-select obok roli głównej), własny kolor pinezki na radarze dla main składu, notatki „co robić" przy pozycjach na mapie (później uproszczone: ustawia się tylko główny skład, reszta to ławka, kolor pinezki dla każdego nie-Gościa, jeden trener poza dostępnością i frekwencją)
 
 ## Faza 6 — Porządki UX składu i kalendarza
 - [x] Rola Trenera oddzielona od poziomu uprawnień: `User.IsCoach` (bool) niezależne od `AccessLevel` (Guest/Player/Manager) — Zawodnik lub Zarządca może być Trenerem naraz; JWT niesie oba jako osobne role-claimy, istniejące `RequireRole("Coach","Manager")` działają bez zmian

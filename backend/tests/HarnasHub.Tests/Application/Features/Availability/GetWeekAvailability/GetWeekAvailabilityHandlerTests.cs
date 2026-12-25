@@ -144,13 +144,14 @@ public class GetWeekAvailabilityHandlerTests
 	}
 
 	[Fact]
-	public async Task Should_exclude_stand_ins_and_sort_main_before_bench()
+	public async Task Should_treat_everyone_off_the_main_roster_as_bench_below_main()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
-		var mainUser = CreateUserWithSlot("ZZZMain", RosterSlot.Main);
-		var benchUser = CreateUserWithSlot("AAABench", RosterSlot.Bench);
-		var standInUser = CreateUserWithSlot("StandIn", RosterSlot.StandIn);
-		dbContext.Users.AddRange(mainUser, benchUser, standInUser);
+		dbContext.Users.AddRange(
+			CreateUserWithSlot("ZZZMain", RosterSlot.Main),
+			CreateUserWithSlot("AAABench", RosterSlot.Bench),
+			CreateUserWithSlot("BBBStandIn", RosterSlot.StandIn),
+			CreateUserWithSlot("CCCUnassigned", null));
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
 		var handler = new GetWeekAvailabilityHandler(dbContext, new TestCurrentUserService(Guid.NewGuid()));
@@ -158,68 +159,27 @@ public class GetWeekAvailabilityHandlerTests
 		var result = await handler.Handle(new GetWeekAvailabilityQuery(WeekStart), CancellationToken.None);
 
 		Assert.Equal(
-			["ZZZMain", "AAABench"],
+			["ZZZMain", "AAABench", "BBBStandIn", "CCCUnassigned"],
 			result.Value.Members.Select(member => member.DisplayName));
-		Assert.Equal(nameof(RosterSlot.Main), result.Value.Members[0].RosterSlot);
-		Assert.Equal(nameof(RosterSlot.Bench), result.Value.Members[1].RosterSlot);
+		Assert.Equal(["Main", "Bench", "Bench", "Bench"], result.Value.Members.Select(member => member.RosterSlot));
 	}
 
 	[Fact]
-	public async Task Should_exclude_guests_and_unassigned_non_coaches()
+	public async Task Should_exclude_guests_and_the_coach_even_from_their_own_view()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
-		var mainUser = CreateUserWithSlot("WSkładzie", RosterSlot.Main);
-		var guestUser = CreateUserWithSlot("Gość", RosterSlot.Main, AccessLevel.Guest);
-		var unassignedUser = CreateUserWithSlot("Pozostali", null);
-		dbContext.Users.AddRange(mainUser, guestUser, unassignedUser);
+		var coach = CreateUserWithSlot("Trener", RosterSlot.Main, AccessLevel.Manager, isCoach: true);
+		dbContext.Users.AddRange(
+			CreateUserWithSlot("WSkładzie", RosterSlot.Main),
+			CreateUserWithSlot("Gość", RosterSlot.Main, AccessLevel.Guest),
+			coach);
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		var handler = new GetWeekAvailabilityHandler(dbContext, new TestCurrentUserService(Guid.NewGuid()));
+		var handler = new GetWeekAvailabilityHandler(dbContext, new TestCurrentUserService(coach.Id));
 
 		var result = await handler.Handle(new GetWeekAvailabilityQuery(WeekStart), CancellationToken.None);
 
 		Assert.Equal(["WSkładzie"], result.Value.Members.Select(member => member.DisplayName));
-	}
-
-	[Fact]
-	public async Task Should_include_a_coach_without_a_roster_slot_and_sort_them_last()
-	{
-		await using var dbContext = TestApplicationDbContext.Create();
-		var mainUser = CreateUserWithSlot("ZZZMain", RosterSlot.Main);
-		var benchUser = CreateUserWithSlot("AAABench", RosterSlot.Bench);
-		var coach = CreateUserWithSlot("AAATrener", null, isCoach: true);
-		dbContext.Users.AddRange(mainUser, benchUser, coach);
-		await dbContext.SaveChangesAsync(CancellationToken.None);
-
-		var handler = new GetWeekAvailabilityHandler(dbContext, new TestCurrentUserService(Guid.NewGuid()));
-
-		var result = await handler.Handle(new GetWeekAvailabilityQuery(WeekStart), CancellationToken.None);
-
-		// Alphabetically first, yet the coach still lands at the bottom in their own section.
-		Assert.Equal(
-			["ZZZMain", "AAABench", "AAATrener"],
-			result.Value.Members.Select(member => member.DisplayName));
-		Assert.True(result.Value.Members[2].IsCoach);
-		Assert.Null(result.Value.Members[2].RosterSlot);
-		Assert.All(result.Value.Members.Take(2), member => Assert.False(member.IsCoach));
-	}
-
-	[Fact]
-	public async Task Should_sort_a_coach_last_even_when_they_hold_a_main_roster_slot()
-	{
-		await using var dbContext = TestApplicationDbContext.Create();
-		var mainUser = CreateUserWithSlot("ZZZMain", RosterSlot.Main);
-		var playingCoach = CreateUserWithSlot("AAAGrającyTrener", RosterSlot.Main, AccessLevel.Manager, isCoach: true);
-		dbContext.Users.AddRange(mainUser, playingCoach);
-		await dbContext.SaveChangesAsync(CancellationToken.None);
-
-		var handler = new GetWeekAvailabilityHandler(dbContext, new TestCurrentUserService(Guid.NewGuid()));
-
-		var result = await handler.Handle(new GetWeekAvailabilityQuery(WeekStart), CancellationToken.None);
-
-		Assert.Equal(
-			["ZZZMain", "AAAGrającyTrener"],
-			result.Value.Members.Select(member => member.DisplayName));
 	}
 
 	[Fact]
@@ -252,7 +212,7 @@ public class GetWeekAvailabilityHandlerTests
 
 	#region Private Methods
 
-	// Members need a roster slot to show up in the calendar at all, so the shared helper hands out Main by default.
+	// The shared helper hands out Main by default.
 	private static void AddUser(TestApplicationDbContext dbContext, Guid userId, string displayName) =>
 		dbContext.Users.Add(new User
 		{

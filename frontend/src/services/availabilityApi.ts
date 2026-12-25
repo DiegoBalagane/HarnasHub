@@ -26,10 +26,8 @@ export interface MemberWeek {
   displayName: string
   inGameNickname: string | null
   teamRole: string | null
-  /** 'Main' | 'Bench' | null (unassigned) — StandIn members never appear here at all. */
-  rosterSlot: string | null
-  /** Whether this member is the team's Coach — always sorted last, in its own section, regardless of roster slot. */
-  isCoach: boolean
+  /** 'Main' or 'Bench'; the coach and Guests are never listed. */
+  rosterSlot: string
   /** Exactly 7 entries, ordered from the requested week start. */
   days: DayEntry[]
   /** True only in the player's own row when they are hidden from the calendar for everyone else; the row is still editable but excluded from counts. */

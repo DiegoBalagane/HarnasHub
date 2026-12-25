@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  addDaysIso,
-  buildWeekDates,
-  rosterSlotRank,
-  toInitials,
-  toIsoDate,
-  toShortTime,
-  weekdayLabelFor,
-} from './weekDates'
+import { addDaysIso, buildWeekDates, toInitials, toIsoDate, toShortTime, weekdayLabelFor } from './weekDates'
 
 describe('weekDates helpers', () => {
   it('shifts dates across month and year boundaries', () => {
@@ -28,14 +20,6 @@ describe('weekDates helpers', () => {
   it('labels weekdays Monday-first by real day of week', () => {
     expect(weekdayLabelFor('2026-10-05')).toBe('Pon')
     expect(weekdayLabelFor('2026-10-11')).toBe('Nd')
-  })
-
-  it('ranks Main before Bench before unassigned', () => {
-    expect([null, 'Bench', 'Main'].sort((a, b) => rosterSlotRank(a) - rosterSlotRank(b))).toEqual([
-      'Main',
-      'Bench',
-      null,
-    ])
   })
 
   it('trims times and builds initials', () => {

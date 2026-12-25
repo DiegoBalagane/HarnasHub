@@ -21,6 +21,8 @@ public class GetIncidentsHandler(IApplicationDbContext dbContext)
 			// Left join: a departed player's incident history stays even after their account is deleted.
 			join user in dbContext.Users.AsNoTracking() on incident.UserId equals user.Id into userGroup
 			from user in userGroup.DefaultIfEmpty()
+				// The coach is not part of attendance; their older entries come back if the tag is removed.
+			where user == null || !user.IsCoach
 			orderby incident.OccurredOn descending, incident.CreatedAtUtc descending
 			select new { incident, user })
 			.Page(request.Limit, request.Offset, ListLimits.Incidents)

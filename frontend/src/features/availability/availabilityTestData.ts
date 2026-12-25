@@ -9,8 +9,7 @@ export function makeMember(
   name: string,
   options: {
     start?: string
-    rosterSlot?: string | null
-    isCoach?: boolean
+    rosterSlot?: string
     hidden?: boolean
     base?: Partial<DayEntry>
     overrides?: Record<string, Partial<DayEntry>>
@@ -32,8 +31,7 @@ export function makeMember(
     displayName: name,
     inGameNickname: name,
     teamRole: null,
-    rosterSlot: options.rosterSlot === undefined ? 'Main' : options.rosterSlot,
-    isCoach: options.isCoach ?? false,
+    rosterSlot: options.rosterSlot ?? 'Main',
     days,
     hiddenFromCalendar: options.hidden,
   }

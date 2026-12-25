@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.Availability.Shared;
 using HarnasHub.Application.Features.Calendar.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,11 @@ public class SetAvailabilityHandler(IApplicationDbContext dbContext, ICurrentUse
 
 	public async Task<ErrorOr<Success>> Handle(SetAvailabilityCommand request, CancellationToken cancellationToken)
 	{
+		if (currentUser.IsCoach)
+		{
+			return AvailabilityErrors.CoachHasNoAvailability;
+		}
+
 		var eventExists = await dbContext.Events.AnyAsync(e => e.Id == request.EventId, cancellationToken);
 
 		if (!eventExists)

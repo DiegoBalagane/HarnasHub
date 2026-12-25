@@ -137,6 +137,19 @@ describe('UserDetails visibility, FACEIT nickname and SteamID', () => {
     expect(coach).toBeDisabled()
   })
 
+  it('moves a player out of the main five by unticking it', async () => {
+    const fetchMock = stubFetch()
+    renderWithProviders(<UserDetails member={member} isSelf={false} onDelete={() => undefined} />)
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Główny skład' }))
+
+    await waitFor(() => {
+      const patch = lastPatch(fetchMock)
+      expect(String(patch?.[0])).toContain(`/api/roster/${member.id}/roster-slot`)
+      expect(patch?.[1]?.body).toBe(JSON.stringify({ rosterSlot: null }))
+    })
+  })
+
   it('explains that a custom-URL link has no number', async () => {
     stubFetch()
     renderWithProviders(<UserDetails member={member} isSelf={false} onDelete={() => undefined} />)

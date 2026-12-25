@@ -4,7 +4,7 @@ import { SectionError, SectionLoading } from '../../../components/ui/SectionStat
 import type { TeamMember } from '../../../services/rosterApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useRoster } from '../hooks/useRoster'
-import { isCoachLabel, rosterSlotLabels } from '../labels'
+import { isCoachLabel, squadLabel } from '../labels'
 import { TeamRoleBadges, TeamRolesEditor } from './TeamRolesEditor'
 
 /** One card per member: nickname, roster slot, Coach badge and in-game roles (editable by Coach/Manager). */
@@ -24,7 +24,7 @@ export function RosterList() {
             <Card className="flex h-full flex-col gap-2">
               <MemberName member={member} />
               <div className="flex flex-wrap items-center gap-1">
-                {member.rosterSlot && <Badge>{rosterSlotLabels[member.rosterSlot]}</Badge>}
+                {squadLabel(member) && <Badge>{squadLabel(member)}</Badge>}
                 {member.isCoach && <Badge tone="info">{isCoachLabel}</Badge>}
                 {!canManageTeamRoles && <TeamRoleBadges member={member} />}
               </div>

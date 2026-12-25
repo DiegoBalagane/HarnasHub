@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Application.Features.Availability.Shared;
 using HarnasHub.Application.Features.Calendar.Shared;
 using HarnasHub.Application.Features.Dashboard.Shared;
@@ -16,8 +17,7 @@ internal readonly record struct DashboardMember(
 	string DisplayName,
 	string? InGameNickname,
 	string? TeamRole,
-	string? RosterSlot,
-	bool IsCoach);
+	string RosterSlot);
 
 /// <summary>Handles <see cref="GetDashboardSummaryQuery"/>.</summary>
 public class GetDashboardSummaryHandler(IApplicationDbContext dbContext, ICurrentUserService currentUser)
@@ -54,22 +54,19 @@ public class GetDashboardSummaryHandler(IApplicationDbContext dbContext, ICurren
 		var today = DateOnly.FromDateTime(now);
 		var tomorrow = today.AddDays(1);
 
-		// Same membership rule as the availability calendar: no Guests, no StandIns, and nobody with
-		// neither a roster slot nor the Coach tag — "Pozostali" never shows up here either.
+		// Same membership rule as the availability calendar.
 		var members = (await dbContext.Users
-				.Where(user => user.AccessLevel != AccessLevel.Guest && user.RosterSlot != RosterSlot.StandIn)
-				.Where(user => user.RosterSlot != null || user.IsCoach)
+				.WherePlaysInSquad()
 				.Where(user => user.ShowInCalendar)
 				.OrderBy(user => user.DisplayName)
-				.Select(user => new { user.Id, user.DisplayName, user.InGameNickname, user.TeamRole, user.RosterSlot, user.IsCoach })
+				.Select(user => new { user.Id, user.DisplayName, user.InGameNickname, user.TeamRole, user.RosterSlot })
 				.ToListAsync(cancellationToken))
 			.Select(user => new DashboardMember(
 				user.Id,
 				user.DisplayName,
 				user.InGameNickname,
 				user.TeamRole?.ToString(),
-				user.RosterSlot?.ToString(),
-				user.IsCoach))
+				(user.RosterSlot == RosterSlot.Main ? RosterSlot.Main : RosterSlot.Bench).ToString()))
 			.ToList();
 
 		var declaredDays = await dbContext.PlayerAvailabilityDays.AsNoTracking()
@@ -105,7 +102,7 @@ public class GetDashboardSummaryHandler(IApplicationDbContext dbContext, ICurren
 		var attendanceCutoff = today.AddDays(-30);
 		var incidentCounts = await dbContext.AttendanceIncidents
 			.Where(incident => incident.OccurredOn >= attendanceCutoff
-				&& dbContext.Users.Any(user => user.Id == incident.UserId && user.ShowInCalendar))
+				&& dbContext.Users.Any(user => user.Id == incident.UserId && user.ShowInCalendar && !user.IsCoach))
 			.GroupBy(incident => incident.Type)
 			.Select(g => new { Type = g.Key, Count = g.Count() })
 			.ToDictionaryAsync(x => x.Type, x => x.Count, cancellationToken);
@@ -163,7 +160,6 @@ public class GetDashboardSummaryHandler(IApplicationDbContext dbContext, ICurren
 					member.InGameNickname,
 					member.TeamRole,
 					member.RosterSlot,
-					member.IsCoach,
 					effective.Status,
 					effective.From,
 					effective.To,

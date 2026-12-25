@@ -5,7 +5,7 @@ import { useUpdateOwnPinColor } from '../hooks/useRosterOptimistic'
 import { pinColorLabels } from '../labels'
 import { PinColorPicker } from './PinColorPicker'
 
-/** A Main-roster player picks their map-radar pin colour; it saves at once. */
+/** A member picks their own map-radar pin colour; it saves at once. */
 export function PinColorSettings() {
   const userId = useAuthStore((state) => state.userId)
   const { data: roster } = useRoster()
@@ -14,23 +14,15 @@ export function PinColorSettings() {
 
   if (!me) return null
 
-  const isMain = me.rosterSlot === 'Main'
-
   return (
     <Card className="flex flex-col gap-3">
       <div>
         <h2 className="font-semibold">Kolor pinezki na mapie</h2>
         <p className="text-sm text-text-muted">
-          {isMain
-            ? `Zapisuje się od razu. Wybrany: ${me.pinColor ? pinColorLabels[me.pinColor] : 'brak'}.`
-            : 'Dostępne tylko dla głównego składu.'}
+          Zapisuje się od razu. Wybrany: {me.pinColor ? pinColorLabels[me.pinColor] : 'brak'}.
         </p>
       </div>
-      <PinColorPicker
-        value={me.pinColor}
-        onChange={(color) => updatePinColor.mutate(color)}
-        disabled={!isMain}
-      />
+      <PinColorPicker value={me.pinColor} onChange={(color) => updatePinColor.mutate(color)} />
     </Card>
   )
 }

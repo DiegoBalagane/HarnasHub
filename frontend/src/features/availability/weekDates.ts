@@ -8,13 +8,6 @@ export function entryFor(member: MemberWeek, date: string): DayEntry | undefined
   return member.days.find((day) => day.date === date)
 }
 
-/** Sort weight for a roster slot: Main first, then Bench, then anyone unassigned. */
-export function rosterSlotRank(rosterSlot: string | null): number {
-  if (rosterSlot === 'Main') return 0
-  if (rosterSlot === 'Bench') return 1
-  return 2
-}
-
 /** Formats a Date as a local yyyy-MM-dd string (unlike toISOString, which shifts to UTC). */
 export function toIsoDate(date: Date): string {
   const month = `${date.getMonth() + 1}`.padStart(2, '0')

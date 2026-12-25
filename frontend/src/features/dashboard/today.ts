@@ -8,9 +8,9 @@ export function availableMembers(members: MemberDayStatus[]): MemberDayStatus[] 
   )
 }
 
-/** Players (coaches aside) who have not declared anything for that day. */
+/** Players who have not declared anything for that day. */
 export function unansweredMembers(members: MemberDayStatus[]): MemberDayStatus[] {
-  return members.filter((member) => !member.isCoach && !member.isVacation && member.status === 'NotSet')
+  return members.filter((member) => !member.isVacation && member.status === 'NotSet')
 }
 
 /** "za 5 godzin" style distance to an event starting within two days, or null when it is further or past. */

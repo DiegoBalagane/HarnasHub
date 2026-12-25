@@ -31,6 +31,6 @@ describe('UsersTab', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Zenek/ }))
 
     const sheet = screen.getByRole('dialog', { hidden: true })
-    expect(within(sheet).getByLabelText('Status w składzie')).toHaveValue('Main')
+    expect(within(sheet).getByRole('checkbox', { name: 'Główny skład' })).toBeChecked()
   })
 })

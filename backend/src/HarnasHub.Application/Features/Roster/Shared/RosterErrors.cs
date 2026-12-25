@@ -38,10 +38,6 @@ public static class RosterErrors
 		"Roster.MainRosterFull",
 		"Główny skład jest już pełny (5 zawodników) — najpierw przenieś kogoś na ławkę.");
 
-	public static Error PinColorRequiresMainRoster => Error.Validation(
-		"Roster.PinColorRequiresMainRoster",
-		"Kolor pinezki mogą wybrać tylko zawodnicy głównego składu.");
-
 	public static Error SecondaryRoleMatchesPrimary => Error.Validation(
 		"Roster.SecondaryRoleMatchesPrimary",
 		"Rola dodatkowa nie może być taka sama jak rola główna zawodnika.");
@@ -49,4 +45,8 @@ public static class RosterErrors
 	public static Error GuestCannotBeCoach => Error.Validation(
 		"Roster.GuestCannotBeCoach",
 		"Najpierw nadaj Gościowi poziom uprawnień (Zawodnik lub Zarządca), zanim oznaczysz go jako Trenera.");
+
+	public static Error CoachAlreadyAssigned(string displayName) => Error.Validation(
+		"Roster.CoachAlreadyAssigned",
+		$"Drużyna może mieć tylko jednego trenera. Obecnie jest nim: {displayName}. Najpierw usuń mu tę funkcję.");
 }

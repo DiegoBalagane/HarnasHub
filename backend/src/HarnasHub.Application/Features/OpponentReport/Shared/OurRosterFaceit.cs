@@ -125,12 +125,12 @@ public static class OurRosterFaceit
 	/// <summary>Whether the cached profile is older than <see cref="FaceitSync.ProfileMaxAge"/>.</summary>
 	private static bool IsStale(FaceitPlayer player, DateTime nowUtc) => player.UpdatedAtUtc < nowUtc - FaceitSync.ProfileMaxAge;
 
-	/// <summary>Shown-in-stats users that have a SteamID64 or a FACEIT nickname, or are Main/Bench roster players (to report them as unresolved).</summary>
+	/// <summary>Shown-in-stats users that have a SteamID64 or a FACEIT nickname, or are squad players (to report them as unresolved).</summary>
 	private static async Task<List<RosterUser>> LoadUsersAsync(IApplicationDbContext dbContext, CancellationToken cancellationToken)
 	{
 		var rows = await dbContext.Users.AsNoTracking()
 			.Where(u => u.ShowInStats)
-			.Select(u => new { u.Id, u.DisplayName, u.InGameNickname, u.SteamId64, u.FaceitNickname, u.AccessLevel, u.RosterSlot })
+			.Select(u => new { u.Id, u.DisplayName, u.InGameNickname, u.SteamId64, u.FaceitNickname, u.AccessLevel, u.RosterSlot, u.IsCoach })
 			.ToListAsync(cancellationToken);
 
 		return rows
@@ -139,7 +139,7 @@ public static class OurRosterFaceit
 				u.InGameNickname ?? u.DisplayName,
 				string.IsNullOrWhiteSpace(u.SteamId64) ? null : u.SteamId64.Trim(),
 				string.IsNullOrWhiteSpace(u.FaceitNickname) ? null : u.FaceitNickname.Trim(),
-				u.AccessLevel != AccessLevel.Guest && u.RosterSlot is RosterSlot.Main or RosterSlot.Bench))
+				u.AccessLevel != AccessLevel.Guest && (!u.IsCoach || u.RosterSlot == RosterSlot.Main)))
 			.Where(u => u.SteamId is not null || u.Nickname is not null || u.IsRosterPlayer)
 			.ToList();
 	}
@@ -162,7 +162,7 @@ public static class OurRosterFaceit
 
 	#region Private Types
 
-	/// <summary>The bits of a user the resolution needs; <paramref name="IsRosterPlayer"/> is a non-guest Main/Bench player.</summary>
+	/// <summary>The bits of a user the resolution needs; <paramref name="IsRosterPlayer"/> is a non-guest in the main five or on the bench (anyone else but the coach).</summary>
 	private record RosterUser(Guid Id, string Name, string? SteamId, string? Nickname, bool IsRosterPlayer);
 
 	#endregion

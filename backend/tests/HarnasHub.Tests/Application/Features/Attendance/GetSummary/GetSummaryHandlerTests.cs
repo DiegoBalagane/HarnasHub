@@ -87,7 +87,7 @@ public class GetSummaryHandlerTests
 	}
 
 	[Fact]
-	public async Task Should_exclude_guests_and_stand_ins()
+	public async Task Should_exclude_guests_and_the_coach()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var guestId = Guid.NewGuid();
@@ -99,14 +99,15 @@ public class GetSummaryHandlerTests
 			AccessLevel = AccessLevel.Guest,
 			CreatedAtUtc = DateTime.UtcNow
 		});
-		var standInId = Guid.NewGuid();
+		var coachId = Guid.NewGuid();
 		dbContext.Users.Add(new User
 		{
-			Id = standInId,
-			DiscordId = standInId.ToString(),
-			DisplayName = "Stand-in",
+			Id = coachId,
+			DiscordId = coachId.ToString(),
+			DisplayName = "Trener",
 			AccessLevel = AccessLevel.Player,
-			RosterSlot = RosterSlot.StandIn,
+			IsCoach = true,
+			RosterSlot = RosterSlot.Main,
 			CreatedAtUtc = DateTime.UtcNow
 		});
 		await dbContext.SaveChangesAsync(CancellationToken.None);
@@ -115,6 +116,30 @@ public class GetSummaryHandlerTests
 		var result = await handler.Handle(new GetSummaryQuery(), CancellationToken.None);
 
 		Assert.Empty(result.Value);
+	}
+
+	[Theory]
+	[InlineData(RosterSlot.Bench)]
+	[InlineData(RosterSlot.StandIn)]
+	[InlineData(null)]
+	public async Task Should_include_everyone_off_the_main_roster(RosterSlot? rosterSlot)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var id = Guid.NewGuid();
+		dbContext.Users.Add(new User
+		{
+			Id = id,
+			DiscordId = id.ToString(),
+			DisplayName = "Rezerwowy",
+			AccessLevel = AccessLevel.Player,
+			RosterSlot = rosterSlot,
+			CreatedAtUtc = DateTime.UtcNow
+		});
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		var result = await new GetSummaryHandler(dbContext).Handle(new GetSummaryQuery(), CancellationToken.None);
+
+		Assert.Equal("Rezerwowy", Assert.Single(result.Value).PlayerName);
 	}
 
 	[Fact]

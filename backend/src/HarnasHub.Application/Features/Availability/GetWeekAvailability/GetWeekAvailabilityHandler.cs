@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Application.Features.Availability.Shared;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
@@ -27,19 +28,15 @@ public class GetWeekAvailabilityHandler(IApplicationDbContext dbContext, ICurren
 		var weekStart = request.WeekStart;
 		var weekEnd = weekStart.AddDays(DaysInWeek - 1);
 
-		// Who appears in the calendar: stand-ins never do (they only fill a temporary gap), guests never do, and
-		// neither does anyone still waiting for a roster slot — unless they're the coach, who is always listed.
-		// Sorting puts the coach in their own section at the very bottom, then main five above the bench.
+		// Guests and the coach never appear; everyone outside the main five is bench, listed below it.
 		var currentUserId = currentUser.UserId;
 		var members = await dbContext.Users
-			.Where(user => user.RosterSlot != RosterSlot.StandIn
-				&& user.AccessLevel != AccessLevel.Guest
-				&& (user.RosterSlot != null || user.IsCoach))
+			.WherePlaysInSquad()
 			// Players hidden from the calendar are left out for everyone else but still get their own row, so they can edit their availability.
 			.Where(user => user.ShowInCalendar || user.Id == currentUserId)
-			.OrderBy(user => user.IsCoach ? 2 : user.RosterSlot == RosterSlot.Main ? 0 : 1)
+			.OrderBy(user => user.RosterSlot == RosterSlot.Main ? 0 : 1)
 			.ThenBy(user => user.DisplayName)
-			.Select(user => new { user.Id, user.DisplayName, user.InGameNickname, user.TeamRole, user.RosterSlot, user.IsCoach, user.ShowInCalendar })
+			.Select(user => new { user.Id, user.DisplayName, user.InGameNickname, user.TeamRole, user.RosterSlot, user.ShowInCalendar })
 			.ToListAsync(cancellationToken);
 
 		var declaredDays = await dbContext.PlayerAvailabilityDays.AsNoTracking()
@@ -59,8 +56,7 @@ public class GetWeekAvailabilityHandler(IApplicationDbContext dbContext, ICurren
 				member.DisplayName,
 				member.InGameNickname,
 				member.TeamRole?.ToString(),
-				member.RosterSlot?.ToString(),
-				member.IsCoach,
+				(member.RosterSlot == RosterSlot.Main ? RosterSlot.Main : RosterSlot.Bench).ToString(),
 				BuildDays(weekStart, member.Id, declaredByUserAndDate, vacationsByUser),
 				!member.ShowInCalendar))
 			.ToList();

@@ -16,4 +16,8 @@ public static class AvailabilityErrors
 	public static Error PastDateNotEditable => Error.Validation(
 		"Availability.PastDateNotEditable",
 		"Nie można edytować dostępności dla minionego dnia (chyba że jesteś coachem/managerem).");
+
+	public static Error CoachHasNoAvailability => Error.Validation(
+		"Availability.CoachHasNoAvailability",
+		"Trener nie podaje dostępności.");
 }

@@ -9,27 +9,24 @@ import { DayHeader } from './DayHeader'
 import { MemberRow, type RowShared } from './MemberRow'
 
 interface WeekGridProps extends RowShared {
-  /** Players shown as rows (coaches live in the footer). */
   members: MemberWeek[]
-  /** Everyone, used for header counts. */
-  allMembers: MemberWeek[]
   todayIso: string
   eventsByDate: Map<string, CalendarEvent[]>
 }
 
 /** Day headers plus one 44 px row per player; the wrapper scrolls when they do not fit. */
-export function WeekGrid({ members, allMembers, todayIso, eventsByDate, ...rowProps }: WeekGridProps) {
+export function WeekGrid({ members, todayIso, eventsByDate, ...rowProps }: WeekGridProps) {
   const { dates } = rowProps
   const headers = useMemo(
     () =>
       dates.map((date) => ({
         date,
-        summary: computeDaySummary(allMembers, date),
-        absentNames: allMembers
+        summary: computeDaySummary(members, date),
+        absentNames: members
           .filter((member) => !member.hiddenFromCalendar && entryFor(member, date)?.status === 'Off')
           .map((member) => member.inGameNickname ?? member.displayName),
       })),
-    [allMembers, dates],
+    [members, dates],
   )
 
   return (

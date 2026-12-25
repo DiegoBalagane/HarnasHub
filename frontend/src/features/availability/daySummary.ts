@@ -9,7 +9,7 @@ export interface RosterGroupSummary {
 export interface DaySummary {
   /** Main-roster members declared Available or PartiallyAvailable that day, out of the main roster shown in the grid. */
   main: RosterGroupSummary
-  /** Everyone else in the grid (bench + unassigned) — StandIn members never appear here at all. */
+  /** Everyone else in the grid: the bench. */
   rest: RosterGroupSummary
   /** Narrowest HH:mm window every PartiallyAvailable member has in common, or null when nobody restricted their hours or the windows don't overlap. */
   commonWindow: { from: string; to: string } | null

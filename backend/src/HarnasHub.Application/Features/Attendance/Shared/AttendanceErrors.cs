@@ -12,4 +12,8 @@ public static class AttendanceErrors
 	public static Error PlayerNotFound => Error.NotFound(
 		"Attendance.PlayerNotFound",
 		"Nie znaleziono zawodnika.");
+
+	public static Error CoachHasNoAttendance => Error.Validation(
+		"Attendance.CoachHasNoAttendance",
+		"Trener nie jest objęty frekwencją.");
 }

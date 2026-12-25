@@ -8,7 +8,7 @@ import { Sheet } from '../../../components/ui/Sheet'
 import type { TeamMember } from '../../../services/rosterApi'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useDeleteMember, useRoster } from '../../roster/hooks/useRoster'
-import { accessLevelLabels, isCoachLabel, rosterSlotLabels } from '../../roster/labels'
+import { accessLevelLabels, isCoachLabel, squadLabel } from '../../roster/labels'
 import { PendingAccounts } from './PendingAccounts'
 import { UserDetails } from './UserDetails'
 
@@ -62,7 +62,7 @@ export function UsersTab() {
                 title={nameOf(member)}
                 description={[
                   accessLevelLabels[member.role],
-                  member.rosterSlot ? rosterSlotLabels[member.rosterSlot] : 'poza składem',
+                  member.role === 'Guest' ? 'poza składem' : squadLabel(member),
                   member.isCoach ? isCoachLabel : null,
                 ]
                   .filter(Boolean)
