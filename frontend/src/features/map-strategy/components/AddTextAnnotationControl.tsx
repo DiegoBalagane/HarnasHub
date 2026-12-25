@@ -26,7 +26,7 @@ export function AddTextAnnotationControl({ mapName, side }: AddTextAnnotationCon
         })
       }
       disabled={addTextAnnotation.isPending}
-      className="rounded-md border border-neutral-700 px-3 py-2 text-sm font-medium text-neutral-100 transition hover:border-neutral-500 disabled:opacity-40"
+      className="rounded-md border border-surface-border px-3 py-2 text-sm font-medium text-text transition hover:border-control-border disabled:opacity-40"
     >
       + Dodaj tekst na mapie
     </button>

@@ -4,6 +4,7 @@ import { useRoster } from '../../roster/hooks/useRoster'
 import { useAddPlayerStat, useMatchStats } from '../hooks/useStats'
 import { ExcludePlayerButton } from '../../match-analysis/components/ExcludePlayerButton'
 import { DeathMapView } from './DeathMapView'
+import { SectionLoading } from '../../../components/ui/SectionStates'
 
 interface MatchStatsPanelProps {
   matchResultId: string
@@ -56,15 +57,15 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
   const availablePlayers = roster?.filter((member) => !alreadyTracked.has(member.id))
 
   return (
-    <div className="flex flex-col gap-3 border-t border-neutral-800 pt-3">
+    <div className="flex flex-col gap-3 border-t border-surface-border pt-3">
       {isLoading ? (
-        <p className="text-xs text-neutral-500">Ładowanie statystyk…</p>
+        <SectionLoading label="Ładowanie statystyk…" compact />
       ) : stats?.length === 0 ? (
-        <p className="text-xs text-neutral-500">Brak wpisanych statystyk.</p>
+        <p className="text-xs text-text-subtle">Brak wpisanych statystyk.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="text-neutral-500">
+            <thead className="text-text-subtle">
               <tr>
                 <th className="pb-1 pr-2 font-normal">Gracz</th>
                 <th className="pb-1 font-normal" title="Zabójstwa">
@@ -76,46 +77,67 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
                 <th className="pb-1 font-normal" title="Asysty">
                   A
                 </th>
-                <th className="pb-1 font-normal" title="Średnie obrażenia na rundę (Average Damage per Round)">
+                <th
+                  className="pb-1 font-normal"
+                  title="Średnie obrażenia na rundę (Average Damage per Round)"
+                >
                   ADR
                 </th>
                 <th className="pb-1 font-normal" title="Procent zabójstw w głowę">
                   HS%
                 </th>
-                <th className="pb-1 font-normal" title="Ogólna ocena skuteczności (przybliżenie HLTV Rating) — im wyżej, tym lepiej; 1.00 to mniej więcej poziom przeciętny">
+                <th
+                  className="pb-1 font-normal"
+                  title="Ogólna ocena skuteczności (przybliżenie HLTV Rating) — im wyżej, tym lepiej; 1.00 to mniej więcej poziom przeciętny"
+                >
                   Rating
                 </th>
                 <th
-                  className="pb-1 pl-2 font-normal text-neutral-600"
+                  className="pb-1 pl-2 font-normal text-text-subtle"
                   title="Entry kille/deathy — ile razy ten gracz zdobył pierwsze zabójstwo rundy (wejście) vs ile razy zginął jako pierwszy"
                 >
                   Entry K/D
                 </th>
                 <th
-                  className="pb-1 font-normal text-neutral-600"
+                  className="pb-1 font-normal text-text-subtle"
                   title="KAST% — procent rund, w których gracz zdobył Kill/Assist, przeżył (Survived) albo został stradowany (Traded) — mierzy zaangażowanie w rundę lepiej niż samo K/D"
                 >
                   KAST%
                 </th>
-                <th className="pb-1 font-normal text-neutral-600" title="Rundy z 2/3/4/5 killami (multi-kille, ostatnia liczba to ace'y)">
+                <th
+                  className="pb-1 font-normal text-text-subtle"
+                  title="Rundy z 2/3/4/5 killami (multi-kille, ostatnia liczba to ace'y)"
+                >
                   Multi
                 </th>
-                <th className="pb-1 font-normal text-neutral-600" title="Obrażenia zadane granatami/ogniem (Utility Damage)">
+                <th
+                  className="pb-1 font-normal text-text-subtle"
+                  title="Obrażenia zadane granatami/ogniem (Utility Damage)"
+                >
                   UtilDmg
                 </th>
-                <th className="pb-1 font-normal text-neutral-600" title="Asysty za oślepienie (Flash Assist) — oślepił wroga, który zginął od kogoś z drużyny">
+                <th
+                  className="pb-1 font-normal text-text-subtle"
+                  title="Asysty za oślepienie (Flash Assist) — oślepił wroga, który zginął od kogoś z drużyny"
+                >
                   FlashA
                 </th>
               </tr>
             </thead>
             <tbody>
               {stats?.map((stat) => (
-                <tr key={stat.id} className="text-neutral-300">
+                <tr key={stat.id} className="text-text-muted">
                   <td className="py-0.5 pr-2">
                     {stat.displayName}
-                    {stat.steamId64 && <ExcludePlayerButton matchResultId={matchResultId} steamId64={stat.steamId64} name={stat.displayName} />}
+                    {stat.steamId64 && (
+                      <ExcludePlayerButton
+                        matchResultId={matchResultId}
+                        steamId64={stat.steamId64}
+                        name={stat.displayName}
+                      />
+                    )}
                     {stat.userId === null && (
-                      <span className="ml-1 text-neutral-600" title="Niepołączony z żadnym kontem w składzie">
+                      <span className="ml-1 text-text-subtle" title="Niepołączony z żadnym kontem w składzie">
                         •
                       </span>
                     )}
@@ -126,19 +148,19 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
                   <td>{stat.adr.toFixed(0)}</td>
                   <td>{stat.headshotPercentage.toFixed(0)}</td>
                   <td>{stat.rating.toFixed(2)}</td>
-                  <td className="pl-2 text-neutral-500">
+                  <td className="pl-2 text-text-subtle">
                     {stat.entryKills !== null ? `${stat.entryKills}/${stat.entryDeaths}` : '—'}
                   </td>
-                  <td className="text-neutral-500">
+                  <td className="text-text-subtle">
                     {stat.kastPercentage !== null ? `${stat.kastPercentage.toFixed(0)}%` : '—'}
                   </td>
-                  <td className="text-neutral-500">
+                  <td className="text-text-subtle">
                     {stat.multiKill2K !== null
                       ? `${stat.multiKill2K}/${stat.multiKill3K}/${stat.multiKill4K}/${stat.multiKill5K}`
                       : '—'}
                   </td>
-                  <td className="text-neutral-500">{stat.utilityDamage ?? '—'}</td>
-                  <td className="text-neutral-500">{stat.flashAssists ?? '—'}</td>
+                  <td className="text-text-subtle">{stat.utilityDamage ?? '—'}</td>
+                  <td className="text-text-subtle">{stat.flashAssists ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -149,7 +171,11 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
       {mapName && stats && stats.length > 0 && (
         <DeathMapView
           mapName={mapName}
-          players={stats.map((stat) => ({ key: stat.id, name: stat.displayName, deathPositions: stat.deathPositions }))}
+          players={stats.map((stat) => ({
+            key: stat.id,
+            name: stat.displayName,
+            deathPositions: stat.deathPositions,
+          }))}
         />
       )}
 
@@ -159,7 +185,7 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
             required
             value={userId}
             onChange={(event) => setUserId(event.target.value)}
-            className="rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500"
+            className="rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
           >
             <option value="" disabled>
               Gracz
@@ -177,7 +203,7 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
             placeholder="K"
             value={kills}
             onChange={(event) => setKills(event.target.value)}
-            className="w-14 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500"
+            className="w-14 rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
           />
           <input
             required
@@ -186,7 +212,7 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
             placeholder="D"
             value={deaths}
             onChange={(event) => setDeaths(event.target.value)}
-            className="w-14 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500"
+            className="w-14 rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
           />
           <input
             type="number"
@@ -194,7 +220,7 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
             placeholder="A"
             value={assists}
             onChange={(event) => setAssists(event.target.value)}
-            className="w-14 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500"
+            className="w-14 rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
           />
           <input
             type="number"
@@ -203,7 +229,7 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
             placeholder="ADR"
             value={adr}
             onChange={(event) => setAdr(event.target.value)}
-            className="w-16 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500"
+            className="w-16 rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
           />
           <input
             type="number"
@@ -213,7 +239,7 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
             placeholder="HS%"
             value={hs}
             onChange={(event) => setHs(event.target.value)}
-            className="w-16 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500"
+            className="w-16 rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
           />
           <input
             type="number"
@@ -222,7 +248,7 @@ export function MatchStatsPanel({ matchResultId, mapName }: MatchStatsPanelProps
             placeholder="Rating"
             value={rating}
             onChange={(event) => setRating(event.target.value)}
-            className="w-16 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1 text-xs outline-none focus:border-neutral-500"
+            className="w-16 rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs outline-none focus:border-control-border"
           />
           <button
             type="submit"

@@ -22,5 +22,5 @@ export const mapPoolStatusClasses: Record<MapPoolStatus, string> = {
 export const formDotClasses: Record<'W' | 'L' | 'D', string> = {
   W: 'bg-success-500',
   L: 'bg-danger-500',
-  D: 'bg-neutral-500',
+  D: 'bg-control-border',
 }

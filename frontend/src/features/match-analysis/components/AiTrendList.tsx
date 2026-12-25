@@ -3,6 +3,7 @@ import type { AiPlayer } from '../../../services/aiInsightsApi'
 import { useAiTrends } from '../hooks/useAiInsights'
 import { AiPlayerTrend } from './AiPlayerTrend'
 import { LoadError } from './LoadError'
+import { SectionLoading } from '../../../components/ui/SectionStates'
 
 /** Every player's trend on its own, shown while there is no AI report to attach the trends to. */
 export const AiTrendList = memo(function AiTrendList({
@@ -15,7 +16,7 @@ export const AiTrendList = memo(function AiTrendList({
   const trends = useAiTrends(matchResultId, true)
 
   if (trends.isLoading) {
-    return <p className="text-xs text-neutral-400">Ładowanie trendu…</p>
+    return <SectionLoading label="Ładowanie trendu…" compact />
   }
 
   if (trends.error) {
@@ -33,7 +34,7 @@ export const AiTrendList = memo(function AiTrendList({
         <article
           key={steamId64}
           aria-label={playerName}
-          className="flex flex-col gap-2 border-t border-neutral-800 pt-3"
+          className="flex flex-col gap-2 border-t border-surface-border pt-3"
         >
           <h3 className="font-medium break-words">{playerName}</h3>
           <AiPlayerTrend trend={trends.data?.players.find((t) => t.steamId64 === steamId64)} />

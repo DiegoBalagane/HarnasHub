@@ -43,9 +43,9 @@ interface DiscordChannelsCardProps {
 /** "Webhook Discorda" card: status of each of the four channels (own webhook or the Discord__WebhookUrl fallback). */
 export const DiscordChannelsCard = memo(function DiscordChannelsCard({ channels }: DiscordChannelsCardProps) {
   return (
-    <li className="flex flex-col gap-2 rounded-md border border-neutral-800 p-4 md:col-span-2">
-      <h2 className="text-sm font-medium text-neutral-200">Webhook Discorda</h2>
-      <p className="text-xs text-neutral-400">
+    <li className="flex flex-col gap-2 rounded-md border border-surface-border p-4 md:col-span-2">
+      <h2 className="text-sm font-medium text-text">Webhook Discorda</h2>
+      <p className="text-xs text-text-muted">
         Każdy typ powiadomień trafia na własny kanał. Pusty webhook kanału korzysta z Discord__WebhookUrl
         (jeśli ustawiony).
       </p>
@@ -53,9 +53,9 @@ export const DiscordChannelsCard = memo(function DiscordChannelsCard({ channels 
         {discordChannelInfos.map((info) => {
           const configured = channels[info.key]
           return (
-            <li key={info.key} className="flex flex-col gap-1 rounded border border-neutral-800 p-3">
+            <li key={info.key} className="flex flex-col gap-1 rounded border border-surface-border p-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm text-neutral-200">{info.title}</h3>
+                <h3 className="text-sm text-text">{info.title}</h3>
                 <span
                   className={`rounded-full border px-2 py-0.5 text-xs ${
                     configured
@@ -66,8 +66,8 @@ export const DiscordChannelsCard = memo(function DiscordChannelsCard({ channels 
                   {configured ? 'Skonfigurowano' : 'Brak konfiguracji'}
                 </span>
               </div>
-              <p className="text-xs text-neutral-400">{info.enables}</p>
-              <p className="text-xs text-neutral-500">{info.envVar}</p>
+              <p className="text-xs text-text-muted">{info.enables}</p>
+              <p className="text-xs text-text-subtle">{info.envVar}</p>
             </li>
           )
         })}

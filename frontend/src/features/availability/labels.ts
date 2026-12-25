@@ -11,12 +11,11 @@ export const dayStatusLabels: Record<DayStatus, string> = {
 export const dayStatusColors: Record<DayStatus, string> = {
   Available: 'border-success-700 bg-success-950 text-success-300',
   PartiallyAvailable: 'border-warning-700 bg-warning-950 text-warning-300',
-  Off: 'border-neutral-700 bg-neutral-900 text-neutral-500 line-through',
-  NotSet: 'border-neutral-800 bg-neutral-950 text-neutral-600',
+  Off: 'border-surface-border bg-surface-card text-text-subtle line-through',
+  NotSet: 'border-surface-border bg-surface-page text-text-subtle',
 }
 
-export const vacationColor = 'border-purple-700 bg-purple-950 text-purple-300'
+export const vacationColor = 'border-status-vacation bg-status-vacation text-status-vacation'
 export const vacationLabel = 'Urlop'
-export const vacationIcon = '🧳'
 
 export const weekdayLabels = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd']

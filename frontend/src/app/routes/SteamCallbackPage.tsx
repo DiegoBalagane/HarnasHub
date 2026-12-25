@@ -65,7 +65,7 @@ export function SteamCallbackPage() {
   }
 
   return (
-    <p role="status" className="text-center text-neutral-400">
+    <p role="status" className="text-center text-text-muted">
       Łączenie konta Steam…
     </p>
   )
@@ -76,7 +76,7 @@ function Message({ text, linkTo, linkLabel }: { text: string; linkTo: string; li
   return (
     <>
       <PageHeader title="Konto Steam" />
-      <p role="alert" className="text-sm text-neutral-200">
+      <p role="alert" className="text-sm text-text">
         {text}
       </p>
       <Link to={linkTo} className="w-fit text-sm text-primary-400 underline hover:text-primary-300">

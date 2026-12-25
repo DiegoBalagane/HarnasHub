@@ -44,9 +44,9 @@ export function formatRoundTime(seconds: number): string {
 }
 /** Subtle card tint per insight tone: a coloured left accent on a neutral card, so a list of problems doesn't read as a wall of red. */
 export const insightToneStyles: Record<InsightTone, string> = {
-  Negative: 'border-neutral-800 border-l-2 border-l-danger-500/70 bg-danger-950/10',
-  Positive: 'border-neutral-800 border-l-2 border-l-success-500/70 bg-success-950/10',
-  Neutral: 'border-neutral-800 bg-surface-card/40',
+  Negative: 'border-surface-border border-l-2 border-l-danger-500/70 bg-danger-950/10',
+  Positive: 'border-surface-border border-l-2 border-l-success-500/70 bg-success-950/10',
+  Neutral: 'border-surface-border bg-surface-card/40',
 }
 
 /** Polish names of the confidence of an AI finding. */

@@ -2,6 +2,7 @@ import { recordLabel } from '../trendLabels'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTeamTrend } from '../hooks/useStats'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 
@@ -30,17 +31,21 @@ export function TeamTrendChart() {
   }, [points])
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie trendu…</p>
+    return <SectionLoading label="Ładowanie trendu…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać trendu.</p>
+    return <SectionError message="Nie udało się pobrać trendu." />
   }
 
   if (!points || points.length === 0) {
     return (
-      <p className="text-neutral-400">
-        Brak danych — dodaj pierwszy wynik w <Link to="/results" className="text-primary-400 hover:underline">Wynikach</Link>, żeby zobaczyć trend.
+      <p className="text-text-muted">
+        Brak danych — dodaj pierwszy wynik w{' '}
+        <Link to="/results" className="text-primary-400 hover:underline">
+          Wynikach
+        </Link>
+        , żeby zobaczyć trend.
       </p>
     )
   }
@@ -60,9 +65,10 @@ export function TeamTrendChart() {
 
   return (
     <div className="w-full">
-      <p className="mb-1 text-sm text-neutral-400">
+      <p className="mb-1 text-sm text-text-muted">
         Skuteczność drużyny w czasie ·{' '}
-        <span className="font-medium text-neutral-200">{last.winRatePercentage.toFixed(0)}%</span> ({recordLabel(last)})
+        <span className="font-medium text-text">{last.winRatePercentage.toFixed(0)}%</span> (
+        {recordLabel(last)})
       </p>
 
       <svg
@@ -111,13 +117,13 @@ export function TeamTrendChart() {
       </svg>
 
       {hovered && (
-        <div className="mt-2 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-xs text-neutral-300">
-          <p className="text-neutral-400">{dateFormatter.format(new Date(hovered.playedAtUtc))}</p>
+        <div className="mt-2 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-xs text-text-muted">
+          <p className="text-text-muted">{dateFormatter.format(new Date(hovered.playedAtUtc))}</p>
           <p>
             {hovered.won ? (
               <span className="text-success-400">Wygrana</span>
             ) : hovered.draw ? (
-              <span className="text-neutral-300">Remis</span>
+              <span className="text-text-muted">Remis</span>
             ) : (
               <span className="text-danger-400">Przegrana</span>
             )}{' '}

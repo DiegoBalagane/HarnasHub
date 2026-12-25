@@ -6,6 +6,7 @@ import { AiFindingCard } from './AiFindingCard'
 import { AiPlayerTrend } from './AiPlayerTrend'
 import { LoadError } from './LoadError'
 import { RoundReplayModal } from './RoundReplayModal'
+import { SectionLoading } from '../../../components/ui/SectionStates'
 
 const sections: readonly { type: AiFinding['type']; title: string }[] = [
   { type: 'improve', title: 'Do poprawy' },
@@ -28,7 +29,7 @@ export const AiReport = memo(function AiReport({
     <article
       key={steamId64}
       aria-label={playerName}
-      className="flex flex-col gap-3 border-t border-neutral-800 pt-3"
+      className="flex flex-col gap-3 border-t border-surface-border pt-3"
     >
       <h3 className="font-medium break-words">{playerName}</h3>
       <div className="grid gap-3 md:grid-cols-2">
@@ -38,7 +39,7 @@ export const AiReport = memo(function AiReport({
             <section key={type} className="flex min-w-0 flex-col gap-2">
               <h4 className="text-sm font-medium">{title}</h4>
               {findings.length === 0 ? (
-                <p className="text-xs text-neutral-500">Za mało danych, by coś tu wskazać.</p>
+                <p className="text-xs text-text-subtle">Za mało danych, by coś tu wskazać.</p>
               ) : (
                 <ul className="flex flex-col gap-2">
                   {findings.map((finding) => (
@@ -58,7 +59,7 @@ export const AiReport = memo(function AiReport({
           )
         })}
       </div>
-      {trends.isLoading && <p className="text-xs text-neutral-400">Ładowanie trendu…</p>}
+      {trends.isLoading && <SectionLoading label="Ładowanie trendu…" compact />}
       {trends.data && <AiPlayerTrend trend={trends.data.players.find((t) => t.steamId64 === steamId64)} />}
     </article>
   )
@@ -66,7 +67,7 @@ export const AiReport = memo(function AiReport({
   return (
     <>
       {report.findings.length === 0 && (
-        <p className="text-sm text-neutral-400">
+        <p className="text-sm text-text-muted">
           Za mało danych — model nie podał wniosków popartych danymi z meczu.
         </p>
       )}
@@ -84,7 +85,7 @@ export const AiReport = memo(function AiReport({
       )}
       {rate.error && <p className="text-sm text-danger-400">{rate.error.message}</p>}
       {report.players.map(renderPlayer)}
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         Tekst napisał model — sprawdź go przed przekazaniem graczowi.
         {report.rejectedCount > 0 && ` Odrzucone jako niepoparte danymi: ${report.rejectedCount}.`}
       </p>

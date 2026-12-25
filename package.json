@@ -8,7 +8,7 @@
     "url": "git+https://github.com/DiegoBalagane/HarnasHub.git"
   },
   "scripts": {
-    "prepare": "husky"
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "devDependencies": {
     "husky": "^9.1.7",

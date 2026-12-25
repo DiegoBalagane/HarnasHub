@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from './ui/Icon'
 
 interface ParsedYoutubeUrl {
   videoId: string
@@ -37,7 +38,7 @@ export function YoutubeEmbed({ url, title, className = '' }: YoutubeEmbedProps) 
         rel="noopener noreferrer"
         className={`text-sm text-primary-400 hover:underline ${className}`}
       >
-        Otwórz wideo ↗
+        Otwórz wideo <Icon name="external" className="inline h-4 w-4 align-text-bottom" />
       </a>
     )
   }
@@ -61,7 +62,7 @@ export function YoutubeEmbed({ url, title, className = '' }: YoutubeEmbedProps) 
       type="button"
       onClick={() => setIsPlaying(true)}
       title="Odtwórz wideo"
-      className={`group relative aspect-video w-full overflow-hidden rounded-md bg-neutral-900 ${className}`}
+      className={`group relative aspect-video w-full overflow-hidden rounded-md bg-surface-card ${className}`}
     >
       <img
         src={`https://img.youtube.com/vi/${parsed.videoId}/hqdefault.jpg`}
@@ -71,7 +72,7 @@ export function YoutubeEmbed({ url, title, className = '' }: YoutubeEmbedProps) 
       />
       <span className="absolute inset-0 flex items-center justify-center bg-black/30 transition group-hover:bg-black/50">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white shadow-lg">
-          ▶
+          <Icon name="play" className="h-6 w-6 fill-current" />
         </span>
       </span>
     </button>

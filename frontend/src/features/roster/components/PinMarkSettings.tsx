@@ -34,10 +34,10 @@ export function PinMarkSettings() {
   }
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-neutral-800 p-4">
+    <div className="flex w-full max-w-md flex-col gap-3 rounded-md border border-surface-border p-4">
       <div>
         <h2 className="font-medium">Znak na pinezce</h2>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-text-subtle">
           Pojedynczy znak (cyfra, litera lub emoji) pokazywany na Twojej pinezce zamiast inicjałów.
         </p>
       </div>
@@ -48,7 +48,7 @@ export function PinMarkSettings() {
           placeholder="np. 7"
           value={mark}
           onChange={(event) => setMark(firstGrapheme(event.target.value))}
-          className="w-20 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-center text-sm outline-none focus:border-neutral-500"
+          className="w-20 rounded-md border border-surface-border bg-surface-card px-3 py-2 text-center text-sm outline-none focus:border-control-border"
         />
         <button
           type="button"
@@ -66,7 +66,7 @@ export function PinMarkSettings() {
               setMark('')
               updatePinMark.mutate(null)
             }}
-            className="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 transition hover:border-neutral-500 disabled:opacity-50"
+            className="rounded-md border border-surface-border px-3 py-1.5 text-xs text-text-muted transition hover:border-control-border disabled:opacity-50"
           >
             Usuń
           </button>

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { DatePicker } from '../../../components/ui/DateTimePicker'
 import { useDeleteVacation, useUpdateVacation, useVacations } from '../hooks/useAvailability'
-import { vacationIcon } from '../labels'
 import { parseIsoDate } from '../weekDates'
+import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
+import { Icon } from '../../../components/ui/Icon'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 const inputClass =
-  'rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500'
+  'rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border'
 
 /** Lists the signed-in user's own upcoming/ongoing time-off ranges (past ones are hidden — nothing to do with
  * them), with inline edit and delete actions. */
@@ -16,18 +17,18 @@ export function VacationList() {
   const [editingId, setEditingId] = useState<string | null>(null)
 
   if (isLoading) {
-    return <p className="text-neutral-400">Ładowanie urlopów…</p>
+    return <SectionLoading label="Ładowanie urlopów…" />
   }
 
   if (isError) {
-    return <p className="text-danger-400">Nie udało się pobrać urlopów.</p>
+    return <SectionError message="Nie udało się pobrać urlopów." />
   }
 
   const today = new Date().toISOString().slice(0, 10)
   const upcoming = (vacations ?? []).filter((vacation) => vacation.endDate >= today)
 
   if (upcoming.length === 0) {
-    return <p className="text-neutral-400">Brak zaplanowanych urlopów.</p>
+    return <p className="text-text-muted">Brak zaplanowanych urlopów.</p>
   }
 
   return (
@@ -38,22 +39,23 @@ export function VacationList() {
         ) : (
           <li
             key={vacation.id}
-            className="flex items-center justify-between gap-3 rounded-md border border-neutral-800 px-3 py-2"
+            className="flex items-center justify-between gap-3 rounded-md border border-surface-border px-3 py-2"
           >
             <div className="min-w-0">
-              <p className="truncate text-sm text-neutral-200">
-                {vacationIcon} {dateFormatter.format(parseIsoDate(vacation.startDate))} –{' '}
+              <p className="truncate text-sm text-text">
+                <Icon name="suitcase" className="inline h-4 w-4 align-text-bottom" />{' '}
+                {dateFormatter.format(parseIsoDate(vacation.startDate))} –{' '}
                 {dateFormatter.format(parseIsoDate(vacation.endDate))}
               </p>
               {vacation.reason !== null && (
-                <p className="truncate text-xs text-neutral-500">{vacation.reason}</p>
+                <p className="truncate text-xs text-text-subtle">{vacation.reason}</p>
               )}
             </div>
             <div className="flex shrink-0 gap-2">
               <button
                 type="button"
                 onClick={() => setEditingId(vacation.id)}
-                className="rounded-md border border-neutral-700 px-3 py-1 text-xs text-neutral-300 transition hover:border-neutral-500"
+                className="rounded-md border border-surface-border px-3 py-1 text-xs text-text-muted transition hover:border-control-border"
               >
                 Edytuj
               </button>
@@ -61,7 +63,7 @@ export function VacationList() {
                 type="button"
                 onClick={() => deleteVacation.mutate(vacation.id)}
                 disabled={deleteVacation.isPending}
-                className="rounded-md border border-neutral-700 px-3 py-1 text-xs text-neutral-300 transition hover:border-danger-500 hover:text-danger-400 disabled:opacity-50"
+                className="rounded-md border border-surface-border px-3 py-1 text-xs text-text-muted transition hover:border-danger-500 hover:text-danger-400 disabled:opacity-50"
               >
                 Usuń
               </button>
@@ -105,7 +107,7 @@ function VacationEditRow({ vacation, onDone }: VacationEditRowProps) {
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-md border border-neutral-700 bg-neutral-950 px-3 py-2">
+    <li className="flex flex-col gap-2 rounded-md border border-surface-border bg-surface-page px-3 py-2">
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
           <DatePicker label="Początek urlopu" value={startDate} onChange={setStartDate} className="flex-1" />
@@ -134,7 +136,7 @@ function VacationEditRow({ vacation, onDone }: VacationEditRowProps) {
           <button
             type="button"
             onClick={onDone}
-            className="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 transition hover:border-neutral-500"
+            className="rounded-md border border-surface-border px-3 py-1.5 text-xs text-text-muted transition hover:border-control-border"
           >
             Anuluj
           </button>

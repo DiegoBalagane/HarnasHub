@@ -35,10 +35,10 @@ export function TacticPointEditor({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-700 bg-neutral-950 p-3">
+    <div className="flex flex-col gap-2 rounded-md border border-surface-border bg-surface-page p-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-neutral-400">Punkt {displayNumber}</p>
-        <button type="button" onClick={onClose} className="text-xs text-neutral-500 hover:text-neutral-300">
+        <p className="text-xs text-text-muted">Punkt {displayNumber}</p>
+        <button type="button" onClick={onClose} className="text-xs text-text-subtle hover:text-text-muted">
           Zamknij
         </button>
       </div>
@@ -50,14 +50,14 @@ export function TacticPointEditor({
         placeholder="Co robić w tym miejscu…"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
       />
 
       {canEdit ? (
         <select
           value={selectedNadeId}
           onChange={(event) => setSelectedNadeId(event.target.value)}
-          className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm outline-none focus:border-control-border"
         >
           <option value="">Bez podpiętego granatu</option>
           {nades?.map((nade) => (
@@ -69,7 +69,7 @@ export function TacticPointEditor({
       ) : (
         nadeEntryId &&
         nades?.find((nade) => nade.id === nadeEntryId) && (
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-text-subtle">
             Granat: {nades.find((nade) => nade.id === nadeEntryId)!.title}
           </p>
         )
@@ -87,7 +87,7 @@ export function TacticPointEditor({
           <button
             type="button"
             onClick={onRemove}
-            className="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 transition hover:border-danger-500 hover:text-danger-400"
+            className="rounded-md border border-surface-border px-3 py-1.5 text-xs text-text-muted transition hover:border-danger-500 hover:text-danger-400"
           >
             Usuń punkt
           </button>

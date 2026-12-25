@@ -12,7 +12,11 @@ interface VetoPlanSectionProps {
 const formats: VetoFormat[] = ['Bo1', 'Bo3']
 
 /** Simulated veto step by step (assuming we start), with the reason behind every move. */
-export const VetoPlanSection = memo(function VetoPlanSection({ plans, format, onFormatChange }: VetoPlanSectionProps) {
+export const VetoPlanSection = memo(function VetoPlanSection({
+  plans,
+  format,
+  onFormatChange,
+}: VetoPlanSectionProps) {
   const plan = plans.find((candidate) => candidate.format === format)
 
   return (
@@ -27,27 +31,33 @@ export const VetoPlanSection = memo(function VetoPlanSection({ plans, format, on
               role="tab"
               aria-selected={option === format}
               onClick={() => onFormatChange(option)}
-              className={`rounded-md px-3 py-1 text-sm ${option === format ? 'bg-neutral-700 text-white' : 'text-neutral-400 hover:text-white'}`}
+              className={`rounded-md px-3 py-1 text-sm ${option === format ? 'bg-surface-border text-white' : 'text-text-muted hover:text-white'}`}
             >
               {option.toUpperCase()}
             </button>
           ))}
         </div>
       </div>
-      <p className="text-xs text-neutral-500">
-        FACEIT nie podaje kolejności banów — ruchy rywala są przewidywane z tego, co grają. Zakładamy, że zaczynamy.
+      <p className="text-xs text-text-subtle">
+        FACEIT nie podaje kolejności banów — ruchy rywala są przewidywane z tego, co grają. Zakładamy, że
+        zaczynamy.
       </p>
       {plan && (
         <ol className="flex flex-col gap-1">
           {plan.steps.map((step) => (
-            <li key={step.order} className="flex gap-3 rounded-md border border-neutral-800 px-3 py-2 text-sm">
-              <span className="w-5 text-neutral-500 tabular-nums">{step.order}.</span>
-              <span className="w-24 text-neutral-400">{vetoActorLabels[step.actor]}</span>
-              <span className={`h-fit rounded-full border px-2 py-0.5 text-xs ${vetoActionClasses[step.action]}`}>
+            <li
+              key={step.order}
+              className="flex gap-3 rounded-md border border-surface-border px-3 py-2 text-sm"
+            >
+              <span className="w-5 text-text-subtle tabular-nums">{step.order}.</span>
+              <span className="w-24 text-text-muted">{vetoActorLabels[step.actor]}</span>
+              <span
+                className={`h-fit rounded-full border px-2 py-0.5 text-xs ${vetoActionClasses[step.action]}`}
+              >
                 {vetoActionLabels[step.action]}
               </span>
               <span className="w-20 font-medium">{step.mapName}</span>
-              <span className="flex-1 text-xs text-neutral-400">{step.reason}</span>
+              <span className="flex-1 text-xs text-text-muted">{step.reason}</span>
             </li>
           ))}
         </ol>

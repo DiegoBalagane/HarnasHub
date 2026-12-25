@@ -10,7 +10,7 @@ export function ImportanceSelect({ value, onChange }: ImportanceSelectProps) {
       aria-label="Ważność"
       value={value ?? ''}
       onChange={(event) => onChange(event.target.value ? Number(event.target.value) : null)}
-      className="rounded-md border border-neutral-700 bg-surface-card px-2 py-1 text-xs"
+      className="rounded-md border border-surface-border bg-surface-card px-2 py-1 text-xs"
     >
       <option value="">ważność: —</option>
       <option value="1">1 – drobna</option>

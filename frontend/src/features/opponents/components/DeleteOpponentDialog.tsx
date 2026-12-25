@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { useDeleteOpponent, useOpponentDeletePreview } from '../hooks/useOpponents'
 import { hasHistory, historyLabel, scoutingLabel } from '../deleteSummary'
+import { SectionError } from '../../../components/ui/SectionStates'
 
 interface DeleteOpponentDialogProps {
   name: string
@@ -33,14 +34,14 @@ export function DeleteOpponentDialog({ name, onCancel, onDeleted }: DeleteOppone
       message={
         <div className="flex flex-col gap-3">
           {isLoading && <p>Sprawdzanie, co zostanie usunięte…</p>}
-          {isError && <p className="text-danger-400">Nie udało się sprawdzić zawartości.</p>}
+          {isError && <SectionError message="Nie udało się sprawdzić zawartości." />}
           {preview && (
             <>
               <p>
                 {scouting ? `Zostanie usunięte: ${scouting}.` : 'Brak notatek i danych FACEIT do usunięcia.'}
               </p>
               {hasHistory(preview) && (
-                <div className="flex flex-col gap-2 rounded-md border border-neutral-800 p-3">
+                <div className="flex flex-col gap-2 rounded-md border border-surface-border p-3">
                   <p>
                     Przeciwnik ma też: <strong>{history}</strong>.
                   </p>
@@ -54,8 +55,9 @@ export function DeleteOpponentDialog({ name, onCancel, onDeleted }: DeleteOppone
                     <span>Usuń też wyniki i wydarzenia</span>
                   </label>
                   {!includeHistory && (
-                    <p className="text-xs text-neutral-400">
-                      Bez zaznaczenia mecze zostaną w historii wyników, ale przeciwnik zniknie z listy. Gdy dodasz go ponownie pod tą samą nazwą, zacznie od zera.
+                    <p className="text-xs text-text-muted">
+                      Bez zaznaczenia mecze zostaną w historii wyników, ale przeciwnik zniknie z listy. Gdy
+                      dodasz go ponownie pod tą samą nazwą, zacznie od zera.
                     </p>
                   )}
                 </div>

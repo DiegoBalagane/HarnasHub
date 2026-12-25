@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useHideOpponent, useUnhideOpponent } from '../hooks/useOpponents'
 import { DeleteOpponentDialog } from './DeleteOpponentDialog'
 import { RenameOpponentDialog } from './RenameOpponentDialog'
+import { Icon } from '../../../components/ui/Icon'
 
 interface OpponentActionsMenuProps {
   name: string
@@ -40,9 +41,9 @@ export function OpponentActionsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="rounded-md px-2 py-1 text-lg leading-none text-neutral-400 transition hover:bg-neutral-800 hover:text-white"
+        className="rounded-md px-2 py-1 text-lg leading-none text-text-muted transition hover:bg-surface-raised hover:text-white"
       >
-        ⋯
+        <Icon name="more" className="h-5 w-5" />
       </button>
 
       {open && (
@@ -50,7 +51,7 @@ export function OpponentActionsMenu({
           <div role="presentation" className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <ul
             role="menu"
-            className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-neutral-800 bg-neutral-950 py-1 text-sm shadow-xl"
+            className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-surface-border bg-surface-page py-1 text-sm shadow-xl"
           >
             <MenuItem onClick={() => choose(() => setDialog('rename'))}>Zmień nazwę / scal</MenuItem>
             {isHidden ? (
@@ -107,7 +108,7 @@ function MenuItem({
         type="button"
         role="menuitem"
         onClick={onClick}
-        className={`block w-full px-3 py-1.5 text-left transition hover:bg-neutral-800 ${danger ? 'text-danger-400' : 'text-neutral-200'}`}
+        className={`block w-full px-3 py-1.5 text-left transition hover:bg-surface-raised ${danger ? 'text-danger-400' : 'text-text'}`}
       >
         {children}
       </button>

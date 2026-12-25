@@ -14,7 +14,7 @@ export function PendingAccounts() {
 
   return (
     <section className="flex flex-col gap-2 rounded-md border border-primary-500/40 bg-primary-500/5 p-4">
-      <h2 className="text-sm font-medium text-neutral-200">Oczekujące konta ({pending.length})</h2>
+      <h2 className="text-sm font-medium text-text">Oczekujące konta ({pending.length})</h2>
       <ul className="flex flex-col gap-2">
         {pending.map((member) => (
           <PendingAccountRow key={member.id} member={member} />
@@ -44,7 +44,9 @@ function PendingAccountRow({ member }: { member: TeamMember }) {
           Nadaj: {accessLevelLabels[level]}
         </Button>
       ))}
-      {updateRole.isError && <span className="w-full text-xs text-danger-400">{updateRole.error.message}</span>}
+      {updateRole.isError && (
+        <span className="w-full text-xs text-danger-400">{updateRole.error.message}</span>
+      )}
     </li>
   )
 }

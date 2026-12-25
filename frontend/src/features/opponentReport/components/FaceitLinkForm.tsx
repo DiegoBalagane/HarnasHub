@@ -32,7 +32,7 @@ export function FaceitLinkForm({ opponentName, link }: FaceitLinkFormProps) {
           setSource('')
           setIsOpen(true)
         }}
-        className="self-start text-sm text-neutral-400 hover:text-white"
+        className="self-start text-sm text-text-muted hover:text-white"
       >
         Zmień powiązanie z FACEIT
       </button>
@@ -40,13 +40,13 @@ export function FaceitLinkForm({ opponentName, link }: FaceitLinkFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 rounded-md border border-neutral-800 p-4">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 rounded-md border border-surface-border p-4">
       <label htmlFor="faceit-source" className="text-sm font-medium">
         Powiąż przeciwnika z FACEIT
       </label>
-      <p className="text-xs text-neutral-500">
-        Wklej link do drużyny (faceit.com/…/teams/…), link do pokoju meczu, w którym grali (faceit.com/…/room/…), albo
-        nicki graczy oddzielone przecinkami.
+      <p className="text-xs text-text-subtle">
+        Wklej link do drużyny (faceit.com/…/teams/…), link do pokoju meczu, w którym grali
+        (faceit.com/…/room/…), albo nicki graczy oddzielone przecinkami.
       </p>
       <textarea
         id="faceit-source"
@@ -55,7 +55,7 @@ export function FaceitLinkForm({ opponentName, link }: FaceitLinkFormProps) {
         rows={2}
         maxLength={FACEIT_LINK_SOURCE_MAX_LENGTH}
         disabled={linkJob.isBusy}
-        className="rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm"
+        className="rounded-md border border-surface-border bg-surface-card px-3 py-2 text-sm"
         placeholder="https://www.faceit.com/pl/teams/… lub nick1, nick2, nick3"
       />
       <JobProgress job={linkJob.job} isStarting={linkJob.isStarting} error={linkJob.error} />
@@ -68,7 +68,11 @@ export function FaceitLinkForm({ opponentName, link }: FaceitLinkFormProps) {
           {linkJob.isBusy ? 'Powiązywanie…' : 'Powiąż'}
         </button>
         {link && !linkJob.isBusy && (
-          <button type="button" onClick={() => setIsOpen(false)} className="text-sm text-neutral-400 hover:text-white">
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            className="text-sm text-text-muted hover:text-white"
+          >
             Anuluj
           </button>
         )}

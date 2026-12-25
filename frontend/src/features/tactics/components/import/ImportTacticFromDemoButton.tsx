@@ -17,7 +17,7 @@ export function ImportTacticFromDemoButton({ onImported }: ImportTacticFromDemoB
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="self-start rounded-md border border-neutral-700 px-4 py-2 text-sm font-medium text-neutral-100 transition hover:border-neutral-500"
+        className="self-start rounded-md border border-surface-border px-4 py-2 text-sm font-medium text-text transition hover:border-control-border"
       >
         Importuj z demki
       </button>

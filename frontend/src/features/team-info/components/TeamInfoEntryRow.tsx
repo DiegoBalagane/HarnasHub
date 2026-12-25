@@ -2,6 +2,7 @@ import { memo, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import type { TeamInfoEntry } from '../../../services/teamInfoApi'
 import { classifyValue } from '../entryValue'
+import { Icon } from '../../../components/ui/Icon'
 
 const FEEDBACK_MS = 1500
 const SECRET_MASK = '••••••'
@@ -45,21 +46,43 @@ export const TeamInfoEntryRow = memo(function TeamInfoEntryRow({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-800 bg-neutral-950/40 p-3">
+    <div className="flex flex-col gap-2 rounded-md border border-surface-border bg-surface-page/40 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">{entry.title}</h3>
         {canManage && (
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" disabled={isFirst} onClick={() => onMoveUp(entry)} aria-label={`Przenieś wyżej: ${entry.title}`}>
-              ↑
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={isFirst}
+              onClick={() => onMoveUp(entry)}
+              aria-label={`Przenieś wyżej: ${entry.title}`}
+            >
+              <Icon name="arrowUp" className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" disabled={isLast} onClick={() => onMoveDown(entry)} aria-label={`Przenieś niżej: ${entry.title}`}>
-              ↓
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={isLast}
+              onClick={() => onMoveDown(entry)}
+              aria-label={`Przenieś niżej: ${entry.title}`}
+            >
+              <Icon name="arrowDown" className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => onEdit(entry)} aria-label={`Edytuj: ${entry.title}`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onEdit(entry)}
+              aria-label={`Edytuj: ${entry.title}`}
+            >
               Edytuj
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => onDelete(entry)} aria-label={`Usuń: ${entry.title}`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onDelete(entry)}
+              aria-label={`Usuń: ${entry.title}`}
+            >
               Usuń
             </Button>
           </div>
@@ -67,19 +90,24 @@ export const TeamInfoEntryRow = memo(function TeamInfoEntryRow({
       </div>
 
       {isMasked ? (
-        <p className="font-mono text-sm tracking-widest text-neutral-400" aria-label="Wartość ukryta">
+        <p className="font-mono text-sm tracking-widest text-text-muted" aria-label="Wartość ukryta">
           {SECRET_MASK}
         </p>
       ) : kind.type === 'code' ? (
-        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-neutral-900 p-3 font-mono text-xs text-neutral-200">
+        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-surface-card p-3 font-mono text-xs text-text">
           {kind.text}
         </pre>
       ) : kind.type === 'link' ? (
-        <a href={kind.href} target="_blank" rel="noopener noreferrer" className="break-all text-sm text-primary-400 hover:underline">
+        <a
+          href={kind.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all text-sm text-primary-400 hover:underline"
+        >
           {entry.value}
         </a>
       ) : (
-        <p className="break-all font-mono text-sm text-neutral-200">{entry.value}</p>
+        <p className="break-all font-mono text-sm text-text">{entry.value}</p>
       )}
 
       <div className="flex flex-wrap items-center gap-2">

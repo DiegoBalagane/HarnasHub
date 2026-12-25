@@ -12,13 +12,13 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
   const heatmap = useMemo(() => buildHeatmap(players, cells), [players, cells])
 
   if (heatmap.maps.length === 0) {
-    return <p className="text-neutral-400">Brak statystyk z demek do zestawienia map.</p>
+    return <p className="text-text-muted">Brak statystyk z demek do zestawienia map.</p>
   }
 
   return (
     <div className="overflow-x-auto">
       <table className="text-sm">
-        <thead className="text-neutral-500">
+        <thead className="text-text-subtle">
           <tr>
             <th className="pb-2 pr-3 text-left font-normal">Gracz</th>
             {heatmap.maps.map((map) => (
@@ -31,7 +31,7 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
         <tbody>
           {heatmap.rows.map(({ player, cells: row }) => (
             <tr key={player.userId}>
-              <td className="py-0.5 pr-3 font-medium text-neutral-300">{player.name}</td>
+              <td className="py-0.5 pr-3 font-medium text-text-muted">{player.name}</td>
               {heatmap.maps.map((map) => {
                 const cell = row[map]
                 return cell ? (
@@ -39,13 +39,13 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
                     key={map}
                     title={`${player.name} · ${map}: rating ${cell.avgRating.toFixed(2)}, ADR ${cell.avgAdr.toFixed(1)}, ${cell.matches} meczów`}
                     style={{ backgroundColor: ratingColor(cell.avgRating) }}
-                    className="min-w-20 px-2 py-1 text-center text-neutral-50"
+                    className="min-w-20 px-2 py-1 text-center text-text"
                   >
                     <span className="font-medium">{cell.avgRating.toFixed(2)}</span>
-                    <span className="ml-1 text-xs text-neutral-300">({cell.matches})</span>
+                    <span className="ml-1 text-xs text-text-muted">({cell.matches})</span>
                   </td>
                 ) : (
-                  <td key={map} className="min-w-20 px-2 py-1 text-center text-neutral-600">
+                  <td key={map} className="min-w-20 px-2 py-1 text-center text-text-subtle">
                     —
                   </td>
                 )
@@ -54,7 +54,9 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
           ))}
         </tbody>
       </table>
-      <p className="mt-1 text-xs text-neutral-500">Rating (liczba meczów). Czerwony ≤ 0,70, zielony ≥ 1,30.</p>
+      <p className="mt-1 text-xs text-text-subtle">
+        Rating (liczba meczów). Czerwony ≤ 0,70, zielony ≥ 1,30.
+      </p>
     </div>
   )
 }

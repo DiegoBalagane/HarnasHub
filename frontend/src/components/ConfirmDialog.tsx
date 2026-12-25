@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react'
 import { Button } from './ui/Button'
 import { useDialog } from './useDialog'
+import { useExitClose } from './useExitClose'
 
 interface ConfirmDialogProps {
   title: string
@@ -28,17 +29,20 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  useDialog(dialogRef, onCancel)
+  const cancel = useExitClose(panelRef, onCancel, () => ({ opacity: 0 }))
+  useDialog(dialogRef, cancel)
 
   return (
     <dialog ref={dialogRef} className="overlay" role="alertdialog" aria-labelledby={titleId}>
       <div
         role="presentation"
         className="flex h-full items-center justify-center overflow-y-auto p-4"
-        onClick={onCancel}
+        onClick={cancel}
       >
         <div
+          ref={panelRef}
           data-dialog-panel
           tabIndex={-1}
           onClick={(event) => event.stopPropagation()}
@@ -50,7 +54,7 @@ export function ConfirmDialog({
           <div className="mt-2 text-sm break-words text-text-muted">{message}</div>
 
           <div className="mt-5 flex flex-wrap justify-end gap-2">
-            <Button variant="secondary" onClick={onCancel} disabled={isConfirming}>
+            <Button variant="secondary" onClick={cancel} disabled={isConfirming}>
               {cancelLabel}
             </Button>
             <Button variant={isDanger ? 'danger' : 'primary'} onClick={onConfirm} disabled={isConfirming}>

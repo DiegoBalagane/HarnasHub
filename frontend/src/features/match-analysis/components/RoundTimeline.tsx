@@ -43,12 +43,12 @@ export const RoundTimeline = memo(function RoundTimeline({ matchResultId, timeli
         </p>
       )}
       {tacticMatches?.mapCalibrated && !tacticMatches.hasPositions && (
-        <p className="text-xs text-neutral-400">
+        <p className="text-xs text-text-muted">
           Demka przeanalizowana bez pozycji graczy — podmień ją, aby odtwarzać rundy 2D i dopasowywać taktyki
           po pozycjach.
         </p>
       )}
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-text-subtle">
         Kupno (my vs rywal):{' '}
         {(Object.keys(buyTypeShort) as (keyof typeof buyTypeShort)[])
           .map((buyType) => `${buyTypeShort[buyType]} = ${buyTypeLabels[buyType]}`)
