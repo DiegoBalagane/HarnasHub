@@ -10,6 +10,7 @@ function prefill(overrides: Partial<FaceitMatchPrefill> = {}): FaceitMatchPrefil
     playedAtUtc: '2026-10-01T18:00:00Z',
     mapName: 'Mirage',
     ourFactionIndex: null,
+    isMatchmaking: false,
     factions: [
       {
         name: 'team_Alpha',

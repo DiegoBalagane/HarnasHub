@@ -21,7 +21,7 @@ describe('IntegrationsTab', () => {
     const channel = (name: string) => within(card).getByRole('heading', { name }).closest('li') as HTMLElement
 
     expect(within(channel('Ogłoszenia')).getByText('Włączone')).toBeInTheDocument()
-    expect(within(channel('Terminarz meczów')).getByText('Nie działa')).toBeInTheDocument()
+    expect(within(channel('Terminarz meczów')).getByText('Nieskonfigurowane')).toBeInTheDocument()
     expect(within(channel('Analiza demek')).getByText('Włączone')).toBeInTheDocument()
     expect(
       within(channel('Scouting rywali')).getByText(/Discord__Webhooks__OpponentScouting/),

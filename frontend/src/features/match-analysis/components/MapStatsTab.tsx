@@ -2,7 +2,7 @@ import { memo } from 'react'
 import type { MapAnalytics, SiteStat, WinRate } from '../../../services/matchAnalysisApi'
 import type { MapName } from '../../../services/nadesApi'
 import { useMapAnalytics } from '../hooks/useMatchAnalysis'
-import { buyTypeLabels, insightToneStyles } from '../labels'
+import { buyTypeLabels, insightToneLabels, insightToneStyles } from '../labels'
 import { TacticEffectivenessSection } from '../../tactics/components/TacticEffectivenessSection'
 import { SectionLoading } from '../../../components/ui/SectionStates'
 
@@ -61,6 +61,9 @@ function Content({ data }: { data: MapAnalytics }) {
         <ul className="grid gap-2 md:grid-cols-2">
           {data.insights.map((insight) => (
             <li key={insight.code} className={`rounded-xl border p-3 ${insightToneStyles[insight.tone]}`}>
+              {insightToneLabels[insight.tone] && (
+                <p className="text-xs font-semibold text-text-muted">{insightToneLabels[insight.tone]}</p>
+              )}
               <p className="font-medium">{insight.title}</p>
               <p className="mt-1 text-sm text-text-muted">{insight.detail}</p>
             </li>

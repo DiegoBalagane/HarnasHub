@@ -1,6 +1,5 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Core.Options;
-using HarnasHub.Infrastructure.Ai;
 using HarnasHub.Infrastructure.Auth;
 using HarnasHub.Infrastructure.BackgroundServices;
 using HarnasHub.Infrastructure.Database;
@@ -35,10 +34,7 @@ public static class DependencyInjection
 		services.Configure<FrontendSettings>(configuration.GetSection(FrontendSettings.SectionName));
 		services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
 		services.Configure<FaceitOptions>(configuration.GetSection(FaceitOptions.SectionName));
-		services.Configure<AiInsightSettings>(configuration.GetSection(AiInsightSettings.SectionName));
 		services.Configure<SteamOpenIdSettings>(configuration.GetSection(SteamOpenIdSettings.SectionName));
-		// Without ANTHROPIC_API_KEY it reports IsConfigured = false and the rule-based insights are all there is.
-		services.AddSingleton<IInsightGenerator, ClaudeInsightGenerator>();
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();
 
 		services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -70,6 +66,7 @@ public static class DependencyInjection
 		services.AddHostedService<FaceitSyncService>();
 
 		// The decorator reports parse progress (bytes read) to the running background job, a no-op outside one.
+		services.AddSingleton<DemoParseLimiter>();
 		services.AddScoped<DemoFileParser>();
 		services.AddScoped<IDemoParser, ProgressReportingDemoParser>();
 
@@ -81,6 +78,7 @@ public static class DependencyInjection
 
 		// Singleton: AmazonS3Client is thread-safe and expensive to construct — one per process, not per request.
 		services.AddSingleton<IFileStorage, S3FileStorage>();
+		services.AddSingleton<IPlayerKeyProvider, StoragePlayerKeyProvider>();
 
 		return services;
 	}

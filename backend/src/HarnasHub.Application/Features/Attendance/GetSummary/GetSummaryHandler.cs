@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Application.Features.Attendance.Shared;
 using HarnasHub.Core.Enums;
 using MediatR;
@@ -17,8 +18,7 @@ public class GetSummaryHandler(IApplicationDbContext dbContext)
 	public async Task<ErrorOr<List<AttendanceSummaryEntryDto>>> Handle(GetSummaryQuery request, CancellationToken cancellationToken)
 	{
 		var members = await dbContext.Users
-			.Where(user => user.AccessLevel != AccessLevel.Guest && user.RosterSlot != RosterSlot.StandIn)
-			.Where(user => user.RosterSlot != null || user.IsCoach)
+			.WherePlaysInSquad()
 			.Where(user => user.ShowInCalendar)
 			.OrderBy(user => user.DisplayName)
 			.Select(user => new { user.Id, Name = user.InGameNickname ?? user.DisplayName })

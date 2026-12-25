@@ -48,7 +48,11 @@ public record CtSideTendenciesDto(
 	int PostPlantRounds,
 	int Retakes,
 	int Saves,
-	int RetakesWon);
+	int RetakesWon)
+{
+	/// <summary>CT rounds with a readable setup — what <c>Setups</c> and <c>Stacks</c> are shares of.</summary>
+	public int SetupRounds { get; init; }
+}
 
 /// <summary>One opponent player across the analysed demos; rates are percentages. <paramref name="Role"/> is "AWP",
 /// "Entry", "Clutch" or null.</summary>
@@ -63,10 +67,15 @@ public record PlayerTendencyDto(
 	double AwpKillShare,
 	int ClutchAttempts,
 	int ClutchWins,
-	string? Role);
+	string? Role)
+{
+	/// <summary>Opening duels the player took part in.</summary>
+	public int OpeningDuels { get; init; }
+}
 
-/// <summary>An anti-strat suggestion: <paramref name="Side"/> is the opponent's side it is about ("T", "CT" or "Players").</summary>
-public record AntiStratSuggestionDto(string Kind, string Side, string Text, string Evidence, string Confidence);
+/// <summary>An anti-strat suggestion: <paramref name="Side"/> is the opponent's side it is about ("T", "CT" or "Players");
+/// it rests on <paramref name="Count"/> of <paramref name="Sample"/> <paramref name="Unit"/>.</summary>
+public record AntiStratSuggestionDto(string Kind, string Side, string Text, string Evidence, string Confidence, int Count, int Sample, string Unit);
 
 /// <summary>Everything learnt from the opponent's demos on one map ("Tendencje (z N demek, M rund)"); the spawn point is the
 /// origin of the entry arrows (null when the map has no zones).</summary>

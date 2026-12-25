@@ -13,14 +13,14 @@ export function OpponentsPage() {
   return (
     <>
       <PageHeader
-        title="Przeciwnicy"
-        actions={canManage && <Button onClick={() => setIsAdding(true)}>+ Dodaj przeciwnika</Button>}
+        title="Rywale"
+        actions={canManage && <Button onClick={() => setIsAdding(true)}>+ Dodaj rywala</Button>}
       />
 
       <OpponentList />
 
       {isAdding && (
-        <Modal title="Dodaj przeciwnika" onClose={() => setIsAdding(false)}>
+        <Modal title="Dodaj rywala" onClose={() => setIsAdding(false)}>
           <AddOpponentForm onDone={() => setIsAdding(false)} />
         </Modal>
       )}

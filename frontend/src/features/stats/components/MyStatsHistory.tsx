@@ -1,4 +1,5 @@
 import { AddDemoEmptyState } from './AddDemoEmptyState'
+import { RATING_HINT } from '../../../constants'
 import { useMyStatsHistory } from '../hooks/useStats'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
@@ -31,7 +32,7 @@ export function MyStatsHistory() {
     <div className="w-full">
       <p className="mb-2 text-sm text-text-muted">
         Średni rating: <span className="font-medium text-text">{avgRating.toFixed(2)}</span> z{' '}
-        {history?.length} meczów
+        {history?.length} {history?.length === 1 ? 'meczu' : 'meczów'}
       </p>
 
       <div className="overflow-x-auto rounded-xl border border-surface-border">
@@ -45,7 +46,9 @@ export function MyStatsHistory() {
               <th className="p-2 font-normal">A</th>
               <th className="p-2 font-normal">ADR</th>
               <th className="p-2 font-normal">HS%</th>
-              <th className="p-2 font-normal">Rating</th>
+              <th className="p-2 font-normal" title={RATING_HINT}>
+                Rating HH
+              </th>
             </tr>
           </thead>
           <tbody>

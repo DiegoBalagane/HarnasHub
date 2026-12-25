@@ -4,10 +4,8 @@ using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
-using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
-using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
+using HarnasHub.Application.Features.MatchAnalysis.Shared.Summary;
 using HarnasHub.Core.Entities;
-using HarnasHub.Core.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -53,49 +51,27 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 		var byMatch = ratings.ToLookup(r => r.MatchResultId);
 
 		var exported = new List<TestSetMatchDto>();
-		var libraries = new Dictionary<MapName, IReadOnlyList<LibraryNade>>();
 		foreach (var match in matches)
 		{
 			var timeline = timelines.TryGetValue(match.Id, out var loaded)
 				? MatchTimelineMapper.Map(loaded.Stored, loaded.OurTeam.ToList())
 				: null;
-			var built = loaded is null ? null : await BuildAiInputAsync(loaded, libraries, cancellationToken);
 			exported.Add(new TestSetMatchDto(
 				$"match-{exported.Count + 1:D3}",
 				timeline?.MapName,
 				timeline?.Rounds.Select(ToRound).ToList(),
-				built?.Input,
-				byMatch[match.Id].Where(r => r.InsightCode is not null).Select(r => ToRating(r, raters[r.RatedByUserId], built, anonymizer)).ToList(),
+				byMatch[match.Id].Where(r => r.InsightCode is not null).Select(r => ToRating(r, raters[r.RatedByUserId], anonymizer)).ToList(),
 				byMatch[match.Id].Where(r => r.InsightCode is null)
 					.Select(r => new TestSetFindingDto(raters[r.RatedByUserId], r.RulesVersion, anonymizer.Scrub(r.Comment ?? ""), r.Importance))
 					.ToList()));
 		}
 
-		return new InsightTestSetDto(2, exported);
+		return new InsightTestSetDto(3, exported);
 	}
 
 	#endregion
 
 	#region Private Methods
-
-	// Null when our team is unknown, so opponents are never exported as players.
-	private async Task<AiMatchInputResult?> BuildAiInputAsync(
-		LoadedMatchTimeline loaded, Dictionary<MapName, IReadOnlyList<LibraryNade>> libraries, CancellationToken cancellationToken)
-	{
-		IReadOnlyList<LibraryNade> library = [];
-		if (loaded.Stored.Timeline.MapName is { } map && !libraries.TryGetValue(map, out library!))
-		{
-			library = libraries[map] = await LibraryNadeLoader.LoadAsync(dbContext, map, cancellationToken);
-		}
-
-		var built = AiMatchInputBuilder.Build(loaded.Stored, loaded.OurTeam, library, Random.Shared);
-		return built.Input.Players.Count > 0 ? built : null;
-	}
-
-	// The rating doesn't store the player, but the code is a hash of the player, type and text.
-	private static string? FindPlayer(MatchInsightRating rating, AiMatchInputResult? built) => built?.SteamIds
-		.FirstOrDefault(p => new[] { "improve", "keep" }.Any(type =>
-			AiFindingKey.Create(p.Value.ToString(), type, rating.InsightDetail ?? "") == rating.InsightCode)).Key;
 
 	private static TestSetRoundDto ToRound(MatchRoundDto round) => new(
 		round.Number,
@@ -108,12 +84,10 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 			.Select(k => new TestSetOpeningDto(k.ByUs!.Value, k.KillerZone, k.VictimZone))
 			.ToList());
 
-	private static TestSetRatingDto ToRating(
-		MatchInsightRating r, string rater, AiMatchInputResult? built, FreeTextAnonymizer anonymizer) => new(
+	private static TestSetRatingDto ToRating(MatchInsightRating r, string rater, FreeTextAnonymizer anonymizer) => new(
 		rater,
-		// AI codes hash the SteamID, so they are not exported.
-		r.InsightCode!.StartsWith(AiFindingKey.Prefix, StringComparison.Ordinal) ? "ai-finding" : r.InsightCode,
-		FindPlayer(r, built),
+		// Model finding codes hash the SteamID, so they are not exported.
+		r.InsightCode!.StartsWith(InsightRatingHistory.ModelFindingPrefix, StringComparison.Ordinal) ? "ai-finding" : r.InsightCode,
 		r.RulesVersion, r.InsightTone, r.InsightTitle, r.InsightDetail, r.InsightSampleSize,
 		r.Verdict!.Value, r.Importance, r.Comment is null ? null : anonymizer.Scrub(r.Comment));
 

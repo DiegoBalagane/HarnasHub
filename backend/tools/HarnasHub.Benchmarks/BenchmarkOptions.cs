@@ -1,6 +1,7 @@
 #region Usings
 
 using System.Globalization;
+using HarnasHub.Application.Features.ProBenchmarks.Shared;
 
 #endregion
 
@@ -15,9 +16,6 @@ public record BenchmarkOptions(string DemoFolder, string OutputFolder, string? R
 {
 	#region Public Fields
 
-	/// <summary>Fewest players with a big enough sample a group needs before it gets a value (a starting estimate).</summary>
-	public const int DefaultMinimumPlayers = 5;
-
 	/// <summary>How to call the tool.</summary>
 	public const string Usage = "Użycie: HarnasHub.Benchmarks <folder z demkami> <folder wyników> [--roles <plik.json>] [--min-players <n>]";
 
@@ -30,7 +28,7 @@ public record BenchmarkOptions(string DemoFolder, string OutputFolder, string? R
 	{
 		var folders = new List<string>();
 		string? roles = null;
-		var minimumPlayers = DefaultMinimumPlayers;
+		var minimumPlayers = BenchmarkRow.DefaultMinimumPlayers;
 
 		for (var i = 0; i < args.Count; i++)
 		{

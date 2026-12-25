@@ -5,16 +5,20 @@ import { IntegrationsTab } from '../../features/admin/components/IntegrationsTab
 import { PinColorAssignmentPanel } from '../../features/admin/components/PinColorAssignmentPanel'
 import { UsersTab } from '../../features/admin/components/UsersTab'
 import { useAuthStore } from '../../features/auth/stores/useAuthStore'
+import { ProDemosTab } from '../../features/proDemos/components/ProDemosTab'
+import { ModelTab } from '../../features/roundModel/components/ModelTab'
 
-type AdminTab = 'users' | 'pins' | 'integrations'
+type AdminTab = 'users' | 'pins' | 'integrations' | 'model' | 'pro-demos'
 
 const tabs: readonly TabItem<AdminTab>[] = [
   { id: 'users', label: 'Użytkownicy' },
   { id: 'pins', label: 'Kolory pinezek' },
   { id: 'integrations', label: 'Integracje' },
+  { id: 'model', label: 'Model' },
+  { id: 'pro-demos', label: 'Demki pro' },
 ]
 
-/** Manager-only admin panel (accounts, pin colours, integration status); everyone else is redirected to the dashboard. */
+/** Manager-only admin panel (accounts, pin colours, integration status, round model, pro demos); everyone else is redirected to the dashboard. */
 export function AdminPage() {
   const role = useAuthStore((state) => state.role)
   const [searchParams, setSearchParams] = useSearchParams()
@@ -32,6 +36,8 @@ export function AdminPage() {
         {tab === 'users' && <UsersTab />}
         {tab === 'pins' && <PinColorAssignmentPanel />}
         {tab === 'integrations' && <IntegrationsTab />}
+        {tab === 'model' && <ModelTab />}
+        {tab === 'pro-demos' && <ProDemosTab />}
       </div>
     </div>
   )

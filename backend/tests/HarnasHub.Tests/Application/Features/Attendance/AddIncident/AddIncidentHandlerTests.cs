@@ -56,5 +56,29 @@ public class AddIncidentHandlerTests
 		Assert.Equal("Attendance.PlayerNotFound", result.FirstError.Code);
 	}
 
+	[Fact]
+	public async Task Should_reject_an_incident_for_the_coach()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var coachId = Guid.NewGuid();
+		dbContext.Users.Add(new User
+		{
+			Id = coachId,
+			DiscordId = coachId.ToString(),
+			DisplayName = "Trener",
+			AccessLevel = AccessLevel.Player,
+			IsCoach = true,
+			CreatedAtUtc = DateTime.UtcNow
+		});
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var handler = new AddIncidentHandler(dbContext, new TestCurrentUserService(Guid.NewGuid()), new TestRealtimeNotifier());
+
+		var command = new AddIncidentCommand(coachId, AttendanceIncidentType.Late, new DateOnly(2026, 9, 20), null);
+		var result = await handler.Handle(command, CancellationToken.None);
+
+		Assert.Equal("Attendance.CoachHasNoAttendance", result.FirstError.Code);
+		Assert.Empty(dbContext.AttendanceIncidents);
+	}
+
 	#endregion
 }

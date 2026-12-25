@@ -8,19 +8,19 @@ import {
   type OpponentDemoDownloadResult,
 } from '../../../services/opponentDemosApi'
 import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
-import { reportKey } from './useOpponentReport'
+import { demoInsightsKey } from './useOpponentDemoInsights'
 
 /** Query key of one opponent's demo list. */
 function demosKey(name: string) {
   return ['opponent-demos', name.trim().toLowerCase()]
 }
 
-/** Refetches the demo list and the report (its tendencies come from the demos). */
+/** Refetches the demo list and everything computed from the demos. */
 function useInvalidateDemos(name: string) {
   const queryClient = useQueryClient()
   return useCallback(() => {
     queryClient.invalidateQueries({ queryKey: demosKey(name) })
-    queryClient.invalidateQueries({ queryKey: reportKey(name) })
+    queryClient.invalidateQueries({ queryKey: demoInsightsKey(name) })
   }, [queryClient, name])
 }
 

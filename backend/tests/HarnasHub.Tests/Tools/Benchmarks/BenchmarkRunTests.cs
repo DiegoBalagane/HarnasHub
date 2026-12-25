@@ -2,6 +2,7 @@
 
 using System.Text;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.ProBenchmarks.Shared;
 using HarnasHub.Benchmarks;
 using HarnasHub.Infrastructure.Demos;
 using HarnasHub.Tests.Application.Features.MatchAnalysis;
@@ -120,7 +121,7 @@ public sealed class BenchmarkRunTests : IDisposable
 	{
 		var timeline = FakeParser.Timeline();
 
-		var both = DemoMetricsReader.Calculate(timeline);
+		var both = ProDemoMetrics.Calculate(timeline);
 
 		Assert.Equal([1L, 2L, 3L, 4L], both.Players.Select(p => p.SteamId64));
 		foreach (var team in new[] { DemoTimelineFactory.TeamA, DemoTimelineFactory.TeamB })

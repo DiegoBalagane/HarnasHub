@@ -32,6 +32,20 @@ public class GetFaceitMatchPrefillHandlerTests
 		Assert.Equal(["A", "B"], result.Value.Factions.Select(f => f.DemoTeam));
 	}
 
+	[Theory]
+	[InlineData("matchmaking", true)]
+	[InlineData("championship", false)]
+	[InlineData(null, false)]
+	public async Task Handle_CompetitionType_MarksPublicQueueMatches(string? competitionType, bool expected)
+	{
+		var client = Client();
+		client.Matches[MatchId] = client.Matches[MatchId] with { CompetitionType = competitionType };
+
+		var result = await Handler(client).Handle(new GetFaceitMatchPrefillQuery(Room, [], []), CancellationToken.None);
+
+		Assert.Equal(expected, result.Value.IsMatchmaking);
+	}
+
 	[Fact]
 	public async Task Handle_UnknownRoom_ReturnsNotFound()
 	{

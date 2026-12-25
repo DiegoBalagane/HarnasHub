@@ -36,7 +36,14 @@ export const RoundTimeline = memo(function RoundTimeline({
     (roundNumber: number) => onSelectRound(selectedRound === roundNumber ? null : roundNumber),
     [onSelectRound, selectedRound],
   )
-  const closeReplay = useCallback(() => setReplayRound(null), [])
+  const closeReplay = useCallback(() => {
+    setReplayRound(null)
+    // The button that opened the replay is gone once another round was watched, so focus moves to that round's row.
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return
+      document.querySelector<HTMLElement>(`#round-${selectedRound} button`)?.focus()
+    })
+  }, [selectedRound])
   useRoundKeys({
     enabled: replayRound === null,
     round: selectedRound,
@@ -94,6 +101,7 @@ export const RoundTimeline = memo(function RoundTimeline({
           sourceId={matchResultId}
           initialRound={replayRound}
           onClose={closeReplay}
+          onRoundChange={onSelectRound}
         />
       )}
     </section>

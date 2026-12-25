@@ -12,7 +12,7 @@ import { EditResultForm } from '../../features/results/components/EditResultForm
 import { useResults } from '../../features/results/hooks/useResults'
 import { MatchStatsPanel } from '../../features/stats/components/MatchStatsPanel'
 
-/** Single match page: score and round strip, then tabs — overview, rounds, players and the AI report. The tab, round and
+/** Single match page: score and round strip, then tabs — overview, rounds, players and the report. The tab, round and
  * player are kept in the URL. Reads the result from the shared results query. */
 export function MatchDetailPage() {
   const { id } = useParams<{ id: string }>()

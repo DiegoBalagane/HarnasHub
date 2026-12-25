@@ -1,0 +1,39 @@
+import type {
+  DemoSourceStatus,
+  FindingCategory,
+  OpponentFinding,
+} from '../../services/opponentDemoInsightsApi'
+import { confidenceLabels } from './labels'
+
+export const findingCategoryLabels: Record<FindingCategory, string> = {
+  T: 'T',
+  CT: 'CT',
+  Economy: 'Ekonomia',
+  Grenades: 'Granaty',
+  Players: 'Gracze',
+}
+
+export const sourceStatusLabels: Record<DemoSourceStatus, string> = {
+  Included: 'Rozpoznano rywala',
+  Duplicate: 'Duplikat — nie liczy się drugi raz',
+  TeamUnknown: 'Nie rozpoznano drużyny rywala',
+  Unreadable: 'Nie udało się odczytać',
+  MapOutsidePool: 'Mapa spoza puli — nie liczy się',
+}
+
+/** Polish plural: 1 demka, 2 demki, 5 demek. */
+export function plural(count: number, one: string, few: string, many: string): string {
+  if (count === 1) return one
+  const lastTwo = count % 100
+  const last = count % 10
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many
+}
+
+/** "18 z 24 rund T · 2 demki · pewność średnia". */
+export function findingEvidence(finding: OpponentFinding): string {
+  return [
+    `${finding.count} z ${finding.sample} ${finding.unit}`,
+    `${finding.demos} ${plural(finding.demos, 'demka', 'demki', 'demek')}`,
+    `pewność ${confidenceLabels[finding.confidence]}`,
+  ].join(' · ')
+}

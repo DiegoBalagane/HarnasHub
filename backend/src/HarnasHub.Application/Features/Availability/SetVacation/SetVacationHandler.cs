@@ -16,6 +16,11 @@ public class SetVacationHandler(
 
 	public async Task<ErrorOr<VacationDto>> Handle(SetVacationCommand request, CancellationToken cancellationToken)
 	{
+		if (currentUser.IsCoach)
+		{
+			return AvailabilityErrors.CoachHasNoAvailability;
+		}
+
 		var vacation = new Vacation
 		{
 			Id = Guid.NewGuid(),

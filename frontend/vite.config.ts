@@ -32,7 +32,9 @@ export default defineConfig({
           {
             // API/hub navigations (e.g. /api/auth/discord/login during OAuth) must always hit the network.
             urlPattern: ({ request, url }) =>
-              request.mode === 'navigate' && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/hubs/'),
+              request.mode === 'navigate' &&
+              !url.pathname.startsWith('/api/') &&
+              !url.pathname.startsWith('/hubs/'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'app-shell',

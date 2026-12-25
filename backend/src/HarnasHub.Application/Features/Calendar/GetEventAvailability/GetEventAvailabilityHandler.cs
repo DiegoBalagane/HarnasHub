@@ -30,9 +30,9 @@ public class GetEventAvailabilityHandler(IApplicationDbContext dbContext)
 			return CalendarErrors.EventNotFound;
 		}
 
-		// Players hidden from the calendar in the admin panel are left out here too, like in the weekly grid.
+		// The coach and players hidden from the calendar are left out here too, like in the weekly grid.
 		var users = await dbContext.Users.AsNoTracking()
-			.Where(u => u.ShowInCalendar)
+			.Where(u => u.ShowInCalendar && !u.IsCoach)
 			.OrderBy(u => u.DisplayName)
 			.Select(u => new { u.Id, u.DisplayName, u.InGameNickname })
 			.ToListAsync(cancellationToken);

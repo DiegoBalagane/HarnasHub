@@ -1,23 +1,20 @@
 import { DndContext, useDraggable, useDroppable, type DragEndEvent } from '@dnd-kit/core'
 import { Card } from '../../../components/ui/Card'
 import { Menu } from '../../../components/ui/Menu'
-import type { RosterSlot, TeamMember } from '../../../services/rosterApi'
+import type { TeamMember } from '../../../services/rosterApi'
 import { useRoster } from '../hooks/useRoster'
 import { useUpdateRosterSlot } from '../hooks/useRosterOptimistic'
 
-type ColumnId = 'Main' | 'Bench' | 'Unassigned'
+type ColumnId = 'Main' | 'Bench'
 const maxMainRosterSize = 5
 
 const columns: { id: ColumnId; title: string; moveLabel: string }[] = [
   { id: 'Main', title: `Główny skład (max ${maxMainRosterSize})`, moveLabel: 'Przenieś do głównego składu' },
   { id: 'Bench', title: 'Ławka', moveLabel: 'Przenieś na ławkę' },
-  { id: 'Unassigned', title: 'Pozostali', moveLabel: 'Przenieś do pozostałych' },
 ]
 
 function columnFor(member: TeamMember): ColumnId {
-  if (member.rosterSlot === 'Main') return 'Main'
-  if (member.rosterSlot === 'Bench') return 'Bench'
-  return 'Unassigned'
+  return member.rosterSlot === 'Main' ? 'Main' : 'Bench'
 }
 
 /** Draggable name plus a "…" menu that moves the member without dragging. */
@@ -47,7 +44,7 @@ function MemberCard({
         className="flex min-h-11 min-w-0 flex-1 cursor-grab touch-none items-center text-sm active:cursor-grabbing"
       >
         <span className="truncate">{name}</span>
-        {member.rosterSlot === 'StandIn' && <span className="ml-2 text-xs text-text-muted">(stand-in)</span>}
+        {member.isCoach && <span className="ml-2 text-xs text-text-muted">(trener)</span>}
       </div>
       <Menu
         label={`Przenieś: ${name}`}
@@ -94,7 +91,7 @@ function Column({
   )
 }
 
-/** Coach/Manager board assigning Main and Bench, by dragging or from each card's menu. */
+/** Coach/Manager board picking the main five (everyone else is bench), by dragging or from each card's menu. */
 export function RosterBoard() {
   const { data: roster } = useRoster()
   const updateRosterSlot = useUpdateRosterSlot()
@@ -106,8 +103,7 @@ export function RosterBoard() {
     const member = members.find((candidate) => candidate.id === userId)
     if (!member || columnFor(member) === column) return
 
-    const rosterSlot: RosterSlot | null = column === 'Unassigned' ? null : column
-    updateRosterSlot.mutate({ userId, rosterSlot })
+    updateRosterSlot.mutate({ userId, rosterSlot: column === 'Main' ? 'Main' : null })
   }
 
   function handleDragEnd({ active, over }: DragEndEvent) {

@@ -1,5 +1,6 @@
 import type { EconomyType } from '../../services/tacticsApi'
 import type { TacticEffectiveness } from '../../services/tacticMatchingApi'
+import { plural } from '../opponentReport/demoLabels'
 
 export const economyLabels: Record<EconomyType, string> = {
   Eco: 'Eco',
@@ -15,7 +16,7 @@ export const economyTypes: EconomyType[] = ['Eco', 'ForceBuy', 'FullBuy', 'AntiE
 export function formatEffectiveness(effectiveness: TacticEffectiveness | undefined): string {
   if (!effectiveness || effectiveness.roundsPlayed === 0) return 'Skuteczność: brak dopasowanych rund'
   const percent = Math.round((100 * effectiveness.roundsWon) / effectiveness.roundsPlayed)
-  return `Skuteczność: ${effectiveness.roundsWon}/${effectiveness.roundsPlayed} rund (${percent}%)`
+  return `Skuteczność: ${effectiveness.roundsWon}/${effectiveness.roundsPlayed} ${plural(effectiveness.roundsPlayed, 'runda', 'rundy', 'rund')} (${percent}%)`
 }
 
 /** Shown wherever effectiveness is requested for a map whose radar fit isn't verified. */

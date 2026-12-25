@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.Calendar.Shared;
 using HarnasHub.Application.Features.OpponentManagement.Shared;
 using HarnasHub.Application.Features.OpponentNotes.Shared;
@@ -78,6 +79,7 @@ public class DeleteOpponentHandler(
 
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await DeleteTimelinesAsync(analyses, cancellationToken);
+		await DeleteStoredSummaryAsync(key, cancellationToken);
 		if (request.IncludeHistory)
 		{
 			await AnnounceHistoryRemovalAsync(matches, matchAnalyses, events, cancellationToken);
@@ -113,6 +115,24 @@ public class DeleteOpponentHandler(
 		if (matches.Count + events.Count > 0)
 		{
 			await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
+		}
+	}
+
+	/// <summary>Removes the old stored summary (absent is fine); a failure is logged and never fails the delete.</summary>
+	private async Task DeleteStoredSummaryAsync(string opponentKey, CancellationToken cancellationToken)
+	{
+		if (!fileStorage.IsConfigured)
+		{
+			return;
+		}
+
+		try
+		{
+			await fileStorage.DeleteAsync(StorageKeys.RetiredOpponentSummary(opponentKey), cancellationToken);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			logger.LogWarning(ex, "Nie udało się usunąć zapisanego podsumowania przeciwnika");
 		}
 	}
 

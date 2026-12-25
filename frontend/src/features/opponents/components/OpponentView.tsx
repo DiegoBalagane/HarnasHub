@@ -34,7 +34,7 @@ export function OpponentView({ defaultTab }: { defaultTab: OpponentTab }) {
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
       <Link to="/opponents" className="inline-flex min-h-11 items-center self-start text-sm text-text-muted">
-        ← Wszyscy przeciwnicy
+        ← Wszyscy rywale
       </Link>
 
       <header className="flex min-w-0 flex-wrap items-center gap-3">

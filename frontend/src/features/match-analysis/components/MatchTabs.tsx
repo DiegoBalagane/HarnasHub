@@ -6,12 +6,14 @@ import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { timelinePlayers } from '../demoPlayers'
 import { isMissingTimeline, useMatchTimeline } from '../hooks/useMatchAnalysis'
 import type { MatchTab } from '../matchUrl'
-import { AiInsightsPanel } from './AiInsightsPanel'
 import { AttachDemoButton } from './AttachDemoButton'
 import { ExcludedPlayersBar } from './ExcludedPlayersBar'
+import { KeyMomentsPanel } from './KeyMomentsPanel'
 import { MatchDeepAnalysisPanel } from './MatchDeepAnalysisPanel'
 import { MatchInsightsPanel } from './MatchInsightsPanel'
 import { MatchPlayerAnalysis } from './MatchPlayerAnalysis'
+import { MatchSummaryPanel } from './MatchSummaryPanel'
+import { PlayerTrendsPanel } from './PlayerTrendsPanel'
 import { RoundTimeline } from './RoundTimeline'
 import { UnrecognizedPlayers } from './UnrecognizedPlayers'
 
@@ -19,7 +21,7 @@ const matchTabs: readonly TabItem<MatchTab>[] = [
   { id: 'overview', label: 'Przegląd' },
   { id: 'rounds', label: 'Rundy' },
   { id: 'players', label: 'Gracze' },
-  { id: 'ai', label: 'Raport AI' },
+  { id: 'ai', label: 'Raport' },
 ]
 
 interface MatchTabsProps {
@@ -34,7 +36,7 @@ interface MatchTabsProps {
   players: ReactNode
 }
 
-/** Match page body: the tabs, and from 1024px the key findings pinned beside them. */
+/** Match page body: the tabs, and from 1024px the key findings pinned beside all but the report tab, which has its own. */
 export function MatchTabs({
   matchResultId,
   tab,
@@ -47,6 +49,8 @@ export function MatchTabs({
   const canManage = useIsCoachOrManager()
   const { data: timeline, isLoading, error } = useMatchTimeline(matchResultId)
   const missing = isMissingTimeline(error)
+  // Shown once, in the tab itself — the side insights would only repeat the same message.
+  const failed = error !== null && !missing
   const tabs = canManage ? matchTabs : matchTabs.filter((item) => item.id !== 'ai')
   const active = !canManage && tab === 'ai' ? 'overview' : tab
 
@@ -68,16 +72,20 @@ export function MatchTabs({
           id="match-panel"
           role="tabpanel"
           aria-labelledby={`match-tab-${active}`}
-          className="flex min-w-0 flex-col gap-4 lg:col-span-8"
+          className={`flex min-w-0 flex-col gap-4 ${active === 'ai' ? 'lg:col-span-12' : 'lg:col-span-8'}`}
         >
           {active === 'overview' && (
             <>
               {overview}
+              {failed && <SectionError message={error.message} />}
               {timeline && !timeline.ourTeamResolved && (
                 <UnrecognizedPlayers
                   players={timelinePlayers(timeline)}
                   savedNote="Zapisano. Podmień demkę, żeby rozpoznała naszą drużynę."
                 />
+              )}
+              {!canManage && !missing && (
+                <KeyMomentsPanel key={matchResultId} matchResultId={matchResultId} />
               )}
               {missing ? noTimeline : <MatchDeepAnalysisPanel matchResultId={matchResultId} />}
             </>
@@ -87,7 +95,7 @@ export function MatchTabs({
             <>
               {isLoading && <SectionLoading label="Ładowanie osi czasu…" />}
               {missing && noTimeline}
-              {error && !missing && <SectionError message={error.message} />}
+              {failed && <SectionError message={error.message} />}
               {timeline && (
                 <RoundTimeline
                   matchResultId={matchResultId}
@@ -110,10 +118,19 @@ export function MatchTabs({
             </div>
           )}
 
-          {active === 'ai' && (missing ? noTimeline : <AiInsightsPanel matchResultId={matchResultId} />)}
+          {active === 'ai' &&
+            (missing ? (
+              noTimeline
+            ) : (
+              <>
+                <KeyMomentsPanel key={`moments-${matchResultId}`} matchResultId={matchResultId} />
+                <MatchSummaryPanel key={matchResultId} matchResultId={matchResultId} />
+                <PlayerTrendsPanel matchResultId={matchResultId} />
+              </>
+            ))}
         </div>
 
-        {!missing && (
+        {!missing && !failed && active !== 'ai' && (
           <aside
             className={`min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto ${
               active === 'overview' ? '-order-1 lg:order-none' : 'hidden'

@@ -14,20 +14,23 @@ const badges: Record<MemberAvailability['status'], { tone: BadgeTone; icon?: Ico
   NotSet: { tone: 'neutral' },
 }
 
-/** The viewer's one-tap answer for an event (their day status until they answer) and everyone else's. */
+/** The viewer's one-tap answer for an event (their day status until they answer) and everyone else's; the coach only reads. */
 export function AvailabilityPicker({ eventId }: { eventId: string }) {
   const userId = useAuthStore((state) => state.userId)
   const { data: members, isLoading } = useEventAvailability(eventId, true)
   const setAvailability = useSetAvailability(eventId)
+  const isCoach = useAuthStore((state) => state.isCoach)
   const me = members?.find((member) => member.userId === userId)
 
   return (
     <div className="flex flex-col gap-3 border-t border-surface-border pt-3">
-      <StatusChoice
-        label="Twoja odpowiedź"
-        value={me && me.status !== 'NotSet' ? me.status : null}
-        onChange={(status) => setAvailability.mutate(status)}
-      />
+      {!isCoach && (
+        <StatusChoice
+          label="Twoja odpowiedź"
+          value={me && me.status !== 'NotSet' ? me.status : null}
+          onChange={(status) => setAvailability.mutate(status)}
+        />
+      )}
       {me?.fromDay && <p className="text-xs text-text-muted">Z Twojego dnia. Wybierz, aby nadpisać.</p>}
 
       {isLoading ? (

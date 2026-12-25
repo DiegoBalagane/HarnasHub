@@ -40,8 +40,8 @@ export function OpponentList() {
     <div className="flex w-full flex-col gap-4">
       <Input
         type="search"
-        aria-label="Szukaj przeciwnika"
-        placeholder="Szukaj przeciwnika…"
+        aria-label="Szukaj rywala"
+        placeholder="Szukaj rywala…"
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
       />
@@ -55,12 +55,12 @@ export function OpponentList() {
         />
       )}
 
-      {isLoading && <SectionLoading label="Ładowanie przeciwników…" />}
-      {isError && <SectionError message="Nie udało się pobrać przeciwników." />}
+      {isLoading && <SectionLoading label="Ładowanie rywali…" />}
+      {isError && <SectionError message="Nie udało się pobrać rywali." />}
       {opponents?.length === 0 && (
         <EmptyState
           icon="opponents"
-          title="Brak przeciwników."
+          title="Brak rywali."
           description="Pojawią się tu z notatek, wyników i wydarzeń z wpisanym przeciwnikiem."
         />
       )}

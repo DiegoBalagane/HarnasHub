@@ -27,6 +27,7 @@ public static class DependencyInjection
 		// Background jobs: the worker marks a scope as "running job X" and handlers report progress through IJobProgress
 		// (a no-op outside a job). The FACEIT demo-name lookup is shared by the result and opponent demo analyses.
 		services.AddScoped<JobExecutionContext>();
+		services.AddSingleton<JobCancellations>();
 		services.AddScoped<IJobProgress, JobProgress>();
 		services.AddScoped<FaceitDemoMatchLookup>();
 		services.AddScoped<TeamNotifications>();

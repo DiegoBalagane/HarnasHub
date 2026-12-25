@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import type { CtSideTendencies, TSideTendencies } from '../../../services/opponentDemosApi'
+import { plural } from '../demoLabels'
 import { confidenceLabels } from '../labels'
 import { buyLabels, formatRoundTime, timingLabels } from '../tendencyLabels'
 import { ShareBars } from './ShareBars'
@@ -23,7 +24,7 @@ function SideHeader({
     <div className="flex items-center justify-between">
       <span className="font-medium">{title}</span>
       <span className="rounded bg-surface-raised px-2 py-0.5 text-xs text-text-muted">
-        {rounds} rund · pewność {confidenceLabels[confidence]}
+        {rounds} {plural(rounds, 'runda', 'rundy', 'rund')} · pewność {confidenceLabels[confidence]}
       </span>
     </div>
   )

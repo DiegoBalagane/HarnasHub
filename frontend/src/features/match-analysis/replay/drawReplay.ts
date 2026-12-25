@@ -55,6 +55,10 @@ export function drawReplay(
     const defused = replay.bomb.defuseSecond !== null && t >= replay.bomb.defuseSecond
     ctx.fillStyle = defused ? '#22c55e' : '#dc2626'
     ctx.fillRect(replay.bomb.x * width - 5, replay.bomb.y * height - 5, 10, 10)
+    ctx.fillStyle = '#f5f5f5'
+    ctx.font = `${REPLAY_SETTINGS.labelFontPx}px sans-serif`
+    ctx.textAlign = 'center'
+    ctx.fillText(defused ? 'C4 ✓' : 'C4', replay.bomb.x * width, replay.bomb.y * height + 16)
   }
 
   ctx.lineWidth = 2
@@ -82,7 +86,9 @@ export function drawReplay(
     const y = point.y * height
     ctx.fillStyle = sideColors[player.side]
     ctx.beginPath()
-    ctx.arc(x, y, REPLAY_SETTINGS.dotRadiusPx, 0, Math.PI * 2)
+    const radius = REPLAY_SETTINGS.dotRadiusPx
+    if (player.side === 'T') ctx.arc(x, y, radius, 0, Math.PI * 2)
+    else ctx.rect(x - radius, y - radius, radius * 2, radius * 2)
     ctx.fill()
     ctx.lineWidth = player.team === 'Ours' ? 2 : 1
     ctx.strokeStyle = player.team === 'Ours' ? '#ffffff' : 'rgba(0, 0, 0, 0.6)'

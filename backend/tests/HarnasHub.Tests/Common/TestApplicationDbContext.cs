@@ -47,6 +47,10 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	public DbSet<HiddenOpponent> HiddenOpponents => Set<HiddenOpponent>();
 	public DbSet<TeamInfoEntry> TeamInfoEntries => Set<TeamInfoEntry>();
 	public DbSet<SteamLinkAttempt> SteamLinkAttempts => Set<SteamLinkAttempt>();
+	public DbSet<TrainingDemo> TrainingDemos => Set<TrainingDemo>();
+	public DbSet<RoundModelVersion> RoundModelVersions => Set<RoundModelVersion>();
+	public DbSet<ProBenchmark> ProBenchmarks => Set<ProBenchmark>();
+	public DbSet<ProPlayerRole> ProPlayerRoles => Set<ProPlayerRole>();
 
 	#endregion
 

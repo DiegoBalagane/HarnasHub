@@ -152,7 +152,7 @@ public class GetDashboardSummaryHandlerTests
 	}
 
 	[Fact]
-	public async Task Should_exclude_guests_and_unassigned_non_coaches_but_keep_an_unassigned_coach()
+	public async Task Should_exclude_guests_and_the_coach_but_keep_an_unassigned_player()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var mainPlayerId = Guid.NewGuid();
@@ -195,9 +195,10 @@ public class GetDashboardSummaryHandlerTests
 
 		var names = result.Value.Today.Members.Select(m => m.DisplayName).ToList();
 		Assert.Contains("Zenek", names);
-		Assert.Contains("Trener", names);
+		Assert.DoesNotContain("Trener", names);
 		Assert.DoesNotContain("Nowy", names);
-		Assert.DoesNotContain("Pozostały", names);
+		Assert.Contains("Pozostały", names);
+		Assert.Equal("Bench", result.Value.Today.Members.Single(m => m.DisplayName == "Pozostały").RosterSlot);
 	}
 
 	[Fact]

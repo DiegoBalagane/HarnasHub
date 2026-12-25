@@ -1,4 +1,5 @@
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.OpponentManagement.DeleteOpponent;
 using HarnasHub.Core.Entities;
 using HarnasHub.Tests.Common;
@@ -19,6 +20,7 @@ public class DeleteOpponentHandlerTests
 		await using var dbContext = TestApplicationDbContext.Create();
 		var storage = new TestFileStorage();
 		storage.Objects["opponents/team-x/a.json.gz"] = [1];
+		storage.Objects[StorageKeys.RetiredOpponentSummary("team x")] = [1];
 		dbContext.OpponentNotes.Add(Note("TEAM X", DateTime.UtcNow));
 		dbContext.OpponentNotes.Add(Note("Other", DateTime.UtcNow));
 		dbContext.OpponentFaceitLinks.Add(new OpponentFaceitLink { Id = Guid.NewGuid(), OpponentKey = "team x", DisplayName = "Team X" });
@@ -36,7 +38,8 @@ public class DeleteOpponentHandlerTests
 		Assert.Empty(dbContext.OpponentReportSnapshots);
 		Assert.Empty(dbContext.OpponentDemoAnalyses);
 		Assert.Empty(dbContext.HiddenOpponents);
-		Assert.Equal(["opponents/team-x/a.json.gz"], storage.DeletedKeys);
+		Assert.Equal(["opponents/team-x/a.json.gz", StorageKeys.RetiredOpponentSummary("team x")], storage.DeletedKeys);
+		Assert.DoesNotContain(StorageKeys.RetiredOpponentSummary("team x"), storage.Objects.Keys);
 	}
 
 	[Fact]
@@ -148,6 +151,8 @@ public class DeleteOpponentHandlerTests
 		public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
 
 		public Task<string> CreatePresignedDownloadUrlAsync(string objectKey, TimeSpan expiry, CancellationToken cancellationToken) => throw new NotImplementedException();
+
+		public Task<bool> ExistsAsync(string objectKey, CancellationToken cancellationToken) => throw new NotSupportedException();
 
 		public Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken) => throw new NotImplementedException();
 

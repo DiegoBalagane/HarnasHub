@@ -20,6 +20,9 @@ public static class JobErrors
 	/// <summary>The caller already has the maximum number of unfinished jobs.</summary>
 	public static Error TooManyActive => Error.Conflict("Jobs.TooManyActive", "Masz już zbyt wiele zadań w toku — poczekaj, aż któreś się zakończy.");
 
+	/// <summary>A job of a one-at-a-time kind is already queued or running.</summary>
+	public static Error AlreadyRunning => Error.Conflict("Jobs.AlreadyRunning", "Takie zadanie już trwa — poczekaj, aż się zakończy.");
+
 	/// <summary>A request type was sent as a job without being registered in <c>JobRegistry</c> (programming error).</summary>
 	public static Error UnknownKind => Error.Failure("Jobs.UnknownKind", "Ta operacja nie może zostać uruchomiona w tle.");
 

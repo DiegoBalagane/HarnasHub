@@ -43,7 +43,6 @@ function setMembers() {
       overrides: { '2026-10-09': { isVacation: true, status: 'Off' } },
     }),
     makeMember('p3', 'Bartek', { rosterSlot: 'Bench' }),
-    makeMember('coach', 'Capybar', { rosterSlot: null, isCoach: true, base: { status: 'Off' } }),
   ]
 }
 
@@ -87,18 +86,6 @@ describe('WeeklyCalendar', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Edycja dostępności' })
     expect(within(dialog).getByRole('radio', { name: 'Nie gram' })).toBeInTheDocument()
-  })
-
-  it('keeps the coach on one collapsed line and expands on click', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    renderWithProviders(<WeeklyCalendar />)
-
-    const toggle = screen.getByRole('button', { name: /Trener: Capybar — off cały tydzień/ })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByRole('img', { name: new RegExp(`Capybar ${testToday}`) })).not.toBeInTheDocument()
-
-    await user.click(toggle)
-    expect(screen.getByRole('img', { name: `Capybar ${testToday}: Off` })).toBeInTheDocument()
   })
 
   it('shows a single day with arrows on phones', async () => {

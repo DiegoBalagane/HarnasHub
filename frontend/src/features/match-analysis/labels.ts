@@ -1,4 +1,3 @@
-import type { AiEvidence, AiFinding, AiInsightStatus } from '../../services/aiInsightsApi'
 import type { InsightVerdict } from '../../services/insightRatingsApi'
 import type { BuyType, InsightTone, RoundEndReason } from '../../services/matchAnalysisApi'
 
@@ -49,24 +48,14 @@ export const insightToneStyles: Record<InsightTone, string> = {
   Neutral: 'border-surface-border bg-surface-card/40',
 }
 
-/** Polish names of the confidence of an AI finding. */
-export const aiConfidenceLabels: Record<AiFinding['confidence'], string> = {
-  low: 'niska',
-  medium: 'średnia',
-  high: 'wysoka',
+/** The tone in words, shown beside the tint; a neutral card needs none. */
+export const insightToneLabels: Record<InsightTone, string | null> = {
+  Negative: 'Do poprawy',
+  Positive: 'Mocna strona',
+  Neutral: null,
 }
 
-/** Why there are no AI findings to show. */
-export const aiStatusMessages: Record<Exclude<AiInsightStatus, 'Ready'>, string> = {
-  NotGenerated: 'Dla tego meczu nie ma jeszcze wniosków AI.',
-  NotConfigured:
-    'AI jest wyłączone: wnioski AI nie są skonfigurowane na serwerze. Wnioski z demki działają bez nich.',
-  CostLimitExceeded: 'Zapytanie przekroczyłoby limit kosztu, więc nie zostało wysłane.',
-  Failed: 'Nie udało się wygenerować wniosków AI. Spróbuj ponownie później.',
-  TeamUnknown: 'Nie rozpoznano naszej drużyny — poproś graczy o połączenie konta Steam w ustawieniach.',
-}
-
-const aiMetricLabels: Record<string, string> = {
+const metricLabels: Record<string, string> = {
   OpeningSuccess: 'Wygrane otwarcia',
   OpeningInvolvement: 'Udział w otwarciach',
   TradedDeaths: 'Pomszczone śmierci',
@@ -90,12 +79,7 @@ const aiMetricLabels: Record<string, string> = {
 }
 
 /** "Clutche (T, 1v1)" from a metric id. */
-export function formatAiMetric(id: string): string {
+export function formatMetric(id: string): string {
   const [name, ...qualifiers] = id.split(':')
-  return `${aiMetricLabels[name] ?? name} (${qualifiers.join(', ')})`
-}
-
-/** "Clutche (T, 1v1): 1/2" from a cited metric. */
-export function formatAiEvidence({ id, numerator, sample }: AiEvidence): string {
-  return `${formatAiMetric(id)}: ${numerator}/${sample}`
+  return `${metricLabels[name] ?? name} (${qualifiers.join(', ')})`
 }

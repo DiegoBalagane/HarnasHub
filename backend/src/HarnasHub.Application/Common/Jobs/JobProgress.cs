@@ -22,7 +22,7 @@ public sealed class JobProgress(JobExecutionContext context) : IJobProgress
 	public const string DefaultStepStage = "Analiza demki";
 
 	/// <summary>Label shown once the default step is complete.</summary>
-	public const string SavingStage = "Zapisywanie wyników";
+	public const string SavingStage = "Kończenie analizy";
 
 	#endregion
 

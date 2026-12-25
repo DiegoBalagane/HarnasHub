@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { chipSelection, eligibleBulkDays } from './bulkDays'
 import { makeMember, testToday } from './availabilityTestData'
 import { buildWeekDates } from './weekDates'
-import { fillTone, pillView, shortHour, summarizeWeek } from './weekModel'
+import { fillTone, pillView, shortHour } from './weekModel'
 
 const dates = buildWeekDates(testToday)
 
@@ -29,14 +29,6 @@ describe('weekModel', () => {
     expect(fillTone(3, 5)).toBe('warning')
     expect(fillTone(1, 5)).toBe('danger')
     expect(fillTone(0, 0)).toBe('none')
-  })
-
-  it('summarises a whole week', () => {
-    expect(summarizeWeek(makeMember('c', 'Capybar', { base: { status: 'Off' } }), dates)).toBe(
-      'off cały tydzień',
-    )
-    const mixed = makeMember('c', 'Capybar', { overrides: { [testToday]: { status: 'Available' } } })
-    expect(summarizeWeek(mixed, dates)).toBe('dostępny 1 z 7 dni')
   })
 })
 

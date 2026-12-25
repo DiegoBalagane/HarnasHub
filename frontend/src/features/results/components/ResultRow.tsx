@@ -3,11 +3,10 @@ import { confirmAction } from '../../../components/confirmAction'
 import { Modal } from '../../../components/Modal'
 import { ListRow } from '../../../components/ui/Card'
 import { Menu, type MenuItem } from '../../../components/ui/Menu'
-import { ScoreBar } from '../../../components/ui/RoundStrip'
 import type { MatchResult } from '../../../services/resultsApi'
 import { opponentProfilePath } from '../../opponents/paths'
 import { useDeleteResult } from '../hooks/useResults'
-import { scoreToneClass } from '../scoreTone'
+import { scoreOutcomeLabel, scoreToneClass } from '../scoreTone'
 import { EditResultForm } from './EditResultForm'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' })
@@ -55,11 +54,16 @@ export const ResultRow = memo(function ResultRow({ result, canManage }: ResultRo
         title={`vs ${result.opponent}`}
         description={[result.mapName, result.notes].filter(Boolean).join(' · ') || undefined}
         trailing={
-          <span className="flex w-16 shrink-0 flex-col items-end gap-1">
+          <span className="flex shrink-0 flex-col items-end gap-1">
             <span
-              className={`score whitespace-nowrap ${scoreToneClass(result.ourScore, result.opponentScore)}`}
+              className={`flex items-baseline gap-2 whitespace-nowrap ${scoreToneClass(result.ourScore, result.opponentScore)}`}
             >
-              {result.ourScore}:{result.opponentScore}
+              <span className="text-xs font-semibold">
+                {scoreOutcomeLabel(result.ourScore, result.opponentScore)}
+              </span>
+              <span className="score">
+                {result.ourScore}:{result.opponentScore}
+              </span>
             </span>
             <time
               dateTime={result.playedAtUtc}
@@ -72,9 +76,6 @@ export const ResultRow = memo(function ResultRow({ result, canManage }: ResultRo
         }
         actions={<Menu label={`Akcje meczu vs ${result.opponent}`} items={items} />}
       />
-      <div className="px-2 pb-2">
-        <ScoreBar us={result.ourScore} them={result.opponentScore} />
-      </div>
 
       {isEditing && (
         <Modal title="Edytuj wynik" onClose={() => setIsEditing(false)}>

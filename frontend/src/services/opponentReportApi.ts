@@ -2,7 +2,6 @@ import { API_ENDPOINTS } from '../constants'
 import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { MapName } from './nadesApi'
-import type { MapTendencies } from './opponentDemosApi'
 import type { VetoAction, VetoActor, VetoRecommendation } from './vetoApi'
 
 export type InsightSeverity = 'High' | 'Warning' | 'Info'
@@ -266,8 +265,6 @@ export interface OpponentReport {
   form: OpponentForm
   nextEventId: string | null
   nextEventAtUtc: string | null
-  /** Tendencies from the opponent's analysed demos per map; empty without demos. */
-  tendencies: MapTendencies[]
   /** Individual form (team + solo games) of both rosters; null/absent in reports generated before it existed. */
   individualForm?: IndividualForm | null
   /** The opponent's active lineup; null/absent in reports generated before it existed. */

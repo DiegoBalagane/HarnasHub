@@ -1,6 +1,7 @@
 #region Usings
 
 using System.Text;
+using HarnasHub.Application.Features.ProBenchmarks.Shared;
 using HarnasHub.Infrastructure.Demos;
 
 #endregion
@@ -29,7 +30,7 @@ internal static class BenchmarkCli
 			var report = await run.ExecuteAsync(options, cancellation.Token);
 			return report.Demos.Count > 0 ? 0 : 1;
 		}
-		catch (BenchmarkInputException ex)
+		catch (Exception ex) when (ex is BenchmarkInputException or RoleFileException)
 		{
 			Console.Error.WriteLine(ex.Message);
 			return 2;

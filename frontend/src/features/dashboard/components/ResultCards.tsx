@@ -1,16 +1,15 @@
 import { Link } from 'react-router-dom'
 import { Card } from '../../../components/ui/Card'
-import { ScoreBar } from '../../../components/ui/RoundStrip'
 import type { DashboardSummary } from '../../../services/dashboardApi'
 import type { TeamTrendPoint } from '../../../services/statsApi'
-import { scoreToneClass } from '../../results/scoreTone'
+import { scoreOutcomeLabel, scoreToneClass } from '../../results/scoreTone'
 import { recordLabel } from '../../stats/trendLabels'
 import { attendanceLabel } from '../today'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium' })
 const rowClass = 'flex min-h-11 items-center justify-between gap-3'
 
-/** Score of the latest logged match with its proportion bar. */
+/** Score of the latest logged match with its outcome in words. */
 export function LastMatchCard({ match }: { match: NonNullable<DashboardSummary['lastMatch']> }) {
   return (
     <Card>
@@ -19,12 +18,16 @@ export function LastMatchCard({ match }: { match: NonNullable<DashboardSummary['
         <span className="flex items-baseline justify-between gap-2">
           <span className="min-w-0 truncate font-semibold">vs {match.opponent}</span>
           <span
-            className={`score shrink-0 whitespace-nowrap text-2xl ${scoreToneClass(match.ourScore, match.opponentScore)}`}
+            className={`flex shrink-0 items-baseline gap-2 whitespace-nowrap ${scoreToneClass(match.ourScore, match.opponentScore)}`}
           >
-            {match.ourScore}:{match.opponentScore}
+            <span className="text-sm font-semibold">
+              {scoreOutcomeLabel(match.ourScore, match.opponentScore)}
+            </span>
+            <span className="score text-2xl">
+              {match.ourScore}:{match.opponentScore}
+            </span>
           </span>
         </span>
-        <ScoreBar us={match.ourScore} them={match.opponentScore} />
         <span className="text-sm text-text-muted">
           {match.mapName ? `${match.mapName} · ` : ''}
           {dateFormatter.format(new Date(match.playedAtUtc))}
@@ -54,7 +57,11 @@ export function FormCard({ summary, latest }: FormCardProps) {
       )}
       {mine && (
         <Link to="/stats" className={rowClass}>
-          <span className="text-sm text-text-muted">Twój rating, ostatnie {mine.matchesCounted}</span>
+          <span className="text-sm text-text-muted">
+            {mine.matchesCounted === 1
+              ? 'Twój rating z ostatniego meczu'
+              : `Twój rating z ostatnich ${mine.matchesCounted} meczów`}
+          </span>
           <span className="font-semibold">{mine.avgRating.toFixed(2)}</span>
         </Link>
       )}

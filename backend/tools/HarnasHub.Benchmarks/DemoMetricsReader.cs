@@ -3,8 +3,8 @@
 using System.Security.Cryptography;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
-using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Metrics;
+using HarnasHub.Application.Features.ProBenchmarks.Shared;
 
 #endregion
 
@@ -48,21 +48,10 @@ public class DemoMetricsReader(IDemoParser parser, string timelineFolder)
 		}
 
 		return new DemoMetrics(
-			Calculate(timeline),
+			ProDemoMetrics.Calculate(timeline),
 			timeline.Rounds.Count,
 			timeline.Positions.Sum(t => t.Health.Count),
 			fromCache);
-	}
-
-	/// <summary>Metrics of every player on both teams. The calculators work per side, so naming everybody "ours" gives
-	/// each player the numbers they would get in their own team's analysis. No nade library exists for other teams.</summary>
-	public static MatchPlayerMetrics Calculate(DemoTimeline timeline)
-	{
-		var everyone = timeline.Rounds
-			.SelectMany(r => r.TerroristSteamIds.Concat(r.CounterTerroristSteamIds))
-			.ToHashSet();
-
-		return PlayerMetricCalculator.Calculate(AnalysisContext.Create(timeline, everyone), []);
 	}
 
 	#endregion
@@ -71,14 +60,9 @@ public class DemoMetricsReader(IDemoParser parser, string timelineFolder)
 
 	private static void EnsureUsable(DemoTimeline timeline)
 	{
-		if (timeline.MapName is null)
+		if (ProDemoMetrics.UnusableReason(timeline) is { } reason)
 		{
-			throw new UnusableDemoException($"mapa spoza puli lub nieodczytana ({timeline.RawMapName ?? "brak nazwy"})");
-		}
-
-		if (timeline.Rounds.Count == 0 || timeline.Kills.Count == 0)
-		{
-			throw new UnusableDemoException("brak rund lub zabójstw (demka ucięta, pusta albo sama rozgrzewka)");
+			throw new UnusableDemoException(reason);
 		}
 	}
 

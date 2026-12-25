@@ -10,6 +10,7 @@ import { VacationForm } from '../../features/availability/components/VacationFor
 import { VacationList } from '../../features/availability/components/VacationList'
 import { WeeklyCalendar } from '../../features/availability/components/WeeklyCalendar'
 import { useIsCoachOrManager } from '../../features/auth/hooks/useIsCoachOrManager'
+import { useAuthStore } from '../../features/auth/stores/useAuthStore'
 import { CreateEventForm } from '../../features/calendar/components/CreateEventForm'
 import { EventCalendar } from '../../features/calendar/components/EventCalendar'
 
@@ -23,6 +24,8 @@ const calendarTabs: readonly TabItem<CalendarTab>[] = [
 /** Merged calendar: events first (month/week/agenda calendar + create), then the weekly availability grid; vacations live behind a button. The `?event=<id>` deep link opens the event on the events tab. */
 export function CalendarPage() {
   const canManage = useIsCoachOrManager()
+  // The coach does not declare availability, so vacations are not offered to them.
+  const isCoach = useAuthStore((state) => state.isCoach)
   const [searchParams, setSearchParams] = useSearchParams()
   const tab: CalendarTab =
     searchParams.get('tab') === 'availability' && !searchParams.has('event') ? 'availability' : 'events'
@@ -41,9 +44,11 @@ export function CalendarPage() {
         title="Kalendarz"
         actions={
           <>
-            <Button variant="secondary" onClick={() => setIsVacationsOpen(true)}>
-              Urlopy
-            </Button>
+            {!isCoach && (
+              <Button variant="secondary" onClick={() => setIsVacationsOpen(true)}>
+                Urlopy
+              </Button>
+            )}
             {canManage && (
               <AddFormModal buttonLabel="+ Dodaj wydarzenie" title="Dodaj wydarzenie">
                 {(close) => <CreateEventForm onDone={close} />}

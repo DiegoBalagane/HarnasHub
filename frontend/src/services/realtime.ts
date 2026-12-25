@@ -1,6 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { API_SETTINGS, STORAGE_KEYS } from '../constants'
+import { DEMO_INSIGHTS_KEY } from '../features/opponentReport/hooks/useOpponentDemoInsights'
+
+/** Refetches the opponent demo insights. */
+function invalidateOpponentDemoData(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: [DEMO_INSIGHTS_KEY] })
+}
 
 /** Maps a server-pushed topic to the TanStack Query key(s) it should invalidate. */
 function invalidateForTopic(queryClient: QueryClient, topic: string) {
@@ -13,6 +19,7 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
   if (topic.startsWith('match-analysis:')) {
     const matchResultId = topic.split(':')[1]
     queryClient.invalidateQueries({ queryKey: ['match-analysis', matchResultId] })
+    invalidateOpponentDemoData(queryClient)
     return
   }
 
@@ -65,6 +72,11 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
     queryClient.invalidateQueries({ queryKey: ['opponents'] })
   }
 
+  // Opponent demo numbers count our matches: results, attached demos and excluded players change them.
+  if (topic === 'results') {
+    invalidateOpponentDemoData(queryClient)
+  }
+
   // The map pool's per-map record is computed from logged results; tactic counts come from the tactics library.
   if (topic === 'results' || topic === 'tactics') {
     queryClient.invalidateQueries({ queryKey: ['map-pool'] })
@@ -100,7 +112,11 @@ export function connectRealtime(queryClient: QueryClient): HubConnection {
   connection
     .start()
     .then(() => (realtimeConnected = true))
-    .catch((error) => console.error('Nie udało się połączyć z live-update:', error))
+    .catch((error) => {
+      // stop() during negotiation (sign-out, a remount) is intentional, not a failed connection.
+      if (error instanceof Error && error.name === 'AbortError') return
+      console.error('Nie udało się połączyć z live-update:', error)
+    })
 
   return connection
 }

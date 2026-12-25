@@ -1,6 +1,6 @@
 namespace HarnasHub.Core.Enums;
 
-/// <summary>Where a player sits in the roster: the starting five, the bench, or a temporary stand-in who doesn't appear in the availability calendar.</summary>
+/// <summary>Where a player sits in the roster: the starting five or the bench. No slot, and the legacy <c>StandIn</c> value, count as bench.</summary>
 public enum RosterSlot
 {
 	Main = 0,

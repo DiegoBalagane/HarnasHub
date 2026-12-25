@@ -49,21 +49,18 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `S3__AccessKey` | Klucz dostępu do bucketa — **traktuj jak hasło** |
    | `S3__SecretKey` | Klucz tajny bucketa — **traktuj jak hasło** |
    | `S3__BucketName` | Nazwa bucketa (lokalnie `harnashub`) |
-   | `Jobs__DemoConcurrency` | `2` (opcjonalne) — ile demek parsuje się równolegle; parsowanie jest pamięciożerne, nie podnoś bez zapasu RAM |
+   | `Jobs__DemoConcurrency` | `2` (opcjonalne) — ile demek parsuje się równolegle; parsowanie jest pamięciożerne, nie podnoś bez zapasu RAM. Limit dotyczy wszystkich analiz razem; demki pro analizują się po jednej, więc przy `2` mecz drużyny nie czeka za paczką demek pro. Pomiar jednej analizy demki pro (253 MB, 23 rundy, build Release w kontenerze, jeden komputer): proces ma ok. 215 MB przed analizą i 270–290 MB w szczycie, a czas to 15–17 s. Kontener pokazuje w szczycie ok. 450–465 MB, bo dolicza pamięć podręczną pliku tymczasowego, którą system zwalnia w razie potrzeby (przy limicie 300 MB analiza też się udała). Przy 0,5 GB ustaw `1`, bo zapas jest mały; przy 1 GB `1` to bezpieczny wybór, bo dwóch analiz naraz ani większych demek nie zmierzono |
    | `Jobs__FaceitConcurrency` | `2` (opcjonalne) — równoległe zadania FACEIT |
    | `Jobs__RetentionDays` | `7` (opcjonalne) — po ilu dniach zakończone zadania są usuwane z bazy |
    | `Faceit__ApiKey` | Klucz serwerowy FACEIT Data API v4 ([developers.faceit.com](https://developers.faceit.com) → App Studio → API Keys → Server side) — **traktuj jak hasło**. Bez niego aplikacja działa, ale raport rywala nie pobiera danych z FACEIT |
    | `Faceit__DownloadsApiToken` | (opcjonalne) Token z uprawnieniem Downloads API — przyznaje go FACEIT po wniosku ([fce.gg/downloads-api-application](https://fce.gg/downloads-api-application), odpowiedź do ~30 dni) — **traktuj jak hasło**. Bez niego demki rywala wgrywa się ręcznie; z nim raport rywala ma przycisk „Pobierz automatycznie” (wymaga też `Faceit__ApiKey` i skonfigurowanego S3) |
    | `Faceit__SyncIntervalHours` | `6` (opcjonalne) — co ile godzin odświeżać w tle rywali z meczem w najbliższych dniach |
    | `Faceit__UpcomingEventDays` | `7` (opcjonalne) — ile dni do przodu sprawdzać zaplanowane mecze |
-   | `ANTHROPIC_API_KEY` | (opcjonalne) Klucz Claude API do wniosków pisanych przez model — **traktuj jak hasło**, czytany tylko z tej zmiennej. Bez niego zostają wnioski z reguł. Wymaga też S3 |
-   | `AiInsights__Model` | `claude-opus-5-6` (opcjonalne) — przy zmianie modelu ustaw też `AiInsights__InputUsdPerMillionTokens` i `AiInsights__OutputUsdPerMillionTokens` |
-   | `AiInsights__MaxCostUsdPerRequest` | `0.60` (opcjonalne) — zapytanie, którego koszt w najgorszym razie przekroczyłby limit, nie jest wysyłane |
    | `ASPNETCORE_ENVIRONMENT` | `Production` |
 
    `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie (domyślna lista jest pusta; `http://localhost:5173` jest tylko w `appsettings.Development.json`).
 
-   Kontener działa jako użytkownik bez uprawnień roota. Każde środowisko (produkcja, staging, lokalne) musi mieć **osobny bucket**: aplikacja co godzinę kasuje z niego demki i nieużywane tła tablic starsze niż 24 h, a „nieużywane” ocenia po własnej bazie.
+   Kontener działa jako użytkownik bez uprawnień roota. Każde środowisko (produkcja, staging, lokalne) musi mieć **osobny bucket**: aplikacja co godzinę kasuje z niego demki i nieużywane tła tablic starsze niż 24 h, a „nieużywane” ocenia po własnej bazie. Pod `training/` leżą osie czasu demek pro i `training/player-key` — tajny klucz łączący graczy między demkami. **Nie usuwaj go**: bez niego nie da się dodać kolejnych demek pro (naprawa: usunąć demki pro w panelu admina i wgrać je ponownie). Nie nakładaj na `training/` reguł cyklu życia kasujących pliki.
 
 4. Deploy. Migracje EF Core aplikują się **automatycznie przy starcie** (patrz `Program.cs` — `dbContext.Database.MigrateAsync()`), więc nie trzeba ręcznie odpalać `dotnet ef database update` na produkcji.
 5. Railway nada domenę `https://<nazwa>.up.railway.app` — to jest link, który dostają gracze. Custom domena (np. `hub.harnasiesport.pl`) — do dodania później w ustawieniach serwisu, gdy będzie potrzebna.

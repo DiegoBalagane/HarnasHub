@@ -1,5 +1,7 @@
 #region Usings
 
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 
 #endregion
@@ -27,6 +29,16 @@ public static partial class StorageKeys
 
 	/// <summary>Whether <paramref name="key"/> is the key of an uploaded board background.</summary>
 	public static bool IsBoardImage(string? key) => key is not null && BoardImageKey().IsMatch(key);
+
+	/// <summary>Key of a match's key moments approval.</summary>
+	public static string KeyMomentsApproval(Guid matchResultId) => $"matches/{matchResultId}/key-moments.json";
+
+	/// <summary>Key of a match report written by a removed feature; still needed to delete it with its match.</summary>
+	public static string RetiredMatchReport(Guid matchResultId) => $"matches/{matchResultId}/ai-insights.json";
+
+	/// <summary>Key of an opponent summary written by a removed feature; the name is hashed, so it is always a safe path.</summary>
+	public static string RetiredOpponentSummary(string opponentKey) =>
+		$"opponents/ai-summary/{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(opponentKey)))}.json";
 
 	#endregion
 

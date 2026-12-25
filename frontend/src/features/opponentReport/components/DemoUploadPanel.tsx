@@ -67,32 +67,41 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
       {autoDownloadAvailable && (
         <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-card p-3">
           <span className="text-sm font-medium">Pobierz z FACEIT (ostatnie mecze drużynowe)</span>
-          <div className="flex flex-wrap gap-2">
-            {mapNames.map((map) => (
-              <label key={map} className="flex min-h-11 items-center gap-2 text-sm text-text-muted">
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm text-text-muted">
+              Więcej opcji
+            </summary>
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="flex flex-wrap gap-2">
+                {mapNames.map((map) => (
+                  <label key={map} className="flex min-h-11 items-center gap-2 text-sm text-text-muted">
+                    <input
+                      type="checkbox"
+                      className="h-5 w-5 accent-primary-500"
+                      checked={maps.includes(map)}
+                      onChange={() => toggleMap(map)}
+                    />
+                    {map}
+                  </label>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <label className="text-text-muted" htmlFor="faceit-demo-count">
+                  Liczba demek
+                </label>
                 <input
-                  type="checkbox"
-                  className="h-5 w-5 accent-primary-500"
-                  checked={maps.includes(map)}
-                  onChange={() => toggleMap(map)}
+                  id="faceit-demo-count"
+                  type="number"
+                  min={1}
+                  max={OPPONENT_DEMO_DOWNLOAD.maxCount}
+                  value={count}
+                  onChange={(event) => setCount(Number(event.target.value))}
+                  className="min-h-11 w-20 rounded-lg border border-control-border bg-surface-raised px-2 text-base lg:text-sm"
                 />
-                {map}
-              </label>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <label className="text-text-muted" htmlFor="faceit-demo-count">
-              Liczba demek
-            </label>
-            <input
-              id="faceit-demo-count"
-              type="number"
-              min={1}
-              max={OPPONENT_DEMO_DOWNLOAD.maxCount}
-              value={count}
-              onChange={(event) => setCount(Number(event.target.value))}
-              className="min-h-11 w-20 rounded-lg border border-control-border bg-surface-raised px-2 text-base lg:text-sm"
-            />
+              </div>
+            </div>
+          </details>
+          <div className="flex text-sm">
             <Button
               variant="secondary"
               disabled={download.isBusy}

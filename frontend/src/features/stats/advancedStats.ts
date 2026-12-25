@@ -141,7 +141,7 @@ export const advancedColumns: AdvancedColumn[] = [
   },
   {
     key: 'rating',
-    label: 'Rating',
+    label: 'Rating HH',
     title: 'Średni rating (łącznie, bez podziału na strony)',
     value: (p) => p.avgRating,
     format: (p) => formatNumber(p.avgRating, 2),

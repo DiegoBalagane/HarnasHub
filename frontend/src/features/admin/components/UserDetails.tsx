@@ -2,7 +2,7 @@ import { Button } from '../../../components/ui/Button'
 import { Field } from '../../../components/ui/Field'
 import { Select } from '../../../components/ui/Input'
 import { Checkbox, Switch } from '../../../components/ui/Toggle'
-import type { AccessLevel, RosterSlot, TeamMember } from '../../../services/rosterApi'
+import type { AccessLevel, TeamMember } from '../../../services/rosterApi'
 import {
   useSetIsCoach,
   useSetVisibility,
@@ -16,7 +16,6 @@ import {
   isCoachDescription,
   isCoachLabel,
   rosterSlotLabels,
-  rosterSlots,
 } from '../../roster/labels'
 import { FaceitNicknameField } from './FaceitNicknameField'
 import { SteamIdField } from './SteamIdField'
@@ -27,7 +26,7 @@ interface UserDetailsProps {
   onDelete: (member: TeamMember) => void
 }
 
-/** Everything a Manager can set on one account: access level, Coach tag, roster slot, visibility (saved at once), SteamID64 and FACEIT nickname (explicit save) and delete. */
+/** Everything a Manager can set on one account: access level, Coach tag, main-roster membership, visibility (saved at once), SteamID64 and FACEIT nickname (explicit save) and delete. */
 export function UserDetails({ member, isSelf, onDelete }: UserDetailsProps) {
   const updateRole = useUpdateRole()
   const setIsCoach = useSetIsCoach()
@@ -66,28 +65,17 @@ export function UserDetails({ member, isSelf, onDelete }: UserDetailsProps) {
         </Field>
       )}
 
-      <Field label="Status w składzie">
-        {(control) => (
-          <Select
-            {...control}
-            value={member.rosterSlot ?? ''}
-            disabled={updateSlot.isPending}
-            onChange={(event) =>
-              updateSlot.mutate({
-                userId: member.id,
-                rosterSlot: event.target.value === '' ? null : (event.target.value as RosterSlot),
-              })
-            }
-          >
-            <option value="">Nieprzypisany</option>
-            {rosterSlots.map((slot) => (
-              <option key={slot} value={slot}>
-                {rosterSlotLabels[slot]}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      <div>
+        <Checkbox
+          label={rosterSlotLabels.Main}
+          checked={member.rosterSlot === 'Main'}
+          disabled={updateSlot.isPending || (member.role === 'Guest' && member.rosterSlot !== 'Main')}
+          onChange={(event) =>
+            updateSlot.mutate({ userId: member.id, rosterSlot: event.target.checked ? 'Main' : null })
+          }
+        />
+        <p className="text-xs text-text-muted">Maksymalnie 5 osób. Pozostali są na ławce.</p>
+      </div>
 
       <div>
         <Checkbox

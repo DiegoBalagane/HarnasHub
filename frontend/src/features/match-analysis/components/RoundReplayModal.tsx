@@ -11,11 +11,25 @@ interface RoundReplayModalProps {
   /** Context shown in the title, e.g. the opponent or map name. */
   label?: string
   onClose: () => void
+  /** Told about previous/next, e.g. to keep the page address on the watched round. */
+  onRoundChange?: (roundNumber: number) => void
 }
 
 /** The round replay in a wide modal with previous/next round navigation. */
-export function RoundReplayModal({ source, sourceId, initialRound, label, onClose }: RoundReplayModalProps) {
+export function RoundReplayModal({
+  source,
+  sourceId,
+  initialRound,
+  label,
+  onClose,
+  onRoundChange,
+}: RoundReplayModalProps) {
   const [roundNumber, setRoundNumber] = useState(initialRound)
+
+  function changeRound(next: number) {
+    setRoundNumber(next)
+    onRoundChange?.(next)
+  }
 
   return (
     <Modal title={`Odtwarzanie 2D${label ? ` — ${label}` : ''}`} onClose={onClose} extraWide>
@@ -23,7 +37,7 @@ export function RoundReplayModal({ source, sourceId, initialRound, label, onClos
         source={source}
         sourceId={sourceId}
         roundNumber={roundNumber}
-        onRoundChange={setRoundNumber}
+        onRoundChange={changeRound}
       />
     </Modal>
   )

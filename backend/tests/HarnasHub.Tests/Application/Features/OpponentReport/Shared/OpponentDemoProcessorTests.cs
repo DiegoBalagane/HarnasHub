@@ -4,6 +4,7 @@ using HarnasHub.Application.Features.OpponentReport.Shared;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Common;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 using static HarnasHub.Tests.Application.Features.OpponentReport.OpponentTimelineFactory;
 
@@ -40,7 +41,7 @@ public class OpponentDemoProcessorTests
 		var storage = new TestFileStorage();
 		var timeline = Timeline([Round(1, MapSide.T, MapSide.T), Round(2, MapSide.T, MapSide.CT)]);
 
-		var analysis = await OpponentDemoProcessor.StoreAsync(dbContext, storage,
+		var analysis = await OpponentDemoProcessor.StoreAsync(dbContext, storage, NullLogger.Instance,
 			new OpponentDemoInput("team x", OpponentDemoSource.Upload, null, null, null, null), timeline, DateTime.UtcNow, CancellationToken.None);
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
@@ -62,9 +63,22 @@ public class OpponentDemoProcessorTests
 		dbContext.Users.Add(new User { Id = Guid.NewGuid(), DiscordId = "d1", DisplayName = "me", SteamId64 = "21" });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		var team = await OpponentDemoProcessor.DetectTeamAsync(dbContext, "team x", Timeline([Round(1, MapSide.T, null)]), CancellationToken.None);
+		var team = await OpponentDemoProcessor.DetectTeamAsync(dbContext, new TestFileStorage(), NullLogger.Instance, "team x", Timeline([Round(1, MapSide.T, null)]), CancellationToken.None);
 
 		Assert.Equal("A", team);
+	}
+
+	[Fact]
+	public async Task Should_recognise_the_opponent_by_the_players_of_our_match_against_them()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var storage = new TestFileStorage();
+		await OpponentMatchRows.SeedMatchAsync(dbContext, storage, Timeline([Round(1, MapSide.T, null)]));
+
+		var team = await OpponentDemoProcessor.DetectTeamAsync(dbContext, storage, NullLogger.Instance, "team x",
+			Timeline([Round(1, MapSide.CT, null)]), CancellationToken.None);
+
+		Assert.Equal("B", team);
 	}
 
 	[Fact]
@@ -72,7 +86,7 @@ public class OpponentDemoProcessorTests
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 
-		var analysis = await OpponentDemoProcessor.StoreAsync(dbContext, new TestFileStorage(),
+		var analysis = await OpponentDemoProcessor.StoreAsync(dbContext, new TestFileStorage(), NullLogger.Instance,
 			new OpponentDemoInput("team x", OpponentDemoSource.Upload, null, null, null, null),
 			Timeline([Round(1, MapSide.T, null)]), DateTime.UtcNow, CancellationToken.None);
 

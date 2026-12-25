@@ -90,6 +90,8 @@ export interface FaceitMatchPrefill {
   /** Index of our faction in `factions`, null when our roster wasn't found in the room. */
   ourFactionIndex: number | null
   factions: FaceitFactionPrefill[]
+  /** Public queue match: the opponents are random players, so linking them is off by default. */
+  isMatchmaking: boolean
 }
 
 export interface AddResultPayload {
@@ -137,10 +139,15 @@ export const resultsApi = {
     apiClient.patch<MatchResult>(API_ENDPOINTS.resultById(matchResultId), payload),
   deleteResult: (matchResultId: string) => apiClient.delete<void>(API_ENDPOINTS.resultById(matchResultId)),
   /** Starts a background analysis job (result: AnalyzeDemoResult); the multipart part keeps the original file name. */
-  analyzeDemo: (demoFile: File, onUploadProgress?: (fraction: number) => void) => {
+  analyzeDemo: (demoFile: File, onUploadProgress?: (fraction: number) => void, signal?: AbortSignal) => {
     const formData = new FormData()
     formData.append('demo', demoFile)
-    return apiClient.postForm<JobAccepted>(API_ENDPOINTS.analyzeResultDemo, formData, onUploadProgress)
+    return apiClient.postForm<JobAccepted>(
+      API_ENDPOINTS.analyzeResultDemo,
+      formData,
+      onUploadProgress,
+      signal,
+    )
   },
   /** Prefill from a pasted FACEIT room link, for a demo whose name no longer says which match it was. */
   getFaceitMatch: (matchLink: string, teamASteamIds: string[], teamBSteamIds: string[]) =>

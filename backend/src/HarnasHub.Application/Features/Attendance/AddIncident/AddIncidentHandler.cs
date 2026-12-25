@@ -22,6 +22,11 @@ public class AddIncidentHandler(IApplicationDbContext dbContext, ICurrentUserSer
 			return AttendanceErrors.PlayerNotFound;
 		}
 
+		if (player.IsCoach)
+		{
+			return AttendanceErrors.CoachHasNoAttendance;
+		}
+
 		var incident = new AttendanceIncident
 		{
 			Id = Guid.NewGuid(),

@@ -54,6 +54,15 @@ public static class OpponentSideDetector
 		return votesA == votesB ? null : votesA > votesB ? TeamA : TeamB;
 	}
 
+	/// <summary>The team ("A"/"B") opposite the one <paramref name="ourIds"/> stand in; null when they can't be placed.</summary>
+	public static string? DetectOpposite(IReadOnlyList<DemoTimelineRound> rounds, IReadOnlySet<long> ourIds) =>
+		Detect(rounds, ourIds) switch
+		{
+			TeamA => TeamB,
+			TeamB => TeamA,
+			_ => null
+		};
+
 	/// <summary>Round-1 SteamID64s of team "A" (started T) or "B" (started CT); empty without rounds.</summary>
 	public static IReadOnlyList<long> TeamRoster(IReadOnlyList<DemoTimelineRound> rounds, string team)
 	{

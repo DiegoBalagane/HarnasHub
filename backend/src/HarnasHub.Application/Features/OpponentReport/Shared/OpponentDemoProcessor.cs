@@ -7,6 +7,7 @@ using HarnasHub.Application.Features.OpponentReport.Tendencies;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 #endregion
 
@@ -76,6 +77,7 @@ public static class OpponentDemoProcessor
 	public static async Task<OpponentDemoAnalysis> StoreAsync(
 		IApplicationDbContext dbContext,
 		IFileStorage fileStorage,
+		ILogger logger,
 		OpponentDemoInput input,
 		DemoTimeline timeline,
 		DateTime nowUtc,
@@ -109,7 +111,7 @@ public static class OpponentDemoProcessor
 
 		// The FACEIT room of the demo (when recognised) names the opponent's players outright — stronger than any history.
 		var team = input.OpponentSteamIdsHint is { Count: > 0 } hint ? OpponentSideDetector.Detect(timeline.Rounds, hint) : null;
-		team ??= await DetectTeamAsync(dbContext, input.OpponentKey, timeline, cancellationToken);
+		team ??= await DetectTeamAsync(dbContext, fileStorage, logger, input.OpponentKey, timeline, cancellationToken);
 		if (team is not null)
 		{
 			ApplyTeam(analysis, timeline, team);
@@ -121,9 +123,14 @@ public static class OpponentDemoProcessor
 	}
 
 	/// <summary>The opponent's team ("A"/"B") from their known SteamIDs; failing that, the team opposite our own roster (a
-	/// demo of our match against them); null when neither tells.</summary>
+	/// demo of our match against them), then the players they fielded in our matches; null when nothing tells.</summary>
 	public static async Task<string?> DetectTeamAsync(
-		IApplicationDbContext dbContext, string opponentKey, DemoTimeline timeline, CancellationToken cancellationToken)
+		IApplicationDbContext dbContext,
+		IFileStorage fileStorage,
+		ILogger logger,
+		string opponentKey,
+		DemoTimeline timeline,
+		CancellationToken cancellationToken)
 	{
 		var known = await KnownOpponentIdsAsync(dbContext, opponentKey, cancellationToken);
 		if (OpponentSideDetector.Detect(timeline.Rounds, known) is { } team)
@@ -132,12 +139,13 @@ public static class OpponentDemoProcessor
 		}
 
 		var roster = await MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken);
-		return OpponentSideDetector.Detect(timeline.Rounds, roster) switch
+		if (OpponentSideDetector.DetectOpposite(timeline.Rounds, roster) is { } opposite)
 		{
-			OpponentSideDetector.TeamA => OpponentSideDetector.TeamB,
-			OpponentSideDetector.TeamB => OpponentSideDetector.TeamA,
-			_ => null
-		};
+			return opposite;
+		}
+
+		var fromMatches = await OpponentDemoFactsSource.OpponentIdsFromOurMatchesAsync(dbContext, fileStorage, logger, opponentKey, cancellationToken);
+		return OpponentSideDetector.Detect(timeline.Rounds, fromMatches);
 	}
 
 	/// <summary>Marks <paramref name="team"/> ("A"/"B") as the opponent and (re)extracts the tendency facts.</summary>

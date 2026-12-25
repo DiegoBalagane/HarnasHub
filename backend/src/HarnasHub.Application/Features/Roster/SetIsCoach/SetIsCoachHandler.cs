@@ -29,14 +29,29 @@ public class SetIsCoachHandler(IApplicationDbContext dbContext, IRealtimeNotifie
 			return RosterErrors.GuestCannotBeCoach;
 		}
 
+		if (request.IsCoach)
+		{
+			var current = await dbContext.Users
+				.Where(u => u.Id != user.Id && u.IsCoach && u.AccessLevel != AccessLevel.Guest)
+				.Select(u => u.InGameNickname ?? u.DisplayName)
+				.FirstOrDefaultAsync(cancellationToken);
+
+			if (current is not null)
+			{
+				return RosterErrors.CoachAlreadyAssigned(current);
+			}
+		}
+
 		// Self-edit is deliberately allowed: unlike the access level, the coach tag never changes the caller's own
 		// permission level in a way that could lock the last Manager out of managing the team.
 		user.IsCoach = request.IsCoach;
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("roster", cancellationToken);
 
-		// The coach tag decides who shows up in the availability calendar, so the weekly grid has to refresh too.
+		// The coach tag decides who shows up in availability and attendance, so those have to refresh too.
 		await realtimeNotifier.NotifyAsync("availability-week", cancellationToken);
+		await realtimeNotifier.NotifyAsync("attendance", cancellationToken);
+		await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
 
 		return user.ToTeamMemberDto();
 	}

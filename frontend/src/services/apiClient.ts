@@ -30,7 +30,11 @@ function send(path: string, init?: RequestInit, onUploadProgress?: UploadProgres
   }
 
   if (onUploadProgress && init?.body instanceof FormData) {
-    return xhrFetch(url, { method: init.method, headers, body: init.body }, onUploadProgress)
+    return xhrFetch(
+      url,
+      { method: init.method, headers, body: init.body, signal: init.signal },
+      onUploadProgress,
+    )
   }
 
   return fetch(url, { ...init, credentials: 'include', headers })
@@ -52,6 +56,12 @@ async function retryAfter401(
   return send(path, init, onUploadProgress)
 }
 
+/** Replaces the browser's "Failed to fetch" with a message the user can act on; aborts pass through unchanged. */
+function explainNetworkError(error: unknown): never {
+  if (!(error instanceof TypeError)) throw error
+  throw new ApiError(0, 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.')
+}
+
 /** Thin fetch wrapper: adds the base URL, session cookie, and JSON parsing/error handling shared by every API module. */
 async function request<TResponse>(
   path: string,
@@ -59,11 +69,11 @@ async function request<TResponse>(
   onUploadProgress?: UploadProgress,
 ): Promise<TResponse> {
   const signedIn = localStorage.getItem(STORAGE_KEYS.session) !== null || legacyToken() !== null
-  let response = await send(path, init, onUploadProgress)
+  let response = await send(path, init, onUploadProgress).catch(explainNetworkError)
 
   // A 403 is deliberately left alone: that's a Guest hitting team data, handled by ProtectedRoute.
   if (response.status === 401 && signedIn) {
-    response = (await retryAfter401(path, init, onUploadProgress)) ?? response
+    response = (await retryAfter401(path, init, onUploadProgress).catch(explainNetworkError)) ?? response
   }
 
   if (!response.ok) {
@@ -80,7 +90,7 @@ async function request<TResponse>(
         // The server rejects an oversized body before any handler runs, so it may carry no message of its own.
         (response.status === 413
           ? 'Przesyłane dane są zbyt duże.'
-          : (problem?.title ?? 'Wystąpił błąd zapytania.')),
+          : (problem?.title ?? 'Nie udało się wykonać tej operacji. Spróbuj ponownie.')),
     )
   }
 
@@ -101,8 +111,12 @@ export const apiClient = {
   get: <TResponse>(path: string) => request<TResponse>(path, { method: 'GET' }),
   post: <TResponse>(path: string, body: unknown) =>
     request<TResponse>(path, { method: 'POST', body: JSON.stringify(body) }),
-  postForm: <TResponse>(path: string, formData: FormData, onUploadProgress?: UploadProgress) =>
-    request<TResponse>(path, { method: 'POST', body: formData }, onUploadProgress),
+  postForm: <TResponse>(
+    path: string,
+    formData: FormData,
+    onUploadProgress?: UploadProgress,
+    signal?: AbortSignal,
+  ) => request<TResponse>(path, { method: 'POST', body: formData, signal }, onUploadProgress),
   patch: <TResponse>(path: string, body: unknown) =>
     request<TResponse>(path, { method: 'PATCH', body: JSON.stringify(body) }),
   put: <TResponse>(path: string, body: unknown) =>

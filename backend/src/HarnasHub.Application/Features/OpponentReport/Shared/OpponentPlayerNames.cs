@@ -2,13 +2,12 @@
 
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common.Demos;
-using HarnasHub.Application.Features.OpponentReport.Tendencies;
 
 #endregion
 
 namespace HarnasHub.Application.Features.OpponentReport.Shared;
 
-/// <summary>Display-time name resolution for opponent demo rosters and tendency player tables — stored names are untouched.</summary>
+/// <summary>Display-time name resolution for opponent demo rosters — stored names are untouched.</summary>
 public static class OpponentPlayerNames
 {
 	#region Public Methods
@@ -38,31 +37,6 @@ public static class OpponentPlayerNames
 	/// <summary>Single-demo convenience over <see cref="ResolveDemosAsync"/>.</summary>
 	public static async Task<OpponentDemoDto> ResolveDemoAsync(IApplicationDbContext dbContext, OpponentDemoDto demo, CancellationToken cancellationToken) =>
 		(await ResolveDemosAsync(dbContext, [demo], cancellationToken))[0];
-
-	/// <summary>Returns the per-map tendencies with unnamed players in the player table resolved.</summary>
-	public static async Task<List<MapTendenciesDto>> ResolveTendenciesAsync(
-		IApplicationDbContext dbContext,
-		List<MapTendenciesDto> maps,
-		CancellationToken cancellationToken)
-	{
-		var ids = maps
-			.SelectMany(m => m.Players)
-			.Where(p => PlayerNameResolver.IsUnnamed(p.Name))
-			.Select(p => long.TryParse(p.SteamId64, out var id) ? id : (long?)null)
-			.OfType<long>()
-			.ToList();
-
-		if (ids.Count == 0)
-		{
-			return maps;
-		}
-
-		var known = await PlayerNameResolver.LoadKnownNamesAsync(dbContext, ids, cancellationToken);
-		return maps.Select(m => m with
-		{
-			Players = m.Players.Select(p => long.TryParse(p.SteamId64, out var id) ? p with { Name = PlayerNameResolver.Choose(id, p.Name, known) } : p).ToList()
-		}).ToList();
-	}
 
 	#endregion
 

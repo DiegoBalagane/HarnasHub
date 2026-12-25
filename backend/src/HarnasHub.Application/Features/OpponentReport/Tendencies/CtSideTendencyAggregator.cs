@@ -58,7 +58,10 @@ public static class CtSideTendencyAggregator
 			postPlant.Count,
 			postPlant.Count(r => r.Facts.PostPlant == PostPlantBehaviour.Retake),
 			postPlant.Count(r => r.Facts.PostPlant == PostPlantBehaviour.Save),
-			postPlant.Count(r => r.Facts.PostPlant == PostPlantBehaviour.Retake && r.Won == true));
+			postPlant.Count(r => r.Facts.PostPlant == PostPlantBehaviour.Retake && r.Won == true))
+		{
+			SetupRounds = labelled.Count
+		};
 	}
 
 	#endregion

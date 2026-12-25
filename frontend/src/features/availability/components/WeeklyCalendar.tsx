@@ -7,19 +7,18 @@ import { useUpcomingEvents } from '../../calendar/hooks/useCalendar'
 import { useIsDesktop } from '../../calendar/hooks/useIsDesktop'
 import { eligibleBulkDays } from '../bulkDays'
 import { useWeekAvailability } from '../hooks/useAvailability'
-import { compareSections, sectionOf } from '../rosterSections'
+import { compareSections } from '../rosterSections'
 import { addDaysIso, buildWeekDates, entryFor, toIsoDate } from '../weekDates'
 import { DayAvailabilityEditor } from './DayAvailabilityEditor'
 import { BulkAvailabilityDialog } from './week/BulkAvailabilityDialog'
 import { CellPopover } from './week/CellPopover'
-import { RosterFooter } from './week/RosterFooter'
 import { WeekGrid } from './week/WeekGrid'
 import { WeekToolbar, type AvailabilityTab } from './week/WeekToolbar'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 const rangeFormatter = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: '2-digit' })
 
-/** Weekly availability: compact day headers with fill bars, slim status pills, a cell popover editor and a one-line coach footer. On phones it shows a single day with prev/next arrows. */
+/** Weekly availability: compact day headers with fill bars, slim status pills and a cell popover editor. On phones it shows a single day with prev/next arrows. */
 export function WeeklyCalendar() {
   const currentUserId = useAuthStore((state) => state.userId)
   const isDesktop = useIsDesktop()
@@ -57,7 +56,7 @@ export function WeeklyCalendar() {
   const members = useMemo(
     () =>
       [...(data?.members ?? [])].sort((left, right) => {
-        // Main squad above the bench, Coach always last, matching the backend's own ordering.
+        // Main squad above the bench, matching the backend's own ordering.
         const sectionDiff = compareSections(left, right)
         if (sectionDiff !== 0) return sectionDiff
         return (left.inGameNickname ?? left.displayName).localeCompare(
@@ -67,8 +66,6 @@ export function WeeklyCalendar() {
       }),
     [data],
   )
-  const players = useMemo(() => members.filter((member) => sectionOf(member) !== 'Coach'), [members])
-  const coaches = useMemo(() => members.filter((member) => sectionOf(member) === 'Coach'), [members])
   const myRow = members.find((member) => member.userId === currentUserId)
 
   const closeCell = useCallback(() => setCell(null), [])
@@ -160,14 +157,7 @@ export function WeeklyCalendar() {
 
       {hasData && (
         <>
-          <WeekGrid
-            members={players}
-            allMembers={members}
-            todayIso={todayIso}
-            eventsByDate={eventsByDate}
-            {...rowProps}
-          />
-          <RosterFooter coaches={coaches} weekDates={weekDates} {...rowProps} />
+          <WeekGrid members={members} todayIso={todayIso} eventsByDate={eventsByDate} {...rowProps} />
         </>
       )}
 

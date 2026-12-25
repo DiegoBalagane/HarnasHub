@@ -47,11 +47,13 @@ export function AddIncidentForm({ onDone }: AddIncidentFormProps) {
             <option value="" disabled>
               Wybierz…
             </option>
-            {roster?.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.inGameNickname ?? member.displayName}
-              </option>
-            ))}
+            {roster
+              ?.filter((member) => member.role !== 'Guest' && !member.isCoach)
+              .map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.inGameNickname ?? member.displayName}
+                </option>
+              ))}
           </Select>
         )}
       </Field>

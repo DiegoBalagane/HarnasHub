@@ -57,7 +57,8 @@ public static class AntiStratRules
 				? $"stackujcie {topTarget.Label} albo wyjdźcie na agresję tuż przed {Clock(Math.Max(0, a - 10))}"
 				: $"dajcie dodatkowego gracza na {topTarget.Label} i trzymajcie utility na ich wejście";
 			output.Add(new("TTarget", "T", $"W {P(topTarget.Percent)} rund T idą na {topTarget.Label}{when} → {action}.",
-				$"{topTarget.Count} z {t.Targets.Sum(s => s.Count)} rund z ustalonym celem", confidence));
+				$"{topTarget.Count} z {t.Targets.Sum(s => s.Count)} rund z ustalonym celem", confidence,
+				topTarget.Count, t.Targets.Sum(s => s.Count), "rund T"));
 		}
 
 		var lateShare = t.ExecTiming.FirstOrDefault(s => s.Label == "Late");
@@ -65,19 +66,19 @@ public static class AntiStratRules
 		if (lateShare is { Percent: >= 50 })
 		{
 			output.Add(new("TSlow", "T", $"Grają wolno: {P(lateShare.Percent)} egzekucji po 1:15 → zbierajcie info i szukajcie picków na początku rundy, nie rotujcie za wcześnie.",
-				$"{lateShare.Count} rund", confidence));
+				$"{lateShare.Count} rund", confidence, lateShare.Count, t.ExecTiming.Sum(s => s.Count), "rund T"));
 		}
 		else if (fastShare is { Percent: >= 40 })
 		{
 			output.Add(new("TFast", "T", $"Grają szybko: {P(fastShare.Percent)} egzekucji przed 0:35 → utility od startu rundy, nie wychodźcie solo.",
-				$"{fastShare.Count} rund", confidence));
+				$"{fastShare.Count} rund", confidence, fastShare.Count, t.ExecTiming.Sum(s => s.Count), "rund T"));
 		}
 
 		foreach (var cluster in t.GrenadeClusters.Where(c => c.Type == "Smoke" && c.PerRoundPercent >= 40).Take(2))
 		{
 			var where = cluster.Area is null ? string.Empty : $" na {cluster.Area}";
 			output.Add(new("TStandardSmoke", "T", $"Ten sam smoke{where} w {P(cluster.PerRoundPercent)} rund T → przygotujcie odpowiedź (np. molly/flash przez smoke) albo wyprzedźcie go.",
-				$"{cluster.Rounds} z {t.Rounds} rund T", confidence));
+				$"{cluster.Rounds} z {t.Rounds} rund T", confidence, cluster.Rounds, t.Rounds, "rund T"));
 		}
 
 		var force = t.Pistol.AfterLostPistolBuys.FirstOrDefault(s => s.Label is "Force" or "SemiEco");
@@ -85,12 +86,14 @@ public static class AntiStratRules
 		if (t.Pistol.LostPistols >= 2 && force is { Percent: >= 50 })
 		{
 			output.Add(new("ForceAfterPistol", "T", $"Po przegranym pistolu zwykle force'ują ({P(force.Percent)}) → w 2. rundzie grajcie z dystansu, nie dawajcie im bliskich kątów.",
-				$"{force.Count} z {t.Pistol.LostPistols} przegranych pistolówek", TendencyConfidence.For(t.Pistol.LostPistols * 4)));
+				$"{force.Count} z {t.Pistol.LostPistols} przegranych pistolówek", TendencyConfidence.For(t.Pistol.LostPistols * 4),
+				force.Count, t.Pistol.LostPistols, "przegranych pistolówek"));
 		}
 		else if (t.Pistol.LostPistols >= 2 && eco is { Percent: >= 60 })
 		{
 			output.Add(new("EcoAfterPistol", "T", $"Po przegranym pistolu ecują ({P(eco.Percent)}) → w 2. rundzie grajcie agresywniej i wychodźcie po info.",
-				$"{eco.Count} z {t.Pistol.LostPistols} przegranych pistolówek", TendencyConfidence.For(t.Pistol.LostPistols * 4)));
+				$"{eco.Count} z {t.Pistol.LostPistols} przegranych pistolówek", TendencyConfidence.For(t.Pistol.LostPistols * 4),
+				eco.Count, t.Pistol.LostPistols, "przegranych pistolówek"));
 		}
 	}
 
@@ -101,32 +104,34 @@ public static class AntiStratRules
 			return;
 		}
 
+		var setupRounds = ct.SetupRounds > 0 ? ct.SetupRounds : ct.Setups.Sum(s => s.Count);
 		if (ct.Setups.FirstOrDefault() is { Percent: >= 40 } setup)
 		{
 			var weaker = CtSetupLabeler.WeakerSite(setup.Label);
 			var action = weaker is { } site ? $"grajcie egzekucję na słabiej obstawione {MapAreaResolver.Label(site)}" : "szukajcie przewagi przez mida";
 			output.Add(new("CtDefaultSetup", "CT", $"Ich standardowe ustawienie CT to {setup.Label} ({P(setup.Percent)} rund) → {action}.",
-				$"{setup.Count} rund", ct.Confidence));
+				$"{setup.Count} rund", ct.Confidence, setup.Count, setupRounds, "rund CT"));
 		}
 
 		foreach (var stack in ct.Stacks.Where(s => s.Percent >= 30))
 		{
 			var other = stack.Label == nameof(MapArea.A) ? "B" : "A";
 			output.Add(new("CtStack", "CT", $"W {P(stack.Percent)} rund stackują {stack.Label} → pokażcie się na {stack.Label} i szybko przejdźcie na {other}.",
-				$"{stack.Count} rund", ct.Confidence));
+				$"{stack.Count} rund", ct.Confidence, stack.Count, Math.Max(setupRounds, stack.Count), "rund CT"));
 		}
 
 		if (ct.EarlyKillPercent >= 40)
 		{
 			output.Add(new("CtAggression", "CT", $"Agresywne CT: frag przed 0:25 w {P(ct.EarlyKillPercent)} rund → nie rushujcie, wejście na utility.",
-				$"{ct.EarlyKillRounds} z {ct.Rounds} rund CT", ct.Confidence));
+				$"{ct.EarlyKillRounds} z {ct.Rounds} rund CT", ct.Confidence, ct.EarlyKillRounds, ct.Rounds, "rund CT"));
 		}
 
 		var awpTotal = ct.AwpAreas.Sum(a => a.Count);
 		if (awpTotal >= 3 && ct.AwpAreas.FirstOrDefault() is { Percent: >= 50 } awp)
 		{
 			output.Add(new("CtAwpSpot", "CT", $"Ich AWP najwięcej fraguje na {awp.Label} ({P(awp.Percent)} killi) → zasmokujcie albo zaflashujcie ten kąt przed wejściem.",
-				$"{awp.Count} z {awpTotal} killi z AWP", TendencyConfidence.For(awpTotal * 2)));
+				$"{awp.Count} z {awpTotal} killi z AWP", TendencyConfidence.For(awpTotal * 2),
+				awp.Count, awpTotal, "killi z AWP"));
 		}
 
 		if (ct.PostPlantRounds >= 4)
@@ -136,12 +141,14 @@ public static class AntiStratRules
 			if (saves >= 50)
 			{
 				output.Add(new("CtSaves", "CT", $"Po plancie często odpuszczają i save'ują ({P(saves)}) → grajcie na czas, nie szukajcie fragów na siłę.",
-					$"{ct.Saves} z {ct.PostPlantRounds} rund po plancie", TendencyConfidence.For(ct.PostPlantRounds * 2)));
+					$"{ct.Saves} z {ct.PostPlantRounds} rund po plancie", TendencyConfidence.For(ct.PostPlantRounds * 2),
+					ct.Saves, ct.PostPlantRounds, "rund po plancie"));
 			}
 			else if (retakes >= 70)
 			{
 				output.Add(new("CtRetakes", "CT", $"Prawie zawsze grają retake ({P(retakes)}) → po plancie zostawcie utility i grajcie crossfire'y na post-plancie.",
-					$"{ct.Retakes} z {ct.PostPlantRounds} rund po plancie", TendencyConfidence.For(ct.PostPlantRounds * 2)));
+					$"{ct.Retakes} z {ct.PostPlantRounds} rund po plancie", TendencyConfidence.For(ct.PostPlantRounds * 2),
+					ct.Retakes, ct.PostPlantRounds, "rund po plancie"));
 			}
 		}
 	}
@@ -152,13 +159,13 @@ public static class AntiStratRules
 		if (players.FirstOrDefault(p => p.Role == "AWP") is { } awper)
 		{
 			output.Add(new("PlayerAwp", "Players", $"{awper.Name} to ich AWPer ({P(awper.AwpKillShare)} killi z AWP) → nie peekujcie jego kątów na sucho, najpierw flash/smoke.",
-				$"{awper.AwpKills} killi z AWP", confidence));
+				$"{awper.AwpKills} killi z AWP", confidence, awper.AwpKills, players.Sum(x => x.AwpKills), "killi z AWP"));
 		}
 
 		if (players.FirstOrDefault(p => p.Role == "Entry") is { } entry)
 		{
 			output.Add(new("PlayerEntry", "Players", $"{entry.Name} wchodzi pierwszy w {P(entry.EntryRate)} rund → ustawcie crossfire na jego entry i gotowy trade.",
-				entry.OpeningWinRate is { } win ? $"wygrywa {P(win)} otwierających pojedynków" : "brak otwierających pojedynków", confidence));
+				entry.OpeningWinRate is { } win ? $"wygrywa {P(win)} otwierających pojedynków" : "brak otwierających pojedynków", confidence, entry.OpeningDuels, entry.Rounds, "rund"));
 		}
 	}
 

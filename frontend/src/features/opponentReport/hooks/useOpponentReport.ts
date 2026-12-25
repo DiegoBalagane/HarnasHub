@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { gamePlanApi } from '../../../services/gamePlanApi'
+import type { OpponentFinding } from '../../../services/opponentDemoInsightsApi'
 import {
   opponentReportApi,
   type OpponentFaceitLink,
@@ -58,18 +59,26 @@ export function useRefreshOpponentReport(name: string) {
   return useBackgroundJob<void, OpponentReport>(start, { onSucceeded, slot: `faceit-refresh:${key}` })
 }
 
-/** Writes the report's TL;DR and recommended veto into the next event's game plan notes, keeping attached tactics and boards. */
+/** Writes the demo findings, the report's TL;DR and recommended veto into the next event's game plan notes, keeping attached tactics and boards. */
 export function useCreateMatchPlan() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ report, format }: { report: OpponentReport; format: VetoFormat }) => {
+    mutationFn: async ({
+      report,
+      format,
+      findings,
+    }: {
+      report: OpponentReport
+      format: VetoFormat
+      findings: OpponentFinding[]
+    }) => {
       if (!report.nextEventId) {
         throw new Error('Brak zaplanowanego meczu z tym przeciwnikiem.')
       }
       const plan = await gamePlanApi.getPlan(report.nextEventId)
       return gamePlanApi.setPlan(report.nextEventId, {
-        notes: buildPlanNotes(plan.notes, report, format),
+        notes: buildPlanNotes(plan.notes, report, format, findings),
         tacticIds: plan.tactics.map((tactic) => tactic.id),
         boardIds: plan.boards.map((board) => board.id),
       })

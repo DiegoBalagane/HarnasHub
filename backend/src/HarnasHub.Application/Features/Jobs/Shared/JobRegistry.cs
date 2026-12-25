@@ -2,8 +2,6 @@
 
 using HarnasHub.Application.Common.Jobs;
 using HarnasHub.Application.Features.MatchAnalysis.AttachDemoToResult;
-using HarnasHub.Application.Features.MatchAnalysis.GenerateAiInsights;
-using HarnasHub.Application.Features.MatchAnalysis.Shared.Ai;
 using HarnasHub.Application.Features.OpponentReport.AnalyzeOpponentDemo;
 using HarnasHub.Application.Features.OpponentReport.DownloadOpponentDemos;
 using HarnasHub.Application.Features.OpponentReport.LinkAndSyncOpponentFaceit;
@@ -12,6 +10,9 @@ using HarnasHub.Application.Features.OpponentReport.SyncOpponentFaceit;
 using HarnasHub.Application.Features.Results.AnalyzeDemoFromStorage;
 using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using HarnasHub.Application.Features.Results.Shared;
+using HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
+using HarnasHub.Application.Features.RoundModel.Shared;
+using HarnasHub.Application.Features.RoundModel.TrainRoundModel;
 using HarnasHub.Application.Features.Tactics.ExtractDemoNades;
 using HarnasHub.Application.Features.Tactics.Shared;
 
@@ -27,6 +28,9 @@ public static class JobRegistry
 
 	private const string DownloadingDemo = "Pobieranie demki z magazynu";
 	private static readonly TimeSpan DemoTimeout = TimeSpan.FromMinutes(15);
+
+	// Longer than other demo jobs: the time also covers waiting for a parse slot.
+	private static readonly TimeSpan ProDemoTimeout = TimeSpan.FromMinutes(30);
 
 	private static readonly IJobDefinition[] Definitions =
 	[
@@ -46,9 +50,10 @@ public static class JobRegistry
 			JobKinds.LinkOpponentFaceit, JobLane.Faceit, "Wyszukiwanie graczy na FACEIT", TimeSpan.FromMinutes(10)),
 		new JobDefinition<SyncOpponentFaceitCommand, OpponentReportDto>(
 			JobKinds.RefreshOpponentFaceit, JobLane.Faceit, "Łączenie z FACEIT", TimeSpan.FromMinutes(10)),
-		// Network-bound like the FACEIT calls, so it shares that lane rather than blocking demo parsing.
-		new JobDefinition<GenerateAiInsightsCommand, AiInsightReportDto>(
-			JobKinds.GenerateAiInsights, JobLane.Faceit, "Generowanie wniosków AI", TimeSpan.FromMinutes(10))
+		new JobDefinition<AnalyzeTrainingDemoCommand, TrainingDemoAnalysisDto>(
+			JobKinds.AnalyzeTrainingDemo, JobLane.ProDemo, DownloadingDemo, ProDemoTimeout),
+		new JobDefinition<TrainRoundModelCommand, TrainRoundModelResultDto>(
+			JobKinds.TrainRoundModel, JobLane.Demo, "Przygotowanie treningu", DemoTimeout, exclusive: true)
 	];
 
 	private static readonly Dictionary<string, IJobDefinition> ByKindMap = Definitions.ToDictionary(d => d.Kind);
@@ -88,9 +93,6 @@ public static class JobKinds
 	/// <summary>Demo attached as the timeline of an existing result.</summary>
 	public const string AttachDemoToResult = "match-analysis.attach-demo";
 
-	/// <summary>Model-written findings generated for a match.</summary>
-	public const string GenerateAiInsights = "match-analysis.ai-insights";
-
 	/// <summary>Grenades extracted from a demo for the tactic import wizard.</summary>
 	public const string ExtractDemoNades = "tactics.extract-demo-nades";
 
@@ -105,6 +107,12 @@ public static class JobKinds
 
 	/// <summary>Manual refresh of an opponent's FACEIT data.</summary>
 	public const string RefreshOpponentFaceit = "opponents.faceit-refresh";
+
+	/// <summary>One pro demo analysed for model training.</summary>
+	public const string AnalyzeTrainingDemo = "round-model.analyze-demo";
+
+	/// <summary>The round win model trained and tested.</summary>
+	public const string TrainRoundModel = "round-model.train";
 
 	#endregion
 }

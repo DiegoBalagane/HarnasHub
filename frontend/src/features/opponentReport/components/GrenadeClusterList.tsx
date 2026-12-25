@@ -60,7 +60,7 @@ export const GrenadeClusterList = memo(function GrenadeClusterList({
           disabled={saveBoard.isPending}
           onClick={() => saveBoard.mutate({ opponentName, mapName, clusters })}
         >
-          Zapisz klastry granatów jako tablicę
+          Zapisz powtarzalne granaty jako tablicę
         </Button>
       )}
       {saveBoard.isSuccess && (

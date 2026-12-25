@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { RATING_HINT } from '../../../constants'
 import type { PlayerMatchStat } from '../../../services/statsApi'
 import { ExcludePlayerButton } from '../../match-analysis/components/ExcludePlayerButton'
 
@@ -9,8 +10,8 @@ const columns: readonly { label: string; title?: string; value: (stat: PlayerMat
   { label: 'ADR', title: 'Średnie obrażenia na rundę', value: (s) => s.adr.toFixed(0) },
   { label: 'HS%', title: 'Procent zabójstw w głowę', value: (s) => s.headshotPercentage.toFixed(0) },
   {
-    label: 'Rating',
-    title: 'Przybliżenie HLTV Rating: im wyżej, tym lepiej; 1.00 to poziom przeciętny',
+    label: 'Rating HH',
+    title: RATING_HINT,
     value: (s) => s.rating.toFixed(2),
   },
   {
