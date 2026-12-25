@@ -23,7 +23,8 @@ const calendarTabs: readonly TabItem<CalendarTab>[] = [
 export function CalendarPage() {
   const canManage = useIsCoachOrManager()
   const [searchParams, setSearchParams] = useSearchParams()
-  const tab: CalendarTab = searchParams.get('tab') === 'availability' && !searchParams.has('event') ? 'availability' : 'events'
+  const tab: CalendarTab =
+    searchParams.get('tab') === 'availability' && !searchParams.has('event') ? 'availability' : 'events'
   const [isVacationsOpen, setIsVacationsOpen] = useState(false)
   const [isAddingVacation, setIsAddingVacation] = useState(false)
 

@@ -26,7 +26,10 @@ export const TacticPin = memo(function TacticPin({
   onDragStart,
 }: TacticPinProps) {
   return (
-    <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${x * 100}%`, top: `${y * 100}%` }}>
+    <div
+      className="absolute -translate-x-1/2 -translate-y-1/2"
+      style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+    >
       <div
         onPointerDown={(event) => onDragStart(event, pointId)}
         className={`flex h-7 w-7 items-center justify-center rounded-full border border-black/40 text-[11px] font-bold text-white shadow-md bg-red-600 ${

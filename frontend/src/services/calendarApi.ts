@@ -41,7 +41,9 @@ export type UpdateEventPayload = CreateEventPayload
 
 export const calendarApi = {
   getUpcomingEvents: (includePast?: boolean) =>
-    apiClient.get<CalendarEvent[]>(includePast ? `${API_ENDPOINTS.calendar.events}?includePast=true` : API_ENDPOINTS.calendar.events),
+    apiClient.get<CalendarEvent[]>(
+      includePast ? `${API_ENDPOINTS.calendar.events}?includePast=true` : API_ENDPOINTS.calendar.events,
+    ),
   createEvent: (payload: CreateEventPayload) =>
     apiClient.post<CalendarEvent>(API_ENDPOINTS.calendar.events, payload),
   /** Coach/Manager only — e.g. to fix a wrong date/time after the fact. */

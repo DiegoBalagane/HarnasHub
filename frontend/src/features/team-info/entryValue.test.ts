@@ -7,11 +7,17 @@ describe('classifyValue', () => {
   })
 
   it('keeps steam connect URLs as connect actions', () => {
-    expect(classifyValue('steam://connect/1.2.3.4:27015')).toEqual({ type: 'connect', href: 'steam://connect/1.2.3.4:27015' })
+    expect(classifyValue('steam://connect/1.2.3.4:27015')).toEqual({
+      type: 'connect',
+      href: 'steam://connect/1.2.3.4:27015',
+    })
   })
 
   it('turns a connect command into a steam URL, including the password', () => {
-    expect(classifyValue('connect 1.2.3.4:27015')).toEqual({ type: 'connect', href: 'steam://connect/1.2.3.4:27015' })
+    expect(classifyValue('connect 1.2.3.4:27015')).toEqual({
+      type: 'connect',
+      href: 'steam://connect/1.2.3.4:27015',
+    })
     expect(classifyValue('connect 1.2.3.4:27015; password abc')).toEqual({
       type: 'connect',
       href: 'steam://connect/1.2.3.4:27015/abc',
@@ -26,6 +32,12 @@ describe('classifyValue', () => {
 
 describe('sortCategories', () => {
   it('puts default categories first in their fixed order, then custom ones alphabetically', () => {
-    expect(sortCategories(['Zeta', 'Inne', 'Alfa', 'Discord', 'Serwery'])).toEqual(['Discord', 'Serwery', 'Inne', 'Alfa', 'Zeta'])
+    expect(sortCategories(['Zeta', 'Inne', 'Alfa', 'Discord', 'Serwery'])).toEqual([
+      'Discord',
+      'Serwery',
+      'Inne',
+      'Alfa',
+      'Zeta',
+    ])
   })
 })

@@ -28,13 +28,21 @@ describe('Button', () => {
 
   it('does not fire onClick when disabled', async () => {
     const onClick = vi.fn()
-    render(<Button disabled onClick={onClick}>X</Button>)
+    render(
+      <Button disabled onClick={onClick}>
+        X
+      </Button>,
+    )
     await userEvent.click(screen.getByRole('button'))
     expect(onClick).not.toHaveBeenCalled()
   })
 
   it('applies variant and size classes plus a custom className', () => {
-    render(<Button variant="danger" size="sm" className="extra">Usuń</Button>)
+    render(
+      <Button variant="danger" size="sm" className="extra">
+        Usuń
+      </Button>,
+    )
     const button = screen.getByRole('button', { name: 'Usuń' })
     expect(button).toHaveClass('bg-danger-600', 'text-xs', 'extra')
   })

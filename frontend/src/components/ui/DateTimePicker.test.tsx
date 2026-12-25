@@ -4,7 +4,13 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { DatePicker, DateTimePicker, TimeRangePicker } from './DateTimePicker'
 
-function Harness({ initial = '2026-10-07T20:30', onChange = vi.fn() }: { initial?: string; onChange?: (value: string) => void }) {
+function Harness({
+  initial = '2026-10-07T20:30',
+  onChange = vi.fn(),
+}: {
+  initial?: string
+  onChange?: (value: string) => void
+}) {
   const [value, setValue] = useState(initial)
   return (
     <DateTimePicker
@@ -39,8 +45,12 @@ describe('DateTimePicker', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Następny miesiąc' }))
     expect(screen.getByText('listopad 2026')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /15 listopada 2026/ }))
-    await userEvent.click(within(screen.getByRole('listbox', { name: 'Godziny' })).getByRole('option', { name: '18' }))
-    await userEvent.click(within(screen.getByRole('listbox', { name: 'Minuty' })).getByRole('option', { name: '45' }))
+    await userEvent.click(
+      within(screen.getByRole('listbox', { name: 'Godziny' })).getByRole('option', { name: '18' }),
+    )
+    await userEvent.click(
+      within(screen.getByRole('listbox', { name: 'Minuty' })).getByRole('option', { name: '45' }),
+    )
 
     expect(onChange).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Zatwierdź' }))
@@ -114,7 +124,9 @@ describe('DatePicker and TimeRangePicker', () => {
     const onChange = vi.fn()
     render(<TimeRangePicker from="18:00" to="22:00" onChange={onChange} />)
     await userEvent.click(screen.getByRole('button', { name: /Do godziny/ }))
-    await userEvent.click(within(screen.getByRole('listbox', { name: 'Godziny' })).getByRole('option', { name: '23' }))
+    await userEvent.click(
+      within(screen.getByRole('listbox', { name: 'Godziny' })).getByRole('option', { name: '23' }),
+    )
     await userEvent.click(screen.getByRole('button', { name: 'Zatwierdź' }))
     expect(onChange).toHaveBeenCalledWith({ from: '18:00', to: '23:00' })
   })

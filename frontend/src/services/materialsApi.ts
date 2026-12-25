@@ -1,7 +1,8 @@
 import { API_ENDPOINTS } from '../constants'
 import { apiClient } from './apiClient'
 
-export type MaterialCategory = 'Grenades' | 'Tactics' | 'Aim' | 'Positioning' | 'VodReview' | 'Communication' | 'Other'
+export type MaterialCategory =
+  'Grenades' | 'Tactics' | 'Aim' | 'Positioning' | 'VodReview' | 'Communication' | 'Other'
 
 export interface TrainingMaterial {
   id: string

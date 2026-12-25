@@ -15,7 +15,12 @@ const game = (faceitMatchId: string, won = true): FormGame => ({
 
 describe('FaceitMatchLinks', () => {
   it('links unanalysed matches to their FACEIT room and marks analysed ones', () => {
-    render(<FaceitMatchLinks games={[game('1-aaa'), game('1-bbb', false)]} analysedMatchIds={new Set(['1-aaa'])} />)
+    render(
+      <FaceitMatchLinks
+        games={[game('1-aaa'), game('1-bbb', false)]}
+        analysedMatchIds={new Set(['1-aaa'])}
+      />,
+    )
 
     expect(screen.getByText('Przeanalizowana')).toBeInTheDocument()
     const link = screen.getByRole('link', { name: /Pokój meczu/ })
