@@ -5,7 +5,7 @@ import { eventTypeBlockColors, eventTypeColors, eventTypeLabels } from '../../la
 const timeFormatter = new Intl.DateTimeFormat('pl-PL', { timeStyle: 'short' })
 
 /** Display caption of an event: matches show the opponent, everything else its title. */
-export function eventCaption(event: CalendarEvent): string {
+function eventCaption(event: CalendarEvent): string {
   return event.type === 'Match' && event.opponent ? `vs ${event.opponent}` : event.title
 }
 
@@ -18,7 +18,12 @@ interface EventChipProps {
 }
 
 /** Compact event button tinted by event type; match events show the opponent. */
-export const EventChip = memo(function EventChip({ event, onSelect, showTime = true, className = '' }: EventChipProps) {
+export const EventChip = memo(function EventChip({
+  event,
+  onSelect,
+  showTime = true,
+  className = '',
+}: EventChipProps) {
   const time = timeFormatter.format(new Date(event.startsAtUtc))
 
   return (

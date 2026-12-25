@@ -1,4 +1,5 @@
 import { useAuthStore } from '../features/auth/stores/useAuthStore'
+import { useListLimitStore } from '../components/useListLimitStore'
 import { API_SETTINGS, STORAGE_KEYS } from '../constants'
 
 export class ApiError extends Error {
@@ -45,7 +46,12 @@ async function request<TResponse>(path: string, init?: RequestInit): Promise<TRe
       : undefined
     throw new ApiError(
       response.status,
-      validationMessage ?? problem?.detail ?? problem?.title ?? 'Wystąpił błąd zapytania.',
+      validationMessage ??
+        problem?.detail ??
+        // The server rejects an oversized body before any handler runs, so it may carry no message of its own.
+        (response.status === 413
+          ? 'Przesyłane dane są zbyt duże.'
+          : (problem?.title ?? 'Wystąpił błąd zapytania.')),
     )
   }
 
@@ -53,14 +59,21 @@ async function request<TResponse>(path: string, init?: RequestInit): Promise<TRe
     return undefined as TResponse
   }
 
-  return (await response.json()) as TResponse
+  const data: unknown = await response.json()
+  const limit = Number(response.headers?.get('X-Result-Limit'))
+  if (limit > 0 && Array.isArray(data) && data.length >= limit) {
+    useListLimitStore.getState().report(limit)
+  }
+
+  return data as TResponse
 }
 
 export const apiClient = {
   get: <TResponse>(path: string) => request<TResponse>(path, { method: 'GET' }),
   post: <TResponse>(path: string, body: unknown) =>
     request<TResponse>(path, { method: 'POST', body: JSON.stringify(body) }),
-  postForm: <TResponse>(path: string, formData: FormData) => request<TResponse>(path, { method: 'POST', body: formData }),
+  postForm: <TResponse>(path: string, formData: FormData) =>
+    request<TResponse>(path, { method: 'POST', body: formData }),
   patch: <TResponse>(path: string, body: unknown) =>
     request<TResponse>(path, { method: 'PATCH', body: JSON.stringify(body) }),
   put: <TResponse>(path: string, body: unknown) =>

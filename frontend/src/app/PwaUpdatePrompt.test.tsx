@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react'
+import { useEffect } from 'react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PwaUpdatePrompt } from './PwaUpdatePrompt'
@@ -12,7 +13,10 @@ vi.mock('virtual:pwa-register/react', () => ({
 
 let navigate: (to: string) => void = () => {}
 function NavigateCapture() {
-  navigate = useNavigate()
+  const navigateTo = useNavigate()
+  useEffect(() => {
+    navigate = navigateTo
+  }, [navigateTo])
   return null
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useRoster, useUpdateOwnSteamId64 } from '../hooks/useRoster'
 
@@ -12,9 +12,11 @@ export function SteamIdSettings() {
 
   // `me` only resolves once the roster query lands, which is after this component's first
   // render — without this, the field stays stuck on the empty initial state forever.
-  useEffect(() => {
+  const [syncedValue, setSyncedValue] = useState(me?.steamId64)
+  if (me?.steamId64 !== syncedValue) {
+    setSyncedValue(me?.steamId64)
     setDraft(me?.steamId64 ?? '')
-  }, [me?.steamId64])
+  }
 
   if (!me) {
     return null
@@ -29,8 +31,8 @@ export function SteamIdSettings() {
       <div>
         <h2 className="font-medium">SteamID64</h2>
         <p className="text-xs text-neutral-500">
-          17-cyfrowy numer Twojego konta Steam — po ustawieniu pozwala automatycznie dopasować Cię do statystyk
-          zaimportowanych z demki meczu.
+          17-cyfrowy numer Twojego konta Steam — po ustawieniu pozwala automatycznie dopasować Cię do
+          statystyk zaimportowanych z demki meczu.
         </p>
       </div>
 

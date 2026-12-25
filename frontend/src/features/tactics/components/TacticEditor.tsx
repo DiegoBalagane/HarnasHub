@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
+import { useCallback, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { mapSideLabels } from '../../map-strategy/labels'
 import type { EconomyType } from '../../../services/tacticsApi'
@@ -50,13 +50,15 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null)
   const [draft, setDraft] = useState<DragDraft | null>(null)
 
-  useEffect(() => {
-    if (!tactic) return
+  // The form is filled from the server copy, and refilled whenever that copy changes.
+  const [loadedTactic, setLoadedTactic] = useState<typeof tactic>(undefined)
+  if (tactic && tactic !== loadedTactic) {
+    setLoadedTactic(tactic)
     setName(tactic.name)
     setEconomy(tactic.economy)
     setNote(tactic.note ?? '')
     setPoints(tactic.points.map((point) => ({ ...point })))
-  }, [tactic])
+  }
 
   const handleDragStart = useCallback(
     (event: PointerEvent<HTMLDivElement>, pointId: string) => {
@@ -68,7 +70,7 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
       event.currentTarget.setPointerCapture(event.pointerId)
       setDraft({ pointId, x: point.x, y: point.y, moved: false })
     },
-    [points],
+    [points, setDraft],
   )
 
   const handlePointerMove = useCallback(
@@ -83,7 +85,7 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
         moved: true,
       })
     },
-    [draft],
+    [draft, setDraft],
   )
 
   const handlePointerUp = useCallback(() => {
@@ -99,7 +101,7 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
       current.map((point) => (point.id === draft.pointId ? { ...point, x: draft.x, y: draft.y } : point)),
     )
     setDraft(null)
-  }, [draft])
+  }, [draft, setDraft, setSelectedPointId])
 
   function handleRadarClick(event: MouseEvent<HTMLImageElement>) {
     if (!canEdit) return
@@ -117,7 +119,10 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
     setSelectedPointId(newPoint.id)
   }
 
-  function handleUpdatePoint(pointId: string, changes: { description: string | null; nadeEntryId: string | null }) {
+  function handleUpdatePoint(
+    pointId: string,
+    changes: { description: string | null; nadeEntryId: string | null },
+  ) {
     setPoints((current) => current.map((point) => (point.id === pointId ? { ...point, ...changes } : point)))
   }
 
@@ -158,7 +163,10 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
         </button>
         <span className="text-xs text-neutral-500">
           {tactic.mapName} · {mapSideLabels[tactic.side]}
-          {effectiveness && (effectiveness.mapCalibrated ? ` · ${formatEffectiveness(tacticEffectiveness)}` : ` · ${UNCALIBRATED_MAP_MESSAGE}`)}
+          {effectiveness &&
+            (effectiveness.mapCalibrated
+              ? ` · ${formatEffectiveness(tacticEffectiveness)}`
+              : ` · ${UNCALIBRATED_MAP_MESSAGE}`)}
         </span>
       </div>
 

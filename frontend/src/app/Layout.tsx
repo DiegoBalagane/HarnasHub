@@ -1,5 +1,6 @@
 import { useCallback, useState, type CSSProperties, type PropsWithChildren } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ListLimitNotice } from '../components/ListLimitNotice'
 import { SIDEBAR_SETTINGS } from '../constants'
 import { useIsGuest } from '../features/auth/hooks/useIsGuest'
 import { useAuthStore } from '../features/auth/stores/useAuthStore'
@@ -33,7 +34,9 @@ export function Layout({ children }: PropsWithChildren) {
           <div className="flex items-center gap-6">
             <Logo />
             {isAuthenticated && (
-              <span className="text-xs text-neutral-500">Konto oczekuje na przydzielenie roli przez managera</span>
+              <span className="text-xs text-neutral-500">
+                Konto oczekuje na przydzielenie roli przez managera
+              </span>
             )}
           </div>
 
@@ -49,7 +52,9 @@ export function Layout({ children }: PropsWithChildren) {
           )}
         </header>
 
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">{children}</main>
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+          {children}
+        </main>
       </div>
     )
   }
@@ -67,7 +72,10 @@ export function Layout({ children }: PropsWithChildren) {
       <MobileDrawer open={drawerOpen} onClose={closeDrawer} onLogout={handleLogout} />
 
       <div className="flex min-h-screen flex-col transition-[padding] lg:pl-(--sidebar-w)">
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">{children}</main>
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+          <ListLimitNotice />
+          {children}
+        </main>
       </div>
     </div>
   )
