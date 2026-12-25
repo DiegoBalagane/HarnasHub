@@ -46,7 +46,7 @@ public class GetPlayerLeaderboardHandler(IApplicationDbContext dbContext)
 			.ToListAsync(cancellationToken);
 
 		var userIds = grouped.Select(g => g.UserId).ToList();
-		var users = await dbContext.Users
+		var users = await dbContext.Users.AsNoTracking()
 			.Where(u => userIds.Contains(u.Id))
 			.ToDictionaryAsync(u => u.Id, cancellationToken);
 

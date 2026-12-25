@@ -28,13 +28,13 @@ public class OpponentReportEndpoints : IEndpoint
 			// Background job: links and immediately syncs (15–20 s) — the client follows it via /api/jobs/{id}.
 			var result = await sender.Send(new StartJobCommand(new LinkAndSyncOpponentFaceitCommand(request.OpponentName, request.Source)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Faceit);
 
 		group.MapPost("/refresh", async (string name, ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new StartJobCommand(new SyncOpponentFaceitCommand(name, IsManual: true)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Faceit);
 	}
 
 	#endregion

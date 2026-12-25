@@ -55,6 +55,10 @@ public class LinkOpponentFaceitHandler(
 				return OpponentReportErrors.EmptyRoster;
 			}
 
+			// One query up front, so the upserts below resolve from the change tracker.
+			var rosterIds = roster.Value.Players.Select(p => p.PlayerId).ToList();
+			await dbContext.FaceitPlayers.Where(p => rosterIds.Contains(p.Id)).LoadAsync(cancellationToken);
+
 			var players = new List<FaceitPlayer>();
 			foreach (var p in roster.Value.Players)
 			{

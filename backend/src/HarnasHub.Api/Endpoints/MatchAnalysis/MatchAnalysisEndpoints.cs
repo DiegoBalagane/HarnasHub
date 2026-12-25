@@ -59,7 +59,7 @@ public class MatchAnalysisEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new StartJobCommand(new GenerateAiInsightsCommand(matchResultId)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Ai);
 
 		group.MapGet("/insights/ai/trends", async (Guid matchResultId, ISender sender, CancellationToken cancellationToken) =>
 		{
@@ -112,7 +112,7 @@ public class MatchAnalysisEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new StartJobCommand(new AttachDemoToResultCommand(matchResultId, request.ObjectKey)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 	}
 
 	#endregion

@@ -17,6 +17,7 @@ public class VacationConfiguration : IEntityTypeConfiguration<Vacation>
 		builder.Property(v => v.Reason).HasMaxLength(300);
 
 		builder.HasIndex(v => new { v.UserId, v.StartDate });
+		builder.HasIndex(v => v.EndDate);
 	}
 
 	#endregion

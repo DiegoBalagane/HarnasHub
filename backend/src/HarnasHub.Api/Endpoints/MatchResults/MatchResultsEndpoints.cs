@@ -23,9 +23,9 @@ public class MatchResultsEndpoints : IEndpoint
 	{
 		var group = app.MapGroup("/api/results").WithTags("Results").RequireAuthorization(AuthorizationPolicies.TeamMember);
 
-		group.MapGet("/", async (ISender sender, CancellationToken cancellationToken) =>
+		group.MapGet("/", async (int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetResultsQuery(), cancellationToken);
+			var result = await sender.Send(new GetResultsQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
@@ -72,9 +72,14 @@ public class MatchResultsEndpoints : IEndpoint
 
 			// ReadFormAsync's own MultipartBodyLengthLimit defaults to 128MB regardless of the Kestrel
 			// request-body cap raised above — must be set separately or large demos are rejected mid-read.
-			var formOptions = new FormOptions { MultipartBodyLengthLimit = 320_000_000 };
+			var formOptions = new FormOptions { MultipartBodyLengthLimit = 320_000_000, ValueCountLimit = 10 };
 			var form = await request.ReadFormAsync(formOptions, cancellationToken);
 			var file = form.Files.GetFile("demo");
+
+			if (form.Files.Count > 1)
+			{
+				return Results.BadRequest("Można wysłać tylko jeden plik demki.");
+			}
 
 			if (file is null || file.Length == 0)
 			{
@@ -97,7 +102,7 @@ public class MatchResultsEndpoints : IEndpoint
 			}
 
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 
 		// For demos too large for the above (the hosting platform's own edge proxy has its own size limit that no
 		// setting in this app can raise) — the browser uploads straight to object storage instead of through here.
@@ -105,7 +110,7 @@ public class MatchResultsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new PresignDemoUploadCommand(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 
 		group.MapPost("/analyze-demo/from-storage", async (
 			AnalyzeDemoFromStorageRequest request,
@@ -114,7 +119,7 @@ public class MatchResultsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new StartJobCommand(new AnalyzeDemoFromStorageCommand(request.ObjectKey, request.FileName)), cancellationToken);
 			return result.ToAcceptedJob();
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 	}
 
 	#endregion

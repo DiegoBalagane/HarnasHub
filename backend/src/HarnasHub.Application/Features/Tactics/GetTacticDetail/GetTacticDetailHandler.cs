@@ -14,7 +14,7 @@ public class GetTacticDetailHandler(IApplicationDbContext dbContext)
 
 	public async Task<ErrorOr<TacticDetailDto>> Handle(GetTacticDetailQuery request, CancellationToken cancellationToken)
 	{
-		var tactic = await dbContext.Tactics
+		var tactic = await dbContext.Tactics.AsNoTracking()
 			.Include(t => t.Points)
 			.FirstOrDefaultAsync(t => t.Id == request.TacticId, cancellationToken);
 

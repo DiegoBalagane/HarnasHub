@@ -19,9 +19,9 @@ public class AnalysisBoardsEndpoints : IEndpoint
 	{
 		var group = app.MapGroup("/api/analysis-boards").WithTags("AnalysisBoards").RequireAuthorization(AuthorizationPolicies.TeamMember);
 
-		group.MapGet("/", async (MapName? mapName, ISender sender, CancellationToken cancellationToken) =>
+		group.MapGet("/", async (MapName? mapName, int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetBoardsQuery(mapName), cancellationToken);
+			var result = await sender.Send(new GetBoardsQuery(mapName, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 

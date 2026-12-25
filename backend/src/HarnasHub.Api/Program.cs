@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json.Serialization;
 using HarnasHub.Api.Common;
@@ -10,7 +11,7 @@ using HarnasHub.Infrastructure;
 using HarnasHub.Infrastructure.Database;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
-using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -91,22 +92,19 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 	options.KnownProxies.Clear();
 });
 
-// Auth endpoints are a brute-force/abuse target; a generous global per-client cap protects the costly ones (demo parsing, FACEIT).
-builder.Services.AddRateLimiter(options =>
+// Rate limits: global per caller, stricter per expensive endpoint.
+builder.Services.AddApiRateLimiting();
+
+// Endpoints that take a demo raise this per request.
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 10 * 1024 * 1024);
+
+builder.Services.AddResponseCompression(options =>
 {
-	options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-	options.AddPolicy(RateLimitPolicies.Auth, context => RateLimitPartition.GetFixedWindowLimiter(
-		context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-		_ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
-
-	options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-		RateLimitPartition.GetFixedWindowLimiter(
-			context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value is { Length: > 0 } userId
-				? $"user:{userId}"
-				: $"ip:{context.Connection.RemoteIpAddress}",
-			_ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
+	options.EnableForHttps = true;
+	options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/manifest+json", "image/svg+xml", "application/problem+json"]);
 });
+builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Fastest);
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 	options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -137,6 +135,11 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Responses carrying tokens or team secrets stay uncompressed, so their size leaks nothing about them (BREACH).
+app.UseWhen(
+	context => !context.Request.Path.StartsWithSegments("/api/auth") && !context.Request.Path.StartsWithSegments("/api/team-info"),
+	branch => branch.UseResponseCompression());
 
 // CSP ships as Report-Only first: it lists the origins the SPA really uses (YouTube embeds, Discord avatars,
 // presigned S3 uploads) and is switched to enforcing once the browser console shows no violations.

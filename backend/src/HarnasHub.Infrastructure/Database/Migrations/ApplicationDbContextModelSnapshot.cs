@@ -60,6 +60,8 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 
                     b.HasIndex("MapName");
 
+                    b.HasIndex("UpdatedAtUtc");
+
                     b.ToTable("AnalysisBoards", (string)null);
                 });
 
@@ -89,6 +91,8 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OccurredOn");
 
                     b.HasIndex("UserId", "OccurredOn");
 
@@ -1118,6 +1122,8 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Date");
+
                     b.HasIndex("UserId", "Date")
                         .IsUnique();
 
@@ -1579,6 +1585,8 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EndDate");
 
                     b.HasIndex("UserId", "StartDate");
 

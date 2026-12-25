@@ -38,7 +38,8 @@ public class DiscordWebhookNotifier(HttpClient httpClient, IOptions<DiscordSetti
 				logger.LogWarning("Discord webhook kanału {Channel} zwrócił {StatusCode}", channel, response.StatusCode);
 			}
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		// A client timeout also surfaces as OperationCanceledException and must not fail the request.
+		catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
 		{
 			// A failed Discord notification must never break the operation that triggered it.
 			logger.LogError(ex, "Nie udało się wysłać wiadomości na Discorda (kanał {Channel})", channel);

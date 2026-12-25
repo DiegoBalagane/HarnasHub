@@ -22,7 +22,7 @@ public class GetMapPoolHandler(IApplicationDbContext dbContext)
 
 	public async Task<ErrorOr<List<MapPoolMapDto>>> Handle(GetMapPoolQuery request, CancellationToken cancellationToken)
 	{
-		var entries = await dbContext.MapPoolEntries.ToDictionaryAsync(e => e.MapName, cancellationToken);
+		var entries = await dbContext.MapPoolEntries.AsNoTracking().ToDictionaryAsync(e => e.MapName, cancellationToken);
 
 		var matchQuery = dbContext.MatchResults.Where(m => m.MapName != null);
 		if (request.Category is { } category)

@@ -46,9 +46,9 @@ public class StatsEndpoints : IEndpoint
 
 		var stats = app.MapGroup("/api/stats").WithTags("Stats").RequireAuthorization(AuthorizationPolicies.TeamMember);
 
-		stats.MapGet("/mine", async (ISender sender, CancellationToken cancellationToken) =>
+		stats.MapGet("/mine", async (int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetMyStatsHistoryQuery(), cancellationToken);
+			var result = await sender.Send(new GetMyStatsHistoryQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
@@ -87,9 +87,14 @@ public class StatsEndpoints : IEndpoint
 
 			// ReadFormAsync's own MultipartBodyLengthLimit defaults to 128MB regardless of the Kestrel
 			// request-body cap raised above — must be set separately or large demos are rejected mid-read.
-			var formOptions = new FormOptions { MultipartBodyLengthLimit = 320_000_000 };
+			var formOptions = new FormOptions { MultipartBodyLengthLimit = 320_000_000, ValueCountLimit = 10 };
 			var form = await request.ReadFormAsync(formOptions, cancellationToken);
 			var file = form.Files.GetFile("demo");
+
+			if (form.Files.Count > 1)
+			{
+				return Results.BadRequest("Można wysłać tylko jeden plik demki.");
+			}
 
 			if (file is null || file.Length == 0)
 			{
@@ -99,7 +104,7 @@ public class StatsEndpoints : IEndpoint
 			await using var demoStream = file.OpenReadStream();
 			var result = await sender.Send(new ImportStatsFromDemoCommand(demoStream), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 	}
 
 	#endregion

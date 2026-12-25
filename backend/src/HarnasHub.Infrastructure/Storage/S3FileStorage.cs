@@ -13,6 +13,8 @@ public class S3FileStorage : IFileStorage
 {
 	#region Private Fields
 
+	private const int MaxRetries = 3;
+	private static readonly TimeSpan RequestTimeout = TimeSpan.FromMinutes(2);
 	private readonly S3Settings _settings;
 	private readonly Lazy<AmazonS3Client> _client;
 
@@ -34,7 +36,9 @@ public class S3FileStorage : IFileStorage
 				// R2 (and most non-AWS S3-compatible providers) only understands path-style requests
 				// (endpoint/bucket/key), not AWS's virtual-hosted-style (bucket.endpoint/key).
 				ForcePathStyle = true,
-				AuthenticationRegion = "auto"
+				AuthenticationRegion = "auto",
+				Timeout = RequestTimeout,
+				MaxErrorRetry = MaxRetries
 			}));
 	}
 
@@ -97,6 +101,12 @@ public class S3FileStorage : IFileStorage
 	public async Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken)
 	{
 		var response = await _client.Value.GetObjectAsync(_settings.BucketName, objectKey, cancellationToken);
+		if (response.ContentLength > BoundedStreamCopy.MaxDemoBytes)
+		{
+			response.Dispose();
+			throw new InvalidDataException($"Obiekt {objectKey} przekracza limit {BoundedStreamCopy.MaxDemoBytes} bajtów.");
+		}
+
 		return response.ResponseStream;
 	}
 

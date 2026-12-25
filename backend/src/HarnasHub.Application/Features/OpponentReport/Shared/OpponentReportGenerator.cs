@@ -52,6 +52,7 @@ public static class OpponentReportGenerator
 		var statIds = theirIds.Union(lineupIds).ToList();
 		var theirStats = await dbContext.FaceitMatchPlayerStats.AsNoTracking()
 			.Where(s => statIds.Contains(s.PlayerId))
+			.Join(dbContext.FaceitMatches.Where(m => m.PlayedAtUtc >= since), s => s.MatchId, m => m.Id, (s, _) => s)
 			.ToListAsync(cancellationToken);
 		// Our players' lines for their individual form, limited to the window by joining the cached maps.
 		var ourStats = await dbContext.FaceitMatchPlayerStats.AsNoTracking()

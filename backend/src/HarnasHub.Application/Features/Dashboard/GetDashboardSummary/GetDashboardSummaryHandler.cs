@@ -72,11 +72,11 @@ public class GetDashboardSummaryHandler(IApplicationDbContext dbContext, ICurren
 				user.IsCoach))
 			.ToList();
 
-		var declaredDays = await dbContext.PlayerAvailabilityDays
+		var declaredDays = await dbContext.PlayerAvailabilityDays.AsNoTracking()
 			.Where(day => day.Date == today || day.Date == tomorrow)
 			.ToListAsync(cancellationToken);
 
-		var vacations = await dbContext.Vacations
+		var vacations = await dbContext.Vacations.AsNoTracking()
 			.Where(vacation => vacation.StartDate <= tomorrow && vacation.EndDate >= today)
 			.ToListAsync(cancellationToken);
 

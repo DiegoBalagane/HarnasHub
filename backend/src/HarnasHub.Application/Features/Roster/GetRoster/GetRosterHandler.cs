@@ -14,11 +14,11 @@ public class GetRosterHandler(IApplicationDbContext dbContext)
 
 	public async Task<ErrorOr<List<TeamMemberDto>>> Handle(GetRosterQuery request, CancellationToken cancellationToken)
 	{
-		var users = await dbContext.Users
+		var users = await dbContext.Users.AsNoTracking()
 			.OrderBy(u => u.DisplayName)
 			.ToListAsync(cancellationToken);
 
-		var secondaryRoles = await dbContext.UserSecondaryTeamRoles.ToListAsync(cancellationToken);
+		var secondaryRoles = await dbContext.UserSecondaryTeamRoles.AsNoTracking().ToListAsync(cancellationToken);
 		var secondaryRolesByUser = secondaryRoles
 			.GroupBy(r => r.UserId)
 			.ToDictionary(group => group.Key, group => group.Select(r => r.TeamRole.ToString()).ToList());

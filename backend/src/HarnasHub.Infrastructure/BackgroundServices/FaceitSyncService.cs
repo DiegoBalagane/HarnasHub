@@ -24,6 +24,7 @@ public class FaceitSyncService(
 	#region Private Fields
 
 	/// <summary>Grace period after startup so the first sync doesn't compete with migrations and warm-up.</summary>
+	private const int MaxOpponentsPerRun = 20;
 	private static readonly TimeSpan StartupDelay = TimeSpan.FromMinutes(2);
 
 	#endregion
@@ -81,6 +82,7 @@ public class FaceitSyncService(
 		var linked = await dbContext.OpponentFaceitLinks
 			.Where(l => upcomingKeys.Contains(l.OpponentKey))
 			.Select(l => l.DisplayName)
+			.Take(MaxOpponentsPerRun)
 			.ToListAsync(cancellationToken);
 
 		foreach (var opponent in linked)

@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Tactics.Shared;
@@ -33,6 +34,7 @@ public class GetTacticsHandler(IApplicationDbContext dbContext)
 
 		return await query
 			.OrderBy(t => t.MapName).ThenBy(t => t.Side).ThenBy(t => t.Name)
+			.Page(request.Limit, request.Offset, ListLimits.Tactics)
 			.Select(t => new TacticDto(
 				t.Id, t.MapName, t.Side, t.Name, t.Economy.ToString(), t.Note, t.CreatedByUserId, t.Points.Count))
 			.ToListAsync(cancellationToken);

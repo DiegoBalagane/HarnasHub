@@ -23,9 +23,9 @@ public class AttendanceEndpoints : IEndpoint
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
-		group.MapGet("/incidents", async (Guid? userId, ISender sender, CancellationToken cancellationToken) =>
+		group.MapGet("/incidents", async (Guid? userId, int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetIncidentsQuery(userId), cancellationToken);
+			var result = await sender.Send(new GetIncidentsQuery(userId, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 

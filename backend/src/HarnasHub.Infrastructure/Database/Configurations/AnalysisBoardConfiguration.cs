@@ -20,6 +20,7 @@ public class AnalysisBoardConfiguration : IEntityTypeConfiguration<AnalysisBoard
 		builder.Property(b => b.StrokesJson).IsRequired();
 
 		builder.HasIndex(b => b.MapName);
+		builder.HasIndex(b => b.UpdatedAtUtc);
 	}
 
 	#endregion
