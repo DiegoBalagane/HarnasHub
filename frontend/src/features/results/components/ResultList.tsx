@@ -121,10 +121,10 @@ function ResultCard({ result }: ResultCardProps) {
 
   return (
     <li className="rounded-md border border-surface-border p-4">
-      <div className="flex w-full items-center justify-between gap-2">
+      <div className="flex w-full flex-wrap items-center justify-end gap-2">
         <Link
           to={`/results/${result.id}`}
-          className="flex flex-1 items-center justify-between text-left hover:text-white"
+          className="flex min-h-11 min-w-0 flex-1 basis-56 flex-wrap items-center justify-between gap-x-3 text-left hover:text-white"
         >
           <p className="font-medium">
             vs {result.opponent}{' '}
@@ -132,7 +132,7 @@ function ResultCard({ result }: ResultCardProps) {
               {result.ourScore}:{result.opponentScore}
             </span>
           </p>
-          <span className="text-sm text-text-subtle">
+          <span className="text-sm whitespace-nowrap text-text-subtle">
             {dateFormatter.format(new Date(result.playedAtUtc))}
           </span>
         </Link>

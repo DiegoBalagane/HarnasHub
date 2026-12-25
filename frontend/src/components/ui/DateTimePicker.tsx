@@ -15,6 +15,7 @@ import {
   todayIso,
 } from './dateTime'
 import { addDaysIso } from '../../features/availability/weekDates'
+import { useExitClose } from '../useExitClose'
 import { Icon } from './Icon'
 
 type PickerMode = 'datetime' | 'date' | 'time'
@@ -60,6 +61,7 @@ interface PopoverProps extends Pick<PickerFieldProps, 'mode' | 'value' | 'label'
   container: Element
   onCommit: (value: string) => void
   onCancel: () => void
+  panelRef: React.RefObject<HTMLDivElement | null>
 }
 
 /** The open picker: draft date/time, shortcuts and explicit Zatwierdź/Anuluj — nothing leaves it until confirmed. */
@@ -73,6 +75,7 @@ function PickerPopover({
   container,
   onCommit,
   onCancel,
+  panelRef,
 }: PopoverProps) {
   const today = todayIso()
   const initial =
@@ -137,11 +140,12 @@ function PickerPopover({
       onClick={onCancel}
     >
       <div
+        ref={panelRef}
         role="dialog"
         aria-label={label}
         onClick={(event) => event.stopPropagation()}
         style={style}
-        className="flex max-h-[92vh] w-full flex-col gap-3 overflow-y-auto rounded-t-xl border border-surface-border bg-surface-page p-4 shadow-2xl sm:fixed sm:w-80 sm:rounded-lg"
+        className="anim-pop flex max-h-[92vh] w-full flex-col gap-3 overflow-y-auto rounded-t-xl border border-surface-border bg-surface-page p-4 shadow-2xl sm:fixed sm:w-80 sm:rounded-lg"
       >
         <div className="flex flex-wrap gap-2">
           {showDate && (
@@ -234,6 +238,12 @@ function PickerField({
   const [container, setContainer] = useState<Element>(document.body)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const popupId = useId()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const leave = useExitClose(
+    panelRef,
+    () => setIsOpen(false),
+    () => ({ opacity: 0 }),
+  )
   const display = displayOf(mode, value)
 
   function open() {
@@ -243,8 +253,8 @@ function PickerField({
   }
 
   function close() {
-    setIsOpen(false)
     triggerRef.current?.focus()
+    leave()
   }
 
   return (
@@ -277,6 +287,7 @@ function PickerField({
           step={minuteStep ?? defaultMinuteStep}
           style={placement}
           container={container}
+          panelRef={panelRef}
           onCommit={(next) => {
             onChange(next)
             close()

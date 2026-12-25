@@ -33,7 +33,7 @@ export function AddPositionControl({ mapName, side, placedUserIds }: AddPosition
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
       <select
         value={userId}
         onChange={(event) => setUserId(event.target.value)}

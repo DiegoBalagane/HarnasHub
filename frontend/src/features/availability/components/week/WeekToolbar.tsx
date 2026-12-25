@@ -11,7 +11,7 @@ const legendDots = [
   { label: dayStatusLabels.NotSet, className: 'border border-dashed border-control-border' },
 ]
 const navClass =
-  'rounded-md border border-surface-border px-2 py-1 text-xs text-text-muted transition hover:border-control-border disabled:cursor-not-allowed disabled:opacity-30'
+  'max-lg:min-w-11 rounded-md border border-surface-border px-2 py-1 text-xs text-text-muted transition hover:border-control-border disabled:cursor-not-allowed disabled:opacity-30'
 
 interface WeekToolbarProps {
   tab: AvailabilityTab

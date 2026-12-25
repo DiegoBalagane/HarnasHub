@@ -61,7 +61,7 @@ export function PickerCalendar({ selected, focused, today, onFocusedChange, onSe
           type="button"
           aria-label="Poprzedni miesiąc"
           onClick={() => onFocusedChange(shiftMonthKeepingDay(focused, -1))}
-          className="rounded px-3 py-1 text-text-muted hover:bg-surface-raised"
+          className="min-h-11 min-w-11 rounded px-3 py-1 text-text-muted hover:bg-surface-raised lg:min-h-0 lg:min-w-0"
         >
           ‹
         </button>
@@ -72,7 +72,7 @@ export function PickerCalendar({ selected, focused, today, onFocusedChange, onSe
           type="button"
           aria-label="Następny miesiąc"
           onClick={() => onFocusedChange(shiftMonthKeepingDay(focused, 1))}
-          className="rounded px-3 py-1 text-text-muted hover:bg-surface-raised"
+          className="min-h-11 min-w-11 rounded px-3 py-1 text-text-muted hover:bg-surface-raised lg:min-h-0 lg:min-w-0"
         >
           ›
         </button>
@@ -115,7 +115,7 @@ export function PickerCalendar({ selected, focused, today, onFocusedChange, onSe
                     aria-pressed={isSelected}
                     aria-current={isToday ? 'date' : undefined}
                     onClick={() => onSelect(iso)}
-                    className={`h-9 w-9 rounded-full text-sm transition ${tone}`}
+                    className={`h-11 w-11 rounded-full text-sm transition lg:h-9 lg:w-9 ${tone}`}
                   >
                     {Number(iso.slice(8))}
                   </button>
