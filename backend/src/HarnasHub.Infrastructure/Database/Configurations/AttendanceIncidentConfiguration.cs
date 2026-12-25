@@ -17,6 +17,7 @@ public class AttendanceIncidentConfiguration : IEntityTypeConfiguration<Attendan
 		builder.Property(i => i.Note).HasMaxLength(300);
 
 		builder.HasIndex(i => new { i.UserId, i.OccurredOn });
+		builder.HasIndex(i => i.OccurredOn);
 	}
 
 	#endregion

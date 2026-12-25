@@ -41,7 +41,7 @@ public class ImportStatsFromDemoHandler(IDemoParser demoParser, IApplicationDbCo
 		// Steam IDs travel as strings end-to-end (see User.SteamId64) — they exceed Number.MAX_SAFE_INTEGER,
 		// so comparing/keying on the numeric form here would risk the same precision loss JSON is avoided for.
 		var steamIds = parsed.Players.Select(p => p.SteamId64.ToString()).ToList();
-		var matchedUsers = await dbContext.Users
+		var matchedUsers = await dbContext.Users.AsNoTracking()
 			.Where(u => u.SteamId64 != null && steamIds.Contains(u.SteamId64))
 			.ToDictionaryAsync(u => u.SteamId64!, cancellationToken);
 

@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.TrainingMaterials.Shared;
@@ -16,6 +17,7 @@ public class GetMaterialsHandler(IApplicationDbContext dbContext)
 	{
 		return await dbContext.TrainingMaterials
 			.OrderByDescending(m => m.CreatedAtUtc)
+			.Page(request.Limit, request.Offset, ListLimits.Materials)
 			.Select(m => new TrainingMaterialDto(m.Id, m.Title, m.Url, m.Category, m.Description))
 			.ToListAsync(cancellationToken);
 	}

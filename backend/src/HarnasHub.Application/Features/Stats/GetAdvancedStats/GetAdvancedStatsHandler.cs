@@ -59,17 +59,18 @@ public class GetAdvancedStatsHandler(IApplicationDbContext dbContext, IFileStora
 		var inputs = new List<AdvancedMatchInput>();
 		var skipped = 0;
 
+		var timelines = await MatchTimelineLoader.LoadManyRawAsync(dbContext, fileStorage, logger, results, cancellationToken);
+
 		foreach (var result in results)
 		{
-			var loaded = await MatchTimelineLoader.LoadRawAsync(dbContext, fileStorage, logger, result.Id, cancellationToken);
-			if (loaded.IsError)
+			if (!timelines.TryGetValue(result.Id, out var loaded))
 			{
 				skipped++;
 				continue;
 			}
 
-			var timeline = loaded.Value.Stored.Timeline;
-			var context = AnalysisContext.Create(timeline, loaded.Value.OurTeam.ToList());
+			var timeline = loaded.Stored.Timeline;
+			var context = AnalysisContext.Create(timeline, loaded.OurTeam.ToList());
 			inputs.Add(new AdvancedMatchInput(result, context, timeline.MapName?.ToString() ?? result.MapName ?? "?"));
 		}
 

@@ -20,15 +20,15 @@ public class TasksEndpoints : IEndpoint
 	{
 		var group = app.MapGroup("/api/tasks").WithTags("Tasks").RequireAuthorization(AuthorizationPolicies.TeamMember);
 
-		group.MapGet("/mine", async (ISender sender, CancellationToken cancellationToken) =>
+		group.MapGet("/mine", async (int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetMyTasksQuery(), cancellationToken);
+			var result = await sender.Send(new GetMyTasksQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
-		group.MapGet("/all", async (ISender sender, CancellationToken cancellationToken) =>
+		group.MapGet("/all", async (int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetAllTasksQuery(), cancellationToken);
+			var result = await sender.Send(new GetAllTasksQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
 

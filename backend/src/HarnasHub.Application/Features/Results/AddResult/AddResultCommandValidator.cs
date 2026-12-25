@@ -7,6 +7,12 @@ namespace HarnasHub.Application.Features.Results.AddResult;
 /// <summary>Validation rules for <see cref="AddResultCommand"/>.</summary>
 public class AddResultCommandValidator : AbstractValidator<AddResultCommand>
 {
+	#region Private Fields
+
+	private const int MaxDemoPlayers = 64;
+
+	#endregion
+
 	#region Constructors
 
 	public AddResultCommandValidator()
@@ -26,6 +32,9 @@ public class AddResultCommandValidator : AbstractValidator<AddResultCommand>
 		RuleFor(x => x.DemoUrl)
 			.Must(url => string.IsNullOrWhiteSpace(url) || Uri.IsWellFormedUriString(url, UriKind.Absolute))
 			.WithMessage("Link do demki musi być poprawnym adresem URL.");
+
+		RuleFor(x => x.DemoPlayers)
+			.Must(players => players is null || players.Count <= MaxDemoPlayers).WithMessage("Zbyt wielu graczy z demki.");
 
 		RuleFor(x => x.Category).IsInEnum().WithMessage("Nieprawidłowa kategoria rozgrywki.");
 

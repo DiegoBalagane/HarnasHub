@@ -20,10 +20,12 @@ public class NadesEndpoints : IEndpoint
 		group.MapGet("/", async (
 			MapName? mapName,
 			GrenadeType? type,
+			int? limit,
+			int? offset,
 			ISender sender,
 			CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetNadesQuery(mapName, type), cancellationToken);
+			var result = await sender.Send(new GetNadesQuery(mapName, type, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 

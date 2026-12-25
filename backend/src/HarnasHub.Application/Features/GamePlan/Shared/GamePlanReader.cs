@@ -12,9 +12,9 @@ public static class GamePlanReader
 	/// <summary>Builds the plan of <paramref name="eventId"/>, skipping items whose tactic or board was deleted since.</summary>
 	public static async Task<EventGamePlanDto> ReadAsync(IApplicationDbContext dbContext, Guid eventId, CancellationToken cancellationToken)
 	{
-		var plan = await dbContext.EventGamePlans.FirstOrDefaultAsync(p => p.EventId == eventId, cancellationToken);
+		var plan = await dbContext.EventGamePlans.AsNoTracking().FirstOrDefaultAsync(p => p.EventId == eventId, cancellationToken);
 
-		var items = await dbContext.EventGamePlanItems
+		var items = await dbContext.EventGamePlanItems.AsNoTracking()
 			.Where(i => i.EventId == eventId)
 			.OrderBy(i => i.Order)
 			.ToListAsync(cancellationToken);

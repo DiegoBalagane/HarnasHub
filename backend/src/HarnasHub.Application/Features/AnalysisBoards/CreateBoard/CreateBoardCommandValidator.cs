@@ -5,6 +5,12 @@ namespace HarnasHub.Application.Features.AnalysisBoards.CreateBoard;
 /// <summary>Validation rules for <see cref="CreateBoardCommand"/>.</summary>
 public class CreateBoardCommandValidator : AbstractValidator<CreateBoardCommand>
 {
+	#region Private Fields
+
+	private const int MaxStrokesLength = 2_000_000;
+
+	#endregion
+
 	#region Constructors
 
 	public CreateBoardCommandValidator()
@@ -15,7 +21,9 @@ public class CreateBoardCommandValidator : AbstractValidator<CreateBoardCommand>
 			.NotEmpty().WithMessage("Tytuł tablicy jest wymagany.")
 			.MaximumLength(150).WithMessage("Tytuł może mieć maksymalnie 150 znaków.");
 
-		RuleFor(x => x.StrokesJson).NotEmpty().WithMessage("Brak danych rysunku.");
+		RuleFor(x => x.StrokesJson)
+			.NotEmpty().WithMessage("Brak danych rysunku.")
+			.MaximumLength(MaxStrokesLength).WithMessage("Rysunek na tablicy jest zbyt duży.");
 	}
 
 	#endregion

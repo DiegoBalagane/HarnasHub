@@ -5,6 +5,12 @@ namespace HarnasHub.Application.Features.Tactics.UpdateTactic;
 /// <summary>Validation rules for <see cref="UpdateTacticCommand"/>.</summary>
 public class UpdateTacticCommandValidator : AbstractValidator<UpdateTacticCommand>
 {
+	#region Private Fields
+
+	private const int MaxPoints = 100;
+
+	#endregion
+
 	#region Constructors
 
 	public UpdateTacticCommandValidator()
@@ -17,6 +23,9 @@ public class UpdateTacticCommandValidator : AbstractValidator<UpdateTacticComman
 
 		RuleFor(x => x.Note)
 			.MaximumLength(500).WithMessage("Notatka może mieć maksymalnie 500 znaków.");
+
+		RuleFor(x => x.Points)
+			.Must(points => points is null || points.Count <= MaxPoints).WithMessage($"Taktyka może mieć maksymalnie {MaxPoints} punktów.");
 
 		RuleForEach(x => x.Points).ChildRules(point =>
 		{

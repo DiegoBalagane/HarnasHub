@@ -42,11 +42,11 @@ public class GetWeekAvailabilityHandler(IApplicationDbContext dbContext, ICurren
 			.Select(user => new { user.Id, user.DisplayName, user.InGameNickname, user.TeamRole, user.RosterSlot, user.IsCoach, user.ShowInCalendar })
 			.ToListAsync(cancellationToken);
 
-		var declaredDays = await dbContext.PlayerAvailabilityDays
+		var declaredDays = await dbContext.PlayerAvailabilityDays.AsNoTracking()
 			.Where(day => day.Date >= weekStart && day.Date <= weekEnd)
 			.ToListAsync(cancellationToken);
 
-		var vacations = await dbContext.Vacations
+		var vacations = await dbContext.Vacations.AsNoTracking()
 			.Where(vacation => vacation.StartDate <= weekEnd && vacation.EndDate >= weekStart)
 			.ToListAsync(cancellationToken);
 

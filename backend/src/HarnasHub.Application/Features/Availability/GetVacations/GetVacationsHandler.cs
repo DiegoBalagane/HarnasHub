@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Availability.Shared;
@@ -19,6 +20,7 @@ public class GetVacationsHandler(IApplicationDbContext dbContext, ICurrentUserSe
 		var vacations = await dbContext.Vacations
 			.Where(vacation => vacation.UserId == userId)
 			.OrderByDescending(vacation => vacation.StartDate)
+			.Take(ListLimits.Vacations)
 			.Select(vacation => new VacationDto(vacation.Id, vacation.StartDate, vacation.EndDate, vacation.Reason))
 			.ToListAsync(cancellationToken);
 

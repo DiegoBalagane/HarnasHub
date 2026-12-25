@@ -5,4 +5,4 @@ using MediatR;
 namespace HarnasHub.Application.Features.Tasks.GetAllTasks;
 
 /// <summary>Coach/Manager overview of every player's assigned tasks.</summary>
-public record GetAllTasksQuery : IRequest<ErrorOr<List<TaskItemWithAssigneeDto>>>;
+public record GetAllTasksQuery(int? Limit = null, int? Offset = null) : IRequest<ErrorOr<List<TaskItemWithAssigneeDto>>>;

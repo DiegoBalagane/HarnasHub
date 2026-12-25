@@ -18,7 +18,7 @@ public static class VetoInputLoader
 	/// <summary>Builds one <see cref="MapVetoInput"/> per pool map against the opponent with normalized key <paramref name="opponentKey"/>.</summary>
 	public static async Task<VetoInputData> LoadAsync(IApplicationDbContext dbContext, string opponentKey, CancellationToken cancellationToken)
 	{
-		var statuses = await dbContext.MapPoolEntries.ToDictionaryAsync(e => e.MapName, e => e.Status, cancellationToken);
+		var statuses = await dbContext.MapPoolEntries.AsNoTracking().ToDictionaryAsync(e => e.MapName, e => e.Status, cancellationToken);
 
 		var results = (await dbContext.MatchResults
 				.Where(m => m.MapName != null)

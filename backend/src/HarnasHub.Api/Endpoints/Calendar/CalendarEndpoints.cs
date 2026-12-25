@@ -19,9 +19,9 @@ public class CalendarEndpoints : IEndpoint
 	{
 		var group = app.MapGroup("/api/calendar").WithTags("Calendar").RequireAuthorization(AuthorizationPolicies.TeamMember);
 
-		group.MapGet("/events", async (bool? includePast, ISender sender, CancellationToken cancellationToken) =>
+		group.MapGet("/events", async (bool? includePast, int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetUpcomingEventsQuery(includePast ?? false), cancellationToken);
+			var result = await sender.Send(new GetUpcomingEventsQuery(includePast ?? false, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
