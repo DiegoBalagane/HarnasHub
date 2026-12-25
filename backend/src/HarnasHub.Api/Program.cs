@@ -79,7 +79,8 @@ builder.Services.AddCors(options =>
 	options.AddPolicy("Frontend", policy =>
 	{
 		var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
-		policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials();
+		policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()
+			.WithExposedHeaders(ListLimitExtensions.HeaderName);
 	});
 });
 

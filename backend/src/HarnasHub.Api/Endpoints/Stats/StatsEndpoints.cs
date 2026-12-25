@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Stats.AddPlayerStat;
 using HarnasHub.Application.Features.Stats.GetAdvancedStats;
@@ -50,7 +51,7 @@ public class StatsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetMyStatsHistoryQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.StatsHistory);
 
 		stats.MapGet("/team-trend", async (ISender sender, CancellationToken cancellationToken) =>
 		{

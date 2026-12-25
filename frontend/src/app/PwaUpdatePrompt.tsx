@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { PWA_UPDATE_SETTINGS } from '../constants'
@@ -7,7 +7,7 @@ import { PWA_UPDATE_SETTINGS } from '../constants'
  * app opened (nothing typed yet), otherwise on the next in-app navigation or when the tab/app goes to the background,
  * so a half-filled form is never reloaded away. The banner stays visible until one of those moments. */
 export function PwaUpdatePrompt() {
-  const openedAt = useRef(Date.now())
+  const [openedAt] = useState(() => Date.now())
   const location = useLocation()
   const lastPath = useRef(location.pathname)
   const {
@@ -27,10 +27,10 @@ export function PwaUpdatePrompt() {
 
   // Fresh start: the update was found while the app was still loading, so reloading costs the user nothing.
   useEffect(() => {
-    if (needRefresh && Date.now() - openedAt.current < PWA_UPDATE_SETTINGS.applyImmediatelyWithinMs) {
+    if (needRefresh && Date.now() - openedAt < PWA_UPDATE_SETTINGS.applyImmediatelyWithinMs) {
       void updateServiceWorker(true)
     }
-  }, [needRefresh, updateServiceWorker])
+  }, [needRefresh, openedAt, updateServiceWorker])
 
   // Leaving a page: whatever was on it is being left anyway, so the reload lands on the new route with the new build.
   useEffect(() => {

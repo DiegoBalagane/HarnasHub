@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Tournaments.CreateTournament;
 using HarnasHub.Application.Features.Tournaments.DeleteTournament;
@@ -19,7 +20,7 @@ public class TournamentsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetTournamentsQuery(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Tournaments);
 
 		group.MapPost("/", async (CreateTournamentRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

@@ -9,7 +9,7 @@ interface ChannelInfo {
 }
 
 /** The four Discord notification channels, what each receives and the env var configuring its webhook. */
-export const discordChannelInfos: ChannelInfo[] = [
+const discordChannelInfos: ChannelInfo[] = [
   {
     key: 'announcements',
     title: 'Ogłoszenia',
@@ -46,7 +46,8 @@ export const DiscordChannelsCard = memo(function DiscordChannelsCard({ channels 
     <li className="flex flex-col gap-2 rounded-md border border-neutral-800 p-4 md:col-span-2">
       <h2 className="text-sm font-medium text-neutral-200">Webhook Discorda</h2>
       <p className="text-xs text-neutral-400">
-        Każdy typ powiadomień trafia na własny kanał. Pusty webhook kanału korzysta z Discord__WebhookUrl (jeśli ustawiony).
+        Każdy typ powiadomień trafia na własny kanał. Pusty webhook kanału korzysta z Discord__WebhookUrl
+        (jeśli ustawiony).
       </p>
       <ul className="grid gap-2 md:grid-cols-2">
         {discordChannelInfos.map((info) => {
@@ -57,7 +58,9 @@ export const DiscordChannelsCard = memo(function DiscordChannelsCard({ channels 
                 <h3 className="text-sm text-neutral-200">{info.title}</h3>
                 <span
                   className={`rounded-full border px-2 py-0.5 text-xs ${
-                    configured ? 'border-success-500/50 text-success-400' : 'border-danger-500/50 text-danger-400'
+                    configured
+                      ? 'border-success-500/50 text-success-400'
+                      : 'border-danger-500/50 text-danger-400'
                   }`}
                 >
                   {configured ? 'Skonfigurowano' : 'Brak konfiguracji'}

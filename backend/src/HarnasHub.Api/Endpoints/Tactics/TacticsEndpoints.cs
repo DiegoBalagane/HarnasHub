@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.Tactics.CreateTactic;
@@ -35,7 +36,7 @@ public class TacticsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetTacticsQuery(mapName, side, economy, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Tactics);
 
 		group.MapGet("/effectiveness", async (MapName mapName, ISender sender, CancellationToken cancellationToken) =>
 		{

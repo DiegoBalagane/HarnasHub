@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.AnalysisBoards.CreateBoard;
 using HarnasHub.Application.Features.AnalysisBoards.CreateBoardFromRound;
@@ -23,7 +24,7 @@ public class AnalysisBoardsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetBoardsQuery(mapName, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.AnalysisBoards);
 
 		group.MapPost("/", async (CreateBoardRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

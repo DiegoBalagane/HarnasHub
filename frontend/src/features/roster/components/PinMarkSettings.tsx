@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useRoster, useUpdateOwnPinMark } from '../hooks/useRoster'
 
@@ -12,9 +12,11 @@ export function PinMarkSettings() {
 
   // `me` only resolves once the roster query lands, which is after this component's first
   // render — without this, the field stays stuck on the empty initial state forever.
-  useEffect(() => {
+  const [syncedValue, setSyncedValue] = useState(me?.pinMark)
+  if (me?.pinMark !== syncedValue) {
+    setSyncedValue(me?.pinMark)
     setMark(me?.pinMark ?? '')
-  }, [me?.pinMark])
+  }
 
   if (!me) {
     return null

@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Querying;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,7 +44,8 @@ public class GetTeamTrendHandler(IApplicationDbContext dbContext)
 			points.Add(new TeamTrendPointDto(match.PlayedAtUtc, match.Won, wins, losses, winRate, match.Draw, draws));
 		}
 
-		return points;
+		// The running totals need the whole history; only the newest points are sent.
+		return points.Count <= ListLimits.Results ? points : points[^ListLimits.Results..];
 	}
 
 	#endregion

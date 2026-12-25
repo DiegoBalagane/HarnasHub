@@ -25,12 +25,12 @@ export function BoardCanvas({
 }: BoardCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const imageRef = useRef<HTMLImageElement | null>(null)
-  const [imageLoaded, setImageLoaded] = useState(false)
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
+  const imageLoaded = loadedSrc === backgroundSrc
   const drawingRef = useRef<StrokePoint[] | null>(null)
   const [livePoints, setLivePoints] = useState<StrokePoint[] | null>(null)
 
   useEffect(() => {
-    setImageLoaded(false)
     const image = new Image()
     image.crossOrigin = 'anonymous'
     image.onload = () => {
@@ -40,9 +40,12 @@ export function BoardCanvas({
         canvas.width = image.naturalWidth
         canvas.height = image.naturalHeight
       }
-      setImageLoaded(true)
+      setLoadedSrc(backgroundSrc)
     }
     image.src = backgroundSrc
+    return () => {
+      image.onload = null
+    }
   }, [backgroundSrc])
 
   useEffect(() => {
@@ -54,7 +57,9 @@ export function BoardCanvas({
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
 
-    const allStrokes = livePoints ? [...strokes, { color: currentColor, width: currentWidth, points: livePoints }] : strokes
+    const allStrokes = livePoints
+      ? [...strokes, { color: currentColor, width: currentWidth, points: livePoints }]
+      : strokes
 
     for (const stroke of allStrokes) {
       if (stroke.points.length === 0) continue

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useUpdateOwnNickname } from '../hooks/useRoster'
 
@@ -14,9 +14,11 @@ export function NicknameSettings() {
 
   // The store only learns the nickname from the roster fetch, which resolves after this
   // component's first render — without this, the field stays stuck on the empty initial state.
-  useEffect(() => {
+  const [syncedValue, setSyncedValue] = useState(inGameNickname)
+  if (inGameNickname !== syncedValue) {
+    setSyncedValue(inGameNickname)
     setDraft(inGameNickname ?? '')
-  }, [inGameNickname])
+  }
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()

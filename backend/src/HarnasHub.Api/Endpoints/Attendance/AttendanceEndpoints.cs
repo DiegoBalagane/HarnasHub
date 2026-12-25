@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Attendance.AddIncident;
 using HarnasHub.Application.Features.Attendance.DeleteIncident;
@@ -27,7 +28,7 @@ public class AttendanceEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetIncidentsQuery(userId, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Incidents);
 
 		group.MapPost("/incidents", async (AddIncidentRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

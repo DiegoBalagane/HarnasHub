@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Tasks.ApproveTask;
 using HarnasHub.Application.Features.Tasks.AssignTask;
@@ -24,13 +25,13 @@ public class TasksEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetMyTasksQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Tasks);
 
 		group.MapGet("/all", async (int? limit, int? offset, ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new GetAllTasksQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
+		}).WithListLimit(ListLimits.Tasks).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
 
 		group.MapPost("/", async (AssignTaskRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{

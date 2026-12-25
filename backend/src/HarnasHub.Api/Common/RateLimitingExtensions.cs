@@ -1,5 +1,6 @@
 #region Usings
 
+using System.Globalization;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
@@ -16,7 +17,7 @@ public static class RateLimitingExtensions
 
 	private const int GlobalPerMinute = 600;
 	private const int AuthPerMinute = 30;
-	private const int DemoPerWindow = 30;
+	private const int DemoPerWindow = 60;
 	private const int AiPerWindow = 10;
 	private const int FaceitPerWindow = 10;
 	private const int ExportPerWindow = 10;
@@ -32,6 +33,7 @@ public static class RateLimitingExtensions
 		services.AddRateLimiter(options =>
 		{
 			options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+			options.OnRejected = WriteRejectionAsync;
 			options.AddPolicy(RateLimitPolicies.Auth, context => RateLimitPartition.GetFixedWindowLimiter(
 				context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
 				_ => new FixedWindowRateLimiterOptions { PermitLimit = AuthPerMinute, Window = TimeSpan.FromMinutes(1) }));
@@ -53,6 +55,22 @@ public static class RateLimitingExtensions
 	#endregion
 
 	#region Private Methods
+
+	/// <summary>Answers a rejected request with a readable problem body and, when the window is known, Retry-After.</summary>
+	private static async ValueTask WriteRejectionAsync(OnRejectedContext context, CancellationToken cancellationToken)
+	{
+		var response = context.HttpContext.Response;
+		if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+		{
+			response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+		}
+
+		await Results.Problem(
+				statusCode: StatusCodes.Status429TooManyRequests,
+				title: "Too Many Requests",
+				detail: "Zbyt wiele żądań — odczekaj chwilę i spróbuj ponownie.")
+			.ExecuteAsync(context.HttpContext);
+	}
 
 	private static void AddExpensivePolicy(this RateLimiterOptions options, string name, int permitLimit) =>
 		options.AddPolicy(name, context => RateLimitPartition.GetFixedWindowLimiter(

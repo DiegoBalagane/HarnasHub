@@ -1,3 +1,4 @@
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.Results.AddResult;
@@ -27,7 +28,7 @@ public class MatchResultsEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetResultsQuery(limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
+		}).WithListLimit(ListLimits.Results);
 
 		group.MapPost("/", async (AddResultRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{
