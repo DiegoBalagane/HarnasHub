@@ -35,5 +35,15 @@ public class AddMaterialCommandValidatorTests
 		result.ShouldNotHaveAnyValidationErrors();
 	}
 
+	[Fact]
+	public void Should_have_error_when_url_is_longer_than_the_column()
+	{
+		var command = new AddMaterialCommand("Analiza VOD", "https://example.com/" + new string('a', 500), MaterialCategory.VodReview, null);
+
+		var result = _validator.TestValidate(command);
+
+		result.ShouldHaveValidationErrorFor(x => x.Url);
+	}
+
 	#endregion
 }

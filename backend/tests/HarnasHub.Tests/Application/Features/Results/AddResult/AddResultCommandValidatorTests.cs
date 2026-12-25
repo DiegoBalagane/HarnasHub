@@ -158,5 +158,15 @@ public class AddResultCommandValidatorTests
 		int? opponentScore = 10) =>
 		new(opponent, ourScore, opponentScore, "Mirage", demoUrl, "Dobry mecz", DateTime.UtcNow, category, tournamentId, leagueId);
 
+	[Fact]
+	public void Should_have_error_when_demo_url_is_longer_than_the_column()
+	{
+		var command = Command(demoUrl: "https://example.com/" + new string('a', 500));
+
+		var result = _validator.TestValidate(command);
+
+		result.ShouldHaveValidationErrorFor(x => x.DemoUrl);
+	}
+
 	#endregion
 }
