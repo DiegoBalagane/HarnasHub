@@ -23,7 +23,8 @@ public static class TeamMemberMapper
 		secondaryTeamRoles?.ToList() ?? [],
 		user.ShowInStats,
 		user.ShowInCalendar,
-		user.FaceitNickname);
+		user.FaceitNickname,
+		user.SteamLinkedAtUtc);
 
 	#endregion
 }

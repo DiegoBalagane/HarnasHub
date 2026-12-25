@@ -17,6 +17,7 @@ export interface AdminStatus {
   discordWebhookConfigured: boolean
   frontendBaseUrlConfigured: boolean
   discordChannels: DiscordChannelsStatus
+  steamOpenIdConfigured: boolean
 }
 
 export const adminApi = {

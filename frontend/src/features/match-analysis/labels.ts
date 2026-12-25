@@ -63,7 +63,7 @@ export const aiStatusMessages: Record<Exclude<AiInsightStatus, 'Ready'>, string>
     'AI jest wyłączone: wnioski AI nie są skonfigurowane na serwerze. Wnioski z demki działają bez nich.',
   CostLimitExceeded: 'Zapytanie przekroczyłoby limit kosztu, więc nie zostało wysłane.',
   Failed: 'Nie udało się wygenerować wniosków AI. Spróbuj ponownie później.',
-  TeamUnknown: 'Nie rozpoznano naszej drużyny — uzupełnij SteamID64 graczy w składzie.',
+  TeamUnknown: 'Nie rozpoznano naszej drużyny — poproś graczy o połączenie konta Steam w ustawieniach.',
 }
 
 const aiMetricLabels: Record<string, string> = {

@@ -39,6 +39,8 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `DiscordOAuth__RedirectUri` | `https://<twoja-domena-railway>/api/auth/discord/callback` — musi być **dokładnie** taki sam jak Redirect URI dodany w Discord Developer Portal |
    | `DiscordOAuth__FrontendCallbackUrl` | zostaw puste — w tym modelu frontend i backend są na jednym originie |
    | `DiscordOAuth__RequiredGuildId` | ID Waszego serwera Discord (patrz niżej, jak go znaleźć) — **bez tego każdy z Discorda mógłby się zalogować** |
+   | `SteamOpenId__ReturnUrl` | `https://<twoja-domena-railway>/api/steam/link/callback` — włącza „Połącz ze Steam”. Musi to być ten sam adres, z którego gracze otwierają aplikację (sesja jest w `localStorage` tego originu), `https`, bez parametrów; zły format zatrzymuje start. Puste = łączenie wyłączone (widać w Panelu admina → Integracje). W Steam niczego nie trzeba rejestrować i nie potrzeba klucza API |
+   | `SteamOpenId__FrontendUrl` | zostaw puste — frontend i backend są na jednym originie |
    | `Reminders__LookaheadMinutes` | `60` |
    | `Reminders__CheckIntervalSeconds` | `60` |
    | `Reminders__MatchBriefingHoursBefore` | `24` — ile godzin przed meczem wysłać na Discorda odprawę z raportu rywala (`0` = wyłączone) |
@@ -75,6 +77,20 @@ Aplikację Discord (Client ID/Secret) już masz założoną z testów lokalnych 
 2. **Znajdź ID swojego serwera Discord** (potrzebne do `DiscordOAuth__RequiredGuildId`): w aplikacji Discord włącz Tryb Dewelopera (Ustawienia użytkownika → Zaawansowane → Tryb dewelopera), potem kliknij prawym na nazwę serwera drużyny na liście serwerów → **Kopiuj identyfikator serwera**.
 3. Bez `RequiredGuildId` appka **działa, ale pozwala zalogować się dowolnemu kontu Discord** (jako Gość, bez dostępu do danych) — dla appki wewnętrznej drużyny to ustaw od razu.
 
+## Przed wdrożeniem „Połącz ze Steam” — sprawdź duplikaty SteamID64
+
+Migracja `AddSteamLinking` zakłada unikalny indeks na `Users.SteamId64`. Jeśli dwa konta mają ten sam numer, migracja **przerywa się bez zmiany danych**, a nowa wersja aplikacji nie wstaje (migracje idą przy starcie). Przed wdrożeniem uruchom na bazie produkcyjnej zapytanie tylko do odczytu:
+
+```sql
+SELECT btrim("SteamId64") AS steam_id, count(*), string_agg("DisplayName", ', ')
+FROM "Users" WHERE btrim("SteamId64") <> ''
+GROUP BY 1 HAVING count(*) > 1;
+```
+
+Pusty wynik: można wdrażać. W przeciwnym razie ustal, do kogo należy każdy numer, i w obecnej wersji (Panel admina → Użytkownicy) wyczyść go na pozostałych kontach, a potem powtórz zapytanie. Gdy nowa wersja już się zatrzymała na tym błędzie, wróć na poprzedni deploy, popraw dane i wdróż ponownie.
+
+Po wdrożeniu dotychczasowe wpisy działają dalej jako „niepotwierdzone”; gracze potwierdzają je przyciskiem w Ustawieniach.
+
 ## Jak Ty (i gracze) to przetestujecie po wdrożeniu
 
 1. Otwórz link Railway na telefonie (Chrome na Androidzie / Safari na iOS).
@@ -109,6 +125,7 @@ Zanim coś z brancha `develop` wyląduje na `main` (czyli na produkcji, którą 
      ```
    - `Jwt__Secret` — **inny, osobny sekret niż produkcyjny** (żeby token ze stagingu nie działał na produkcji i odwrotnie), np. `openssl rand -base64 32` lokalnie.
    - `DiscordOAuth__RedirectUri` wskazuje na domenę z kroku 4, nie na produkcyjną.
+   - `SteamOpenId__ReturnUrl` tak samo: `https://<domena-stagingu>/api/steam/link/callback`.
    - `ASPNETCORE_ENVIRONMENT` = `Staging` (zamiast `Production`) — czysto informacyjne, ułatwia odróżnienie w logach.
    - Resztę (`DiscordOAuth__ClientId`/`ClientSecret`/`RequiredGuildId`, `Discord__WebhookUrl`) można zostawić takie same jak na produkcji, **ale rozważ osobny kanał/webhook na Discordzie dla powiadomień testowych** — inaczej każdy test zaśmieca prawdziwy kanał drużyny. Osobna aplikacja Discord (inny Client ID/Secret) też jest opcją, jeśli wolisz pełną izolację.
 6. **Discord Developer Portal → Twoja aplikacja → OAuth2 → Redirects** → dodaj **trzeci** redirect (obok `localhost` i produkcji):

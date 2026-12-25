@@ -9,6 +9,15 @@ public static class RosterErrors
 		"Roster.UserNotFound",
 		"Nie znaleziono zawodnika.");
 
+	public static Error SteamAccountTaken => Error.Conflict(
+		"Roster.SteamAccountTaken",
+		"To konto Steam jest już przypisane do innego członka zespołu. Poproś Managera o odpięcie.");
+
+	/// <summary>The Manager's variant of <see cref="SteamAccountTaken"/>, naming who holds the account.</summary>
+	public static Error SteamAccountTakenBy(string displayName) => Error.Conflict(
+		"Roster.SteamAccountTaken",
+		$"To konto Steam jest już przypisane do: {displayName}.");
+
 	public static Error CannotChangeOwnRole => Error.Validation(
 		"Roster.CannotChangeOwnRole",
 		"Nie możesz zmienić własnej roli — poproś innego managera.");

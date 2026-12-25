@@ -6,7 +6,8 @@ using Microsoft.Extensions.Options;
 namespace HarnasHub.Infrastructure;
 
 /// <summary>Reads presence of optional settings from bound options, exposing booleans only.</summary>
-public class IntegrationSettings(IOptions<DiscordSettings> discord, IOptions<FrontendSettings> frontend) : IIntegrationSettings
+public class IntegrationSettings(IOptions<DiscordSettings> discord, IOptions<FrontendSettings> frontend,
+	IOptions<SteamOpenIdSettings> steam) : IIntegrationSettings
 {
 	#region Public Properties
 
@@ -15,6 +16,9 @@ public class IntegrationSettings(IOptions<DiscordSettings> discord, IOptions<Fro
 
 	/// <inheritdoc />
 	public bool IsFrontendBaseUrlConfigured => !string.IsNullOrWhiteSpace(frontend.Value.BaseUrl);
+
+	/// <inheritdoc />
+	public bool IsSteamOpenIdConfigured => !string.IsNullOrEmpty(steam.Value.ReturnUrl);
 
 	#endregion
 

@@ -46,6 +46,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 	public DbSet<BackgroundJob> BackgroundJobs => Set<BackgroundJob>();
 	public DbSet<HiddenOpponent> HiddenOpponents => Set<HiddenOpponent>();
 	public DbSet<TeamInfoEntry> TeamInfoEntries => Set<TeamInfoEntry>();
+	public DbSet<SteamLinkAttempt> SteamLinkAttempts => Set<SteamLinkAttempt>();
 
 	#endregion
 

@@ -6,6 +6,7 @@ import { Pages } from './lazyPages'
 import { ProtectedRoute } from './ProtectedRoute'
 import { AuthCallbackPage } from './routes/AuthCallbackPage'
 import { LoginPage } from './routes/LoginPage'
+import { SteamCallbackPage } from './routes/SteamCallbackPage'
 
 /** Old route → Playbook tab, so bookmarks and deep links (?map=, ?tactic=, ?board=) keep working. */
 const legacyPlaybookRoutes: Record<string, string> = {
@@ -52,6 +53,7 @@ export function AppRouter() {
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
+        <Route path="/settings/steam" element={<SteamCallbackPage />} />
       </Route>
       <Route element={<Layout />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />

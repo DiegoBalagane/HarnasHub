@@ -55,6 +55,10 @@ export const API_ENDPOINTS = {
     myPinMark: '/api/roster/me/pin-mark',
     mySteamId64: '/api/roster/me/steam-id',
   },
+  steamLink: {
+    start: '/api/steam/link/start',
+    complete: '/api/steam/link/complete',
+  },
   admin: {
     status: '/api/admin/status',
   },
@@ -202,7 +206,15 @@ export const JOB_SETTINGS = { pollIntervalMs: 2_000, connectedPollIntervalMs: 10
 
 export const STORAGE_KEYS = {
   accessToken: 'harnashub.accessToken',
+  steamBannerSnoozedUntil: (userId: string) => `harnashub.steamBannerSnoozedUntil.${userId}`,
 } as const
+
+/** How long "Później" hides the dashboard's "Connect Steam" reminder. */
+export const STEAM_BANNER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
+
+/** Public Steam profile page of a connected account. */
+export const steamProfileUrl = (steamId64: string) =>
+  `https://steamcommunity.com/profiles/${encodeURIComponent(steamId64)}`
 
 /** Sidebar navigation: localStorage key of the collapsed flag and the two widths (px) the layout offsets content by. */
 export const SIDEBAR_SETTINGS = {

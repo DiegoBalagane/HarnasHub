@@ -13,7 +13,8 @@ public record AdminStatusDto(
 	bool S3Configured,
 	bool DiscordWebhookConfigured,
 	bool FrontendBaseUrlConfigured,
-	DiscordChannelsStatusDto DiscordChannels);
+	DiscordChannelsStatusDto DiscordChannels,
+	bool SteamOpenIdConfigured = false);
 
 /// <summary>Per-channel Discord webhook flags (true when the channel has its own webhook or the <c>Discord:WebhookUrl</c> fallback).</summary>
 public record DiscordChannelsStatusDto(bool Announcements, bool MatchSchedule, bool DemoReview, bool OpponentScouting);

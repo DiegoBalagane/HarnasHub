@@ -22,7 +22,8 @@ export function useUpdateRole() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ userId, role }: { userId: string; role: AccessLevel }) => rosterApi.updateRole(userId, role),
+    mutationFn: ({ userId, role }: { userId: string; role: AccessLevel }) =>
+      rosterApi.updateRole(userId, role),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['roster'] })
     },
@@ -122,18 +123,6 @@ export function useUpdateOwnPinMark() {
   })
 }
 
-/** Saves (or clears) the caller's own SteamID64, used to match them in demo-import stats. */
-export function useUpdateOwnSteamId64() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (steamId64: string | null) => rosterApi.updateMySteamId64(steamId64),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['roster'] })
-    },
-  })
-}
-
 /** Manager-only: saves (or clears) any team member's SteamID64 on their behalf, and refreshes the roster. */
 export function useUpdateSteamId64() {
   const queryClient = useQueryClient()
@@ -152,8 +141,15 @@ export function useSetVisibility() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ userId, showInStats, showInCalendar }: { userId: string; showInStats: boolean; showInCalendar: boolean }) =>
-      rosterApi.updateVisibility(userId, showInStats, showInCalendar),
+    mutationFn: ({
+      userId,
+      showInStats,
+      showInCalendar,
+    }: {
+      userId: string
+      showInStats: boolean
+      showInCalendar: boolean
+    }) => rosterApi.updateVisibility(userId, showInStats, showInCalendar),
     onSuccess: () => {
       for (const key of ['roster', 'availability', 'dashboard', 'stats', 'opponent-report']) {
         queryClient.invalidateQueries({ queryKey: [key] })

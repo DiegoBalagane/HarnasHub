@@ -17,6 +17,7 @@ const guest: TeamMember = {
   pinMark: null,
   inGameNickname: null,
   steamId64: null,
+  steamLinkedAtUtc: null,
   showInStats: true,
   showInCalendar: true,
   faceitNickname: null,
@@ -24,8 +25,11 @@ const guest: TeamMember = {
 }
 
 function stubFetch() {
-  const fetchMock = vi.fn(async (_input: string | URL | Request, init?: RequestInit) =>
-    new Response(JSON.stringify(init?.method === 'PATCH' ? { ...guest, role: 'Player' } : [guest]), { status: 200 }),
+  const fetchMock = vi.fn(
+    async (_input: string | URL | Request, init?: RequestInit) =>
+      new Response(JSON.stringify(init?.method === 'PATCH' ? { ...guest, role: 'Player' } : [guest]), {
+        status: 200,
+      }),
   )
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
