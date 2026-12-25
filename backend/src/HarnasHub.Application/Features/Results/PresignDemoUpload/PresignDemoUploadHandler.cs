@@ -17,7 +17,7 @@ public class PresignDemoUploadHandler(IFileStorage fileStorage) : IRequestHandle
 			return ResultErrors.StorageNotConfigured;
 		}
 
-		var upload = await fileStorage.CreatePresignedUploadAsync("demos", TimeSpan.FromMinutes(20), cancellationToken);
+		var upload = await fileStorage.CreatePresignedUploadAsync("demos", request.SizeBytes, TimeSpan.FromMinutes(20), cancellationToken);
 		return new PresignDemoUploadResultDto(upload.UploadUrl, upload.ObjectKey);
 	}
 

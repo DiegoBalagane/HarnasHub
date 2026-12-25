@@ -13,7 +13,7 @@ public class PresignBoardImageUploadHandlerTests
 	{
 		var handler = new PresignBoardImageUploadHandler(new TestFileStorage(isConfigured: true));
 
-		var result = await handler.Handle(new PresignBoardImageUploadCommand(), CancellationToken.None);
+		var result = await handler.Handle(new PresignBoardImageUploadCommand(1024), CancellationToken.None);
 
 		Assert.False(result.IsError);
 		Assert.False(string.IsNullOrWhiteSpace(result.Value.UploadUrl));
@@ -25,7 +25,7 @@ public class PresignBoardImageUploadHandlerTests
 	{
 		var handler = new PresignBoardImageUploadHandler(new TestFileStorage(isConfigured: false));
 
-		var result = await handler.Handle(new PresignBoardImageUploadCommand(), CancellationToken.None);
+		var result = await handler.Handle(new PresignBoardImageUploadCommand(1024), CancellationToken.None);
 
 		Assert.True(result.IsError);
 		Assert.Equal("AnalysisBoards.StorageNotConfigured", result.FirstError.Code);

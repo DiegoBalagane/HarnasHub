@@ -13,7 +13,7 @@ public class PresignDemoUploadHandlerTests
 	{
 		var handler = new PresignDemoUploadHandler(new TestFileStorage(isConfigured: true));
 
-		var result = await handler.Handle(new PresignDemoUploadCommand(), CancellationToken.None);
+		var result = await handler.Handle(new PresignDemoUploadCommand(1024), CancellationToken.None);
 
 		Assert.False(result.IsError);
 		Assert.False(string.IsNullOrWhiteSpace(result.Value.UploadUrl));
@@ -25,7 +25,7 @@ public class PresignDemoUploadHandlerTests
 	{
 		var handler = new PresignDemoUploadHandler(new TestFileStorage(isConfigured: false));
 
-		var result = await handler.Handle(new PresignDemoUploadCommand(), CancellationToken.None);
+		var result = await handler.Handle(new PresignDemoUploadCommand(1024), CancellationToken.None);
 
 		Assert.True(result.IsError);
 		Assert.Equal("Results.StorageNotConfigured", result.FirstError.Code);

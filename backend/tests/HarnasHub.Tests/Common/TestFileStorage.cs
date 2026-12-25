@@ -29,7 +29,7 @@ public class TestFileStorage(bool isConfigured = true, Stream? streamToReturn = 
 	#region Public Methods
 
 	/// <inheritdoc />
-	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, TimeSpan expiry, CancellationToken cancellationToken) =>
+	public Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken) =>
 		Task.FromResult(new PresignedUpload($"https://example.com/upload/{keyPrefix}", $"{keyPrefix}/{Guid.NewGuid():N}"));
 
 	/// <inheritdoc />

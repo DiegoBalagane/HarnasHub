@@ -107,9 +107,9 @@ public class MatchResultsEndpoints : IEndpoint
 
 		// For demos too large for the above (the hosting platform's own edge proxy has its own size limit that no
 		// setting in this app can raise) — the browser uploads straight to object storage instead of through here.
-		group.MapPost("/analyze-demo/presign", async (ISender sender, CancellationToken cancellationToken) =>
+		group.MapPost("/analyze-demo/presign", async (PresignDemoUploadCommand command, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new PresignDemoUploadCommand(), cancellationToken);
+			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 

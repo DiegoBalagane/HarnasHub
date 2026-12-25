@@ -39,7 +39,7 @@ export function useAttachDemo(matchResultId: string) {
 
   const start = useCallback(
     async (demoFile: File) => {
-      const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload()
+      const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)
       await uploadFileToPresignedUrl(uploadUrl, demoFile)
       return matchAnalysisApi.attachDemo(matchResultId, objectKey)
     },
@@ -51,7 +51,10 @@ export function useAttachDemo(matchResultId: string) {
     queryClient.invalidateQueries({ queryKey: ['round-replay', 'Match', matchResultId] })
   }, [queryClient, matchResultId])
 
-  return useBackgroundJob<File, MatchDemoAnalysis>(start, { onSucceeded, slot: `attach-demo:${matchResultId}` })
+  return useBackgroundJob<File, MatchDemoAnalysis>(start, {
+    onSucceeded,
+    slot: `attach-demo:${matchResultId}`,
+  })
 }
 
 /** Fetches the deep analysis (trades, clutches, openings, flashes, grenades vs library) of a match (404 = no demo attached yet). */

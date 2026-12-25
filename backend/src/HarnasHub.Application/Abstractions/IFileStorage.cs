@@ -22,8 +22,8 @@ public interface IFileStorage
 	#region Public Methods
 
 	/// <summary>Creates a time-limited URL the browser can PUT a file to directly, under a fresh key prefixed with
-	/// <paramref name="keyPrefix"/>.</summary>
-	Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, TimeSpan expiry, CancellationToken cancellationToken);
+	/// <paramref name="keyPrefix"/>. The URL accepts only a body of exactly <paramref name="sizeBytes"/> bytes.</summary>
+	Task<PresignedUpload> CreatePresignedUploadAsync(string keyPrefix, long sizeBytes, TimeSpan expiry, CancellationToken cancellationToken);
 
 	/// <summary>Creates a time-limited URL the browser can GET a previously uploaded, retained object from directly —
 	/// for content like an analysis board's background image, which unlike a demo is meant to be viewed again later.</summary>
