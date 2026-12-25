@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { takeReturnTo } from '../../features/auth/returnTo'
 import { useAuthStore } from '../../features/auth/stores/useAuthStore'
+import { renewSession } from '../../services/sessionRenewal'
 
-/** Landing point after the Discord OAuth redirect: reads the JWT from the URL fragment and starts the session. */
+/** Landing point after the Discord OAuth redirect: the session cookie is already set, so this reads the profile. */
 export function AuthCallbackPage() {
-  const loginWithToken = useAuthStore((state) => state.loginWithToken)
   const navigate = useNavigate()
   const handled = useRef(false)
 
@@ -13,12 +13,12 @@ export function AuthCallbackPage() {
     if (handled.current) return
     handled.current = true
 
-    const token = new URLSearchParams(window.location.hash.slice(1)).get('token')
-    // Without a usable token an existing session still counts: this page may be a reload or a "back".
-    const signedIn = (token !== null && loginWithToken(token)) || useAuthStore.getState().isAuthenticated
-
-    navigate(signedIn ? (takeReturnTo() ?? '/dashboard') : '/login?error=discord_failed', { replace: true })
-  }, [loginWithToken, navigate])
+    void renewSession().then((outcome) => {
+      // An existing session still counts: this page may be a reload or a "back" while offline.
+      const signedIn = outcome === 'renewed' || useAuthStore.getState().isAuthenticated
+      navigate(signedIn ? (takeReturnTo() ?? '/dashboard') : '/login?error=discord_failed', { replace: true })
+    })
+  }, [navigate])
 
   return (
     <p role="status" className="text-center text-text-muted">

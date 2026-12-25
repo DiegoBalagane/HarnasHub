@@ -49,7 +49,7 @@ It doubles as a hands-on playground for practicing AI-assisted software developm
 | Database | PostgreSQL (EF Core 10) |
 | Frontend | React 19, TypeScript, Vite, TailwindCSS 4, TanStack Query, Zustand, React Router, dnd-kit |
 | Real-time | SignalR |
-| Security | Discord OAuth2 with an anti-CSRF `state` cookie, JWT, per-client rate limiting (strict on sign-in), HSTS and hardening headers including an enforced CSP; direct uploads are size-limited |
+| Security | Discord OAuth2 with an anti-CSRF `state` cookie, JWT in an HttpOnly session cookie with `Origin` checks, per-client rate limiting (strict on sign-in), HSTS and hardening headers including an enforced CSP; direct uploads are size-limited |
 | PWA | vite-plugin-pwa — installable, offline-capable for static views |
 | Deployment | Single Docker image (backend serves the built frontend) |
 

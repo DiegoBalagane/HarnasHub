@@ -1,12 +1,13 @@
 import { useAuthStore } from '../features/auth/stores/useAuthStore'
 import { API_ENDPOINTS, API_SETTINGS, STORAGE_KEYS } from '../constants'
+import type { DecodedSession } from './jwt'
 
-/** `renewed`: a valid token is stored. `expired`: the session is over. `unavailable`: ask again later. */
+/** `renewed`: the cookie is fresh. `expired`: the session is over. `unavailable`: ask again later. */
 export type RenewalOutcome = 'renewed' | 'expired' | 'unavailable'
 
 let pending: Promise<RenewalOutcome> | null = null
 
-/** Re-issues the stored token. Callers that arrive while a request is running share its answer. */
+/** Re-issues the session cookie. Callers that arrive while a request is running share its answer. */
 export function renewSession(): Promise<RenewalOutcome> {
   pending ??= renew().finally(() => {
     pending = null
@@ -14,40 +15,51 @@ export function renewSession(): Promise<RenewalOutcome> {
   return pending
 }
 
-// Only a 401 from this call ends the session: no network, 429 or 5xx says nothing about the token.
+/** Token of an app version from before the session cookie, until the first renewal replaces it. */
+export function legacyToken(): string | null {
+  return localStorage.getItem(STORAGE_KEYS.accessToken)
+}
+
+// Only a 401 from this call ends the session: no network, 429 or 5xx says nothing about it.
 async function renew(): Promise<RenewalOutcome> {
-  const token = localStorage.getItem(STORAGE_KEYS.accessToken)
-  if (!token) return 'expired'
+  const before = localStorage.getItem(STORAGE_KEYS.session)
+  const token = legacyToken()
 
   // Signing in or out while the request was running wins over its answer.
   const superseded = (): RenewalOutcome | null => {
-    const current = localStorage.getItem(STORAGE_KEYS.accessToken)
-    if (current === token) return null
+    const current = localStorage.getItem(STORAGE_KEYS.session)
+    if (current === before) return null
     return current ? 'renewed' : 'expired'
   }
 
   try {
     const response = await fetch(`${API_SETTINGS.baseUrl}${API_ENDPOINTS.auth.refresh}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: '{}',
     })
 
     if (response.status === 401) {
       const outcome = superseded()
       if (outcome) return outcome
-      useAuthStore.getState().expireSession()
+      // Without an earlier session (a failed sign-in) there is nothing that could have expired.
+      if (before || token) useAuthStore.getState().expireSession()
       return 'expired'
     }
 
     if (!response.ok) return 'unavailable'
 
-    const session = (await response.json()) as { accessToken: string }
+    const session = (await response.json()) as DecodedSession
+    const outcome = superseded()
+    if (outcome) return outcome
 
-    return (
-      superseded() ??
-      (useAuthStore.getState().loginWithToken(session.accessToken) ? 'renewed' : 'unavailable')
-    )
+    if (!useAuthStore.getState().startSession(session)) return 'unavailable'
+    localStorage.removeItem(STORAGE_KEYS.accessToken)
+    return 'renewed'
   } catch {
     return 'unavailable'
   }

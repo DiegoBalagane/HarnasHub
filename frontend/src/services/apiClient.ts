@@ -1,6 +1,6 @@
 import { useListLimitStore } from '../components/useListLimitStore'
 import { API_ENDPOINTS, API_SETTINGS, STORAGE_KEYS } from '../constants'
-import { renewSession } from './sessionRenewal'
+import { legacyToken, renewSession } from './sessionRenewal'
 
 export class ApiError extends Error {
   readonly status: number
@@ -11,13 +11,16 @@ export class ApiError extends Error {
   }
 }
 
-function send(path: string, token: string | null, init?: RequestInit): Promise<Response> {
+function send(path: string, init?: RequestInit): Promise<Response> {
   // A FormData body needs the browser to set its own multipart boundary — an explicit
   // Content-Type here would break that, so it's only added for JSON bodies.
   const isFormData = init?.body instanceof FormData
 
+  const token = legacyToken()
+
   return fetch(`${API_SETTINGS.baseUrl}${path}`, {
     ...init,
+    credentials: 'include',
     headers: {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -27,28 +30,25 @@ function send(path: string, token: string | null, init?: RequestInit): Promise<R
 }
 
 /**
- * Answers a 401 on a request that carried a token: repeats it once if another tab has already stored a newer token
- * or the session could be renewed. A 401 is returned before the server does anything, so repeating is safe.
+ * Answers a 401 of a signed-in request: repeats it once if the session could be renewed. A 401 is returned before
+ * the server does anything, so repeating is safe.
  */
-async function retryAfter401(path: string, usedToken: string, init?: RequestInit): Promise<Response | null> {
-  if (localStorage.getItem(STORAGE_KEYS.accessToken) === usedToken) {
-    const outcome = await renewSession()
-    // For the refresh endpoint the renewal was the request itself, and its answer is already stored.
-    if (outcome !== 'renewed' || path === API_ENDPOINTS.auth.refresh) return null
-  }
+async function retryAfter401(path: string, init?: RequestInit): Promise<Response | null> {
+  const outcome = await renewSession()
+  // For the refresh endpoint the renewal was the request itself, and its answer is already stored.
+  if (outcome !== 'renewed' || path === API_ENDPOINTS.auth.refresh) return null
 
-  const token = localStorage.getItem(STORAGE_KEYS.accessToken)
-  return token ? send(path, token, init) : null
+  return send(path, init)
 }
 
-/** Thin fetch wrapper: adds the base URL, JWT header, and JSON parsing/error handling shared by every API module. */
+/** Thin fetch wrapper: adds the base URL, session cookie, and JSON parsing/error handling shared by every API module. */
 async function request<TResponse>(path: string, init?: RequestInit): Promise<TResponse> {
-  const token = localStorage.getItem(STORAGE_KEYS.accessToken)
-  let response = await send(path, token, init)
+  const signedIn = localStorage.getItem(STORAGE_KEYS.session) !== null || legacyToken() !== null
+  let response = await send(path, init)
 
   // A 403 is deliberately left alone: that's a Guest hitting team data, handled by ProtectedRoute.
-  if (response.status === 401 && token) {
-    response = (await retryAfter401(path, token, init)) ?? response
+  if (response.status === 401 && signedIn) {
+    response = (await retryAfter401(path, init)) ?? response
   }
 
   if (!response.ok) {

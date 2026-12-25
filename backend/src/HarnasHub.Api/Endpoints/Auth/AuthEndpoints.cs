@@ -19,14 +19,29 @@ public class AuthEndpoints : IEndpoint
 	{
 		// No role requirement — deliberately open to every authenticated user, Guest included, so a
 		// freshly-promoted account can pick up its new role without a full Discord relogin (see RefreshSessionHandler).
-		app.MapPost("/api/auth/refresh", async (ISender sender, CancellationToken cancellationToken) =>
+		app.MapPost("/api/auth/refresh", async (HttpContext http, ISender sender, IOptions<JwtSettings> jwt, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new RefreshSessionCommand(), cancellationToken);
 
 			return result.Match(
-				success => Results.Ok(success),
+				success =>
+				{
+					SessionCookie.Write(http, success.AccessToken, jwt.Value.ExpiryMinutes);
+					return Results.Ok(SessionResponse.From(success));
+				},
 				errors => errors.ToProblemResult());
 		}).WithTags("Auth").RequireAuthorization().RequireRateLimiting(RateLimitPolicies.SessionRefresh);
+
+		// Anonymous, so an expired session can still be cleared; another site cannot sign the user out.
+		app.MapPost("/api/auth/logout", (HttpContext http, IConfiguration configuration) =>
+		{
+			if (SessionCookie.IsTrustedRequest(http.Request, configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? []))
+			{
+				SessionCookie.Delete(http);
+			}
+
+			return Results.NoContent();
+		}).WithTags("Auth");
 
 		var group = app.MapGroup("/api/auth/discord").WithTags("Auth").RequireRateLimiting(RateLimitPolicies.SignIn);
 
@@ -57,7 +72,7 @@ public class AuthEndpoints : IEndpoint
 			return Results.Redirect(authorizeUrl);
 		});
 
-		group.MapGet("/callback", async (HttpContext http, string? code, string? error, string? state, ISender sender, IOptions<DiscordOAuthSettings> settings, CancellationToken cancellationToken) =>
+		group.MapGet("/callback", async (HttpContext http, string? code, string? error, string? state, ISender sender, IOptions<DiscordOAuthSettings> settings, IOptions<JwtSettings> jwt, CancellationToken cancellationToken) =>
 		{
 			var frontendUrl = settings.Value.FrontendCallbackUrl;
 
@@ -79,7 +94,11 @@ public class AuthEndpoints : IEndpoint
 			var result = await sender.Send(new DiscordLoginCommand(code), cancellationToken);
 
 			return result.Match(
-				success => Results.Redirect($"{frontendUrl}/auth/callback#token={Uri.EscapeDataString(success.AccessToken)}"),
+				success =>
+				{
+					SessionCookie.Write(http, success.AccessToken, jwt.Value.ExpiryMinutes);
+					return Results.Redirect($"{frontendUrl}/auth/callback");
+				},
 				errors => Results.Redirect($"{frontendUrl}/login?error={LoginErrorCode(errors[0])}"));
 		});
 	}

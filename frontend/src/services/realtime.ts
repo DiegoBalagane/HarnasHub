@@ -85,7 +85,7 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
 export function connectRealtime(queryClient: QueryClient): HubConnection {
   const connection = new HubConnectionBuilder()
     .withUrl(`${API_SETTINGS.baseUrl}/hubs/team`, {
-      // Read on every (re)connection, so a renewed token is used.
+      // The session cookie authenticates; only a session from before it still sends its old token.
       accessTokenFactory: () => localStorage.getItem(STORAGE_KEYS.accessToken) ?? '',
     })
     .withAutomaticReconnect()

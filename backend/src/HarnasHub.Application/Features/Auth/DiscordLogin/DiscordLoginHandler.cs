@@ -55,7 +55,7 @@ public class DiscordLoginHandler(
 
 		var token = jwtTokenGenerator.GenerateToken(user);
 
-		return new AuthResultDto(token, user.Id, user.DisplayName, user.AccessLevel.ToString(), user.AvatarUrl);
+		return new AuthResultDto(token, user.Id, user.DisplayName, user.AccessLevel.ToString(), user.AvatarUrl, user.IsCoach);
 	}
 
 	#endregion
