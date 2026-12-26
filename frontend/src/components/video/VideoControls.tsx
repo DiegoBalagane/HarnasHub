@@ -19,9 +19,12 @@ interface VideoControlsProps {
   onSpeed: (speed: number) => void
   onToggleLoop: () => void
   onFullscreen: () => void
+  isMarkerShown: boolean
+  /** Absent when the film has no crosshair marker to switch. */
+  onToggleMarker?: () => void
 }
 
-/** Seek bar, play, frame steps, speed, loop and full screen. */
+/** Seek bar, play, frame steps, speed, loop, crosshair marker and full screen. */
 export const VideoControls = memo(function VideoControls({
   isPlaying,
   time,
@@ -34,6 +37,8 @@ export const VideoControls = memo(function VideoControls({
   onSpeed,
   onToggleLoop,
   onFullscreen,
+  isMarkerShown,
+  onToggleMarker,
 }: VideoControlsProps) {
   return (
     <div className="flex flex-col gap-1 bg-surface-card px-2 pb-2 text-text">
@@ -82,6 +87,16 @@ export const VideoControls = memo(function VideoControls({
         >
           Pętla
         </button>
+        {onToggleMarker && (
+          <button
+            type="button"
+            aria-pressed={isMarkerShown}
+            onClick={onToggleMarker}
+            className={`${textButton} ${isMarkerShown ? 'bg-surface-raised font-medium' : 'text-text-muted'}`}
+          >
+            Celownik
+          </button>
+        )}
         <button type="button" onClick={onFullscreen} className={`${textButton} text-text-muted`}>
           Pełny ekran
         </button>

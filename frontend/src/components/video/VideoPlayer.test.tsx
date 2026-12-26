@@ -77,6 +77,18 @@ describe('VideoPlayer', () => {
     expect(video.currentTime).toBe(6)
   })
 
+  it('draws a crosshair marker only where asked and lets it be switched off', async () => {
+    const user = userEvent.setup()
+    const { rerender } = renderPlayer()
+    expect(screen.queryByTestId('crosshair-marker')).not.toBeInTheDocument()
+
+    rerender(<VideoPlayer src="a.mp4" title="Mid smoke" hasCrosshair />)
+    expect(screen.getByTestId('crosshair-marker')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Celownik' }))
+    expect(screen.queryByTestId('crosshair-marker')).not.toBeInTheDocument()
+  })
+
   it('plays one film at a time', () => {
     const { container } = render(
       <>

@@ -55,7 +55,13 @@ export function NadeVideo({ nade }: NadeVideoProps) {
 
   if (link.data) {
     return (
-      <VideoPlayer src={link.data.url} title={nade.title} poster={poster} onSourceError={handleSourceError} />
+      <VideoPlayer
+        src={link.data.url}
+        title={nade.title}
+        poster={poster}
+        onSourceError={handleSourceError}
+        hasCrosshair
+      />
     )
   }
 
