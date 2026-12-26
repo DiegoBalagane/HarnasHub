@@ -53,6 +53,8 @@ export const REPLAY_SETTINGS = {
   seekStepSeconds: 1,
   fastSeekStepSeconds: 5,
   dotRadiusPx: 6,
+  /** Pause on a played-out round before the next one starts. */
+  nextRoundDelayMs: 1500,
   labelFontPx: 11,
 } as const
 
@@ -151,6 +153,9 @@ export const API_ENDPOINTS = {
     `/api/results/${matchResultId}/insight-ratings/${key}`,
   missedInsights: (matchResultId: string) => `/api/results/${matchResultId}/insight-ratings/missed`,
   exportInsightRatings: '/api/insight-ratings/export',
+  insightSharing: (matchResultId: string, ratingId: string) =>
+    `/api/results/${matchResultId}/insight-ratings/${ratingId}/sharing`,
+  coachNotes: (matchResultId: string) => `/api/results/${matchResultId}/coach-notes`,
   roundReplay: (matchResultId: string, roundNumber: number) =>
     `/api/results/${matchResultId}/rounds/${roundNumber}/replay`,
   matchTacticMatches: (matchResultId: string) => `/api/results/${matchResultId}/tactic-matches`,
@@ -269,6 +274,8 @@ export const STORAGE_KEYS = {
   session: 'harnashub.session',
   /** Set while the server has not confirmed a sign-out. */
   logoutPending: 'harnashub.logoutPending',
+  /** Background jobs a tab is following (sessionStorage), so a refresh finds them again. */
+  jobSlots: 'harnashub.jobSlots',
   steamBannerSnoozedUntil: (userId: string) => `harnashub.steamBannerSnoozedUntil.${userId}`,
 } as const
 

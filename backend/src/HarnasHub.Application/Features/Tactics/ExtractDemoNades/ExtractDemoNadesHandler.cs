@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common.Demos;
@@ -30,7 +31,7 @@ public class ExtractDemoNadesHandler(IFileStorage fileStorage, IDemoParser demoP
 		}
 
 		DemoTimeline timeline;
-		var tempFilePath = Path.GetTempFileName();
+		var tempFilePath = UploadedDemoFiles.NewTempPath();
 
 		try
 		{

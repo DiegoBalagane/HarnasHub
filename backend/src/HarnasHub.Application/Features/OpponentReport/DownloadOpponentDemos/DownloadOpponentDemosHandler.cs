@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.OpponentNotes.Shared;
@@ -113,7 +114,7 @@ public class DownloadOpponentDemosHandler(
 	private async Task<OpponentDemoAnalysis?> DownloadAndStoreAsync(
 		string key, FaceitMatch match, int index, int total, CancellationToken cancellationToken)
 	{
-		var tempFilePath = Path.GetTempFileName();
+		var tempFilePath = UploadedDemoFiles.NewTempPath();
 		try
 		{
 			var info = await faceitClient.GetMatchAsync(match.FaceitMatchId, cancellationToken);
