@@ -29,7 +29,13 @@ public record RecalculatedStatDto(
 	int OldKills,
 	int NewKills,
 	int OldDeaths,
-	int NewDeaths);
+	int NewDeaths,
+	int OldAssists,
+	int NewAssists,
+	int OldEntryKills,
+	int NewEntryKills,
+	int OldEntryDeaths,
+	int NewEntryDeaths);
 
 /// <summary>A match or row left untouched, and why.</summary>
 public record SkippedRecalculationDto(Guid MatchResultId, Guid? StatId, string Reason);

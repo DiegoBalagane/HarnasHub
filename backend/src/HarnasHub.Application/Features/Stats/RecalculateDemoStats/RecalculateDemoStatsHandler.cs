@@ -164,7 +164,8 @@ public class RecalculateDemoStatsHandler(
 
 			changes.Add(new RecalculatedStatDto(
 				row.MatchResultId, row.Id, row.KastPercentage, computed.KastPercentage, row.Rating, computed.Rating,
-				row.Kills, recounted.Kills, row.Deaths, recounted.Deaths));
+				row.Kills, recounted.Kills, row.Deaths, recounted.Deaths, row.Assists, recounted.Assists,
+				row.EntryKills, recounted.EntryKills, row.EntryDeaths, recounted.EntryDeaths));
 
 			if (apply)
 			{

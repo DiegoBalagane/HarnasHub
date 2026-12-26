@@ -28,6 +28,9 @@ public class RecalculateDemoStatsHandlerTests
 		var change = Assert.Single(result.Value.Changes);
 		Assert.Equal(0, change.OldKast);
 		Assert.Equal(100, change.NewKast);
+		// Every number a run may rewrite is in the preview, not only the headline ones.
+		Assert.Equal((row.Assists, row.EntryKills, row.EntryDeaths), (change.OldAssists, change.OldEntryKills, change.OldEntryDeaths));
+		Assert.Equal((0, 0, 1), (change.NewAssists, change.NewEntryKills, change.NewEntryDeaths));
 		Assert.Equal(0, (await dbContext.PlayerMatchStats.AsNoTracking().SingleAsync(s => s.Id == row.Id)).KastPercentage);
 	}
 
