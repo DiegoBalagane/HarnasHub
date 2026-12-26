@@ -59,7 +59,7 @@ public class NadeVideoEndpointsTests
 
 	[Theory]
 	[InlineData((int)UploadLimits.MaxNadeVideoBytes + 1, 100)]
-	[InlineData(12 * 1024 * 1024, 100)]
+	[InlineData((int)UploadLimits.MaxNadeUploadRequestBytes + 1024 * 1024, 100)]
 	[InlineData(100, (int)UploadLimits.MaxNadePosterBytes + 1)]
 	public async Task A_file_over_the_limit_is_refused(int videoBytes, int posterBytes)
 	{

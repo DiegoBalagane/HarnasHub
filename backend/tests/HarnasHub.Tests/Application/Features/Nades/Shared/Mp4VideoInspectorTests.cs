@@ -22,6 +22,16 @@ public class Mp4VideoInspectorTests
 		Assert.Equal(new Mp4VideoInfo(10_000, 1280, 720), result.Value);
 	}
 
+	[Theory]
+	[InlineData(1920, 1080)]
+	[InlineData(1080, 1920)]
+	public void Accepts_full_hd_in_either_orientation(int width, int height)
+	{
+		var result = Mp4VideoInspector.Inspect(new TestMp4 { Width = width, Height = height }.Build());
+
+		Assert.False(result.IsError);
+	}
+
 	[Fact]
 	public void Accepts_a_64_bit_box_size_and_a_portrait_frame()
 	{
@@ -39,7 +49,8 @@ public class Mp4VideoInspectorTests
 		{ "too long by the sample table only", new TestMp4 { Frames = 3000, HeaderDurationMs = 5000 } },
 		{ "too long by the headers only", new TestMp4 { HeaderDurationMs = 90_000 } },
 		{ "no frames", new TestMp4 { Frames = 0 } },
-		{ "too wide", new TestMp4 { Width = 1920, Height = 1080 } },
+		{ "too wide", new TestMp4 { Width = 2560, Height = 1440 } },
+		{ "one pixel too tall", new TestMp4 { Width = 1080, Height = 1921 } },
 		{ "zero width", new TestMp4 { Width = 0 } },
 		{ "user data", new TestMp4 { MoovExtra = "udta" } },
 		{ "metadata", new TestMp4 { MoovExtra = "meta" } },

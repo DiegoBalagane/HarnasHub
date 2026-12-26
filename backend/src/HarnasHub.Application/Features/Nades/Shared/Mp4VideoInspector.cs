@@ -17,7 +17,7 @@ public static class Mp4VideoInspector
 	#region Public Fields
 
 	/// <summary>Longest side of a frame.</summary>
-	public const int MaxSide = 1280;
+	public const int MaxSide = 1920;
 
 	/// <summary>Longest accepted film; the client trims to 30 s and rounding may add part of a second.</summary>
 	public const int MaxDurationMs = 31_000;
