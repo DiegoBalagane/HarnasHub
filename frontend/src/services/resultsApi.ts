@@ -22,6 +22,8 @@ export interface MatchResult {
   leagueName: string | null
   leagueSeason: string | null
   leagueType: LeagueType | null
+  /** Set only by the save that was given a demo but kept no round timeline. */
+  timelineWarning?: string | null
 }
 
 /** One demo participant's raw totals, as returned by analyzeDemo — round-tripped back on addResult so a stat line
@@ -55,6 +57,8 @@ export interface DemoTeamPreview {
 }
 
 export interface AnalyzeDemoResult {
+  /** A logged match of the same game, when this demo was already saved once. */
+  duplicateOf?: { matchResultId: string; opponent: string; playedAtUtc: string } | null
   roundsPlayed: number
   mapName: string | null
   teamA: DemoTeamPreview
@@ -68,6 +72,10 @@ export interface AnalyzeDemoResult {
   faceitMatch?: FaceitMatchPrefill | null
   /** Subtle explanation why a FACEIT-named demo got no prefill. */
   faceitNote?: string | null
+  /** Why there will be no round timeline for this demo. */
+  timelineNote?: string | null
+  /** The recording stops before the end of the match. */
+  isIncomplete?: boolean
 }
 
 /** One faction of a recognised FACEIT match; `demoTeam` is the demo team ('A' started T) it played as, when known. */

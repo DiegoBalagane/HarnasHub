@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { Modal } from '../../components/Modal'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { Card } from '../../components/ui/Card'
@@ -20,6 +20,11 @@ export function MatchDetailPage() {
   const canManage = useIsCoachOrManager()
   const view = useMatchView()
   const [isEditing, setIsEditing] = useState(false)
+  // Handed over by the save that just happened; kept here because changing tabs drops the navigation state.
+  const location = useLocation()
+  const [timelineWarning] = useState(
+    () => (location.state as { timelineWarning?: string | null } | null)?.timelineWarning ?? null,
+  )
 
   return (
     <AsyncContent
@@ -40,7 +45,7 @@ export function MatchDetailPage() {
               title="Nie znaleziono takiego meczu."
               action={
                 <Link to="/results" className="inline-flex min-h-11 items-center text-primary-400">
-                  Wróć do wyników
+                  Wróć do meczów
                 </Link>
               }
             />
@@ -58,6 +63,12 @@ export function MatchDetailPage() {
               selectedRound={view.tab === 'rounds' ? view.round : null}
               onSelectRound={view.openRound}
             />
+
+            {timelineWarning && (
+              <p role="alert" className="rounded-xl bg-surface-raised p-3 text-sm text-warning-300">
+                {timelineWarning}
+              </p>
+            )}
 
             {isEditing && (
               <Modal title="Edytuj wynik" onClose={() => setIsEditing(false)}>

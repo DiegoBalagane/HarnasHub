@@ -179,6 +179,7 @@ public class AddResultHandlerTests
 		Assert.Equal([3L, 4L], analysis.OurTeamSteamIds);
 		Assert.True(storage.Objects.ContainsKey(MatchTimelineStorage.MatchKey(result.Value.Id)));
 		Assert.Contains(pendingKey, storage.DeletedKeys);
+		Assert.Null(result.Value.TimelineWarning);
 	}
 
 	[Fact]
@@ -192,6 +193,7 @@ public class AddResultHandlerTests
 		Assert.False(result.IsError);
 		Assert.Single(dbContext.MatchResults);
 		Assert.Empty(dbContext.MatchDemoAnalyses);
+		Assert.NotNull(result.Value.TimelineWarning);
 	}
 
 	[Fact]

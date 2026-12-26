@@ -33,7 +33,9 @@ public record AnalyzedDemoPlayerDto(
 /// both possible team splits with their would-be score, which split (if any) the current roster's SteamID64s suggest
 /// is "ours", every parsed player's raw totals for the eventual stat import, and the key of the full match timeline
 /// parked in object storage until <c>AddResultCommand</c> claims it (null when storage isn't configured or saving failed),
-/// plus the FACEIT prefill when the file name identified a FACEIT match (or a subtle note on why it couldn't be loaded).</summary>
+/// plus the FACEIT prefill when the file name identified a FACEIT match (or a subtle note on why it couldn't be loaded).
+/// <paramref name="TimelineNote"/> says why there will be no round timeline; <paramref name="IsIncomplete"/> marks a
+/// recording that stops before the end of the match; <paramref name="DuplicateOf"/> is a logged match of the same game.</summary>
 public record AnalyzeDemoResultDto(
 	int RoundsPlayed,
 	string? MapName,
@@ -43,4 +45,7 @@ public record AnalyzeDemoResultDto(
 	IReadOnlyList<AnalyzedDemoPlayerDto> Players,
 	string? PendingTimelineKey = null,
 	FaceitMatchPrefillDto? FaceitMatch = null,
-	string? FaceitNote = null);
+	string? FaceitNote = null,
+	string? TimelineNote = null,
+	bool IsIncomplete = false,
+	DuplicateMatchDto? DuplicateOf = null);

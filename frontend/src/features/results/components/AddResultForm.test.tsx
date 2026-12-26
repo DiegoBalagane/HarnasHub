@@ -64,6 +64,44 @@ function analysis(isMatchmaking = false): AnalyzeDemoResult {
   } as unknown as AnalyzeDemoResult
 }
 
+describe('AddResultForm demo warnings', () => {
+  beforeEach(() => {
+    analysisState.result = undefined
+    mockFetch([])
+  })
+
+  it('saves a truncated demo only after the coach confirms it', async () => {
+    analysisState.result = { ...analysis(), faceitMatch: null, isIncomplete: true }
+    renderWithProviders(<AddResultForm />)
+    await userEvent.type(screen.getByLabelText('Rywal'), 'Rywal')
+
+    expect(screen.getByRole('button', { name: 'Zapisz wynik' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Zapisz mimo to' }))
+    expect(screen.getByRole('button', { name: 'Zapisz wynik' })).toBeEnabled()
+  })
+
+  it('warns about a game that is already logged without blocking the save', async () => {
+    analysisState.result = {
+      ...analysis(),
+      faceitMatch: null,
+      duplicateOf: { matchResultId: 'm9', opponent: 'Rywale', playedAtUtc: '2026-10-01T18:00:00Z' },
+    }
+    renderWithProviders(<AddResultForm />)
+    await userEvent.type(screen.getByLabelText('Rywal'), 'Rywal')
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Ten mecz jest już zapisany (Rywale')
+    expect(screen.getByRole('link', { name: 'Otwórz zapisany mecz' })).toHaveAttribute('href', '/results/m9')
+    expect(screen.getByRole('button', { name: 'Zapisz wynik' })).toBeEnabled()
+  })
+
+  it('says that there will be no rounds when the timeline could not be stored', () => {
+    analysisState.result = { ...analysis(), timelineNote: 'Nie udało się zapisać rund z tej demki.' }
+    renderWithProviders(<AddResultForm />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać rund')
+  })
+})
+
 describe('AddResultForm demo analysis prefill', () => {
   beforeEach(() => {
     analysisState.result = undefined
@@ -86,7 +124,7 @@ describe('AddResultForm demo analysis prefill', () => {
     expect(screen.getByLabelText('Nasz wynik')).toHaveValue(7)
     expect(screen.getByLabelText(notesLabel)).toHaveValue('ważne notatki!')
     expect(screen.getByLabelText('Mapa (opcjonalnie)')).toHaveValue('Mirage')
-    expect(screen.getByLabelText('Przeciwnik')).toHaveValue('Them')
+    expect(screen.getByLabelText('Rywal')).toHaveValue('Them')
   })
 
   it('applies category and score from the analysis when nothing was touched', async () => {
@@ -107,26 +145,37 @@ describe('AddResultForm demo analysis prefill', () => {
       analysisState.result = analysis(isMatchmaking)
       renderWithProviders(<AddResultForm />)
 
-      const box = await screen.findByRole('checkbox', { name: /Powiąż przeciwnika z FACEIT/ })
+      const box = await screen.findByRole('checkbox', { name: /Powiąż rywala z FACEIT/ })
       expect((box as HTMLInputElement).checked).toBe(checked)
     },
   )
+
+  it('says that a date taken from the file has to be checked', async () => {
+    renderWithProviders(<AddResultForm />)
+
+    await userEvent.upload(
+      screen.getByLabelText('Plik demki'),
+      new File(['demo'], 'match.dem', { lastModified: Date.UTC(2026, 9, 1) }),
+    )
+
+    expect(screen.getByText(/Data z pliku demki/)).toBeInTheDocument()
+  })
 
   it('says what is still missing before saving', async () => {
     renderWithProviders(<AddResultForm />)
     await userEvent.click(screen.getByRole('button', { name: 'Wpisz ręcznie' }))
     await userEvent.type(screen.getByLabelText('Nasz wynik'), '13')
 
-    expect(screen.getByText('Żeby zapisać, uzupełnij: przeciwnik, wynik przeciwnika.')).toBeInTheDocument()
+    expect(screen.getByText('Żeby zapisać, uzupełnij: rywal, wynik rywala.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Zapisz wynik' })).toBeDisabled()
   })
 
   it('starts with the demo step and shows the fields only after choosing to type', async () => {
     renderWithProviders(<AddResultForm />)
     expect(screen.getByLabelText('Plik demki')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Przeciwnik')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Rywal')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Wpisz ręcznie' }))
-    expect(screen.getByLabelText('Przeciwnik')).toBeInTheDocument()
+    expect(screen.getByLabelText('Rywal')).toBeInTheDocument()
   })
 })

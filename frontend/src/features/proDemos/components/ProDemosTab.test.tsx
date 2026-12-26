@@ -90,7 +90,9 @@ describe('ProDemosTab', () => {
       applyAccept: false,
     })
 
-    expect(screen.getByText(/Pominięto pliki inne niż .dem: 1/)).toHaveTextContent('.rar, .zip i .zst')
+    expect(screen.getByText(/Pominięto pliki puste albo inne niż .dem: 1/)).toHaveTextContent(
+      '.rar, .zip i .zst',
+    )
     expect(screen.getByText(/większe niż 600 MB/)).toHaveTextContent('huge.dem')
     expect(screen.queryByRole('button', { name: 'Wyślij' })).not.toBeInTheDocument()
   })
