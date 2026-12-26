@@ -7,6 +7,7 @@ import { toIsoDate } from '../../availability/weekDates'
 import { useRoster } from '../../roster/hooks/useRoster'
 import type { AttendanceIncidentType } from '../../../services/attendanceApi'
 import { useAddIncident } from '../hooks/useAttendance'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 const todayIso = () => toIsoDate(new Date())
 
@@ -24,6 +25,7 @@ export function AddIncidentForm({ onDone }: AddIncidentFormProps) {
   const [type, setType] = useState<AttendanceIncidentType>('Late')
   const [occurredOn, setOccurredOn] = useState(todayIso())
   const [note, setNote] = useState('')
+  useUnsavedWork(userId !== '' || note !== '' || type !== 'Late' || occurredOn !== todayIso())
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -33,6 +35,8 @@ export function AddIncidentForm({ onDone }: AddIncidentFormProps) {
         onSuccess: () => {
           setUserId('')
           setNote('')
+          setType('Late')
+          setOccurredOn(todayIso())
           onDone?.()
         },
       },

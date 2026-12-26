@@ -2,6 +2,7 @@ import { Textarea } from '../../../components/ui/Input'
 import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
 import type { MapPosition } from '../../../services/mapStrategyApi'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface PositionNoteEditorProps {
   position: MapPosition
@@ -21,6 +22,7 @@ export function PositionNoteEditor({
   isSaving,
 }: PositionNoteEditorProps) {
   const [note, setNote] = useState(position.note ?? '')
+  useUnsavedWork(note.trim() !== (position.note ?? '').trim())
   const name = position.inGameNickname ?? position.displayName
 
   return (

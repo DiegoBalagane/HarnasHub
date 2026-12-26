@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { AbortError, HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
-import { API_SETTINGS, STORAGE_KEYS } from '../constants'
+import { API_SETTINGS, REALTIME_RECONNECT_DELAYS_MS, STORAGE_KEYS } from '../constants'
+import { SERVER_RECONNECTED_EVENT } from './appVersion'
 import { DEMO_INSIGHTS_KEY } from '../features/opponentReport/hooks/useOpponentDemoInsights'
 
 /** Refetches the opponent demo insights. */
@@ -100,14 +101,21 @@ export function connectRealtime(queryClient: QueryClient): HubConnection {
       // The session cookie authenticates; only a session from before it still sends its old token.
       accessTokenFactory: () => localStorage.getItem(STORAGE_KEYS.accessToken) ?? '',
     })
-    .withAutomaticReconnect()
+    .withAutomaticReconnect(REALTIME_RECONNECT_DELAYS_MS)
     .configureLogging(LogLevel.Warning)
     .build()
 
   connection.on('update', (topic: string) => invalidateForTopic(queryClient, topic))
   connection.onreconnecting(() => (realtimeConnected = false))
-  connection.onreconnected(() => (realtimeConnected = true))
-  connection.onclose(() => (realtimeConnected = false))
+  // A deploy drops every connection, which makes this the earliest hint that a new version may be up.
+  connection.onreconnected(() => {
+    realtimeConnected = true
+    window.dispatchEvent(new Event(SERVER_RECONNECTED_EVENT))
+  })
+  connection.onclose(() => {
+    realtimeConnected = false
+    window.dispatchEvent(new Event(SERVER_RECONNECTED_EVENT))
+  })
 
   connection
     .start()

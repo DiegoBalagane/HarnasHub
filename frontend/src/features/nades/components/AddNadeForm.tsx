@@ -9,6 +9,7 @@ import { mapNames } from '../labels'
 import type { NadeFormValues } from '../nadeForm'
 import { NadeFields } from './NadeFields'
 import { NadeVideoPicker } from './NadeVideoPicker'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 const emptyValues: NadeFormValues = { type: 'Smoke', side: '', title: '', description: '', youtubeUrl: '' }
 
@@ -29,6 +30,7 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
   const addNade = useAddNade()
   const video = useNadeVideoUpload()
   const isWorking = addNade.isPending || video.stage !== 'idle'
+  useUnsavedWork(JSON.stringify(values) !== JSON.stringify(emptyValues))
   useModalGuard({ isBusy: false, isDirty: isWorking || video.file !== null })
 
   async function handleSubmit(event: React.FormEvent) {

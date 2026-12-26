@@ -5,6 +5,7 @@ import { Input } from '../../../components/ui/Input'
 import { toast } from '../../../components/ui/toastStore'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useRoster, useUpdateOwnPinMark } from '../hooks/useRoster'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 /** Lets any roster member pick a single character shown on their map-radar pin instead of auto-generated initials. */
 export function PinMarkSettings() {
@@ -13,6 +14,7 @@ export function PinMarkSettings() {
   const updatePinMark = useUpdateOwnPinMark()
   const me = roster?.find((member) => member.id === userId)
   const [mark, setMark] = useState(me?.pinMark ?? '')
+  useUnsavedWork(mark.trim() !== (me?.pinMark ?? ''))
 
   // `me` only resolves once the roster query lands, which is after this component's first
   // render — without this, the field stays stuck on the empty initial state forever.

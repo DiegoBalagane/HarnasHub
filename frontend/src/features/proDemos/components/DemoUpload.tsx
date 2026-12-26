@@ -8,6 +8,7 @@ import { demoFileProblem } from '../../../services/demoFile'
 import { dateToUtc } from '../labels'
 import { useProUploadStore } from '../stores/useProUploadStore'
 import { DemoQueue } from './DemoQueue'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 /** Local calendar day of a file, the suggested match date. */
 function fileDay(file: File) {
@@ -25,6 +26,7 @@ export function DemoUpload({ disabled }: { disabled: boolean }) {
   const [tooBig, setTooBig] = useState<string[]>([])
   const [day, setDay] = useState('')
   const [source, setSource] = useState('')
+  useUnsavedWork(files.length > 0)
 
   function pick(picked: File[]) {
     const demos = picked.filter((file) => demoFileProblem(file) === null)

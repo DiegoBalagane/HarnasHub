@@ -3,6 +3,7 @@ import { Modal } from '../../../components/Modal'
 import { Button } from '../../../components/ui/Button'
 import { useOpponents, useRenameOpponent } from '../hooks/useOpponents'
 import { OpponentNameInput } from './OpponentNameInput'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface RenameOpponentDialogProps {
   name: string
@@ -25,6 +26,7 @@ export function RenameOpponentDialog({ name, onClose, onRenamed }: RenameOpponen
   const isMerge =
     !isSameKey && targetKey !== '' && !!opponents?.some((o) => o.name.trim().toLowerCase() === targetKey)
   const unchanged = target.trim() === name.trim()
+  useUnsavedWork(!unchanged)
 
   function submit(event: React.FormEvent) {
     event.preventDefault()

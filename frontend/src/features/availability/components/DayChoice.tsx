@@ -8,6 +8,7 @@ import type { DayEntry } from '../../../services/availabilityApi'
 import { choiceOf, statusOfChoice } from '../choice'
 import { useSetDayAvailability } from '../hooks/useAvailability'
 import { toShortTime } from '../weekDates'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 const defaultRange = { from: '18:00', to: '22:00' }
 
@@ -28,6 +29,7 @@ export function DayChoice({ date, entry, label, size, alwaysShowNote = false }: 
   const [isExpanded, setIsExpanded] = useState(false)
   const [draftNote, setDraftNote] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  useUnsavedWork(draftNote !== null && draftNote !== (entry?.note ?? ''))
 
   if (entry?.isVacation) {
     return (

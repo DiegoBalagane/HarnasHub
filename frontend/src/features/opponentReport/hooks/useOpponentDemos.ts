@@ -9,6 +9,7 @@ import {
 } from '../../../services/opponentDemosApi'
 import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
 import { demoInsightsKey } from './useOpponentDemoInsights'
+import { holdUnload } from '../../../services/unloadGuard'
 
 /** Query key of one opponent's demo list. */
 function demosKey(name: string) {
@@ -87,9 +88,11 @@ export function useUploadOpponentDemos(name: string) {
       }))
       setItems((current) => [...current.filter((item) => item.status !== 'done'), ...queued])
       setBusy(true)
+      const release = holdUnload()
 
       for (const [index, file] of files.entries()) await send(queued[index].id, file)
 
+      release()
       setBusy(false)
     },
     [send],
@@ -100,7 +103,9 @@ export function useUploadOpponentDemos(name: string) {
       const item = items.find((row) => row.id === id)
       if (!item) return
       setBusy(true)
+      const release = holdUnload()
       await send(id, item.file)
+      release()
       setBusy(false)
     },
     [items, send],

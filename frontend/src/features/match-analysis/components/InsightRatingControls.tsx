@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { InsightRating, InsightVerdict, RateInsightInput } from '../../../services/insightRatingsApi'
 import { verdictLabels } from '../labels'
 import { ImportanceSelect } from './ImportanceSelect'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface InsightRatingControlsProps {
   insightCode: string
@@ -18,6 +19,7 @@ export function InsightRatingControls({ insightCode, rating, saving, onRate }: I
   // null = untouched, so the saved value shows through once it arrives.
   const [draft, setDraft] = useState<string | null>(null)
   const comment = draft ?? rating?.comment ?? ''
+  useUnsavedWork(draft !== null && draft.trim() !== (rating?.comment ?? ''))
   const save = (verdict: InsightVerdict, importance: number | null) =>
     onRate({ insightCode, verdict, importance, comment: comment.trim() || null })
 

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useId } from 'react'
+import { useUnsavedWork } from './useUnsavedWork'
 
 /** State a form reports to the enclosing {@link Modal} so it can refuse a silent close. */
 export interface ModalGuardState {
@@ -17,6 +18,7 @@ export const ModalGuardContext = createContext<((key: string, state: ModalGuardS
 
 /** Reports busy/dirty state of a form to the enclosing Modal (several reporters combine: any busy/dirty counts); a no-op when rendered outside one. */
 export function useModalGuard({ isBusy, isDirty, onDiscard }: ModalGuardState) {
+  useUnsavedWork(isBusy || isDirty)
   const report = useContext(ModalGuardContext)
   const key = useId()
 

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { MaterialCategory } from '../../../services/materialsApi'
 import { materialCategories, materialCategoryLabels } from '../labels'
 import { useAddMaterial } from '../hooks/useMaterials'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface AddMaterialFormProps {
   /** Called after saving, e.g. to close the modal hosting the form. */
@@ -17,6 +18,7 @@ export function AddMaterialForm({ onDone }: AddMaterialFormProps) {
   const [category, setCategory] = useState<MaterialCategory | ''>('')
   const [description, setDescription] = useState('')
   const addMaterial = useAddMaterial()
+  useUnsavedWork(title !== '' || url !== '' || category !== '' || description !== '')
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()

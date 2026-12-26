@@ -7,6 +7,7 @@ import { Checkbox } from '../../../components/ui/Toggle'
 import type { TeamMember } from '../../../services/rosterApi'
 import { useUpdateSteamId64 } from '../../roster/hooks/useRoster'
 import { isValidSteamId64, readSteamIdInput } from '../steamId'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 /** Manager's fallback SteamID64 input (a number or a profile link): says where the value came from and asks before replacing it. */
 export function SteamIdField({ member }: { member: TeamMember }) {
@@ -19,6 +20,7 @@ export function SteamIdField({ member }: { member: TeamMember }) {
   const { value, isVanityLink } = readSteamIdInput(draft ?? member.steamId64 ?? '')
   const isValid = isValidSteamId64(value)
   const isDirty = value.trim() !== (member.steamId64 ?? '')
+  useUnsavedWork(draft !== null && isDirty)
   const name = member.inGameNickname ?? member.displayName
   const error = isVanityLink
     ? 'Link /id/… nie zawiera numeru. Wklej link steamcommunity.com/profiles/… albo poproś gracza o „Połącz ze Steam”.'

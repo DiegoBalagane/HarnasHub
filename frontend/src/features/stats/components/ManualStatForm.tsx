@@ -4,6 +4,7 @@ import { Field } from '../../../components/ui/Field'
 import { Input, Select } from '../../../components/ui/Input'
 import { ApiError } from '../../../services/apiClient'
 import { useAddPlayerStat } from '../hooks/useStats'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 const statFields = [
   { key: 'kills', label: 'K', required: true },
@@ -29,6 +30,7 @@ export const ManualStatForm = memo(function ManualStatForm({ matchResultId, play
   const [userId, setUserId] = useState('')
   const [values, setValues] = useState(empty)
   const addStat = useAddPlayerStat(matchResultId)
+  useUnsavedWork(userId !== '' || JSON.stringify(values) !== JSON.stringify(empty))
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
