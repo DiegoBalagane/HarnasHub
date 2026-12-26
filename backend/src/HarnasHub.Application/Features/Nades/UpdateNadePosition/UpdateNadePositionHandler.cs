@@ -21,10 +21,7 @@ public class UpdateNadePositionHandler(IApplicationDbContext dbContext, ICurrent
 			return NadeErrors.NotFound;
 		}
 
-		var isOwner = entry.CreatedByUserId == currentUser.UserId;
-		var isCoachOrManager = currentUser.Role == "Manager" || currentUser.IsCoach;
-
-		if (!isOwner && !isCoachOrManager)
+		if (!currentUser.CanModify(entry))
 		{
 			return NadeErrors.NotYourEntry;
 		}
@@ -35,9 +32,7 @@ public class UpdateNadePositionHandler(IApplicationDbContext dbContext, ICurrent
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("nades", cancellationToken);
 
-		return new NadeEntryDto(
-			entry.Id, entry.MapName, entry.Type.ToString(), entry.Title, entry.Description, entry.YoutubeUrl,
-			entry.LandingX, entry.LandingY, entry.CreatedByUserId, entry.ThrowX, entry.ThrowY);
+		return entry.ToDto();
 	}
 
 	#endregion

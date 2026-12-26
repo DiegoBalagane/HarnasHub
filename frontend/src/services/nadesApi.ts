@@ -1,4 +1,5 @@
 import { API_ENDPOINTS } from '../constants'
+import type { MapSide } from './mapStrategyApi'
 import { apiClient } from './apiClient'
 
 export type GrenadeType = 'Smoke' | 'Flash' | 'Molotov' | 'Frag'
@@ -18,6 +19,8 @@ export interface NadeEntry {
   /** Radar-relative fraction in [0,1], measured from the top edge; null until a pin is placed on the map. */
   landingY: number | null
   createdByUserId: string
+  /** Side the lineup is thrown from; null for older entries. */
+  side: MapSide | null
   /** Radar-relative throw spot; set only for entries imported from a demo. */
   throwX?: number | null
   throwY?: number | null
@@ -29,6 +32,17 @@ export interface AddNadePayload {
   title: string
   description?: string
   youtubeUrl?: string
+  side?: MapSide
+}
+
+/** Every editable field of an entry; the map stays fixed. */
+export interface UpdateNadePayload {
+  nadeId: string
+  type: GrenadeType
+  title: string
+  side: MapSide | null
+  description: string | null
+  youtubeUrl: string | null
 }
 
 export interface UpdateNadePositionPayload {
@@ -47,6 +61,8 @@ export const nadesApi = {
     return apiClient.get<NadeEntry[]>(`${API_ENDPOINTS.nades}${query ? `?${query}` : ''}`)
   },
   addNade: (payload: AddNadePayload) => apiClient.post<NadeEntry>(API_ENDPOINTS.nades, payload),
+  updateNade: ({ nadeId, ...body }: UpdateNadePayload) =>
+    apiClient.patch<NadeEntry>(API_ENDPOINTS.nadeById(nadeId), body),
   deleteNade: (nadeId: string) => apiClient.delete<void>(API_ENDPOINTS.nadeById(nadeId)),
   updateNadePosition: ({ nadeId, x, y }: UpdateNadePositionPayload) =>
     apiClient.patch<NadeEntry>(API_ENDPOINTS.nadePosition(nadeId), { x, y }),

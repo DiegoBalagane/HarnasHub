@@ -21,10 +21,7 @@ public class DeleteNadeHandler(IApplicationDbContext dbContext, ICurrentUserServ
 			return NadeErrors.NotFound;
 		}
 
-		var isOwner = entry.CreatedByUserId == currentUser.UserId;
-		var isCoachOrManager = currentUser.Role == "Manager" || currentUser.IsCoach;
-
-		if (!isOwner && !isCoachOrManager)
+		if (!currentUser.CanModify(entry))
 		{
 			return NadeErrors.NotYourEntry;
 		}

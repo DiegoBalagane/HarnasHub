@@ -11,4 +11,5 @@ public record AddNadeCommand(
 	GrenadeType Type,
 	string Title,
 	string? Description,
-	string? YoutubeUrl) : IRequest<ErrorOr<NadeEntryDto>>;
+	string? YoutubeUrl,
+	MapSide? Side = null) : IRequest<ErrorOr<NadeEntryDto>>;

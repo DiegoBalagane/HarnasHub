@@ -48,7 +48,7 @@ public class DemoNadeFormatterTests
 		var otherType = Entry(MapName.Mirage, GrenadeType.Flash, 0.5f, 0.5f);
 		var otherMap = Entry(MapName.Inferno, GrenadeType.Smoke, 0.5f, 0.5f);
 
-		var match = DemoNadeFormatter.FindDuplicate([far, otherType, otherMap, near], MapName.Mirage, GrenadeType.Smoke, 0.5f, 0.5f);
+		var match = DemoNadeFormatter.FindDuplicate([far, otherType, otherMap, near], MapName.Mirage, GrenadeType.Smoke, MapSide.T, 0.5f, 0.5f);
 
 		Assert.Same(near, match);
 	}
@@ -59,7 +59,21 @@ public class DemoNadeFormatterTests
 		var tooFar = Entry(MapName.Mirage, GrenadeType.Smoke, 0.53f, 0.5f);
 		var noPin = new NadeEntry { MapName = MapName.Mirage, Type = GrenadeType.Smoke };
 
-		Assert.Null(DemoNadeFormatter.FindDuplicate([tooFar, noPin], MapName.Mirage, GrenadeType.Smoke, 0.5f, 0.5f));
+		Assert.Null(DemoNadeFormatter.FindDuplicate([tooFar, noPin], MapName.Mirage, GrenadeType.Smoke, MapSide.T, 0.5f, 0.5f));
+	}
+
+	[Theory]
+	[InlineData(MapSide.T, true)]
+	[InlineData(null, true)]
+	[InlineData(MapSide.CT, false)]
+	public void FindDuplicate_matches_only_the_same_side_or_an_entry_without_one(MapSide? side, bool expected)
+	{
+		var entry = Entry(MapName.Mirage, GrenadeType.Smoke, 0.5f, 0.5f);
+		entry.Side = side;
+
+		var match = DemoNadeFormatter.FindDuplicate([entry], MapName.Mirage, GrenadeType.Smoke, MapSide.T, 0.5f, 0.5f);
+
+		Assert.Equal(expected, match is not null);
 	}
 
 	#endregion

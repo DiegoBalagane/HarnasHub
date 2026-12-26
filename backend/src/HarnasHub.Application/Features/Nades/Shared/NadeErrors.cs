@@ -11,5 +11,5 @@ public static class NadeErrors
 
 	public static Error NotYourEntry => Error.Forbidden(
 		"Nades.NotYourEntry",
-		"Możesz usuwać tylko własne wpisy (chyba że jesteś coachem/managerem).");
+		"Możesz zmieniać i usuwać tylko własne wpisy (chyba że jesteś coachem/managerem).");
 }

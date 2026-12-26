@@ -82,6 +82,31 @@ public class ImportTacticFromDemoHandlerTests
 		Assert.Equal(2, dbContext.NadeEntries.Count());
 	}
 
+	[Fact]
+	public async Task Should_record_the_side_and_not_merge_a_lineup_of_the_other_side()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var ctSmoke = new NadeEntry
+		{
+			Id = Guid.NewGuid(),
+			MapName = MapName.Mirage,
+			Type = GrenadeType.Smoke,
+			Side = MapSide.CT,
+			Title = "CT smoke",
+			LandingX = 0.5f,
+			LandingY = 0.5f
+		};
+		dbContext.NadeEntries.Add(ctSmoke);
+		await dbContext.SaveChangesAsync();
+		var handler = CreateHandler(dbContext, new TestRealtimeNotifier());
+
+		var result = await handler.Handle(Command(addToLibrary: true, Nade(GrenadeType.Smoke, 5f)), CancellationToken.None);
+
+		var linkedId = result.Value.Points.Single().NadeEntryId;
+		Assert.NotEqual(ctSmoke.Id, linkedId);
+		Assert.Equal(MapSide.T, dbContext.NadeEntries.Single(n => n.Id == linkedId).Side);
+	}
+
 	#endregion
 
 	#region Private Methods

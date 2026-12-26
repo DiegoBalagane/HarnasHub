@@ -28,7 +28,7 @@ function SegmentedControlInner<T extends string>({
         if (next !== null) onChange(options[next].id)
       }}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const checked = option.id === value
         return (
           <button
@@ -36,7 +36,7 @@ function SegmentedControlInner<T extends string>({
             type="button"
             role="radio"
             aria-checked={checked}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={checked || (index === 0 && !options.some((other) => other.id === value)) ? 0 : -1}
             onClick={() => onChange(option.id)}
             className={`min-h-11 flex-1 rounded-md px-3 text-sm whitespace-nowrap transition-colors lg:min-h-9 ${
               checked ? 'bg-surface-card font-medium text-text' : 'text-text-muted hover:text-text'

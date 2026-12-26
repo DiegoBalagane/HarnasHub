@@ -1,4 +1,9 @@
+import type { MapSide } from '../../services/mapStrategyApi'
 import type { GrenadeType, MapName } from '../../services/nadesApi'
+import { mapSideLabels } from '../map-strategy/labels'
+
+/** Side of a lineup as text, including entries that have none. */
+export const nadeSideLabel = (side: MapSide | null) => (side ? mapSideLabels[side] : 'Bez strony')
 
 export const grenadeTypeLabels: Record<GrenadeType, string> = {
   Smoke: 'Dymna',

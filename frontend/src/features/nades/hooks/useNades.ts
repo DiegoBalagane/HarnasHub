@@ -4,6 +4,7 @@ import {
   type AddNadePayload,
   type GrenadeType,
   type MapName,
+  type UpdateNadePayload,
   type UpdateNadePositionPayload,
 } from '../../../services/nadesApi'
 
@@ -21,6 +22,18 @@ export function useAddNade() {
 
   return useMutation({
     mutationFn: (payload: AddNadePayload) => nadesApi.addNade(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['nades'] })
+    },
+  })
+}
+
+/** Edits a nade entry and refreshes the library. */
+export function useUpdateNade() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payload: UpdateNadePayload) => nadesApi.updateNade(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['nades'] })
     },

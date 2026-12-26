@@ -878,6 +878,10 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("Side")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
                     b.Property<float?>("ThrowX")
                         .HasColumnType("real");
 

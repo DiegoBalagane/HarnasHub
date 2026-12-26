@@ -10,6 +10,8 @@ public class NadeEntry
 	public Guid Id { get; set; }
 	public MapName MapName { get; set; }
 	public GrenadeType Type { get; set; }
+	/// <summary>Side the lineup is thrown from; null when unknown (older entries).</summary>
+	public MapSide? Side { get; set; }
 	public string Title { get; set; } = string.Empty;
 	public string? Description { get; set; }
 	public string? YoutubeUrl { get; set; }

@@ -85,7 +85,7 @@ public class ImportTacticFromDemoHandler(IApplicationDbContext dbContext, ICurre
 	private NadeEntry LinkOrCreateNade(
 		ImportedNadeInput grenade, ImportTacticFromDemoCommand request, List<NadeEntry> candidates, DateTime now)
 	{
-		var existing = DemoNadeFormatter.FindDuplicate(candidates, request.MapName, grenade.Type, grenade.LandX, grenade.LandY);
+		var existing = DemoNadeFormatter.FindDuplicate(candidates, request.MapName, grenade.Type, request.Side, grenade.LandX, grenade.LandY);
 		if (existing is not null)
 		{
 			return existing;
@@ -96,6 +96,7 @@ public class ImportTacticFromDemoHandler(IApplicationDbContext dbContext, ICurre
 			Id = Guid.NewGuid(),
 			MapName = request.MapName,
 			Type = grenade.Type,
+			Side = request.Side,
 			Title = DemoNadeFormatter.NadeTitle(grenade.Type, grenade.ThrowerName),
 			LandingX = grenade.LandX,
 			LandingY = grenade.LandY,
