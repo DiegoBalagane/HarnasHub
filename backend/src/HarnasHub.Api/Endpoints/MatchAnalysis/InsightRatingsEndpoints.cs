@@ -6,6 +6,7 @@ using HarnasHub.Application.Features.MatchAnalysis.DeleteInsightRating;
 using HarnasHub.Application.Features.MatchAnalysis.ExportInsightRatings;
 using HarnasHub.Application.Features.MatchAnalysis.GetInsightRatings;
 using HarnasHub.Application.Features.MatchAnalysis.RateInsight;
+using HarnasHub.Application.Features.MatchAnalysis.ShareCoachNote;
 using HarnasHub.Core.Enums;
 using MediatR;
 
@@ -50,6 +51,12 @@ public class InsightRatingsEndpoints : IEndpoint
 			return result.Match(_ => Results.NoContent(), errors => errors.ToProblemResult());
 		});
 
+		group.MapPut("/{ratingId:guid}/sharing", async (Guid matchResultId, Guid ratingId, ShareCoachNoteRequest request, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new ShareCoachNoteCommand(matchResultId, ratingId, request.Shared), cancellationToken);
+			return result.Match(_ => Results.NoContent(), errors => errors.ToProblemResult());
+		});
+
 		app.MapGet("/api/insight-ratings/export", async (ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new ExportInsightRatingsQuery(), cancellationToken);
@@ -62,6 +69,9 @@ public class InsightRatingsEndpoints : IEndpoint
 
 /// <summary>Request body for PUT /api/results/{matchResultId}/insight-ratings/{insightCode}.</summary>
 public record RateInsightRequest(InsightVerdict Verdict, int? Importance, string? Comment);
+
+/// <summary>Request body for PUT /api/results/{matchResultId}/insight-ratings/{ratingId}/sharing.</summary>
+public record ShareCoachNoteRequest(bool Shared);
 
 /// <summary>Request body for POST /api/results/{matchResultId}/insight-ratings/missed.</summary>
 public record AddMissedInsightRequest(string Text, int? Importance);

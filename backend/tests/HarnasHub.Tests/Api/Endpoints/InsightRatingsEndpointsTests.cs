@@ -36,7 +36,7 @@ public class InsightRatingsEndpointsTests
 
 		var endpoints = ((IEndpointRouteBuilder)app).DataSources.SelectMany(s => s.Endpoints).ToList();
 
-		Assert.Equal(5, endpoints.Count);
+		Assert.Equal(6, endpoints.Count);
 		foreach (var endpoint in endpoints)
 		{
 			var policy = Assert.Single(endpoint.Metadata.GetOrderedMetadata<AuthorizationPolicy>());

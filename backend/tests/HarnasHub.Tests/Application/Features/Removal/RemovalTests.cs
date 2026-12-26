@@ -34,9 +34,10 @@ public class RemovalTests
 		Assert.Equal(kept.Id, db.PlayerMatchMetrics.Single().MatchResultId);
 		Assert.Equal(kept.Id, db.MatchInsightRatings.Single().MatchResultId);
 		Assert.Equal(kept.Id, db.MatchDemoAnalyses.Single().MatchResultId);
-		Assert.Equal(3, storage.DeletedKeys.Count);
+		Assert.Equal(4, storage.DeletedKeys.Count);
 		Assert.All(storage.DeletedKeys, key => Assert.Contains(doomed.Id.ToString(), key));
 		Assert.Contains($"matches/{doomed.Id}/key-moments.json", storage.DeletedKeys);
+		Assert.Contains($"matches/{doomed.Id}/shared-notes.json", storage.DeletedKeys);
 	}
 
 	[Fact]

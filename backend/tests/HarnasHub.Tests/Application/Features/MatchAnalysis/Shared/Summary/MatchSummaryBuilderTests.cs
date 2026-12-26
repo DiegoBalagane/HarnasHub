@@ -88,12 +88,12 @@ public class MatchSummaryBuilderTests
 	[Fact]
 	public void Should_suggest_one_exercise_per_topic()
 	{
-		// Four openings lost on T in one zone: opening-zone and opening-t are both about first duels.
+		// Four openings lost on T in one zone: opening-zone, opening-t and entry-player are all about first duels.
 		var rounds = Enumerable.Range(2, 4).Select(n => Round(n, won: false, lostOpeningIn: "Mid")).ToList();
 
 		var summary = Build(rounds);
 
-		Assert.Equal(2, summary.WentBadly.Count);
+		Assert.Equal(3, summary.WentBadly.Count);
 		var practice = Assert.Single(summary.Practice);
 		Assert.Equal("Pierwsze pojedynki", practice.Title);
 		Assert.Equal(summary.WentBadly[0].Title, practice.InsightTitle);

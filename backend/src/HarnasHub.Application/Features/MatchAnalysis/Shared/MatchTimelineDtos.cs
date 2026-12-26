@@ -1,5 +1,6 @@
 #region Usings
 
+using System.Text.Json.Serialization;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Core.Enums;
 
@@ -36,7 +37,15 @@ public record MatchRoundDto(
 	MatchTeamEconomyDto? OurEconomy,
 	MatchTeamEconomyDto? OpponentEconomy,
 	MatchBombDto? Bomb,
-	IReadOnlyList<MatchKillDto> Kills);
+	IReadOnlyList<MatchKillDto> Kills)
+{
+	/// <summary>Our 1vX of the round, if we had one; read by the insight rules, not sent to the client.</summary>
+	[JsonIgnore]
+	public MatchClutchDto? OurClutch { get; init; }
+}
+
+/// <summary>Our last player alive against <paramref name="Versus"/> enemies.</summary>
+public record MatchClutchDto(string SteamId64, string Name, int Versus);
 
 /// <summary>One team's buy in a round.</summary>
 public record MatchTeamEconomyDto(MapSide Side, int EquipmentValue, int Money, int Players, BuyType BuyType);
@@ -92,4 +101,7 @@ public record MatchInsightDto(string Code, InsightTone Tone, string Title, strin
 {
 	/// <summary>Numbers of the rounds that back the observation, ascending.</summary>
 	public IReadOnlyList<int> Rounds { get; init; } = [];
+
+	/// <summary>The observation rests on too few cases to be trusted on its own.</summary>
+	public bool IsSmallSample => SampleSize > 0 && SampleSize < MatchInsightRules.SmallSampleSize;
 }

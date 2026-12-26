@@ -1,6 +1,7 @@
 #region Usings
 
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Common.Maps;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
 using HarnasHub.Core.Enums;
@@ -62,7 +63,10 @@ public static class MatchTimelineMapper
 				TeamEconomy(round.Number, economy, ourSide),
 				TeamEconomy(round.Number, economy, opponentSide),
 				Bomb(round, timeline.MapName),
-				killsByRound[round.Number].OrderBy(k => k.SecondsIntoRound).Select(k => Kill(k, ourSide, timeline.MapName)).ToList()));
+				killsByRound[round.Number].OrderBy(k => k.SecondsIntoRound).Select(k => Kill(k, ourSide, timeline.MapName)).ToList())
+			{
+				OurClutch = Clutch(round, killsByRound[round.Number].OrderBy(k => k.SecondsIntoRound).ToList(), ourSide)
+			});
 		}
 
 		var hasZones = timeline.MapName is { } map && MapZones.HasZones(map);
@@ -90,6 +94,24 @@ public static class MatchTimelineMapper
 	#region Private Methods
 
 	private static MapSide Opposite(MapSide side) => side == MapSide.T ? MapSide.CT : MapSide.T;
+
+	private static MatchClutchDto? Clutch(DemoTimelineRound round, List<DemoKill> deaths, MapSide? ourSide)
+	{
+		foreach (var (side, player, versus) in ClutchAnalyzer.FirstPerSide(round, deaths))
+		{
+			if (side != ourSide)
+			{
+				continue;
+			}
+
+			var name = deaths.Select(k => k.Killer).FirstOrDefault(p => p?.SteamId64 == player)?.Name
+				?? deaths.Select(k => k.Victim).FirstOrDefault(p => p.SteamId64 == player)?.Name
+				?? PlayerNameResolver.Fallback(player);
+			return new MatchClutchDto(player.ToString(), name, versus);
+		}
+
+		return null;
+	}
 
 	private static MatchTeamEconomyDto? TeamEconomy(int roundNumber, DemoRoundEconomy? economy, MapSide? side)
 	{

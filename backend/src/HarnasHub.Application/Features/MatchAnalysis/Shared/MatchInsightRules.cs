@@ -7,14 +7,14 @@ using HarnasHub.Core.Enums;
 namespace HarnasHub.Application.Features.MatchAnalysis.Shared;
 
 /// <summary>Deterministic, rule-based insights from one match timeline: buy-type win rates, pistol rounds, opening duels
-/// by side and zone, post-plant conversion / retakes and anti-eco losses. Every rule needs a minimum sample before it
+/// by side and zone, post-plant conversion / retakes, anti-eco losses, trades, clutches and entry duels. Every rule needs a minimum sample before it
 /// says anything; problems come first.</summary>
 public static partial class MatchInsightRules
 {
 	#region Public Fields
 
 	/// <summary>Version of these rules, stored with every coach rating; bump it whenever a threshold or a text changes.</summary>
-	public const int Version = 1;
+	public const int Version = 2;
 
 	/// <summary>Code of the notice shown when our team is unknown — not a conclusion, so it cannot be rated.</summary>
 	public const string TeamUnknownCode = "team-unknown";
@@ -27,6 +27,33 @@ public static partial class MatchInsightRules
 
 	/// <summary>Minimum duels in one side+zone bucket before it can be called out.</summary>
 	public const int MinZoneSample = 3;
+
+	/// <summary>Insights resting on fewer rounds, duels or deaths than this are marked as a small sample.</summary>
+	public const int SmallSampleSize = 5;
+
+	/// <summary>Deaths needed before trading is judged.</summary>
+	public const int MinTradeDeaths = 10;
+
+	/// <summary>Share of traded deaths at or below which trading is a problem.</summary>
+	public const double PoorTradeRate = 0.2;
+
+	/// <summary>Share of traded deaths from which trading is a strength.</summary>
+	public const double GoodTradeRate = 0.35;
+
+	/// <summary>Clutches needed before they are judged.</summary>
+	public const int MinClutches = 3;
+
+	/// <summary>Share of won clutches at or below which they are a problem.</summary>
+	public const double PoorClutchRate = 0.15;
+
+	/// <summary>Share of won clutches from which they are a strength.</summary>
+	public const double GoodClutchRate = 0.4;
+
+	/// <summary>Opening duels one player needs before they are judged.</summary>
+	public const int MinEntryDuels = 4;
+
+	/// <summary>Share of won opening duels at or below which a player's entries are a problem.</summary>
+	public const double PoorEntryRate = 0.34;
 
 	#endregion
 
@@ -51,6 +78,9 @@ public static partial class MatchInsightRules
 			.Concat(OpeningInsights(rounds))
 			.Concat(BombInsights(rounds))
 			.Concat(AntiEcoInsights(rounds))
+			.Concat(TradeInsights(rounds))
+			.Concat(ClutchInsights(rounds))
+			.Concat(EntryInsights(rounds))
 			.OrderBy(i => i.Tone switch { InsightTone.Negative => 0, InsightTone.Positive => 1, _ => 2 })
 			.ThenByDescending(i => i.SampleSize)
 			.ToList();

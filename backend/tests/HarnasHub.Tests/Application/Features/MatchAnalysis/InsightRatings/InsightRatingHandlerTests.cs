@@ -100,7 +100,7 @@ public class InsightRatingHandlerTests
 		var added = await new AddMissedInsightHandler(_db, _coach).Handle(new AddMissedInsightCommand(match.Id, "brak smoke", 3), default);
 		var other = new TestCurrentUserService(Guid.NewGuid(), "Manager");
 
-		var listed = await new GetInsightRatingsHandler(_db, other).Handle(new GetInsightRatingsQuery(match.Id), default);
+		var listed = await new GetInsightRatingsHandler(_db, other, new TestFileStorage()).Handle(new GetInsightRatingsQuery(match.Id), default);
 		var denied = await new DeleteInsightRatingHandler(_db, other).Handle(new DeleteInsightRatingCommand(match.Id, added.Value.Id), default);
 		var deleted = await new DeleteInsightRatingHandler(_db, _coach).Handle(new DeleteInsightRatingCommand(match.Id, added.Value.Id), default);
 

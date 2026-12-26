@@ -33,6 +33,9 @@ public static partial class StorageKeys
 	/// <summary>Key of a match's key moments approval.</summary>
 	public static string KeyMomentsApproval(Guid matchResultId) => $"matches/{matchResultId}/key-moments.json";
 
+	/// <summary>Key of the list of coach findings shared with the players of a match.</summary>
+	public static string SharedCoachNotes(Guid matchResultId) => $"matches/{matchResultId}/shared-notes.json";
+
 	/// <summary>Key of a match report written by a removed feature; still needed to delete it with its match.</summary>
 	public static string RetiredMatchReport(Guid matchResultId) => $"matches/{matchResultId}/ai-insights.json";
 

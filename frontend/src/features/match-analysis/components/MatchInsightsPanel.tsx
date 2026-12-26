@@ -1,10 +1,11 @@
 import { memo } from 'react'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { insightToneLabels, insightToneStyles } from '../labels'
-import { useInsightRatings } from '../hooks/useInsightRatings'
+import { useCoachNotes, useInsightRatings } from '../hooks/useInsightRatings'
 import { isMissingTimeline, useMatchInsights } from '../hooks/useMatchAnalysis'
 import { InsightRatingControls } from './InsightRatingControls'
 import { MissedInsightsSection } from './MissedInsightsSection'
+import { SmallSampleNote } from './SmallSampleNote'
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 
 interface MatchInsightsPanelProps {
@@ -17,9 +18,10 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({
 }: MatchInsightsPanelProps) {
   const { data: insights, isLoading, error } = useMatchInsights(matchResultId)
   const canRate = useIsCoachOrManager()
-  const { query, rate, addMissed, remove } = useInsightRatings(matchResultId, canRate)
+  const { query, rate, addMissed, remove, share } = useInsightRatings(matchResultId, canRate)
+  const coachNotes = useCoachNotes(matchResultId, !canRate).data ?? []
   const ratings = query.data ?? []
-  const ratingError = query.error ?? rate.error ?? addMissed.error ?? remove.error
+  const ratingError = query.error ?? rate.error ?? addMissed.error ?? remove.error ?? share.error
 
   if (isLoading) {
     return <SectionLoading label="Ładowanie wniosków…" compact />
@@ -49,6 +51,7 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({
               <p className="text-xs font-semibold text-text-muted">{insightToneLabels[insight.tone]}</p>
             )}
             <p className="font-medium">{insight.title}</p>
+            {insight.isSmallSample && <SmallSampleNote />}
             <p className="mt-1 text-sm text-text-muted">{insight.detail}</p>
             {canRate && query.isSuccess && insight.code !== 'team-unknown' && (
               <InsightRatingControls
@@ -67,7 +70,18 @@ export const MatchInsightsPanel = memo(function MatchInsightsPanel({
           findings={ratings.filter((r) => r.insightCode === null)}
           addMissed={addMissed}
           remove={remove}
+          share={share}
         />
+      )}
+      {!canRate && coachNotes.length > 0 && (
+        <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-surface-card p-3">
+          <h3 className="text-sm font-medium">Uwagi trenera</h3>
+          <ul className="flex flex-col gap-1 text-sm break-words">
+            {coachNotes.map((note) => (
+              <li key={note.id}>{note.text}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   )
