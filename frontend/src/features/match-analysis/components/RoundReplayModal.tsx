@@ -38,6 +38,7 @@ export function RoundReplayModal({
         sourceId={sourceId}
         roundNumber={roundNumber}
         onRoundChange={changeRound}
+        autoAdvance
       />
     </Modal>
   )

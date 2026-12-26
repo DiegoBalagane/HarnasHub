@@ -107,7 +107,9 @@ public static class MatchTimelineLoader
 		{
 			loaded[read[i].Result.Id] = await CompleteAsync(
 				read[i].Stored with { Timeline = timelines[i] }, read[i].Result, read[i].Analysis,
-				async () => roster ??= await MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken));
+				async () => roster ??= await MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken))
+				with
+			{ DemoNames = TimelinePlayerNames.Collect(read[i].Stored.Timeline).Values.ToList() };
 		}
 
 		return loaded;
@@ -128,7 +130,22 @@ public static class MatchTimelineLoader
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
 			logger.LogWarning(ex, "Nie udało się wczytać osi czasu meczu {MatchResultId} (ObjectKey={ObjectKey})", analysis.MatchResultId, analysis.ObjectKey);
-			return MatchAnalysisErrors.TimelineUnavailable;
+			return await IsGoneAsync(fileStorage, analysis.ObjectKey, cancellationToken)
+				? MatchAnalysisErrors.TimelineFileMissing
+				: MatchAnalysisErrors.TimelineUnavailable;
+		}
+	}
+
+	// A store that cannot answer is not the same as a missing file.
+	private static async Task<bool> IsGoneAsync(IFileStorage fileStorage, string objectKey, CancellationToken cancellationToken)
+	{
+		try
+		{
+			return !await fileStorage.ExistsAsync(objectKey, cancellationToken);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException)
+		{
+			return false;
 		}
 	}
 
@@ -158,6 +175,9 @@ public static class MatchTimelineLoader
 /// <summary>A match's stored timeline plus the SteamID64s resolved as "us" (empty when unknown).</summary>
 public record LoadedMatchTimeline(StoredDemoTimeline Stored, IReadOnlyList<long> OurTeam, IReadOnlyList<ExcludedPlayerDto>? ExcludedPlayers = null)
 {
+	/// <summary>The names the demo itself used (batch load only), for anonymising free text.</summary>
+	public IReadOnlyList<string> DemoNames { get; init; } = [];
+
 	/// <summary>The manually excluded players (never null).</summary>
 	public IReadOnlyList<ExcludedPlayerDto> Excluded => ExcludedPlayers ?? [];
 }

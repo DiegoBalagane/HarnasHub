@@ -18,20 +18,26 @@ function PlayerName({ player }: { player: ReplayPlayer | undefined }) {
   )
 }
 
-/** Kills of the round: past ones bright, upcoming dimmed; clicking one jumps the replay just before it. */
+/** Kills of the round so far; clicking one jumps the replay just before it. */
 export const ReplayKillFeed = memo(function ReplayKillFeed({ replay, second, onSeek }: ReplayKillFeedProps) {
   if (replay.kills.length === 0) {
     return <p className="text-sm text-text-subtle">Brak zabójstw w tej rundzie.</p>
   }
 
+  // Upcoming kills stay hidden, so the list never gives away how the round goes.
+  const past = replay.kills.filter((kill) => kill.second < second + 1)
+  if (past.length === 0) {
+    return <p className="text-sm text-text-subtle">Jeszcze nikt nie zginął.</p>
+  }
+
   return (
     <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto text-sm">
-      {replay.kills.map((kill, index) => (
+      {past.map((kill, index) => (
         <li key={index}>
           <button
             type="button"
             onClick={() => onSeek(Math.max(0, Math.floor(kill.second) - 2))}
-            className={`min-h-9 w-full break-words text-left transition hover:text-white ${kill.second < second + 1 ? '' : 'opacity-40'}`}
+            className="min-h-9 w-full break-words text-left transition hover:text-white"
           >
             <span className="mr-2 font-mono text-text-subtle">{formatRoundTime(kill.second)}</span>
             {kill.killer !== null && (

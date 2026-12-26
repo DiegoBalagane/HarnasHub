@@ -6,11 +6,13 @@ type TimeListener = (t: number) => void
 /** Playback clock of a replay. The fractional time lives in a ref and is pushed to subscribers (the canvas) on every
  * animation frame; React state only changes when the whole second or play state changes, so the scrubber and
  * kill feed re-render at most a few times per second instead of 60. */
-export function useReplayPlayback(durationSeconds: number, speed: number) {
+export function useReplayPlayback(durationSeconds: number, speed: number, autoPlay = false) {
   const timeRef = useRef(0)
   const listeners = useRef(new Set<TimeListener>())
   const [second, setSecond] = useState(0)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(autoPlay)
+  /** True only after playback itself ran to the end, not after scrubbing there. */
+  const [ended, setEnded] = useState(false)
 
   const publish = useCallback((t: number) => {
     timeRef.current = t
@@ -27,10 +29,17 @@ export function useReplayPlayback(durationSeconds: number, speed: number) {
     }
   }, [])
 
-  const seek = useCallback((t: number) => publish(clampTime(t, durationSeconds)), [durationSeconds, publish])
+  const seek = useCallback(
+    (t: number) => {
+      setEnded(false)
+      publish(clampTime(t, durationSeconds))
+    },
+    [durationSeconds, publish],
+  )
 
   const togglePlay = useCallback(() => {
     if (!playing && timeRef.current >= durationSeconds) publish(0)
+    setEnded(false)
     setPlaying(!playing)
   }, [playing, durationSeconds, publish])
 
@@ -45,6 +54,7 @@ export function useReplayPlayback(durationSeconds: number, speed: number) {
       publish(next)
       if (next >= durationSeconds) {
         setPlaying(false)
+        setEnded(true)
         return
       }
       frame = requestAnimationFrame(tick)
@@ -54,5 +64,5 @@ export function useReplayPlayback(durationSeconds: number, speed: number) {
     return () => cancelAnimationFrame(frame)
   }, [playing, speed, durationSeconds, publish])
 
-  return { timeRef, second, playing, togglePlay, seek, subscribe }
+  return { timeRef, second, playing, ended, togglePlay, seek, subscribe }
 }

@@ -1,4 +1,5 @@
 import { REPLAY_SETTINGS } from '../../../constants'
+import { placeLabel, type LabelBox } from './labelLayout'
 import { playerLabel } from './playerLabel'
 import type { DemoGrenadeType } from '../../../services/opponentDemosApi'
 import type { RoundReplay } from '../../../services/replayApi'
@@ -77,6 +78,7 @@ export function drawReplay(
 
   ctx.font = `${REPLAY_SETTINGS.labelFontPx}px sans-serif`
   ctx.textAlign = 'center'
+  const labels: LabelBox[] = []
   replay.players.forEach((player, index) => {
     const death = deaths.get(index)
     if (death !== undefined && death <= t) return
@@ -94,7 +96,9 @@ export function drawReplay(
     ctx.strokeStyle = player.team === 'Ours' ? '#ffffff' : 'rgba(0, 0, 0, 0.6)'
     ctx.stroke()
     ctx.fillStyle = '#f5f5f5'
-    ctx.fillText(playerLabel(player.name), x, y - REPLAY_SETTINGS.dotRadiusPx - 3)
+    const label = playerLabel(player.name)
+    const labelWidth = ctx.measureText(label).width
+    ctx.fillText(label, x, placeLabel(labels, x, y - radius - 3, labelWidth, REPLAY_SETTINGS.labelFontPx))
   })
 }
 
