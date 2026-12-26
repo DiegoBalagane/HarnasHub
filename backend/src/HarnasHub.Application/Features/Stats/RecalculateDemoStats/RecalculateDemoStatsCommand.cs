@@ -30,11 +30,11 @@ public record RecalculatedStatDto(
 	int NewKills,
 	int OldDeaths,
 	int NewDeaths,
-	int OldAssists,
+	int? OldAssists,
 	int NewAssists,
-	int OldEntryKills,
+	int? OldEntryKills,
 	int NewEntryKills,
-	int OldEntryDeaths,
+	int? OldEntryDeaths,
 	int NewEntryDeaths);
 
 /// <summary>A match or row left untouched, and why.</summary>
