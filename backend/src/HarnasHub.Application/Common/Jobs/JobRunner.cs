@@ -27,7 +27,12 @@ public static class JobRunner
 
 		try
 		{
-			return await definition.ExecuteAsync(sender, payloadJson, timeout.Token);
+			var outcome = await definition.ExecuteAsync(sender, payloadJson, timeout.Token);
+
+			// A cancel can surface as an ordinary failure, e.g. a parser reporting the cut-off read as a broken file.
+			return cancelToken.IsCancellationRequested && !outcome.Succeeded
+				? JobOutcome.Failure(JobOutcome.CancelledMessage)
+				: outcome;
 		}
 		catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
 		{
