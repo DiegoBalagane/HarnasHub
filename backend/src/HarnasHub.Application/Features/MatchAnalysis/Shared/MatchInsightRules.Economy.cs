@@ -23,7 +23,7 @@ public static partial class MatchInsightRules
 				if (total >= 4 && rate < 0.5)
 				{
 					yield return new MatchInsightDto("buy-full", InsightTone.Negative, $"Pełne zakupy: tylko {won}/{total}",
-						$"Na pełnym zakupie wygraliście {Percent(won, total)} rund — przy pełnym ekwipunku to za mało.", total)
+						$"Na pełnym zakupie wygraliście {Percent(won, total)} rund — przy pełnym ekwipunku to za mało." + FirstDeathCause(group), total)
 					{ Rounds = Evidence(InsightTone.Negative, group) };
 				}
 
@@ -38,7 +38,8 @@ public static partial class MatchInsightRules
 			var tone = won == 0 && total >= 3 ? InsightTone.Negative : rate >= 0.5 ? InsightTone.Positive : InsightTone.Neutral;
 			yield return new MatchInsightDto($"buy-{group.Key.ToString().ToLowerInvariant()}", tone,
 				$"{BuyTitle(group.Key)}: {won} z {total} wygranych",
-				$"Rundy z zakupem „{BuyTitle(group.Key)}”: wygrane {won} z {total} ({Percent(won, total)}).", total)
+				$"Rundy z zakupem „{BuyTitle(group.Key)}”: wygrane {won} z {total} ({Percent(won, total)})."
+					+ (tone == InsightTone.Positive ? "" : FirstDeathCause(group)), total)
 			{ Rounds = Evidence(tone, group) };
 		}
 	}
@@ -63,7 +64,7 @@ public static partial class MatchInsightRules
 		});
 
 		var tone = won == pistols.Count ? InsightTone.Positive : won == 0 ? InsightTone.Negative : InsightTone.Neutral;
-		yield return new MatchInsightDto("pistols", tone, $"Pistolówki: {won}/{pistols.Count}", string.Join("; ", details) + ".", pistols.Count)
+		yield return new MatchInsightDto("pistols", tone, $"Pistolówki: {won}/{pistols.Count}", string.Join("; ", details) + "." + FirstDeathCause(pistols), pistols.Count)
 		{ Rounds = Evidence(tone, pistols) };
 	}
 
@@ -82,7 +83,7 @@ public static partial class MatchInsightRules
 		var tone = lost > 0 ? InsightTone.Negative : InsightTone.Positive;
 		var insight = lost > 0
 			? new MatchInsightDto("anti-eco", tone, $"Przegrane anty-eco: {lost}/{antiEcos.Count}",
-				$"Rundy, w których rywal oszczędzał, a Wy mieliście zakup, przegrane: {lostRounds}.", antiEcos.Count)
+				$"Rundy, w których rywal oszczędzał, a Wy mieliście zakup, przegrane: {lostRounds}." + FirstDeathCause(antiEcos), antiEcos.Count)
 			: new MatchInsightDto("anti-eco", tone, $"Anty-eco: {antiEcos.Count}/{antiEcos.Count}",
 				"Każda runda przeciwko oszczędzającemu rywalowi wygrana.", antiEcos.Count);
 		yield return insight with { Rounds = Evidence(tone, antiEcos) };

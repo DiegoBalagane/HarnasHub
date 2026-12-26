@@ -14,7 +14,7 @@ public static partial class MatchInsightRules
 	#region Public Fields
 
 	/// <summary>Version of these rules, stored with every coach rating; bump it whenever a threshold or a text changes.</summary>
-	public const int Version = 2;
+	public const int Version = 3;
 
 	/// <summary>Code of the notice shown when our team is unknown — not a conclusion, so it cannot be rated.</summary>
 	public const string TeamUnknownCode = "team-unknown";
