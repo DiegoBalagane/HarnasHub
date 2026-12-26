@@ -11,10 +11,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      // 'prompt' (not 'autoUpdate') so a new deployed build waits for the one-click "Odśwież" banner
-      // (PwaUpdatePrompt, wired through virtual:pwa-register/react) instead of only refreshing itself
-      // on the *next* full navigation — without this, an already-open tab could keep running stale JS
-      // until someone thinks to hard-refresh it.
+      // 'prompt' (not 'autoUpdate'): a new worker waits, and no tab is ever reloaded on its own. PwaUpdatePrompt
+      // asks people on an old build to refresh and switches the worker over.
       registerType: 'prompt',
       // Registration is handled by the PwaUpdatePrompt component via virtual:pwa-register/react instead.
       injectRegister: false,
@@ -22,9 +20,9 @@ export default defineConfig({
       workbox: {
         // The app shell (index.html) is NOT precached: opening the app always asks the server for the current
         // index.html first (NetworkFirst below), which references the newest hashed bundles — so anyone who opens
-        // or logs into the app gets the latest deployed version straight away, without an "Odśwież" step. The
-        // cached copy is only a fallback when the network is down or slow. Already-open tabs are still switched
-        // over by PwaUpdatePrompt (on navigation / when backgrounded).
+        // or logs into the app gets the latest deployed version straight away. The
+        // cached copy is only a fallback when the network is down or slow. Already-open tabs, and pages served from
+        // that copy, are asked to refresh by PwaUpdatePrompt.
         // The video compressor is large and only needed to add a film, so it is fetched when that happens.
         globIgnores: ['**/index.html', '**/video-compressor-*.js'],
         navigateFallback: null,
