@@ -17,7 +17,11 @@ namespace HarnasHub.Infrastructure.BackgroundServices;
 /// <summary>Hourly sweep of objects nobody claimed: parked timelines older than <see cref="MatchTimelineStorage.PendingRetention"/>,
 /// uploaded demos no job is waiting for, board backgrounds no board uses and grenade videos no entry uses, older than
 /// <see cref="UploadRetention"/>.</summary>
-public partial class StorageCleanupService(IFileStorage fileStorage, IServiceScopeFactory scopeFactory, ILogger<StorageCleanupService> logger)
+public partial class StorageCleanupService(
+	IFileStorage fileStorage,
+	IStorageOwnership ownership,
+	IServiceScopeFactory scopeFactory,
+	ILogger<StorageCleanupService> logger)
 	: BackgroundService
 {
 	#region Public Fields
@@ -35,9 +39,17 @@ public partial class StorageCleanupService(IFileStorage fileStorage, IServiceSco
 
 	#region Public Methods
 
-	/// <summary>Runs one sweep; a failure of one kind does not stop the others.</summary>
+	/// <summary>Runs one sweep, unless the bucket is not provably this environment's own; a failure of one kind does not
+	/// stop the others.</summary>
 	public async Task SweepAsync(DateTime nowUtc, CancellationToken cancellationToken)
 	{
+		var state = await ownership.CheckAsync(cancellationToken);
+		if (state != StorageOwnershipState.Owned)
+		{
+			logger.LogWarning("Sprzątanie magazynu plików wstrzymane, niczego nie usunięto: {Reason}", state.Describe());
+			return;
+		}
+
 		await RunAsync("tymczasowych osi czasu meczów", () => fileStorage.DeleteOlderThanAsync(
 			MatchTimelineStorage.PendingPrefix, nowUtc - MatchTimelineStorage.PendingRetention, cancellationToken));
 

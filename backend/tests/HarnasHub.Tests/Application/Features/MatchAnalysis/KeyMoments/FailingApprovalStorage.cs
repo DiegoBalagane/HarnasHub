@@ -45,6 +45,10 @@ public class FailingApprovalStorage(TestFileStorage inner) : IFileStorage
 		inner.UploadAsync(objectKey, content, contentType, cancellationToken);
 
 	/// <inheritdoc />
+	public Task<IReadOnlyList<string>> ListKeysAsync(string keyPrefix, CancellationToken cancellationToken) =>
+		inner.ListKeysAsync(keyPrefix, cancellationToken);
+
+	/// <inheritdoc />
 	public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null) =>
 		inner.DeleteOlderThanAsync(keyPrefix, olderThanUtc, cancellationToken, keep);
 

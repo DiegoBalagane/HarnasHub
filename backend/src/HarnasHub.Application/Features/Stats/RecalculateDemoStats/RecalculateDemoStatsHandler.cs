@@ -58,7 +58,14 @@ public class RecalculateDemoStatsHandler(
 			await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
 		}
 
-		return new RecalculateDemoStatsDto(request.Apply, analyses.Count, changes, skipped);
+		var listed = changes.Select(c => c.MatchResultId).Concat(skipped.Select(s => s.MatchResultId)).ToHashSet();
+		var matches = await dbContext.MatchResults.AsNoTracking()
+			.Where(m => listed.Contains(m.Id))
+			.OrderByDescending(m => m.PlayedAtUtc)
+			.Select(m => new RecalculatedMatchDto(m.Id, m.Opponent, m.PlayedAtUtc))
+			.ToListAsync(cancellationToken);
+
+		return new RecalculateDemoStatsDto(request.Apply, analyses.Count, changes, skipped, matches);
 	}
 
 	#endregion
@@ -121,20 +128,23 @@ public class RecalculateDemoStatsHandler(
 	{
 		var stats = timeline.Stats!;
 		var userIds = rows.Where(r => r.UserId != null).Select(r => r.UserId!.Value).ToList();
-		var steamIds = (await dbContext.Users
-				.Where(u => userIds.Contains(u.Id) && u.SteamId64 != null)
-				.Select(u => new { u.Id, u.SteamId64 })
-				.ToListAsync(cancellationToken))
+		var users = await dbContext.Users
+			.Where(u => userIds.Contains(u.Id))
+			.Select(u => new { u.Id, u.SteamId64, u.DisplayName, u.InGameNickname })
+			.ToListAsync(cancellationToken);
+		var names = users.ToDictionary(u => u.Id, u => u.InGameNickname ?? u.DisplayName);
+		var steamIds = users
 			.Where(u => long.TryParse(u.SteamId64, out _))
 			.ToDictionary(u => u.Id, u => long.Parse(u.SteamId64!));
 		var totals = DemoCombatTotals.Compute(timeline.Rounds, timeline.Kills);
 
 		foreach (var row in rows)
 		{
+			var name = row.UserId is { } userId && names.TryGetValue(userId, out var known) ? known : row.DemoPlayerName ?? "Nieznany gracz";
 			var player = DeathPositionRefresher.FindPlayer(row, steamIds, stats.Players);
 			if (player is null || stats.RoundsPlayed <= 0 || !totals.TryGetValue(player.SteamId64, out var combat))
 			{
-				skipped.Add(new SkippedRecalculationDto(row.MatchResultId, row.Id, "Nie znaleziono tego gracza w osi czasu."));
+				skipped.Add(new SkippedRecalculationDto(row.MatchResultId, row.Id, "Nie znaleziono tego gracza w osi czasu.", name));
 				continue;
 			}
 
@@ -153,7 +163,7 @@ public class RecalculateDemoStatsHandler(
 			var computed = PlayerStatCalculator.Compute(recounted, stats.RoundsPlayed);
 			if (Math.Abs(computed.Adr - row.Adr) > AdrTolerance)
 			{
-				skipped.Add(new SkippedRecalculationDto(row.MatchResultId, row.Id, "ADR nie zgadza się z demką (inna demka albo poprawka ręczna)."));
+				skipped.Add(new SkippedRecalculationDto(row.MatchResultId, row.Id, "ADR nie zgadza się z demką (inna demka albo poprawka ręczna).", name));
 				continue;
 			}
 
@@ -165,7 +175,7 @@ public class RecalculateDemoStatsHandler(
 			changes.Add(new RecalculatedStatDto(
 				row.MatchResultId, row.Id, row.KastPercentage, computed.KastPercentage, row.Rating, computed.Rating,
 				row.Kills, recounted.Kills, row.Deaths, recounted.Deaths, row.Assists, recounted.Assists,
-				row.EntryKills, recounted.EntryKills, row.EntryDeaths, recounted.EntryDeaths));
+				row.EntryKills, recounted.EntryKills, row.EntryDeaths, recounted.EntryDeaths, name));
 
 			if (apply)
 			{

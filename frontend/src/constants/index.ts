@@ -99,6 +99,8 @@ export const API_ENDPOINTS = {
   admin: {
     status: '/api/admin/status',
     discordTest: '/api/admin/discord/test',
+    storageClaim: '/api/admin/storage/claim',
+    statsRecalculate: '/api/admin/stats/recalculate',
     proDemos: {
       list: '/api/admin/pro-demos',
       demoById: (id: string) => `/api/admin/pro-demos/${id}`,

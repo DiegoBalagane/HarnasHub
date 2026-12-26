@@ -7,7 +7,7 @@ import { DiscordChannelsCard } from './DiscordChannelsCard'
 import { TechnicalDetails } from './TechnicalDetails'
 
 interface IntegrationCard {
-  key: Exclude<keyof AdminStatus, 'discordChannels'>
+  key: Exclude<keyof AdminStatus, 'discordChannels' | 'storageOwnership'>
   title: string
   enables: string
   setup: string

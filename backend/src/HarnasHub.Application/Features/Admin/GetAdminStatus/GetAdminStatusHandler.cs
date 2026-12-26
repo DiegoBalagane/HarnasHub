@@ -10,14 +10,16 @@ public class GetAdminStatusHandler(
 	IFaceitClient faceitClient,
 	IFaceitDemoDownloader demoDownloader,
 	IFileStorage fileStorage,
-	IIntegrationSettings integrationSettings)
+	IIntegrationSettings integrationSettings,
+	IStorageOwnership storageOwnership)
 	: IRequestHandler<GetAdminStatusQuery, ErrorOr<AdminStatusDto>>
 {
 	#region Public Methods
 
-	public Task<ErrorOr<AdminStatusDto>> Handle(GetAdminStatusQuery request, CancellationToken cancellationToken)
+	public async Task<ErrorOr<AdminStatusDto>> Handle(GetAdminStatusQuery request, CancellationToken cancellationToken)
 	{
-		ErrorOr<AdminStatusDto> status = new AdminStatusDto(
+		var ownershipState = await storageOwnership.CheckAsync(cancellationToken);
+		var status = new AdminStatusDto(
 			faceitClient.IsConfigured,
 			demoDownloader.IsConfigured,
 			fileStorage.IsConfigured,
@@ -28,9 +30,10 @@ public class GetAdminStatusHandler(
 				integrationSettings.IsDiscordChannelConfigured(DiscordChannel.MatchSchedule),
 				integrationSettings.IsDiscordChannelConfigured(DiscordChannel.DemoReview),
 				integrationSettings.IsDiscordChannelConfigured(DiscordChannel.OpponentScouting)),
-			integrationSettings.IsSteamOpenIdConfigured);
+			integrationSettings.IsSteamOpenIdConfigured,
+			ownershipState);
 
-		return Task.FromResult(status);
+		return status;
 	}
 
 	#endregion

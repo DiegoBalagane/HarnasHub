@@ -53,7 +53,8 @@ public class StorageCleanupServiceTests
 
 		var scopes = new ServiceCollection().AddSingleton<IApplicationDbContext>(db).BuildServiceProvider()
 			.GetRequiredService<IServiceScopeFactory>();
-		var service = new StorageCleanupService(storage, scopes, NullLogger<StorageCleanupService>.Instance);
+		var service = new StorageCleanupService(
+			storage, new TestStorageOwnership(), scopes, NullLogger<StorageCleanupService>.Instance);
 
 		await service.SweepAsync(now, CancellationToken.None);
 

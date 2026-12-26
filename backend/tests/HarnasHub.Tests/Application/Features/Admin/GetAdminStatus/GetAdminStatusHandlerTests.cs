@@ -50,7 +50,8 @@ public class GetAdminStatusHandlerTests
 	{
 		var handler = new GetAdminStatusHandler(
 			new TestFaceitClient(false), new TestFaceitDemoDownloader(false), new TestFileStorage(false),
-			new StubIntegrationSettings(true, false, DiscordChannel.MatchSchedule, DiscordChannel.OpponentScouting));
+			new StubIntegrationSettings(true, false, DiscordChannel.MatchSchedule, DiscordChannel.OpponentScouting),
+			new TestStorageOwnership());
 
 		var result = await handler.Handle(new GetAdminStatusQuery(), CancellationToken.None);
 
@@ -66,7 +67,8 @@ public class GetAdminStatusHandlerTests
 			new TestFaceitClient(faceit),
 			new TestFaceitDemoDownloader(downloads),
 			new TestFileStorage(s3),
-			new StubIntegrationSettings(discord, frontend, discord ? Enum.GetValues<DiscordChannel>() : []));
+			new StubIntegrationSettings(discord, frontend, discord ? Enum.GetValues<DiscordChannel>() : []),
+			new TestStorageOwnership());
 
 	#endregion
 

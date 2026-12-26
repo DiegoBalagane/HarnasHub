@@ -45,6 +45,9 @@ public class DeletingStorage(IFileStorage inner, Func<Task> afterFirstUpload) : 
 
 	public Task<Stream> OpenReadAsync(string objectKey, CancellationToken cancellationToken) => inner.OpenReadAsync(objectKey, cancellationToken);
 
+	public Task<IReadOnlyList<string>> ListKeysAsync(string keyPrefix, CancellationToken cancellationToken) =>
+		inner.ListKeysAsync(keyPrefix, cancellationToken);
+
 	public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null) =>
 		inner.DeleteOlderThanAsync(keyPrefix, olderThanUtc, cancellationToken, keep);
 
