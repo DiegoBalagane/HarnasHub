@@ -8,6 +8,12 @@ namespace HarnasHub.Tests.Common;
 public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext> options)
 	: DbContext(options), IApplicationDbContext
 {
+	#region Private Fields
+
+	private readonly DbContextOptions<TestApplicationDbContext> _options = options;
+
+	#endregion
+
 	#region Public Properties
 
 	public DbSet<User> Users => Set<User>();
@@ -55,6 +61,9 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	#endregion
 
 	#region Public Methods
+
+	/// <summary>Another context over the same database, as a concurrent request would have.</summary>
+	public TestApplicationDbContext CreateSibling() => new(_options);
 
 	/// <summary>Creates a context backed by a fresh, isolated in-memory database.</summary>
 	public static TestApplicationDbContext Create()

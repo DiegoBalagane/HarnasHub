@@ -163,24 +163,7 @@ app.UseWhen(
 	context => !context.Request.Path.StartsWithSegments("/api/auth") && !context.Request.Path.StartsWithSegments("/api/team-info"),
 	branch => branch.UseResponseCompression());
 
-// The CSP lists the only origins the SPA uses: YouTube embeds, Discord avatars and the object store (presigned
-// uploads and board backgrounds). A new external resource has to be added here or the browser blocks it.
-var s3Endpoint = builder.Configuration["S3:Endpoint"];
-var s3Origin = Uri.TryCreate(s3Endpoint, UriKind.Absolute, out var s3Uri) ? s3Uri.GetLeftPart(UriPartial.Authority) : null;
-var contentSecurityPolicy = string.Join("; ",
-	"default-src 'self'",
-	"script-src 'self'",
-	"style-src 'self' 'unsafe-inline'",
-	$"img-src 'self' data: blob: https://cdn.discordapp.com https://img.youtube.com {s3Origin}".TrimEnd(),
-	"font-src 'self' data:",
-	$"connect-src 'self' {s3Origin}".TrimEnd(),
-	"frame-src https://www.youtube-nocookie.com https://www.youtube.com",
-	"worker-src 'self'",
-	"manifest-src 'self'",
-	"object-src 'none'",
-	"base-uri 'self'",
-	"form-action 'self'",
-	"frame-ancestors 'none'");
+var contentSecurityPolicy = ContentSecurityPolicy.Build(builder.Configuration["S3:Endpoint"]);
 
 // Baseline hardening headers.
 app.Use(async (context, next) =>

@@ -33,6 +33,7 @@ public static class DependencyInjection
 		services.Configure<ReminderSettings>(configuration.GetSection(ReminderSettings.SectionName));
 		services.Configure<FrontendSettings>(configuration.GetSection(FrontendSettings.SectionName));
 		services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
+		services.Configure<NadeVideoOptions>(configuration.GetSection(NadeVideoOptions.SectionName));
 		services.Configure<FaceitOptions>(configuration.GetSection(FaceitOptions.SectionName));
 		services.Configure<SteamOpenIdSettings>(configuration.GetSection(SteamOpenIdSettings.SectionName));
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();

@@ -15,7 +15,7 @@ public static class NadeMapping
 	/// <summary>Projection usable inside an EF query.</summary>
 	public static Expression<Func<NadeEntry, NadeEntryDto>> Projection { get; } = n => new NadeEntryDto(
 		n.Id, n.MapName, n.Type.ToString(), n.Title, n.Description, n.YoutubeUrl,
-		n.LandingX, n.LandingY, n.CreatedByUserId, n.ThrowX, n.ThrowY, n.Side);
+		n.LandingX, n.LandingY, n.CreatedByUserId, n.ThrowX, n.ThrowY, n.Side, n.VideoId, n.VideoDurationMs);
 
 	#endregion
 

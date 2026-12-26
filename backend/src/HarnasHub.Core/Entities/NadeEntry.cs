@@ -23,6 +23,11 @@ public class NadeEntry
 	public float? ThrowX { get; set; }
 	/// <summary>Radar-relative throw-position fraction in [0,1] from the top edge; null unless the entry was imported from a demo.</summary>
 	public float? ThrowY { get; set; }
+	/// <summary>Names the two stored objects of the own video (film and poster); null when there is none.</summary>
+	public Guid? VideoId { get; set; }
+	/// <summary>Stored size of the film and its poster together.</summary>
+	public long? VideoSizeBytes { get; set; }
+	public int? VideoDurationMs { get; set; }
 	public Guid CreatedByUserId { get; set; }
 	public DateTime CreatedAtUtc { get; set; }
 
