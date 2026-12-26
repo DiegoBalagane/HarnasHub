@@ -40,7 +40,7 @@ const row = (overrides: Partial<MapComparison>): MapComparison => ({
 
 const player: LineupPlayer = {
   playerId: 'p1',
-  nickname: 'f0xelon',
+  nickname: 'zawzietyX',
   elo: 2100,
   skillLevel: 10,
   recentTeamGames: 8,
@@ -89,8 +89,8 @@ describe('our sample note', () => {
 
 describe('lineup labels', () => {
   it('shows team games in the lineup window and the inactive history', () => {
-    expect(lineupPlayerLabel(player, 10)).toBe('f0xelon (8/10)')
-    expect(lineupPlayerLabel(player, 0)).toBe('f0xelon')
+    expect(lineupPlayerLabel(player, 10)).toBe('zawzietyX (8/10)')
+    expect(lineupPlayerLabel(player, 0)).toBe('zawzietyX')
     expect(inactiveTitle(player)).toBe('Mecze drużynowe w oknie: 14, ostatni: brak')
     expect(inactiveTitle(player, { source: 'EseaSeason' })).toBe(
       'Mecze oficjalne drużyny w oknie: 14, ostatni: brak',

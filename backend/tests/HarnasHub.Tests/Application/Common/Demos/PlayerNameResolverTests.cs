@@ -13,7 +13,7 @@ public class PlayerNameResolverTests
 	[Theory]
 	[InlineData(null, true)]
 	[InlineData("", true)]
-	[InlineData("76561198393204503", true)]
+	[InlineData("76561198000004503", true)]
 	[InlineData("kenny", false)]
 	[InlineData("123abc", false)]
 	public void IsUnnamed_detects_missing_and_numeric_names(string? name, bool expected) =>
@@ -21,7 +21,7 @@ public class PlayerNameResolverTests
 
 	[Fact]
 	public void Fallback_uses_the_last_four_digits() =>
-		Assert.Equal("Gracz …4503", PlayerNameResolver.Fallback(76561198393204503));
+		Assert.Equal("Gracz …4503", PlayerNameResolver.Fallback(76561198000004503));
 
 	[Fact]
 	public async Task ResolveAsync_prefers_team_member_then_demo_then_faceit_then_fallback()

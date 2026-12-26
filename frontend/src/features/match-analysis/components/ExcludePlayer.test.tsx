@@ -14,7 +14,7 @@ const timeline = {
   ourTeamResolved: true,
   parserVersion: 1,
   rounds: [],
-  excludedPlayers: [{ steamId64: '76561198210690651', name: 'Trener' }],
+  excludedPlayers: [{ steamId64: '76561198000000651', name: 'Trener' }],
 }
 
 describe('ExcludePlayerButton', () => {
@@ -23,14 +23,14 @@ describe('ExcludePlayerButton', () => {
     const fetchMock = mockFetch(null, 204)
 
     renderWithProviders(
-      <ExcludePlayerButton matchResultId="m1" steamId64="76561198210690651" name="Trener" />,
+      <ExcludePlayerButton matchResultId="m1" steamId64="76561198000000651" name="Trener" />,
     )
     await userEvent.click(screen.getByRole('button', { name: /wyklucz trener/i }))
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     const [url, init] = fetchMock.mock.calls[0]
     expect(String(url)).toContain('/api/results/m1/analysis/exclude')
-    expect(init?.body).toContain('76561198210690651')
+    expect(init?.body).toContain('76561198000000651')
   })
 
   it('renders nothing for non Coach/Manager users', () => {

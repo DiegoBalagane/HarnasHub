@@ -59,7 +59,7 @@ public class IndividualInsightRulesTests
 	{
 		var input = Input([], theirPlayers:
 		[
-			Player("f0xelon", new PlayerRecentFormDto(10, 15, 1.45, 1.05, 60, 48, 0.4, 12, "Up")),
+			Player("zawzietyX", new PlayerRecentFormDto(10, 15, 1.45, 1.05, 60, 48, 0.4, 12, "Up")),
 			Player("mild", new PlayerRecentFormDto(10, 15, 1.2, 1.0, 50, 50, 0.2, 0, "Up")),
 			Player("cold", new PlayerRecentFormDto(10, 15, 0.8, 1.1, 30, 50, -0.3, -20, "Down"))
 		]);
@@ -67,7 +67,7 @@ public class IndividualInsightRulesTests
 		var insights = IndividualInsightRules.PlayerForm(input).ToList();
 
 		Assert.Equal(2, insights.Count);
-		Assert.Equal("f0xelon w formie: K/D 1.45 w ostatnich 10 meczach (wcześniej 1.05)", insights[0].Text);
+		Assert.Equal("zawzietyX w formie: K/D 1.45 w ostatnich 10 meczach (wcześniej 1.05)", insights[0].Text);
 		Assert.Equal("Warning", insights[0].Severity);
 		Assert.Equal("cold bez formy: K/D 0.80 w ostatnich 10 meczach (wcześniej 1.10)", insights[1].Text);
 	}
@@ -90,7 +90,7 @@ public class IndividualInsightRulesTests
 		var input = Input(
 			[Row("Ancient", 0, "Ban")],
 			theirComfort: [Comfort("Ancient", 5, 0, 4)],
-			theirPlayers: [Player("f0xelon", new PlayerRecentFormDto(10, 15, 1.45, 1.05, 60, 48, 0.4, 12, "Up"))]);
+			theirPlayers: [Player("zawzietyX", new PlayerRecentFormDto(10, 15, 1.45, 1.05, 60, 48, 0.4, 12, "Up"))]);
 
 		var insights = OpponentInsightRules.Build(input);
 

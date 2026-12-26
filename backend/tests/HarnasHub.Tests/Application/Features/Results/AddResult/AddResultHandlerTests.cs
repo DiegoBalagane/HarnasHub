@@ -107,7 +107,7 @@ public class AddResultHandlerTests
 
 		var demoPlayers = new[]
 		{
-			Player("76561198012345678", "shadow", kills: 20, deaths: 10, assists: 5, headshots: 8, damage: 1500, kastRounds: 1),
+			Player("76561198012345678", "kapitan", kills: 20, deaths: 10, assists: 5, headshots: 8, damage: 1500, kastRounds: 1),
 			Player("111", "teammate-without-steamid", kills: 15, deaths: 12),
 			Player("999", "opponent-not-on-our-team", kills: 10, deaths: 20)
 		};
@@ -135,7 +135,7 @@ public class AddResultHandlerTests
 		await using var dbContext = TestApplicationDbContext.Create();
 		await AddRosterMemberAsync(dbContext, "76561198012345678");
 
-		var demoPlayers = new[] { Player("76561198012345678", "shadow", kills: 20, deaths: 10) };
+		var demoPlayers = new[] { Player("76561198012345678", "kapitan", kills: 20, deaths: 10) };
 		var handler = Handler(dbContext);
 
 		var result = await handler.Handle(
@@ -150,7 +150,7 @@ public class AddResultHandlerTests
 	public async Task Should_not_import_any_stats_when_no_team_was_picked()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
-		var demoPlayers = new[] { Player("76561198012345678", "shadow", kills: 20, deaths: 10) };
+		var demoPlayers = new[] { Player("76561198012345678", "kapitan", kills: 20, deaths: 10) };
 		var handler = Handler(dbContext);
 
 		var result = await handler.Handle(
