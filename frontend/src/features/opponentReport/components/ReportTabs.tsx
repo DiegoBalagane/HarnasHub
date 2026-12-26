@@ -18,7 +18,7 @@ export function ReportTabs({ name, tab, format, onFormatChange }: ReportTabsProp
   const { data: report, isLoading, isError } = useOpponentReport(name)
 
   if (isLoading) return <SectionLoading label="Ładowanie raportu…" />
-  if (isError || !report) return <SectionError message="Nie udało się pobrać raportu przeciwnika." />
+  if (isError || !report) return <SectionError message="Nie udało się pobrać raportu rywala." />
 
   if (tab === 'demos') return <DemosTab report={report} />
   if (tab === 'maps') return <MapsTab report={report} format={format} onFormatChange={onFormatChange} />

@@ -132,7 +132,7 @@ public class DeleteOpponentHandler(
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			logger.LogWarning(ex, "Nie udało się usunąć zapisanego podsumowania przeciwnika");
+			logger.LogWarning(ex, "Nie udało się usunąć zapisanego podsumowania rywala");
 		}
 	}
 
@@ -152,7 +152,7 @@ public class DeleteOpponentHandler(
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
-				logger.LogWarning(ex, "Nie udało się usunąć osi czasu demki przeciwnika (ObjectKey={ObjectKey})", analysis.TimelineObjectKey);
+				logger.LogWarning(ex, "Nie udało się usunąć osi czasu demki rywala (ObjectKey={ObjectKey})", analysis.TimelineObjectKey);
 			}
 		}
 	}

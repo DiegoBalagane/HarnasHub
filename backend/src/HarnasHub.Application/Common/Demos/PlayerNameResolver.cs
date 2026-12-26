@@ -8,8 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HarnasHub.Application.Common.Demos;
 
-/// <summary>Gives demo players a readable name: the demo's own name when it has one, otherwise our roster, otherwise the
-/// FACEIT nickname cached for that SteamID64, otherwise "Gracz …1234". Display only — stored data is never rewritten.</summary>
+/// <summary>Gives demo players a readable name: a team member's nickname first (one person, one name everywhere),
+/// otherwise the demo's own name, otherwise the FACEIT nickname cached for that SteamID64, otherwise "Gracz …1234".
+/// Display only — stored data is never rewritten.</summary>
 public static class PlayerNameResolver
 {
 	#region Public Methods
@@ -44,19 +45,7 @@ public static class PlayerNameResolver
 			return known;
 		}
 
-		var roster = await dbContext.Users
-			.Where(u => u.SteamId64 != null && wanted.Contains(u.SteamId64))
-			.Select(u => new { u.SteamId64, u.InGameNickname, u.DisplayName })
-			.ToListAsync(cancellationToken);
-
-		foreach (var user in roster)
-		{
-			var name = !string.IsNullOrWhiteSpace(user.InGameNickname) ? user.InGameNickname : user.DisplayName;
-			if (long.TryParse(user.SteamId64, out var id) && !string.IsNullOrWhiteSpace(name))
-			{
-				known.TryAdd(id, name.Trim());
-			}
-		}
+		known = await LoadTeamNamesAsync(dbContext, wanted, cancellationToken);
 
 		var faceit = await dbContext.FaceitPlayers
 			.Where(p => p.SteamId64 != null && wanted.Contains(p.SteamId64))
@@ -74,34 +63,74 @@ public static class PlayerNameResolver
 		return known;
 	}
 
+	/// <summary>Nicknames of the team members among these SteamID64s.</summary>
+	private static async Task<Dictionary<long, string>> LoadTeamNamesAsync(
+		IApplicationDbContext dbContext, List<string> wanted, CancellationToken cancellationToken)
+	{
+		var roster = await dbContext.Users
+			.Where(u => u.SteamId64 != null && wanted.Contains(u.SteamId64))
+			.Select(u => new { u.SteamId64, u.InGameNickname, u.DisplayName })
+			.ToListAsync(cancellationToken);
+
+		var team = new Dictionary<long, string>();
+		foreach (var user in roster)
+		{
+			var name = !string.IsNullOrWhiteSpace(user.InGameNickname) ? user.InGameNickname : user.DisplayName;
+			if (long.TryParse(user.SteamId64, out var id) && !string.IsNullOrWhiteSpace(name))
+			{
+				team.TryAdd(id, name.Trim());
+			}
+		}
+
+		return team;
+	}
+
 	/// <summary>Resolves a name for every player: <paramref name="demoNames"/> maps SteamID64 → the demo's own name (may be junk).</summary>
 	public static async Task<Dictionary<long, string>> ResolveAsync(
 		IApplicationDbContext dbContext,
 		IReadOnlyDictionary<long, string?> demoNames,
 		CancellationToken cancellationToken)
 	{
+		var team = await LoadTeamNamesAsync(dbContext, demoNames.Keys.Select(id => id.ToString()).ToList(), cancellationToken);
 		var unnamed = demoNames.Where(p => IsUnnamed(p.Value)).Select(p => p.Key).ToList();
 		var known = await LoadKnownNamesAsync(dbContext, unnamed, cancellationToken);
-		return demoNames.ToDictionary(p => p.Key, p => Choose(p.Key, p.Value, known));
+		return demoNames.ToDictionary(p => p.Key, p => team.TryGetValue(p.Key, out var name) ? name : Choose(p.Key, p.Value, known));
 	}
 
-	/// <summary>A copy of the timeline with every unnamed player's name replaced by the resolved one (unchanged when all are named).</summary>
+	/// <summary>A copy of the timeline with team members and unnamed players renamed (unchanged when there are none).</summary>
 	public static async Task<DemoTimeline> ApplyAsync(IApplicationDbContext dbContext, DemoTimeline timeline, CancellationToken cancellationToken) =>
 		(await ApplyManyAsync(dbContext, [timeline], cancellationToken))[0];
 
-	/// <summary>Batch form of <see cref="ApplyAsync"/>: the unnamed players of all timelines are looked up together.</summary>
+	/// <summary>Batch form of <see cref="ApplyAsync"/>: the players of all timelines are looked up together.</summary>
 	public static async Task<List<DemoTimeline>> ApplyManyAsync(
 		IApplicationDbContext dbContext, IReadOnlyList<DemoTimeline> timelines, CancellationToken cancellationToken)
 	{
 		var prepared = timelines.Select(RoundParticipants.Filter).Select(t => (Timeline: t, Names: DemoNames(t))).ToList();
+		var all = prepared.SelectMany(p => p.Names.Keys).Distinct().Select(id => id.ToString()).ToList();
+		var team = await LoadTeamNamesAsync(dbContext, all, cancellationToken);
 		var unnamed = prepared.SelectMany(p => p.Names).Where(p => IsUnnamed(p.Value)).Select(p => p.Key).ToList();
 		var known = await LoadKnownNamesAsync(dbContext, unnamed, cancellationToken);
 
-		return prepared
-			.Select(p => p.Names.Any(n => IsUnnamed(n.Value))
-				? Rename(p.Timeline, p.Names.ToDictionary(n => n.Key, n => Choose(n.Key, n.Value, known)))
-				: p.Timeline)
-			.ToList();
+		var renamed = new List<DemoTimeline>(prepared.Count);
+		foreach (var (timeline, names) in prepared)
+		{
+			var replacements = new Dictionary<long, string>();
+			foreach (var (id, name) in names)
+			{
+				if (team.TryGetValue(id, out var teamName))
+				{
+					replacements[id] = teamName;
+				}
+				else if (IsUnnamed(name))
+				{
+					replacements[id] = Choose(id, name, known);
+				}
+			}
+
+			renamed.Add(replacements.Count > 0 ? Rename(timeline, replacements) : timeline);
+		}
+
+		return renamed;
 	}
 
 	private static Dictionary<long, string?> DemoNames(DemoTimeline timeline)
@@ -123,10 +152,10 @@ public static class PlayerNameResolver
 		return demoNames;
 	}
 
-	/// <summary>Replaces names in the timeline's stats, kills, blinds, grenades, economy and bomb events.</summary>
+	/// <summary>Gives the listed players these names in the timeline's stats, kills, blinds, grenades, economy and bomb events.</summary>
 	public static DemoTimeline Rename(DemoTimeline timeline, IReadOnlyDictionary<long, string> names)
 	{
-		string Pick(long id, string current) => IsUnnamed(current) && names.TryGetValue(id, out var n) ? n : current;
+		string Pick(long id, string current) => names.TryGetValue(id, out var n) ? n : current;
 		DemoKillParticipant? Part(DemoKillParticipant? p) => p is null ? null : p with { Name = Pick(p.SteamId64, p.Name) };
 		DemoBombEvent? Bomb(DemoBombEvent? b) =>
 			b is { PlayerSteamId64: { } id } ? b with { PlayerName = Pick(id, b.PlayerName ?? string.Empty) } : b;

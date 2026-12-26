@@ -24,7 +24,7 @@ public class PlayerNameResolverTests
 		Assert.Equal("Gracz …4503", PlayerNameResolver.Fallback(76561198393204503));
 
 	[Fact]
-	public async Task ResolveAsync_prefers_demo_then_roster_then_faceit_then_fallback()
+	public async Task ResolveAsync_prefers_team_member_then_demo_then_faceit_then_fallback()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		dbContext.Users.Add(new User
@@ -44,7 +44,7 @@ public class PlayerNameResolverTests
 		var names = await PlayerNameResolver.ResolveAsync(dbContext, new Dictionary<long, string?>
 		{
 			[76561198000000001] = "demoName",
-			[76561198000000002] = "76561198000000002",
+			[76561198000000002] = "smurf name",
 			[76561198000000003] = null,
 			[76561198000000004] = ""
 		}, CancellationToken.None);

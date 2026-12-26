@@ -33,7 +33,7 @@ export function OpponentNotesSection({ opponentName, notes, canManage }: Opponen
         )}
       </div>
 
-      {notes.length === 0 && <p className="text-sm text-text-subtle">Brak notatek o tym przeciwniku.</p>}
+      {notes.length === 0 && <p className="text-sm text-text-subtle">Brak notatek o tym rywalu.</p>}
 
       <ul className="flex flex-col gap-3">
         {notes.map((note) => (

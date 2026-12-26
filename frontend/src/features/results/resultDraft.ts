@@ -28,9 +28,9 @@ export const emptyResultDraft: ResultDraft = {
 /** Names of the fields still needed before a result can be saved. */
 export function missingDraftFields(draft: ResultDraft): string[] {
   return [
-    draft.opponent === '' && 'przeciwnik',
+    draft.opponent === '' && 'rywal',
     draft.ourScore === '' && 'nasz wynik',
-    draft.opponentScore === '' && 'wynik przeciwnika',
+    draft.opponentScore === '' && 'wynik rywala',
     draft.category === 'Tournament' && draft.tournamentId === '' && 'turniej',
     draft.category === 'League' && draft.leagueId === '' && 'liga',
   ].filter((name): name is string => name !== false)

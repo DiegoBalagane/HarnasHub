@@ -10,12 +10,12 @@ public class RenameOpponentCommandValidator : AbstractValidator<RenameOpponentCo
 	public RenameOpponentCommandValidator()
 	{
 		RuleFor(x => x.From)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 
 		RuleFor(x => x.To)
-			.NotEmpty().WithMessage("Nowa nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nowa nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nowa nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nowa nazwa rywala może mieć maksymalnie 100 znaków.");
 	}
 
 	#endregion

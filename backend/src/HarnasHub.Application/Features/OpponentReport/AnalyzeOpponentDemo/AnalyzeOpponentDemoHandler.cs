@@ -44,7 +44,7 @@ public class AnalyzeOpponentDemoHandler(
 		}
 		catch (UnsupportedDemoVersionException ex)
 		{
-			logger.LogWarning(ex, "Demka przeciwnika z nieobsługiwanej wersji CS2 (ObjectKey={ObjectKey})", request.ObjectKey);
+			logger.LogWarning(ex, "Demka rywala z nieobsługiwanej wersji CS2 (ObjectKey={ObjectKey})", request.ObjectKey);
 			return DemoErrors.UnsupportedVersion;
 		}
 
@@ -65,7 +65,7 @@ public class AnalyzeOpponentDemoHandler(
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			logger.LogError(ex, "Nie udało się zapisać analizy demki przeciwnika {Opponent}", request.OpponentName);
+			logger.LogError(ex, "Nie udało się zapisać analizy demki rywala {Opponent}", request.OpponentName);
 			return OpponentDemoErrors.TimelineUnavailable;
 		}
 	}

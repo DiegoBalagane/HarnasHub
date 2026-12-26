@@ -11,8 +11,8 @@ public class LinkOpponentFaceitCommandValidator : AbstractValidator<LinkOpponent
 	public LinkOpponentFaceitCommandValidator()
 	{
 		RuleFor(x => x.OpponentName)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 
 		RuleFor(x => x.Source)
 			.NotEmpty().WithMessage("Wklej link do drużyny FACEIT, link do pokoju meczowego albo listę nicków.")

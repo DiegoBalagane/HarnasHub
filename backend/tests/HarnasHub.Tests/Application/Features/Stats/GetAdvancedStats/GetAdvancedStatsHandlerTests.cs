@@ -39,7 +39,7 @@ public class GetAdvancedStatsHandlerTests
 		Assert.Equal(1, player.TradeKills);
 		Assert.Equal(1.30, player.AvgRating);
 		Assert.Equal(100d, player.UtilityDamagePerMatch);
-		var bob = Assert.Single(result.Value.Players, p => p.Name == "p2");
+		var bob = Assert.Single(result.Value.Players, p => p.Name == "Bob");
 		Assert.Equal(1, bob.TradedDeaths);
 		Assert.Null(bob.AvgRating);
 		var point = Assert.Single(result.Value.Form);

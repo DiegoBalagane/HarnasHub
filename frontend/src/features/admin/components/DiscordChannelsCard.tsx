@@ -19,14 +19,14 @@ const discordChannelInfos: ChannelInfo[] = [
     key: 'announcements',
     channel: 'Announcements',
     title: 'Ogłoszenia',
-    enables: 'Nowe wydarzenia (poza meczami), zadania i zwykłe przypomnienia.',
+    enables: 'Nowe wydarzenia (poza meczami), zadania, zwykłe przypomnienia i wyniki meczów.',
     envVar: 'Discord__Webhooks__Announcements',
   },
   {
     key: 'matchSchedule',
     channel: 'MatchSchedule',
     title: 'Terminarz meczów',
-    enables: 'Mecze (dodanie, zmiana, usunięcie), przypomnienia o meczach i wyniki.',
+    enables: 'Mecze w terminarzu (dodanie, zmiana, usunięcie) i przypomnienia o nich.',
     envVar: 'Discord__Webhooks__MatchSchedule',
   },
   {

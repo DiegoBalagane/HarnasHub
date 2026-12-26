@@ -10,8 +10,8 @@ public class GetVetoSuggestionQueryValidator : AbstractValidator<GetVetoSuggesti
 	public GetVetoSuggestionQueryValidator()
 	{
 		RuleFor(x => x.OpponentName)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 	}
 
 	#endregion

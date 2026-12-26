@@ -19,7 +19,7 @@ export const OpponentNameInput = memo(function OpponentNameInput({
   required,
   id,
   disabled,
-  placeholder = 'Nazwa przeciwnika',
+  placeholder = 'Nazwa rywala',
   className,
 }: OpponentNameInputProps) {
   const listId = useId()

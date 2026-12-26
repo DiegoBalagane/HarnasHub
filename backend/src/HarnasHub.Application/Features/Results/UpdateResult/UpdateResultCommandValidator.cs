@@ -1,4 +1,5 @@
 using FluentValidation;
+using HarnasHub.Application.Features.Results.Shared;
 using HarnasHub.Application.Common;
 using HarnasHub.Core.Enums;
 
@@ -12,11 +13,13 @@ public class UpdateResultCommandValidator : AbstractValidator<UpdateResultComman
 	public UpdateResultCommandValidator()
 	{
 		RuleFor(x => x.Opponent)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 
-		RuleFor(x => x.OurScore).GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.");
-		RuleFor(x => x.OpponentScore).GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.");
+		RuleFor(x => x.OurScore).GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.")
+			.LessThanOrEqualTo(ResultLimits.MaxScore).WithMessage($"Wynik nie może być większy niż {ResultLimits.MaxScore}.");
+		RuleFor(x => x.OpponentScore).GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.")
+			.LessThanOrEqualTo(ResultLimits.MaxScore).WithMessage($"Wynik nie może być większy niż {ResultLimits.MaxScore}.");
 
 		RuleFor(x => x.DemoUrl)
 			.Must(url => string.IsNullOrWhiteSpace(url) || LinkRules.IsWebLink(url))

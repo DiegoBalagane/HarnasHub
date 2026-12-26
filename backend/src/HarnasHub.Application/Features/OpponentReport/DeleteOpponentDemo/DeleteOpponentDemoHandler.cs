@@ -37,7 +37,7 @@ public class DeleteOpponentDemoHandler(
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
 				// The row goes anyway: an orphaned timeline costs a few hundred KB, a row pointing nowhere breaks nothing either.
-				logger.LogWarning(ex, "Nie udało się usunąć osi czasu demki przeciwnika (ObjectKey={ObjectKey})", analysis.TimelineObjectKey);
+				logger.LogWarning(ex, "Nie udało się usunąć osi czasu demki rywala (ObjectKey={ObjectKey})", analysis.TimelineObjectKey);
 			}
 		}
 

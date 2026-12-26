@@ -39,7 +39,7 @@ export const JobProgress = memo(function JobProgress({
 
   const percent = isRunning ? Math.max(0, Math.min(100, job.progress)) : uploadPercent
   const label = isRunning
-    ? (job.stage ?? (job.status === 'Queued' ? 'W kolejce' : 'Przetwarzanie'))
+    ? (job.stage ?? (job.status === 'Queued' ? 'W kolejce — czeka na wcześniejsze zadania' : 'Przetwarzanie'))
     : startingLabel
 
   return (

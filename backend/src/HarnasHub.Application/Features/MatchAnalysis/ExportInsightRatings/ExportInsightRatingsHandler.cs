@@ -101,6 +101,7 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 			.Concat(await dbContext.PlayerMatchStats.Select(s => s.DemoPlayerName).Distinct().ToListAsync(cancellationToken))
 			.Concat(await dbContext.FaceitPlayers.Select(p => p.Nickname).Distinct().ToListAsync(cancellationToken))
 			.Concat(timelines.SelectMany(t => TimelinePlayerNames.Collect(t.Stored.Timeline).Values))
+			.Concat(timelines.SelectMany(t => t.DemoNames))
 			.ToList();
 		var opponents = await dbContext.MatchResults.Select(m => m.Opponent).Distinct().ToListAsync(cancellationToken);
 

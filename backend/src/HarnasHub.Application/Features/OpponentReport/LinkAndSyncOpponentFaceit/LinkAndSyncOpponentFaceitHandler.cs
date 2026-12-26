@@ -36,7 +36,7 @@ public class LinkAndSyncOpponentFaceitHandler(
 		if (synced.IsError)
 		{
 			logger.LogWarning(
-				"Powiązano przeciwnika {Opponent} z FACEIT, ale synchronizacja się nie udała: {Error}",
+				"Powiązano rywala {Opponent} z FACEIT, ale synchronizacja się nie udała: {Error}",
 				request.OpponentName, synced.FirstError.Description);
 			return linked.Value;
 		}
