@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HarnasHub.Application.Features.RoundModel.Shared;
 
-/// <summary>A quick count of the training data from the database alone, used to block training that has no chance. The
-/// training itself counts the usable rounds exactly.</summary>
+/// <summary>A quick count of the training data, used to block training that has no chance: a game stored more than once
+/// counts once. The training itself counts the usable rounds exactly.</summary>
 public record TrainingDataSummary(int DemoCount, int OwnMatchCount, int RoundCount)
 {
 	#region Public Fields
@@ -31,17 +31,41 @@ public record TrainingDataSummary(int DemoCount, int OwnMatchCount, int RoundCou
 
 	#region Public Methods
 
-	/// <summary>Counts uploaded demos and our match timelines.</summary>
-	public static async Task<TrainingDataSummary> LoadAsync(IApplicationDbContext dbContext, CancellationToken cancellationToken)
+	/// <summary>Counts uploaded demos and our match timelines. A game that is in both counts as ours, as in training.</summary>
+	public static async Task<TrainingDataSummary> LoadAsync(
+		IApplicationDbContext dbContext, IFileStorage fileStorage, CancellationToken cancellationToken)
 	{
-		var demoRounds = await dbContext.TrainingDemos.AsNoTracking().Select(d => d.RoundsCount).ToListAsync(cancellationToken);
-		var ownRounds = await dbContext.MatchDemoAnalyses.AsNoTracking()
+		var demos = await dbContext.TrainingDemos.AsNoTracking()
+			.Select(d => new { d.GameSignature, d.RoundsCount })
+			.ToListAsync(cancellationToken);
+		var own = await dbContext.MatchDemoAnalyses.AsNoTracking()
 			.Where(a => a.ParserVersion >= FirstParserVersionWithPositions
 				&& dbContext.MatchResults.Any(r => r.Id == a.MatchResultId))
-			.Select(a => a.RoundsCount)
+			.Select(a => new { a.Id, a.ObjectKey, a.CreatedAtUtc, a.RoundsCount })
 			.ToListAsync(cancellationToken);
 
-		return new TrainingDataSummary(demoRounds.Count, ownRounds.Count, demoRounds.Sum() + ownRounds.Sum());
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var (ownCount, demoCount, rounds) = (0, 0, 0);
+		foreach (var match in own)
+		{
+			var signature = fileStorage.IsConfigured
+				? await OwnMatchSignatures.GetAsync(fileStorage, match.Id, match.ObjectKey, match.CreatedAtUtc, cancellationToken)
+				: null;
+			// An unreadable file cannot be compared, so it counts on its own.
+			if (seen.Add(signature ?? match.Id.ToString()))
+			{
+				ownCount++;
+				rounds += match.RoundsCount;
+			}
+		}
+
+		foreach (var demo in demos.Where(d => seen.Add(d.GameSignature)))
+		{
+			demoCount++;
+			rounds += demo.RoundsCount;
+		}
+
+		return new TrainingDataSummary(demoCount, ownCount, rounds);
 	}
 
 	#endregion
