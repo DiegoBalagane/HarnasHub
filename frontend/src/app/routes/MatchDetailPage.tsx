@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { Modal } from '../../components/Modal'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { Card } from '../../components/ui/Card'
@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { useIsCoachOrManager } from '../../features/auth/hooks/useIsCoachOrManager'
 import { MatchHeader } from '../../features/match-analysis/components/MatchHeader'
 import { MatchTabs } from '../../features/match-analysis/components/MatchTabs'
+import { TimelineWarning } from '../../features/match-analysis/components/TimelineWarning'
 import { useMatchView } from '../../features/match-analysis/hooks/useMatchView'
 import { EditResultForm } from '../../features/results/components/EditResultForm'
 import { useResults } from '../../features/results/hooks/useResults'
@@ -20,6 +21,11 @@ export function MatchDetailPage() {
   const canManage = useIsCoachOrManager()
   const view = useMatchView()
   const [isEditing, setIsEditing] = useState(false)
+  // Handed over by the save that just happened; kept here because changing tabs drops the navigation state.
+  const location = useLocation()
+  const [timelineWarning] = useState(
+    () => (location.state as { timelineWarning?: string | null } | null)?.timelineWarning ?? null,
+  )
 
   return (
     <AsyncContent
@@ -40,7 +46,7 @@ export function MatchDetailPage() {
               title="Nie znaleziono takiego meczu."
               action={
                 <Link to="/results" className="inline-flex min-h-11 items-center text-primary-400">
-                  Wróć do wyników
+                  Wróć do meczów
                 </Link>
               }
             />
@@ -58,6 +64,8 @@ export function MatchDetailPage() {
               selectedRound={view.tab === 'rounds' ? view.round : null}
               onSelectRound={view.openRound}
             />
+
+            {timelineWarning && <TimelineWarning matchResultId={result.id} message={timelineWarning} />}
 
             {isEditing && (
               <Modal title="Edytuj wynik" onClose={() => setIsEditing(false)}>

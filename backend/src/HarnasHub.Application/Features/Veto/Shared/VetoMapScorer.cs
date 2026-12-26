@@ -180,19 +180,19 @@ public static class VetoMapScorer
 		if (map.HeadToHeadWins + map.HeadToHeadLosses > 0)
 		{
 			parts.Add(new Part(Math.Clamp((map.HeadToHeadWins - map.HeadToHeadLosses) * 8, -24, 24), $"z nimi {map.HeadToHeadWins}-{map.HeadToHeadLosses}"));
-			reasons.Add($"Z tym przeciwnikiem {map.HeadToHeadWins}-{map.HeadToHeadLosses}");
+			reasons.Add($"Z tym rywalem {map.HeadToHeadWins}-{map.HeadToHeadLosses}");
 		}
 
 		if (map.OpponentPicks > 0)
 		{
 			parts.Add(new Part(-Math.Min(map.OpponentPicks * 6, 18), $"rywal wybierał ją {map.OpponentPicks}×"));
-			reasons.Add($"Przeciwnik wybierał ją {map.OpponentPicks}× — ich mocna mapa");
+			reasons.Add($"Rywal wybierał ją {map.OpponentPicks}× — ich mocna mapa");
 		}
 
 		if (map.OpponentBans > 0)
 		{
 			parts.Add(new Part(Math.Min(map.OpponentBans * 4, 12), $"rywal ją banował {map.OpponentBans}×"));
-			reasons.Add($"Przeciwnik banował ją {map.OpponentBans}× — unikają jej");
+			reasons.Add($"Rywal banował ją {map.OpponentBans}× — unikają jej");
 		}
 
 		if (map.TacticCount > 0)

@@ -23,6 +23,7 @@ const tones: Partial<Record<UploadStatus, string>> = {
 }
 
 const QueueRow = memo(function QueueRow({ item }: { item: ProUploadItem }) {
+  const retry = useProUploadStore((state) => state.retry)
   const inProgress = item.status === 'uploading' || item.status === 'analysing'
   const percent = Math.round(item.progress * 100)
 
@@ -49,6 +50,17 @@ const QueueRow = memo(function QueueRow({ item }: { item: ProUploadItem }) {
       )}
       {item.message && (
         <span className={`text-xs ${tones[item.status] ?? 'text-text-muted'}`}>{item.message}</span>
+      )}
+      {item.status === 'error' && (
+        <Button
+          size="sm"
+          variant="secondary"
+          className="self-start"
+          aria-label={`Spróbuj ponownie: ${item.file.name}`}
+          onClick={() => retry(item.id)}
+        >
+          Spróbuj ponownie
+        </Button>
       )}
     </li>
   )

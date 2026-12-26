@@ -9,6 +9,32 @@ public class UploadedDemoHandOverTests
 	#region Public Methods
 
 	[Fact]
+	public void Leftovers_of_a_previous_process_are_deleted_and_nothing_else()
+	{
+		var directory = Directory.CreateTempSubdirectory("demo-leftovers-").FullName;
+		var started = DateTime.UtcNow;
+		var old = Create(directory, $"harnashub-demo-{Guid.NewGuid():N}.dem", started.AddHours(-1));
+		var current = Create(directory, $"harnashub-demo-{Guid.NewGuid():N}.dem", started.AddMinutes(1));
+		var foreign = Create(directory, "match.dem", started.AddHours(-1));
+
+		var deleted = UploadedDemoFiles.DeleteLeftovers(started, directory);
+
+		Assert.Equal(1, deleted);
+		Assert.False(File.Exists(old));
+		Assert.True(File.Exists(current));
+		Assert.True(File.Exists(foreign));
+		Directory.Delete(directory, recursive: true);
+	}
+
+	private static string Create(string directory, string name, DateTime writtenUtc)
+	{
+		var path = Path.Combine(directory, name);
+		File.WriteAllBytes(path, [1]);
+		File.SetLastWriteTimeUtc(path, writtenUtc);
+		return path;
+	}
+
+	[Fact]
 	public async Task A_cancelled_upload_leaves_no_file()
 	{
 		var before = TempDemos();

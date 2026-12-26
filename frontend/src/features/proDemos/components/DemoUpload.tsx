@@ -4,6 +4,7 @@ import { Card } from '../../../components/ui/Card'
 import { Field } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
 import { PRO_DEMO_UPLOAD } from '../../../constants'
+import { demoFileProblem } from '../../../services/demoFile'
 import { dateToUtc } from '../labels'
 import { useProUploadStore } from '../stores/useProUploadStore'
 import { DemoQueue } from './DemoQueue'
@@ -26,7 +27,7 @@ export function DemoUpload({ disabled }: { disabled: boolean }) {
   const [source, setSource] = useState('')
 
   function pick(picked: File[]) {
-    const demos = picked.filter((file) => file.name.toLowerCase().endsWith('.dem'))
+    const demos = picked.filter((file) => demoFileProblem(file) === null)
     const fitting = demos.filter((file) => file.size <= PRO_DEMO_UPLOAD.maxBytes)
     setRejected(picked.length - demos.length)
     setTooBig(demos.filter((file) => file.size > PRO_DEMO_UPLOAD.maxBytes).map((file) => file.name))
@@ -86,7 +87,7 @@ export function DemoUpload({ disabled }: { disabled: boolean }) {
 
       {rejected > 0 && (
         <p role="alert" className="text-sm text-warning-300">
-          Pominięto pliki inne niż .dem: {rejected}. Archiwów .rar, .zip i .zst nie rozpakowujemy.
+          Pominięto pliki puste albo inne niż .dem: {rejected}. Archiwów .rar, .zip i .zst nie rozpakowujemy.
         </p>
       )}
       {tooBig.length > 0 && (
@@ -131,6 +132,9 @@ export function DemoUpload({ disabled }: { disabled: boolean }) {
               Anuluj
             </Button>
           </div>
+          {(!day || !source.trim()) && (
+            <p className="text-xs text-text-muted">Żeby wysłać, uzupełnij datę meczu i źródło.</p>
+          )}
         </form>
       )}
 

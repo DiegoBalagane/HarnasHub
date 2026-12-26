@@ -97,7 +97,7 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
         )}
         {suggestions.length > 1 && !submitted && (
           <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
-            Kto jest przeciwnikiem?
+            Kto jest rywalem?
             {suggestions.map((suggestion) => (
               <Button key={suggestion} variant="secondary" size="sm" onClick={() => setName(suggestion)}>
                 {suggestion}
@@ -109,7 +109,7 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
 
       <div className="flex flex-col gap-1">
         <label htmlFor="new-opponent-name" className="text-sm font-medium">
-          Nazwa przeciwnika
+          Nazwa rywala
         </label>
         <OpponentNameInput
           id="new-opponent-name"
@@ -121,7 +121,7 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
         />
         {existing && !submitted && (
           <p className="text-xs text-warning-300">
-            Przeciwnik „{existing.name}" już istnieje — dane zostaną do niego dodane.{' '}
+            Rywal „{existing.name}" już istnieje — dane zostaną do niego dodane.{' '}
             <Link
               to={opponentReportPath(existing.name)}
               onClick={onDone}
@@ -150,9 +150,10 @@ export function AddOpponentForm({ onDone }: AddOpponentFormProps) {
       )}
 
       {!submitted && !wantsLink && !wantsDemos && (
-        <p className="text-xs text-text-subtle">
-          Podaj FACEIT lub dodaj demkę — przeciwnik pojawia się na liście, gdy ma jakieś dane. Samą notatkę
-          dodasz z profilu przeciwnika.
+        <p className={`text-xs ${trimmedName ? 'text-warning-300' : 'text-text-subtle'}`}>
+          {trimmedName && 'Sama nazwa nie wystarczy. '}
+          Podaj FACEIT lub dodaj demkę — rywal pojawia się na liście, gdy ma jakieś dane. Samą notatkę dodasz
+          z profilu rywala.
         </p>
       )}
 

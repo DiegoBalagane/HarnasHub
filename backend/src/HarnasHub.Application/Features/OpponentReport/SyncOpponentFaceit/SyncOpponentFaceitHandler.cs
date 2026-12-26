@@ -82,7 +82,7 @@ public class SyncOpponentFaceitHandler(
 		}
 		catch (HttpRequestException ex)
 		{
-			logger.LogError(ex, "Synchronizacja FACEIT dla przeciwnika {Opponent} nie powiodła się", link.DisplayName);
+			logger.LogError(ex, "Synchronizacja FACEIT dla rywala {Opponent} nie powiodła się", link.DisplayName);
 			return OpponentReportErrors.FaceitUnavailable;
 		}
 	}

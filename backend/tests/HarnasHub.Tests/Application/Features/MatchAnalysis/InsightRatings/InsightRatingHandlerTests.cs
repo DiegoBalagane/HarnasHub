@@ -100,7 +100,7 @@ public class InsightRatingHandlerTests
 		var added = await new AddMissedInsightHandler(_db, _coach).Handle(new AddMissedInsightCommand(match.Id, "brak smoke", 3), default);
 		var other = new TestCurrentUserService(Guid.NewGuid(), "Manager");
 
-		var listed = await new GetInsightRatingsHandler(_db, other).Handle(new GetInsightRatingsQuery(match.Id), default);
+		var listed = await new GetInsightRatingsHandler(_db, other, new TestFileStorage()).Handle(new GetInsightRatingsQuery(match.Id), default);
 		var denied = await new DeleteInsightRatingHandler(_db, other).Handle(new DeleteInsightRatingCommand(match.Id, added.Value.Id), default);
 		var deleted = await new DeleteInsightRatingHandler(_db, _coach).Handle(new DeleteInsightRatingCommand(match.Id, added.Value.Id), default);
 
@@ -118,6 +118,23 @@ public class InsightRatingHandlerTests
 		var result = await new AddMissedInsightHandler(_db, _coach).Handle(new AddMissedInsightCommand(Guid.NewGuid(), "x", null), default);
 
 		Assert.Equal("MatchAnalysis.TimelineNotFound", result.FirstError.Code);
+	}
+
+	[Fact]
+	public async Task Export_masks_names_the_rules_wrote_into_a_rated_insight()
+	{
+		var match = await SeedAsync();
+		await RateAsync(match.Id, InsightVerdict.Accurate, "ok");
+		_db.Users.Add(new User { Id = Guid.NewGuid(), DiscordId = "2", DisplayName = "Zawodnik", InGameNickname = "Kowal" });
+		var rating = await _db.MatchInsightRatings.SingleAsync();
+		rating.InsightTitle = "Wejścia – Kowal: 0/4";
+		rating.InsightDetail = "Najczęściej ginął: Kowal (4: R1, R2, R3, R4).";
+		await _db.SaveChangesAsync(default);
+
+		var json = JsonSerializer.Serialize(await Export());
+
+		Assert.DoesNotContain("Kowal", json);
+		Assert.Contains("[gracz]", json);
 	}
 
 	[Fact]

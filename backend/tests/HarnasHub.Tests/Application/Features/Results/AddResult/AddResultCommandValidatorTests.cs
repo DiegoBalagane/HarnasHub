@@ -56,6 +56,14 @@ public class AddResultCommandValidatorTests
 	}
 
 	[Fact]
+	public void Should_have_error_when_a_score_is_impossibly_high()
+	{
+		var result = _validator.TestValidate(Command(ourScore: 0, opponentScore: 999));
+
+		result.ShouldHaveValidationErrorFor(x => x.OpponentScore);
+	}
+
+	[Fact]
 	public void Should_not_have_errors_for_a_valid_scrimmage()
 	{
 		var command = Command();

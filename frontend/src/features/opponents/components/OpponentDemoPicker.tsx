@@ -1,5 +1,7 @@
-import { useRef, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
+import { RejectedFiles } from '../../../components/RejectedFiles'
 import { Button } from '../../../components/ui/Button'
+import { splitDemoFiles } from '../../../services/demoFile'
 
 interface OpponentDemoPickerProps {
   files: File[]
@@ -9,10 +11,13 @@ interface OpponentDemoPickerProps {
 /** Multi-file .dem picker with a removable list of what was chosen. */
 export function OpponentDemoPicker({ files, onChange }: OpponentDemoPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const [rejected, setRejected] = useState<string[]>([])
 
   function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const picked = Array.from(event.target.files ?? [])
+    const split = splitDemoFiles(Array.from(event.target.files ?? []))
+    const picked = split.demos
     event.target.value = ''
+    setRejected(split.rejected)
     onChange([
       ...files,
       ...picked.filter((file) => !files.some((c) => c.name === file.name && c.size === file.size)),
@@ -33,6 +38,7 @@ export function OpponentDemoPicker({ files, onChange }: OpponentDemoPickerProps)
       <Button variant="secondary" className="self-start" onClick={() => inputRef.current?.click()}>
         Wybierz pliki .dem
       </Button>
+      <RejectedFiles rejected={rejected} />
       {files.length > 0 && (
         <ul className="flex flex-col gap-1 text-sm">
           {files.map((file) => (

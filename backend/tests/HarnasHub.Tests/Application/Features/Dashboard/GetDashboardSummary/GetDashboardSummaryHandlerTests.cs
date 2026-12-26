@@ -107,12 +107,12 @@ public class GetDashboardSummaryHandlerTests
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var userId = Guid.NewGuid();
-		AddUser(dbContext, userId, "Zenek", "sh4dro");
+		AddUser(dbContext, userId, "Zenek", "zenon_ig");
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
 		var result = await HandleAsync(dbContext, userId);
 
-		Assert.Equal("sh4dro", result.Value.Today.Members.Single().InGameNickname);
+		Assert.Equal("zenon_ig", result.Value.Today.Members.Single().InGameNickname);
 	}
 
 	[Fact]

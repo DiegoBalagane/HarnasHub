@@ -35,14 +35,14 @@ export function RenameOpponentDialog({ name, onClose, onRenamed }: RenameOpponen
     <Modal title={`Zmień nazwę / scal — ${name}`} onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm text-text-muted">
-          Nowa nazwa (lub istniejący przeciwnik, z którym scalić)
+          Nowa nazwa (lub istniejący rywal, z którym scalić)
           <OpponentNameInput required value={target} onChange={setTarget} className={inputClass} />
         </label>
 
         {isMerge && (
           <p className="text-sm text-warning-400">
-            Taki przeciwnik już istnieje — notatki, wyniki i wydarzenia zostaną scalone. Jeśli oba mają
-            powiązanie FACEIT, zostanie to z docelowego.
+            Taki rywal już istnieje — notatki, wyniki i wydarzenia zostaną scalone. Jeśli oba mają powiązanie
+            FACEIT, zostanie to z docelowego.
           </p>
         )}
         {rename.isError && <p className="text-sm text-danger-400">{rename.error.message}</p>}

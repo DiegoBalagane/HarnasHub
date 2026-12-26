@@ -55,6 +55,7 @@ public static class ResultRemoval
 				await fileStorage.DeleteAsync(analysis.ObjectKey, CancellationToken.None);
 				await fileStorage.DeleteAsync(StorageKeys.RetiredMatchReport(analysis.MatchResultId), CancellationToken.None);
 				await fileStorage.DeleteAsync(StorageKeys.KeyMomentsApproval(analysis.MatchResultId), CancellationToken.None);
+				await fileStorage.DeleteAsync(StorageKeys.SharedCoachNotes(analysis.MatchResultId), CancellationToken.None);
 			}
 			catch (Exception)
 			{

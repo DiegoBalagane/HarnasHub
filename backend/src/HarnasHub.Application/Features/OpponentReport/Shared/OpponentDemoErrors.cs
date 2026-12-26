@@ -24,7 +24,7 @@ public static class OpponentDemoErrors
 	/// <summary>The analysed demo doesn't exist.</summary>
 	public static Error NotFound => Error.NotFound(
 		"OpponentDemos.NotFound",
-		"Nie znaleziono tej demki przeciwnika.");
+		"Nie znaleziono tej demki rywala.");
 
 	/// <summary>The timeline couldn't be stored or read back from object storage.</summary>
 	public static Error TimelineUnavailable => Error.Failure(

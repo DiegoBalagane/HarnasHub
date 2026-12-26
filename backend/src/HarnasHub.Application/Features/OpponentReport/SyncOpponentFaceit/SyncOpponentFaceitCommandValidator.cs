@@ -10,8 +10,8 @@ public class SyncOpponentFaceitCommandValidator : AbstractValidator<SyncOpponent
 	public SyncOpponentFaceitCommandValidator()
 	{
 		RuleFor(x => x.OpponentName)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 	}
 
 	#endregion

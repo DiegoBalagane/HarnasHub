@@ -8,7 +8,14 @@ export const ProComparisonList = memo(function ProComparisonList({
 }: {
   comparisons: ProComparison[]
 }) {
-  if (comparisons.length === 0) return null
+  if (comparisons.length === 0) {
+    return (
+      <p className="text-xs text-text-subtle">
+        Brak porównania z demkami pro: dla tej mapy nie ma jeszcze wartości odniesienia albo za mało rund
+        jednego z graczy.
+      </p>
+    )
+  }
 
   return (
     <section className="flex min-w-0 flex-col gap-2">

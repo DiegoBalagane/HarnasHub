@@ -16,7 +16,7 @@ export function ConnectFaceit({ report }: { report: OpponentReport }) {
   return report.link ? null : (
     <EmptyState
       icon="link"
-      title="Przeciwnik nie jest połączony z FACEIT."
+      title="Rywal nie jest połączony z FACEIT."
       description="Trener może wkleić link do ich drużyny, wtedy dojdą dane z FACEIT."
     />
   )

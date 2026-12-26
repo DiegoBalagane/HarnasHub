@@ -72,9 +72,9 @@ public class GetVetoSuggestionHandlerTests
 		Assert.Equal("Pick", mirage.Recommendation);
 		Assert.Contains("Mapa komfortowa w puli (pewniak)", mirage.Reasons);
 		Assert.Contains("Nasz bilans 2-0 — za mało danych (2 mecze), nie wpływa na rekomendację", mirage.Reasons);
-		Assert.Contains("Z tym przeciwnikiem 1-0", mirage.Reasons);
+		Assert.Contains("Z tym rywalem 1-0", mirage.Reasons);
 		var nuke = result.Value.Maps.Single(m => m.MapName == "Nuke");
-		Assert.Contains("Z tym przeciwnikiem 0-1", nuke.Reasons);
+		Assert.Contains("Z tym rywalem 0-1", nuke.Reasons);
 	}
 
 	#endregion

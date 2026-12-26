@@ -114,7 +114,7 @@ export function EventForm({
         <OpponentNameInput
           value={opponent}
           onChange={setOpponent}
-          placeholder="Przeciwnik (opcjonalnie) — podepnie profil przeciwnika"
+          placeholder="Rywal (opcjonalnie) — podepnie profil rywala"
           className={opponentClass}
         />
       )}

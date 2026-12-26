@@ -17,8 +17,8 @@ public class AnalyzeOpponentDemoCommandValidator : AbstractValidator<AnalyzeOppo
 	public AnalyzeOpponentDemoCommandValidator()
 	{
 		RuleFor(x => x.OpponentName)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 
 		RuleFor(x => x.ObjectKey)
 			.NotEmpty().WithMessage("Brak identyfikatora wgranej demki.")

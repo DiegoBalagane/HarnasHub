@@ -64,7 +64,7 @@ public class TrainRoundModelHandler(
 
 	private async Task<ErrorOr<TrainRoundModelResultDto>> TrainAsync(CancellationToken cancellationToken)
 	{
-		if (!(await TrainingDataSummary.LoadAsync(dbContext, cancellationToken)).IsEnough)
+		if (!(await TrainingDataSummary.LoadAsync(dbContext, fileStorage, cancellationToken)).IsEnough)
 		{
 			return RoundModelErrors.NotEnoughData();
 		}

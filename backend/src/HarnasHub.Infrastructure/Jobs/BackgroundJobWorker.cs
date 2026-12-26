@@ -3,6 +3,7 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common.Jobs;
 using HarnasHub.Application.Features.Jobs.Shared;
+using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using HarnasHub.Core.Options;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -54,6 +55,7 @@ public sealed class BackgroundJobWorker(
 	/// <inheritdoc />
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
+		DeleteLeftoverDemos();
 		await RecoverAsync(stoppingToken);
 
 		var settings = options.Value;
@@ -72,6 +74,23 @@ public sealed class BackgroundJobWorker(
 	#endregion
 
 	#region Private Methods
+
+	// The jobs that owned these files died with the previous process, so nothing will ever delete them.
+	private void DeleteLeftoverDemos()
+	{
+		try
+		{
+			var deleted = UploadedDemoFiles.DeleteLeftovers(_processStartedAtUtc);
+			if (deleted > 0)
+			{
+				logger.LogInformation("Usunięto {Count} plików tymczasowych demek po poprzednim uruchomieniu", deleted);
+			}
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			logger.LogWarning(ex, "Nie udało się posprzątać plików tymczasowych demek");
+		}
+	}
 
 	private async Task RecoverAsync(CancellationToken stoppingToken)
 	{

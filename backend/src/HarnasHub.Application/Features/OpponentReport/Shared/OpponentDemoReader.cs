@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using HarnasHub.Application.Abstractions;
 using Microsoft.Extensions.Logging;
 
@@ -18,7 +19,7 @@ public static class OpponentDemoReader
 	public static async Task<DemoTimeline?> ParseUploadedAsync(
 		IFileStorage fileStorage, IDemoParser parser, string objectKey, ILogger logger, CancellationToken cancellationToken)
 	{
-		var tempFilePath = Path.GetTempFileName();
+		var tempFilePath = UploadedDemoFiles.NewTempPath();
 
 		try
 		{
@@ -32,7 +33,7 @@ public static class OpponentDemoReader
 		}
 		catch (Exception ex) when (ex is not (OperationCanceledException or UnsupportedDemoVersionException))
 		{
-			logger.LogWarning(ex, "Nie udało się odczytać demki przeciwnika z magazynu (ObjectKey={ObjectKey})", objectKey);
+			logger.LogWarning(ex, "Nie udało się odczytać demki rywala z magazynu (ObjectKey={ObjectKey})", objectKey);
 			return null;
 		}
 		finally
@@ -63,7 +64,7 @@ public static class OpponentDemoReader
 		}
 		catch (Exception ex) when (ex is not (OperationCanceledException or UnsupportedDemoVersionException))
 		{
-			logger.LogWarning(ex, "Nie udało się sparsować demki przeciwnika");
+			logger.LogWarning(ex, "Nie udało się sparsować demki rywala");
 			return null;
 		}
 	}

@@ -1,7 +1,8 @@
-import { API_ENDPOINTS } from '../constants'
+import { API_ENDPOINTS, UPLOAD_TIMEOUTS } from '../constants'
 import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { GrenadeType } from './nadesApi'
+import type { DuplicateMatch } from './resultsApi'
 
 export type Side = 'T' | 'CT'
 export type BuyType = 'Pistol' | 'Eco' | 'SemiEco' | 'Force' | 'Full'
@@ -94,6 +95,8 @@ export interface MatchInsight {
   sampleSize: number
   /** Numbers of the rounds that back the observation. */
   rounds: number[]
+  /** Rests on too few cases to be trusted on its own. */
+  isSmallSample?: boolean
 }
 
 /** Result of attaching a demo to an existing match. */
@@ -102,6 +105,16 @@ export interface MatchDemoAnalysis {
   roundsCount: number
   parserVersion: number
   ourTeamResolved: boolean
+  /** Stat rows added or rewritten from the demo. */
+  importedStats?: number
+  /** The score according to the demo; null when our team wasn't recognised. */
+  demoOurScore?: number | null
+  demoOpponentScore?: number | null
+  demoMapName?: string | null
+  /** The demo is incomplete and nothing was saved; send it again with consent. */
+  needsConfirmation?: boolean
+  /** Another logged match of the same game; the demo is attached, but the stats now count twice. */
+  duplicateOf?: DuplicateMatch | null
 }
 
 /** One 1vX situation. */
@@ -325,6 +338,10 @@ export const matchAnalysisApi = {
   includePlayer: (matchResultId: string, steamId64: string) =>
     apiClient.post<void>(API_ENDPOINTS.includeAnalysisPlayer(matchResultId), { steamId64 }),
   /** Starts a background job (result: MatchDemoAnalysis); objectKey comes from resultsApi.presignDemoUpload after the PUT. */
-  attachDemo: (matchResultId: string, objectKey: string) =>
-    apiClient.post<JobAccepted>(API_ENDPOINTS.attachResultDemo(matchResultId), { objectKey }),
+  attachDemo: (matchResultId: string, objectKey: string, allowIncomplete = false) =>
+    apiClient.post<JobAccepted>(
+      API_ENDPOINTS.attachResultDemo(matchResultId),
+      { objectKey, allowIncomplete },
+      UPLOAD_TIMEOUTS.requestMs,
+    ),
 }

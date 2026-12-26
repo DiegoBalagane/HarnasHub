@@ -1,3 +1,4 @@
+using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Results.AnalyzeDemo;
@@ -23,7 +24,7 @@ public class AnalyzeDemoFromStorageHandler(IFileStorage fileStorage, ISender sen
 			return ResultErrors.StorageNotConfigured;
 		}
 
-		var tempFilePath = Path.GetTempFileName();
+		var tempFilePath = UploadedDemoFiles.NewTempPath();
 
 		try
 		{

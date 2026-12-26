@@ -24,6 +24,8 @@ interface ProUploadState {
   items: ProUploadItem[]
   /** Adds files with the date and source of their batch and starts as many as the limits allow. */
   enqueue: (files: File[], playedAtUtc: string, source: string) => void
+  /** Sends a failed file again. */
+  retry: (id: string) => void
   /** Drops finished rows. */
   clearFinished: () => void
 }
@@ -144,6 +146,10 @@ export const useProUploadStore = create<ProUploadState>((set, get) => {
         progress: 0,
       }))
       set((state) => ({ items: [...state.items, ...added] }))
+      pump()
+    },
+    retry: (id) => {
+      update(id, { status: 'queued', progress: 0, message: undefined })
       pump()
     },
     clearFinished: () => set((state) => ({ items: state.items.filter(isPending) })),

@@ -74,7 +74,7 @@ export function EventDetailsPanel({ event, onClose }: EventDetailsPanelProps) {
                 className="text-sm text-primary-400 hover:underline"
               >
                 <Icon name="opponents" className="inline h-4 w-4 align-text-bottom" /> vs {event.opponent} —
-                profil przeciwnika
+                profil rywala
               </Link>
             )}
 

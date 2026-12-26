@@ -19,9 +19,12 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
   const [analysis, setAnalysis] = useState<AnalyzeDemoResult | null>(null)
   const [selectedTeam, setSelectedTeam] = useState<'A' | 'B' | ''>('')
   const [linkOpponent, setLinkOpponent] = useState(false)
+  // A truncated demo is only saved after the coach says so.
+  const [acceptIncomplete, setAcceptIncomplete] = useState(false)
   // The opponent name last filled in from FACEIT — replaced on a new team pick only while the coach hasn't edited it.
   const prefilledOpponentRef = useRef('')
   const touchedRef = useRef<Set<TouchedField>>(new Set())
+  const [isDateGuessed, setIsDateGuessed] = useState(false)
   const appliedResultRef = useRef<AnalyzeDemoResult | null>(null)
   const { data: leagues } = useLeagues()
 
@@ -32,12 +35,14 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
 
   function change(patch: Partial<ResultDraft>, field: TouchedField) {
     touchedRef.current.add(field)
+    if (field === 'playedAt') setIsDateGuessed(false)
     setDraft((current) => ({ ...current, ...patch }))
   }
 
   /** A date guessed from the demo file; the FACEIT match time and the coach's own entry both win over it. */
   function suggestPlayedAt(playedAt: string) {
     if (touchedRef.current.has('playedAt')) return
+    setIsDateGuessed(true)
     setDraft((current) => ({ ...current, playedAt }))
   }
 
@@ -56,6 +61,7 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
   function applyAnalysis(result: AnalyzeDemoResult) {
     setAnalysis(result)
     const patch = buildAnalysisPatch(result, touchedRef.current)
+    if (patch.playedAt) setIsDateGuessed(false)
     if (patch.selectedTeam) setSelectedTeam(patch.selectedTeam)
     // An ESEA match lands in the team's league for that season when exactly one league matches ("S59" → "Season 59").
     const league = !touchedRef.current.has('category')
@@ -115,6 +121,7 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
   function clearAnalysis() {
     setAnalysis(null)
     setSelectedTeam('')
+    setAcceptIncomplete(false)
   }
 
   function reset() {
@@ -122,6 +129,7 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
     setNotes('')
     clearAnalysis()
     setLinkOpponent(false)
+    setIsDateGuessed(false)
     prefilledOpponentRef.current = ''
     touchedRef.current.clear()
   }
@@ -134,6 +142,7 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
     )
 
   return {
+    isDateGuessed,
     draft,
     change,
     notes,
@@ -145,6 +154,8 @@ export function useResultDraft(analysisResult: AnalyzeDemoResult | undefined) {
     applyFaceitMatch,
     linkOpponent,
     setLinkOpponent,
+    acceptIncomplete,
+    setAcceptIncomplete,
     clearAnalysis,
     suggestPlayedAt,
     reset,

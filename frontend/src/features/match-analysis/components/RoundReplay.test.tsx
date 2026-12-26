@@ -49,4 +49,33 @@ describe('RoundReplay', () => {
     expect(fireEvent.keyDown(faster, { code: 'Space', key: ' ' })).toBe(true)
     expect(fireEvent.keyDown(document.body, { code: 'Space', key: ' ' })).toBe(false)
   })
+
+  it('keeps kills that have not happened yet out of the list', async () => {
+    mockFetch({
+      ...replay,
+      players: [{ name: 'Alfa', side: 'T', team: 'Ours' }],
+      kills: [{ second: 40, killer: null, victim: 0, weapon: 'world', headshot: false, isTeamKill: false }],
+    })
+    renderWithProviders(<Harness />)
+
+    expect(await screen.findByText('Jeszcze nikt nie zginął.')).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '45' } })
+    expect(screen.getByRole('button', { name: /Alfa/ })).toBeInTheDocument()
+  })
+
+  it('goes on to the next round once one has played out, unless switched off', async () => {
+    mockFetch({ ...replay, durationSeconds: 0.01 })
+    function Advancing() {
+      const [round, setRound] = useState(1)
+      return (
+        <RoundReplay source="Match" sourceId="m1" roundNumber={round} onRoundChange={setRound} autoAdvance />
+      )
+    }
+    renderWithProviders(<Advancing />)
+
+    await userEvent.click(await screen.findByRole('button', { name: /Odtwórz/ }))
+
+    expect(await screen.findByText('Runda 2', {}, { timeout: 4000 })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Po końcu rundy włącz następną' }))
+  })
 })

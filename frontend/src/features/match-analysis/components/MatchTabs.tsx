@@ -7,6 +7,7 @@ import { timelinePlayers } from '../demoPlayers'
 import { isMissingTimeline, useMatchTimeline } from '../hooks/useMatchAnalysis'
 import type { MatchTab } from '../matchUrl'
 import { AttachDemoButton } from './AttachDemoButton'
+import { AttachDemoNotice } from './AttachDemoNotice'
 import { ExcludedPlayersBar } from './ExcludedPlayersBar'
 import { KeyMomentsPanel } from './KeyMomentsPanel'
 import { MatchDeepAnalysisPanel } from './MatchDeepAnalysisPanel'
@@ -56,9 +57,8 @@ export function MatchTabs({
 
   const noTimeline = (
     <Card className="flex flex-col items-start gap-3 text-sm text-text-muted">
-      <p>
-        Ten mecz nie ma jeszcze osi czasu z demki — rundy, ekonomia i wnioski pojawią się po jej dołączeniu.
-      </p>
+      <p>{error?.message}</p>
+      <p>Rundy, ekonomia i wnioski pojawią się po dołączeniu demki.</p>
       {canManage && <AttachDemoButton matchResultId={matchResultId} />}
     </Card>
   )
@@ -66,6 +66,7 @@ export function MatchTabs({
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Tabs tabs={tabs} value={active} onChange={onTabChange} idBase="match" />
+      {canManage && <AttachDemoNotice key={matchResultId} matchResultId={matchResultId} />}
 
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-12">
         <div

@@ -34,10 +34,12 @@ export function buildSeries(replay: RoundReplay): PlayerSeries[] {
 }
 
 /** Position at fractional time `t`: linear between the two neighbouring seconds, held at the last sample when the next
- * one is missing (the track ends at death), null when the player isn't sampled at floor(t). */
+ * one is missing (the track ends at death), null when the player isn't sampled at floor(t). The last second of a round
+ * lies past its end and has no sample, so it shows the one before. */
 export function positionAt(series: PlayerSeries, t: number): ReplayPoint | null {
-  const second = Math.floor(t)
+  let second = Math.floor(t)
   if (second < 0 || second >= series.xs.length) return null
+  if (second > 0 && second === series.xs.length - 1 && Number.isNaN(series.xs[second])) second -= 1
 
   const x0 = series.xs[second]
   const y0 = series.ys[second]

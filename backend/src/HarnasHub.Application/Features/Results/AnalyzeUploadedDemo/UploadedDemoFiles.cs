@@ -56,6 +56,23 @@ public static partial class UploadedDemoFiles
 		return string.Equals(directory, tempDirectory, StringComparison.Ordinal) && TempFileName().IsMatch(Path.GetFileName(path));
 	}
 
+	/// <summary>Deletes the demo temp files a previous process left behind: those last written before
+	/// <paramref name="writtenBeforeUtc"/>. Returns how many are gone.</summary>
+	public static int DeleteLeftovers(DateTime writtenBeforeUtc, string? directory = null)
+	{
+		var deleted = 0;
+		foreach (var path in Directory.EnumerateFiles(directory ?? Path.GetTempPath(), "harnashub-demo-*.dem"))
+		{
+			if (TempFileName().IsMatch(Path.GetFileName(path)) && File.GetLastWriteTimeUtc(path) < writtenBeforeUtc)
+			{
+				TryDelete(path);
+				deleted += File.Exists(path) ? 0 : 1;
+			}
+		}
+
+		return deleted;
+	}
+
 	/// <summary>Deletes the temp file, ignoring failures (a stray temp file in a recycled container is harmless).</summary>
 	public static void TryDelete(string path)
 	{

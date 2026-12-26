@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common.Demos;
@@ -58,18 +59,50 @@ public class AttachDemoToResultHandler(
 			return ResultErrors.InvalidDemoFile;
 		}
 
+		if (timeline.Stats is { IsIncomplete: true } && !request.AllowIncomplete)
+		{
+			return new MatchDemoAnalysisDto(result.Id, timeline.Rounds.Count, DemoTimelineSerializer.CurrentParserVersion, false)
+			{
+				NeedsConfirmation = true
+			};
+		}
+
 		var roster = await MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken);
 		var ourTeam = TimelineTeamResolver.ResolveOurTeam(timeline.Rounds, roster, result.OurScore, result.OpponentScore);
+
+		var duplicateOf = await DuplicateMatchFinder.FindAsync(dbContext, fileStorage, timeline, cancellationToken, result.Id);
 
 		try
 		{
 			var analysis = await MatchTimelineAttacher.AttachAsync(
 				dbContext, fileStorage, result.Id, timeline, DemoTimelineSerializer.CurrentParserVersion, ourTeam, cancellationToken);
 
+			var imported = 0;
+			if (timeline.Stats is { } stats)
+			{
+				imported = await DemoStatSync.ApplyAsync(dbContext, result.Id, stats, ourTeam, cancellationToken);
+				await dbContext.SaveChangesAsync(cancellationToken);
+			}
+
+			if (imported > 0)
+			{
+				await realtimeNotifier.NotifyAsync("stats", cancellationToken);
+				await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
+				await realtimeNotifier.NotifyAsync($"match-stats:{result.Id}", cancellationToken);
+			}
+
 			await realtimeNotifier.NotifyAsync($"match-analysis:{result.Id}", cancellationToken);
 			// Re-attaching replaces the timeline, so the digest is posted again on purpose.
 			await notifications.NotifyDemoReviewAsync(result.Id, cancellationToken);
-			return new MatchDemoAnalysisDto(result.Id, analysis.RoundsCount, analysis.ParserVersion, ourTeam.Count > 0);
+			var score = timeline.Stats is null ? null : DemoScoreCalculator.Calculate(timeline.Stats.Rounds, ourTeam.ToHashSet());
+			return new MatchDemoAnalysisDto(result.Id, analysis.RoundsCount, analysis.ParserVersion, ourTeam.Count > 0)
+			{
+				ImportedStats = imported,
+				DemoOurScore = score?.OurScore,
+				DemoOpponentScore = score?.OpponentScore,
+				DemoMapName = timeline.MapName?.ToString(),
+				DuplicateOf = duplicateOf
+			};
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
@@ -84,7 +117,7 @@ public class AttachDemoToResultHandler(
 
 	private async Task<DemoTimeline?> ParseAsync(string objectKey, CancellationToken cancellationToken)
 	{
-		var tempFilePath = Path.GetTempFileName();
+		var tempFilePath = UploadedDemoFiles.NewTempPath();
 
 		try
 		{

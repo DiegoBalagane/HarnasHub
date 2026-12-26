@@ -74,7 +74,7 @@ export function useCreateMatchPlan() {
       findings: OpponentFinding[]
     }) => {
       if (!report.nextEventId) {
-        throw new Error('Brak zaplanowanego meczu z tym przeciwnikiem.')
+        throw new Error('Brak zaplanowanego meczu z tym rywalem.')
       }
       const plan = await gamePlanApi.getPlan(report.nextEventId)
       return gamePlanApi.setPlan(report.nextEventId, {

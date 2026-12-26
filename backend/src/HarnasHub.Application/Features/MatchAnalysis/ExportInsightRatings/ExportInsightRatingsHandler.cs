@@ -88,7 +88,11 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 		rater,
 		// Model finding codes hash the SteamID, so they are not exported.
 		r.InsightCode!.StartsWith(InsightRatingHistory.ModelFindingPrefix, StringComparison.Ordinal) ? "ai-finding" : r.InsightCode,
-		r.RulesVersion, r.InsightTone, r.InsightTitle, r.InsightDetail, r.InsightSampleSize,
+		r.RulesVersion, r.InsightTone,
+		// Rules name players in titles and details, so these are masked like the comments.
+		r.InsightTitle is null ? null : anonymizer.Scrub(r.InsightTitle),
+		r.InsightDetail is null ? null : anonymizer.Scrub(r.InsightDetail),
+		r.InsightSampleSize,
 		r.Verdict!.Value, r.Importance, r.Comment is null ? null : anonymizer.Scrub(r.Comment));
 
 	// Names from every source the app has, since a comment may mention someone who did not play in that match.
@@ -101,6 +105,7 @@ public class ExportInsightRatingsHandler(IApplicationDbContext dbContext, IFileS
 			.Concat(await dbContext.PlayerMatchStats.Select(s => s.DemoPlayerName).Distinct().ToListAsync(cancellationToken))
 			.Concat(await dbContext.FaceitPlayers.Select(p => p.Nickname).Distinct().ToListAsync(cancellationToken))
 			.Concat(timelines.SelectMany(t => TimelinePlayerNames.Collect(t.Stored.Timeline).Values))
+			.Concat(timelines.SelectMany(t => t.DemoNames))
 			.ToList();
 		var opponents = await dbContext.MatchResults.Select(m => m.Opponent).Distinct().ToListAsync(cancellationToken);
 

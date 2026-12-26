@@ -42,7 +42,7 @@ public class SetOpponentDemoTeamHandler(
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)
 		{
-			logger.LogWarning(ex, "Nie udało się wczytać osi czasu demki przeciwnika {Id}", analysis.Id);
+			logger.LogWarning(ex, "Nie udało się wczytać osi czasu demki rywala {Id}", analysis.Id);
 			return OpponentDemoErrors.TimelineUnavailable;
 		}
 

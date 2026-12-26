@@ -62,6 +62,22 @@ public class JobRunnerTests
 	}
 
 	[Fact]
+	public async Task ExecuteAsync_FailureCausedByACancel_IsReportedAsCancelled()
+	{
+		using var cancel = new CancellationTokenSource();
+		var definition = new FakeDefinition(async (_, _) =>
+		{
+			await cancel.CancelAsync();
+			return JobOutcome.Failure("Nie udało się odczytać pliku.");
+		});
+
+		var outcome = await JobRunner.ExecuteAsync(
+			definition, "{}", new TestSender<int>(0), NullLogger.Instance, CancellationToken.None, cancel.Token);
+
+		Assert.Equal(JobOutcome.CancelledMessage, outcome.ErrorMessage);
+	}
+
+	[Fact]
 	public async Task ExecuteAsync_CancelToken_EndsWithTheCancelledMessage()
 	{
 		using var cancel = new CancellationTokenSource();

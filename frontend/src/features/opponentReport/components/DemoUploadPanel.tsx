@@ -1,7 +1,9 @@
 import { memo, useRef, useState } from 'react'
 import { OPPONENT_DEMO_DOWNLOAD } from '../../../constants'
 import type { MapName } from '../../../services/nadesApi'
+import { RejectedFiles } from '../../../components/RejectedFiles'
 import { Button } from '../../../components/ui/Button'
+import { splitDemoFiles } from '../../../services/demoFile'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { mapNames } from '../../nades/labels'
 import { useFaceitDemoDownload, useUploadOpponentDemos } from '../hooks/useOpponentDemos'
@@ -20,15 +22,26 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
   autoDownloadAvailable,
 }: DemoUploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const { items, busy, upload, complete, fail } = useUploadOpponentDemos(opponentName)
+  const { items, busy, upload, retry, complete, fail } = useUploadOpponentDemos(opponentName)
   const download = useFaceitDemoDownload(opponentName)
   const [maps, setMaps] = useState<MapName[]>([])
+  const [rejected, setRejected] = useState<string[]>([])
   const [count, setCount] = useState<number>(OPPONENT_DEMO_DOWNLOAD.defaultCount)
+
+  function send(files: File[]) {
+    if (busy) {
+      setRejected(files.map((file) => `${file.name}: trwa jeszcze poprzednie wgrywanie, dodaj po jego końcu`))
+      return
+    }
+    const picked = splitDemoFiles(files)
+    setRejected(picked.rejected)
+    if (picked.demos.length > 0) void upload(picked.demos)
+  }
 
   function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
     event.target.value = ''
-    if (files.length > 0) void upload(files)
+    send(files)
   }
 
   function toggleMap(map: MapName) {
@@ -41,8 +54,7 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault()
-          const files = Array.from(event.dataTransfer.files).filter((file) => file.name.endsWith('.dem'))
-          if (files.length > 0 && !busy) void upload(files)
+          send(Array.from(event.dataTransfer.files))
         }}
         className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-control-border p-4"
       >
@@ -56,10 +68,18 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
         </span>
       </div>
 
+      <RejectedFiles rejected={rejected} />
+
       {items.length > 0 && (
         <ul className="flex flex-col gap-1 text-sm">
           {items.map((item) => (
-            <DemoUploadRow key={item.id} item={item} onDone={complete} onFailed={fail} />
+            <DemoUploadRow
+              key={item.id}
+              item={item}
+              onDone={complete}
+              onFailed={fail}
+              onRetry={busy ? undefined : retry}
+            />
           ))}
         </ul>
       )}

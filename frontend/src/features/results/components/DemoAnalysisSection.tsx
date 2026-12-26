@@ -17,6 +17,8 @@ interface DemoAnalysisSectionProps {
   onFileSelected: (file: File) => void
   /** Stops the upload or analysis in progress. */
   onCancel: () => void
+  /** Runs the failed demo again; absent when there is nothing to retry. */
+  onRetry?: () => void
   job?: Pick<Job, 'status' | 'progress' | 'stage'>
   isStarting: boolean
   uploadPercent: number | null
@@ -37,6 +39,7 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
   inputKey,
   onFileSelected,
   onCancel,
+  onRetry,
   job,
   isStarting,
   uploadPercent,
@@ -97,6 +100,11 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
         startingLabel="Wgrywanie demki…"
         error={error}
       />
+      {error && onRetry && (
+        <Button variant="secondary" size="sm" className="self-start" onClick={onRetry}>
+          Spróbuj ponownie
+        </Button>
+      )}
       {isBusy && !error && (
         <Button variant="secondary" size="sm" className="self-start" onClick={onCancel}>
           {isStarting ? 'Przerwij wgrywanie' : 'Porzuć analizę'}
@@ -129,7 +137,7 @@ export const DemoAnalysisSection = memo(function DemoAnalysisSection({
                 checked={linkOpponent}
                 onChange={(event) => onLinkOpponentChange(event.target.checked)}
               />
-              Powiąż przeciwnika z FACEIT ({opponentFaction.nicknames.join(', ')})
+              Powiąż rywala z FACEIT ({opponentFaction.nicknames.join(', ')})
             </label>
           )}
           {!faceit && <FaceitMatchLinkField analysis={analysis} onFound={onFaceitMatch} />}

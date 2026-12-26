@@ -10,8 +10,8 @@ public class HideOpponentCommandValidator : AbstractValidator<HideOpponentComman
 	public HideOpponentCommandValidator()
 	{
 		RuleFor(x => x.Name)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 	}
 
 	#endregion

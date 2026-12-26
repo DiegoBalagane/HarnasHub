@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HarnasHub.Application.Features.MatchAnalysis.GetInsightRatings;
 
 /// <summary>Handles <see cref="GetInsightRatingsQuery"/>, oldest first.</summary>
-public class GetInsightRatingsHandler(IApplicationDbContext dbContext, ICurrentUserService currentUser)
+public class GetInsightRatingsHandler(IApplicationDbContext dbContext, ICurrentUserService currentUser, IFileStorage fileStorage)
 	: IRequestHandler<GetInsightRatingsQuery, ErrorOr<IReadOnlyList<InsightRatingDto>>>
 {
 	#region Public Methods
@@ -24,7 +24,8 @@ public class GetInsightRatingsHandler(IApplicationDbContext dbContext, ICurrentU
 			.OrderBy(r => r.CreatedAtUtc)
 			.ToListAsync(cancellationToken);
 
-		return ratings.Select(r => InsightRatingDto.From(r, currentUser.UserId)).ToList();
+		var shared = await SharedCoachNotesStore.ReadAsync(fileStorage, request.MatchResultId, cancellationToken);
+		return ratings.Select(r => InsightRatingDto.From(r, currentUser.UserId, shared.Contains(r.Id))).ToList();
 	}
 
 	#endregion

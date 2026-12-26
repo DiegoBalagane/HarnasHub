@@ -152,6 +152,22 @@ public class AnalyzeDemoHandlerTests
 
 		Assert.False(result.IsError);
 		Assert.Null(result.Value.PendingTimelineKey);
+		Assert.Contains("bez odtwarzacza", result.Value.TimelineNote);
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task Should_pass_on_that_the_recording_stops_before_the_end(bool incomplete)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var parsed = ParseResult(MapName.Mirage, [Player(1001, "alpha-1"), Player(2001, "bravo-1"), Round(MapSide.T, [1001], [2001])])
+			with
+		{ IsIncomplete = incomplete };
+
+		var result = await Handler(dbContext, new TestDemoParser(parsed)).Handle(new AnalyzeDemoCommand(Stream.Null), CancellationToken.None);
+
+		Assert.Equal(incomplete, result.Value.IsIncomplete);
 	}
 
 	#endregion

@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { STORAGE_KEYS } from '../../../constants'
 
 interface JobStoreState {
   /** Active job id per named slot (e.g. "faceit-refresh:rivals"), so progress survives leaving and re-opening a page. */
@@ -9,16 +11,26 @@ interface JobStoreState {
   markHandled: (jobId: string) => void
 }
 
-/** Session-wide registry of background jobs started from slotted {@link useBackgroundJob} calls. */
-export const useJobStore = create<JobStoreState>((set) => ({
-  jobsBySlot: {},
-  handledJobIds: {},
-  setSlotJob: (slot, jobId) =>
-    set((state) => {
-      const jobsBySlot = { ...state.jobsBySlot }
-      if (jobId === null) delete jobsBySlot[slot]
-      else jobsBySlot[slot] = jobId
-      return { jobsBySlot }
+/** Registry of background jobs started from slotted {@link useBackgroundJob} calls; the slots also survive a refresh
+ * of the tab. */
+export const useJobStore = create<JobStoreState>()(
+  persist(
+    (set) => ({
+      jobsBySlot: {},
+      handledJobIds: {},
+      setSlotJob: (slot, jobId) =>
+        set((state) => {
+          const jobsBySlot = { ...state.jobsBySlot }
+          if (jobId === null) delete jobsBySlot[slot]
+          else jobsBySlot[slot] = jobId
+          return { jobsBySlot }
+        }),
+      markHandled: (jobId) => set((state) => ({ handledJobIds: { ...state.handledJobIds, [jobId]: true } })),
     }),
-  markHandled: (jobId) => set((state) => ({ handledJobIds: { ...state.handledJobIds, [jobId]: true } })),
-}))
+    {
+      name: STORAGE_KEYS.jobSlots,
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: (state) => ({ jobsBySlot: state.jobsBySlot }),
+    },
+  ),
+)

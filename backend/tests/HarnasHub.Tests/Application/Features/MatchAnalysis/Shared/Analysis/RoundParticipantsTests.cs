@@ -69,7 +69,7 @@ public class RoundParticipantsTests
 	{
 		var context = AnalyzerTestSupport.Context([Round(1, MapSide.T)]);
 
-		Assert.Equal("Gracz …0123", context.Name(76561198210690123));
+		Assert.Equal("Gracz …0123", context.Name(76561198000000123));
 	}
 
 	[Fact]

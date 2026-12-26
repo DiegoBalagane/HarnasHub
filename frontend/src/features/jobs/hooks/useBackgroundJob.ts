@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { JobAccepted } from '../../../services/jobsApi'
+import { holdUnload } from '../../../services/unloadGuard'
 import { useJobStore } from '../stores/useJobStore'
 import { useJob } from './useJob'
 
@@ -37,9 +38,15 @@ export function useBackgroundJob<TVariables, TResult>(
   )
 
   const startMutation = useMutation({
-    mutationFn: (variables: TVariables) => {
+    mutationFn: async (variables: TVariables) => {
       setUploadPercent(null)
-      return start(variables, (fraction) => setUploadPercent(Math.round(fraction * 100)))
+      // Until the server has the job, leaving the page would drop the upload.
+      const release = holdUnload()
+      try {
+        return await start(variables, (fraction) => setUploadPercent(Math.round(fraction * 100)))
+      } finally {
+        release()
+      }
     },
     onSuccess: (accepted) => setJobId(accepted.jobId),
   })

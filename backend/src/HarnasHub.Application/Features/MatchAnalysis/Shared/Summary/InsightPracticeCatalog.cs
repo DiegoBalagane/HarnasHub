@@ -27,7 +27,12 @@ public static class InsightPracticeCatalog
 		["retakes"] = new("retakes", "Retake'i",
 			"Ćwiczcie retake 3v3 na oba bombsite'y: wspólne wejście i utility przed peekiem."),
 		["anti-eco"] = new("anti-eco", "Rundy przeciw eco",
-			"Trzymajcie dystans i grajcie parami, bez pojedynczych peeków na pistolety.")
+			"Trzymajcie dystans i grajcie parami, bez pojedynczych peeków na pistolety."),
+		["trades"] = new("trades", "Pomszczanie",
+			"Ćwiczcie wejścia parami: druga osoba w zasięgu i z celownikiem tam, skąd padnie strzał."),
+		["clutches"] = new("clutches", "Clutche",
+			"Rozegrajcie sytuacje 1v2 i omówcie zarządzanie czasem, dźwiękiem i pozycją."),
+		["entry-player"] = Openings
 	};
 
 	#endregion

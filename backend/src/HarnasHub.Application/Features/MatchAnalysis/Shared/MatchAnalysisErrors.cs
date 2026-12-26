@@ -19,6 +19,11 @@ public static class MatchAnalysisErrors
 		"MatchAnalysis.RatingNotFound",
 		"Nie znaleziono Twojej oceny.");
 
+	/// <summary>The list of shared findings couldn't be read or written.</summary>
+	public static Error SharingUnavailable => Error.Failure(
+		"MatchAnalysis.SharingUnavailable",
+		"Nie udało się zapisać udostępnienia — magazyn plików jest niedostępny. Spróbuj ponownie później.");
+
 	/// <summary>The match has no stored demo timeline yet.</summary>
 	public static Error TimelineNotFound => Error.NotFound(
 		"MatchAnalysis.TimelineNotFound",
@@ -28,6 +33,11 @@ public static class MatchAnalysisErrors
 	public static Error TimelineUnavailable => Error.Failure(
 		"MatchAnalysis.TimelineUnavailable",
 		"Nie udało się wczytać osi czasu meczu z magazynu plików. Spróbuj ponownie później.");
+
+	/// <summary>The match has a timeline row, but the store confirms its file is gone — repeating will not help.</summary>
+	public static Error TimelineFileMissing => Error.NotFound(
+		"MatchAnalysis.TimelineFileMissing",
+		"Pliku osi czasu tego meczu nie ma w magazynie plików — dołącz demkę ponownie, aby go odtworzyć.");
 
 	/// <summary>The timeline has no round with the requested number.</summary>
 	public static Error RoundNotFound => Error.NotFound(

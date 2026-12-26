@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { DEMO_DIRECT_UPLOAD_MAX_BYTES } from '../../../constants'
-import type { JobAccepted } from '../../../services/jobsApi'
+import { jobsApi, type JobAccepted } from '../../../services/jobsApi'
 import {
   resultsApi,
   type AddResultPayload,
@@ -10,6 +10,7 @@ import {
 } from '../../../services/resultsApi'
 import { uploadWithProgress } from '../../../services/opponentDemosApi'
 import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
+import { useJobStore } from '../../jobs/stores/useJobStore'
 
 /** Fetches every logged result, most recent first. */
 export function useResults() {
@@ -53,6 +54,8 @@ async function startDemoAnalysis(
 
 /** Lives outside the form, so an upload left running by a closed modal can still be cancelled after reopening. */
 let demoUpload: AbortController | null = null
+/** The demo last picked, kept for "Spróbuj ponownie" (a File cannot be stored, so a refresh forgets it). */
+let lastDemo: File | null = null
 
 /** Slot of the add-result demo analysis: keeps the job alive when the modal is closed and restores it on reopening. */
 export const ANALYZE_DEMO_SLOT = 'add-result-demo'
@@ -63,19 +66,27 @@ export function useAnalyzeDemo() {
   const job = useBackgroundJob<File, AnalyzeDemoResult>(
     (demoFile, onUploadProgress) => {
       demoUpload = new AbortController()
+      lastDemo = demoFile
       return startDemoAnalysis(demoFile, onUploadProgress, demoUpload.signal)
     },
     { slot: ANALYZE_DEMO_SLOT },
   )
-  const { reset } = job
-  /** Stops the upload, or stops following an analysis already running on the server. */
+  const { reset, start } = job
+  /** Stops the upload, or the analysis running on the server. */
   const cancel = useCallback(() => {
+    const jobId = useJobStore.getState().jobsBySlot[ANALYZE_DEMO_SLOT]
+    // Best effort: a job that has just finished or is gone needs no stopping.
+    if (jobId) void jobsApi.cancelJob(jobId).catch(() => undefined)
     // Reset first: it detaches the mutation, so the abort is not shown as an error.
     reset()
     demoUpload?.abort()
   }, [reset])
 
-  return { ...job, cancel }
+  const retry = useCallback(() => {
+    if (lastDemo) start(lastDemo)
+  }, [start])
+
+  return { ...job, cancel, retry: job.error && lastDemo ? retry : undefined }
 }
 
 /** Edits a logged result's metadata and refreshes the results list. */

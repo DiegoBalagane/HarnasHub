@@ -61,7 +61,7 @@ public class VetoScoringTests
 
 		Assert.Equal(neutral.Score - 12, theirPick.Score);
 		Assert.Equal(neutral.Score + 8, theirBan.Score);
-		Assert.Contains(theirPick.Reasons, r => r.StartsWith("Przeciwnik wybierał ją 2×"));
+		Assert.Contains(theirPick.Reasons, r => r.StartsWith("Rywal wybierał ją 2×"));
 	}
 
 	[Fact]
@@ -145,7 +145,7 @@ public class VetoScoringTests
 	{
 		var result = VetoScoring.Suggest([Input(MapName.Anubis, null, headToHeadWins: 2, tacticCount: 3)]).Single();
 
-		Assert.Contains("Z tym przeciwnikiem 2-0", result.Reasons);
+		Assert.Contains("Z tym rywalem 2-0", result.Reasons);
 		Assert.Contains("3 taktyki w bibliotece", result.Reasons);
 		Assert.Contains("Brak naszych meczów na tej mapie", result.Reasons);
 		// +16 head-to-head, +6 tactics; no games and no pool status cost nothing.

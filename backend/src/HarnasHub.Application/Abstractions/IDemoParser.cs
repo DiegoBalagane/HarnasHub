@@ -60,7 +60,12 @@ public record DemoParseResult(
 	int RoundsPlayed,
 	MapName? MapName,
 	IReadOnlyList<DemoPlayerStats> Players,
-	IReadOnlyList<DemoRoundResult> Rounds);
+	IReadOnlyList<DemoRoundResult> Rounds)
+{
+	/// <summary>True when the recording stops before the game announced the end of the match, so the file is probably
+	/// truncated and its score and totals cover only part of the game.</summary>
+	public bool IsIncomplete { get; init; }
+}
 
 /// <summary>Who won one round and which SteamID64s stood on each side of it — the raw material for working out the
 /// match score, since a demo never labels either team as "ours" and both swap sides at halftime.</summary>

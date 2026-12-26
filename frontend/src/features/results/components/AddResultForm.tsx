@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useModalGuard } from '../../../components/ModalGuardContext'
 import { Button } from '../../../components/ui/Button'
 import { Field } from '../../../components/ui/Field'
 import { Textarea } from '../../../components/ui/Input'
 import { ApiError } from '../../../services/apiClient'
+import { splitDemoFiles } from '../../../services/demoFile'
+import { RejectedFiles } from '../../../components/RejectedFiles'
 import { useLinkOpponentFaceit } from '../../opponentReport/hooks/useOpponentReport'
 import { linkSourceOf, toDateTimeLocal } from '../faceitPrefill'
-import { useAddResult, useAnalyzeDemo } from '../hooks/useResults'
+import { useAddResult, useAnalyzeDemo, useResults } from '../hooks/useResults'
 import { useResultDraft } from '../hooks/useResultDraft'
-import { missingDraftFields } from '../resultDraft'
+import { findSameResult, missingDraftFields } from '../resultDraft'
 import { DemoAnalysisSection } from './DemoAnalysisSection'
 import { ResultFields } from './ResultFields'
 
@@ -26,7 +28,9 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
   const navigate = useNavigate()
   // A file input keeps showing the chosen file name after its state is cleared — remounting it is the only way to reset it.
   const [demoInputKey, setDemoInputKey] = useState(0)
+  const [rejected, setRejected] = useState<string[]>([])
   const addResult = useAddResult()
+  const results = useResults()
   const analyzeDemo = useAnalyzeDemo()
   const form = useResultDraft(analyzeDemo.result)
   const { draft, analysis, faction, selectedTeam, notes, linkOpponent } = form
@@ -36,6 +40,9 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
   const showFields = isManual || form.isDirty || analyzeDemo.isBusy || analyzeDemo.isSucceeded
 
   function handleDemoSelected(file: File) {
+    const problems = splitDemoFiles([file]).rejected
+    setRejected(problems)
+    if (problems.length > 0) return
     form.clearAnalysis()
     if (file.lastModified) form.suggestPlayedAt(toDateTimeLocal(new Date(file.lastModified).toISOString()))
     analyzeDemo.start(file)
@@ -75,13 +82,16 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
           setDemoInputKey((key) => key + 1)
           analyzeDemo.reset()
           onDone?.()
-          navigate(`/results/${result.id}`)
+          navigate(`/results/${result.id}`, { state: { timelineWarning: result.timelineWarning } })
         },
       },
     )
   }
 
   const missing = missingDraftFields(draft)
+  // A demo of an already logged game is recognised by the server; this covers matches that have no demo to compare.
+  const sameResult = analysis?.duplicateOf ? undefined : findSameResult(results.data ?? [], draft)
+  const needsConfirmation = !!analysis?.isIncomplete && !form.acceptIncomplete
 
   useModalGuard({
     isBusy: analyzeDemo.isBusy || addResult.isPending,
@@ -95,6 +105,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
         inputKey={demoInputKey}
         onFileSelected={handleDemoSelected}
         onCancel={handleCancelAnalysis}
+        onRetry={analyzeDemo.retry}
         job={analyzeDemo.job}
         isStarting={analyzeDemo.isStarting}
         uploadPercent={analyzeDemo.uploadPercent}
@@ -107,6 +118,40 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
         linkOpponent={linkOpponent}
         onLinkOpponentChange={form.setLinkOpponent}
       />
+      <RejectedFiles rejected={rejected} />
+
+      {analysis?.timelineNote && (
+        <p role="alert" className="rounded-xl bg-surface-raised p-3 text-sm text-warning-300">
+          {analysis.timelineNote}
+        </p>
+      )}
+      {analysis?.duplicateOf && (
+        <p role="alert" className="rounded-xl bg-surface-raised p-3 text-sm text-warning-300">
+          Ten mecz jest już zapisany ({analysis.duplicateOf.opponent},{' '}
+          {new Date(analysis.duplicateOf.playedAtUtc).toLocaleDateString('pl-PL')}). Możesz zapisać go drugi
+          raz, ale statystyki policzą się podwójnie.{' '}
+          <Link className="underline" to={`/results/${analysis.duplicateOf.matchResultId}`}>
+            Otwórz zapisany mecz
+          </Link>
+        </p>
+      )}
+      {analysis?.isIncomplete && (
+        <div className="flex flex-col gap-1 rounded-xl bg-surface-raised p-3 text-sm">
+          <p role="alert" className="text-warning-300">
+            Ta demka urywa się przed końcem meczu (rund: {analysis.roundsPlayed}), więc wynik i statystyki są
+            niepełne. Najlepiej pobierz plik jeszcze raz.
+          </p>
+          <label className="flex min-h-11 items-center gap-3 text-text-muted">
+            <input
+              type="checkbox"
+              className="h-5 w-5 shrink-0 accent-primary-500"
+              checked={form.acceptIncomplete}
+              onChange={(event) => form.setAcceptIncomplete(event.target.checked)}
+            />
+            Zapisz mimo to
+          </label>
+        </div>
+      )}
 
       {!showFields && (
         <Button variant="secondary" onClick={() => setIsManual(true)}>
@@ -116,7 +161,17 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
 
       {showFields && (
         <>
-          <ResultFields draft={draft} onChange={form.change} />
+          <ResultFields draft={draft} onChange={form.change} isDateGuessed={form.isDateGuessed} />
+
+          {sameResult && !addResult.isPending && (
+            <p role="alert" className="rounded-xl bg-surface-raised p-3 text-sm text-warning-300">
+              Taki wynik jest już zapisany tego dnia (ten sam rywal, mapa i wynik). Jeśli to inny mecz, zapisz
+              mimo to.{' '}
+              <Link className="underline" to={`/results/${sameResult.id}`}>
+                Otwórz zapisany mecz
+              </Link>
+            </p>
+          )}
 
           <Field label="Notatki pomeczowe (opcjonalnie)">
             {(control) => (
@@ -133,12 +188,15 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
           <Button
             type="submit"
             isLoading={addResult.isPending}
-            disabled={analyzeDemo.isBusy || missing.length > 0}
+            disabled={analyzeDemo.isBusy || missing.length > 0 || needsConfirmation}
           >
             Zapisz wynik
           </Button>
           {missing.length > 0 && (
             <p className="text-xs text-text-muted">Żeby zapisać, uzupełnij: {missing.join(', ')}.</p>
+          )}
+          {needsConfirmation && (
+            <p className="text-xs text-text-muted">Żeby zapisać, potwierdź niepełną demkę powyżej.</p>
           )}
         </>
       )}

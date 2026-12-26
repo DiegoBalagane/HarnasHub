@@ -1,6 +1,8 @@
 #region Usings
 
 using DemoFile.Game.Cs;
+using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Core.Enums;
 
 #endregion
@@ -27,58 +29,56 @@ internal sealed partial class StatsCollector
 			return;
 		}
 
-		if (e.Player is { } victim)
+		if (e.Player is not { } victim)
 		{
-			var victimAcc = GetOrAddAccumulator(victim);
-			victimAcc.Deaths++;
-			_roundDied.Add(victim.SteamID);
-
-			if (!_roundHasEntryEvent)
-			{
-				victimAcc.EntryDeaths++;
-			}
-
-			var side = victim.CSTeamNum == CSTeamNumber.Terrorist ? MapSide.T : MapSide.CT;
-			if (_lastKnownPosition.TryGetValue(victim.SteamID, out var position))
-			{
-				victimAcc.RawDeathPositions.Add((position.X, position.Y, side));
-			}
+			return;
 		}
 
-		// Suicides/world kills (Attacker null or the victim itself) don't credit anyone, and don't count as an entry.
-		if (e.Attacker is { } attacker && !ReferenceEquals(attacker, e.Player))
+		var attacker = e.Attacker is { } a && !ReferenceEquals(a, victim) ? a : null;
+		var victimAccumulator = GetOrAddAccumulator(victim);
+		if (attacker is not null)
 		{
-			var attackerAcc = GetOrAddAccumulator(attacker);
-			attackerAcc.Kills++;
-			_roundKilledOrAssisted.Add(attacker.SteamID);
-
-			if (e.Headshot)
-			{
-				attackerAcc.Headshots++;
-			}
-
-			_roundKills.TryGetValue(attacker.SteamID, out var killsSoFar);
-			_roundKills[attacker.SteamID] = killsSoFar + 1;
-
-			if (!_roundHasEntryEvent)
-			{
-				_roundHasEntryEvent = true;
-				attackerAcc.EntryKills++;
-			}
+			GetOrAddAccumulator(attacker);
 		}
 
-		if (e.Assister is { } assister)
+		if (e.Assister is { } assist)
 		{
-			var assisterAcc = GetOrAddAccumulator(assister);
-			assisterAcc.Assists++;
-			_roundKilledOrAssisted.Add(assister.SteamID);
+			GetOrAddAccumulator(assist);
+		}
 
-			if (e.Assistedflash)
-			{
-				assisterAcc.FlashAssists++;
-			}
+		var kill = new DemoKill(
+			clock.CurrentRoundNumber,
+			clock.SecondsIntoRound(),
+			attacker is null ? null : Participant(attacker),
+			Participant(victim),
+			e.Assister is { } assister ? Participant(assister) : null,
+			e.Weapon ?? string.Empty,
+			e.Headshot,
+			false,
+			false,
+			false,
+			false,
+			e.Assistedflash,
+			false,
+			attacker is not null && attacker.CSTeamNum == victim.CSTeamNum);
+		_kills.Add(kill);
+
+		// A death left out of the totals stays off the death map too.
+		var ended = _playedRounds.Count > 0 && _playedRounds[^1].Number == kill.RoundNumber ? _playedRounds[^1] : null;
+		if (ended is not null && DemoCombatTotals.IsIgnoredDeath(kill, ended))
+		{
+			return;
+		}
+
+		var side = victim.CSTeamNum == CSTeamNumber.Terrorist ? MapSide.T : MapSide.CT;
+		if (_lastKnownPosition.TryGetValue(victim.SteamID, out var position))
+		{
+			victimAccumulator.RawDeathPositions.Add((position.X, position.Y, side));
 		}
 	}
+
+	private static DemoKillParticipant Participant(CCSPlayerController player) =>
+		new((long)player.SteamID, player.PlayerName, DemoTeams.Side(player.CSTeamNum), null);
 
 	private void OnPlayerSpawn(Source1PlayerSpawnEvent e)
 	{

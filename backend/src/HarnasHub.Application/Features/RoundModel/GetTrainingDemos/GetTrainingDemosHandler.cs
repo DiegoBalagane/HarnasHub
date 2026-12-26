@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HarnasHub.Application.Features.RoundModel.GetTrainingDemos;
 
-/// <summary>Handles <see cref="GetTrainingDemosQuery"/> from the database alone, newest upload first.</summary>
+/// <summary>Handles <see cref="GetTrainingDemosQuery"/>, newest upload first.</summary>
 public class GetTrainingDemosHandler(IApplicationDbContext dbContext, IFileStorage fileStorage)
 	: IRequestHandler<GetTrainingDemosQuery, ErrorOr<TrainingDemosDto>>
 {
@@ -33,7 +33,7 @@ public class GetTrainingDemosHandler(IApplicationDbContext dbContext, IFileStora
 			.Select(d => new TrainingDemoDto(
 				d.Id, d.MapName, d.RawMapName, d.RoundsCount, d.PlayedAtUtc, d.Source, d.CreatedAtUtc, d.PlayerMetricsJson != null))
 			.ToListAsync(cancellationToken);
-		var summary = await TrainingDataSummary.LoadAsync(dbContext, cancellationToken);
+		var summary = await TrainingDataSummary.LoadAsync(dbContext, fileStorage, cancellationToken);
 		var maps = Enum.GetValues<MapName>()
 			.Select(map => new MapDemoCountDto(map, demos.Count(d => d.MapName == map)))
 			.ToList();

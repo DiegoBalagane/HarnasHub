@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
+import { AbortError, HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { API_SETTINGS, STORAGE_KEYS } from '../constants'
 import { DEMO_INSIGHTS_KEY } from '../features/opponentReport/hooks/useOpponentDemoInsights'
 
@@ -114,7 +114,8 @@ export function connectRealtime(queryClient: QueryClient): HubConnection {
     .then(() => (realtimeConnected = true))
     .catch((error) => {
       // stop() during negotiation (sign-out, a remount) is intentional, not a failed connection.
-      if (error instanceof Error && error.name === 'AbortError') return
+      // The library leaves `name` as "Error", so only the class tells this case apart.
+      if (error instanceof AbortError) return
       console.error('Nie udało się połączyć z live-update:', error)
     })
 
