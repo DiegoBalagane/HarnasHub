@@ -41,10 +41,13 @@ export function useAttachDemo(matchResultId: string) {
   const queryClient = useQueryClient()
 
   const start = useCallback(
-    async (demoFile: File, onUploadProgress: (fraction: number) => void) => {
-      const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(demoFile.size)
-      await uploadWithProgress(uploadUrl, demoFile, onUploadProgress)
-      return matchAnalysisApi.attachDemo(matchResultId, objectKey)
+    async (
+      { file, allowIncomplete }: { file: File; allowIncomplete: boolean },
+      onUploadProgress: (fraction: number) => void,
+    ) => {
+      const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(file.size)
+      await uploadWithProgress(uploadUrl, file, onUploadProgress)
+      return matchAnalysisApi.attachDemo(matchResultId, objectKey, allowIncomplete)
     },
     [matchResultId],
   )
@@ -52,9 +55,10 @@ export function useAttachDemo(matchResultId: string) {
     queryClient.invalidateQueries({ queryKey: ['match-analysis', matchResultId] })
     queryClient.invalidateQueries({ queryKey: ['tactics', 'match-matches', matchResultId] })
     queryClient.invalidateQueries({ queryKey: ['round-replay', 'Match', matchResultId] })
+    queryClient.invalidateQueries({ queryKey: ['match-stats', matchResultId] })
   }, [queryClient, matchResultId])
 
-  return useBackgroundJob<File, MatchDemoAnalysis>(start, {
+  return useBackgroundJob<{ file: File; allowIncomplete: boolean }, MatchDemoAnalysis>(start, {
     onSucceeded,
     slot: `attach-demo:${matchResultId}`,
   })

@@ -6,6 +6,7 @@ using HarnasHub.Application.Features.MatchAnalysis.AttachDemoToResult;
 using HarnasHub.Application.Features.MatchAnalysis.ExcludePlayer;
 using HarnasHub.Application.Features.MatchAnalysis.GetMapAnalytics;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchAnalysis;
+using HarnasHub.Application.Features.MatchAnalysis.GetCoachNotes;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchInsights;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchSummary;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchTimeline;
@@ -45,6 +46,12 @@ public class MatchAnalysisEndpoints : IEndpoint
 		group.MapGet("/insights", async (Guid matchResultId, ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new GetMatchInsightsQuery(matchResultId), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		});
+
+		group.MapGet("/coach-notes", async (Guid matchResultId, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetCoachNotesQuery(matchResultId), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
@@ -103,7 +110,7 @@ public class MatchAnalysisEndpoints : IEndpoint
 		// The demo goes browser → presigned URL (POST /api/results/analyze-demo/presign) first; this only names the object.
 		group.MapPost("/demo", async (Guid matchResultId, AttachDemoRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new StartJobCommand(new AttachDemoToResultCommand(matchResultId, request.ObjectKey)), cancellationToken);
+			var result = await sender.Send(new StartJobCommand(new AttachDemoToResultCommand(matchResultId, request.ObjectKey, request.AllowIncomplete)), cancellationToken);
 			return result.ToAcceptedJob();
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 	}
@@ -112,7 +119,7 @@ public class MatchAnalysisEndpoints : IEndpoint
 }
 
 /// <summary>Request body for POST /api/results/{matchResultId}/demo.</summary>
-public record AttachDemoRequest(string ObjectKey);
+public record AttachDemoRequest(string ObjectKey, bool AllowIncomplete = false);
 
 /// <summary>Request body for POST /api/results/{matchResultId}/analysis/exclude and /include (SteamID64 as a string).</summary>
 public record PlayerAnalysisRequest(string SteamId64);
