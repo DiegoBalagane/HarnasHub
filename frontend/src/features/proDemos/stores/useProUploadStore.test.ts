@@ -63,6 +63,20 @@ describe('useProUploadStore', () => {
     ])
   })
 
+  it('sends a failed file again on retry', async () => {
+    vi.spyOn(uploads, 'uploadWithProgress').mockRejectedValueOnce(new Error('Stanęło.'))
+    vi.spyOn(jobsApi, 'getJob').mockResolvedValue(finishedJob({ demo: {}, duplicateReason: null }))
+
+    enqueue(1)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(statuses()).toEqual(['error'])
+
+    useProUploadStore.getState().retry(useProUploadStore.getState().items[0].id)
+    await vi.advanceTimersByTimeAsync(5_000)
+
+    expect(statuses()).toEqual(['done'])
+  })
+
   it('waits and repeats a request refused by a server limit', async () => {
     const analyze = vi
       .spyOn(proDemosApi, 'analyzeDemo')

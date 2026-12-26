@@ -9,6 +9,7 @@ import { ApiError } from '../../../services/apiClient'
 import { useMaterials } from '../../materials/hooks/useMaterials'
 import { useRoster } from '../../roster/hooks/useRoster'
 import { useAssignTask } from '../hooks/useTasks'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface AssignTaskFormProps {
   /** Called after saving, e.g. to close the modal hosting the form. */
@@ -27,6 +28,14 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const assignTask = useAssignTask()
+  useUnsavedWork(
+    title !== '' ||
+      description !== '' ||
+      assignedToUserIds.length > 0 ||
+      trainingMaterialId !== '' ||
+      dueAtUtc !== '' ||
+      isSubmitting,
+  )
 
   function toggleAssignee(userId: string) {
     setAssignedToUserIds((current) =>

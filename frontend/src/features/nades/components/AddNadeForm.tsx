@@ -1,9 +1,17 @@
-import { Input, Select, Textarea } from '../../../components/ui/Input'
-import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
-import type { GrenadeType, MapName } from '../../../services/nadesApi'
+import { useModalGuard } from '../../../components/ModalGuardContext'
+import { Button } from '../../../components/ui/Button'
+import { Select } from '../../../components/ui/Input'
+import type { MapName } from '../../../services/nadesApi'
 import { useAddNade } from '../hooks/useNades'
-import { grenadeTypeLabels, grenadeTypes, mapNames } from '../labels'
+import { useNadeVideoUpload } from '../hooks/useNadeVideoUpload'
+import { mapNames } from '../labels'
+import type { NadeFormValues } from '../nadeForm'
+import { NadeFields } from './NadeFields'
+import { NadeVideoPicker } from './NadeVideoPicker'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
+
+const emptyValues: NadeFormValues = { type: 'Smoke', side: '', title: '', description: '', youtubeUrl: '' }
 
 interface AddNadeFormProps {
   /** Called after saving, e.g. to close the modal hosting the form. */
@@ -12,33 +20,61 @@ interface AddNadeFormProps {
   defaultMapName?: MapName
 }
 
-/** Form for any team member to add a nade lineup entry. */
+/** Form for any team member to add a nade lineup entry, with or without its own film. */
 export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
   const [mapName, setMapName] = useState<MapName>(defaultMapName ?? mapNames[0])
-  const [type, setType] = useState<GrenadeType>('Smoke')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [youtubeUrl, setYoutubeUrl] = useState('')
+  const [values, setValues] = useState(emptyValues)
+  const [isSideMissing, setIsSideMissing] = useState(false)
+  // Set once the entry exists, so that sending the film again does not add a second one.
+  const [createdId, setCreatedId] = useState<string | null>(null)
   const addNade = useAddNade()
+  const video = useNadeVideoUpload()
+  const isWorking = addNade.isPending || video.stage !== 'idle'
+  useUnsavedWork(JSON.stringify(values) !== JSON.stringify(emptyValues))
+  useModalGuard({ isBusy: false, isDirty: isWorking || video.file !== null })
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
-    addNade.mutate(
-      { mapName, type, title, description: description || undefined, youtubeUrl: youtubeUrl || undefined },
-      {
-        onSuccess: () => {
-          setTitle('')
-          setDescription('')
-          setYoutubeUrl('')
-          onDone?.()
-        },
-      },
-    )
+    const { type, side, title, description, youtubeUrl } = values
+    if (!side) {
+      setIsSideMissing(true)
+      return
+    }
+
+    // Compressed first: a recording that cannot be read leaves no half-made entry behind.
+    const film = video.file ? await video.prepare() : null
+    if (video.file && !film) return
+
+    let nadeId = createdId
+    if (!nadeId) {
+      try {
+        const created = await addNade.mutateAsync({
+          mapName,
+          type,
+          side,
+          title,
+          description: description || undefined,
+          youtubeUrl: youtubeUrl || undefined,
+        })
+        nadeId = created.id
+      } catch {
+        // The mutation keeps the error, which is shown under the form.
+        return
+      }
+      setCreatedId(nadeId)
+    }
+
+    if (film && !(await video.upload(nadeId, film))) return
+
+    setValues(emptyValues)
+    setCreatedId(null)
+    video.setFile(null)
+    onDone?.()
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <fieldset disabled={createdId !== null || isWorking} className="flex min-w-0 flex-col gap-3">
         <Select
           aria-label="Mapa"
           value={mapName}
@@ -51,46 +87,31 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
           ))}
         </Select>
 
-        <Select
-          aria-label="Typ granatu"
-          value={type}
-          onChange={(event) => setType(event.target.value as GrenadeType)}
-        >
-          {grenadeTypes.map((grenadeType) => (
-            <option key={grenadeType} value={grenadeType}>
-              {grenadeTypeLabels[grenadeType]}
-            </option>
-          ))}
-        </Select>
+        <NadeFields values={values} onChange={(changes) => setValues({ ...values, ...changes })} />
+      </fieldset>
 
-        <Input
-          aria-label="Nazwa pozycji (np. Mid smoke z T spawn)"
-          required
-          placeholder="Nazwa pozycji (np. Mid smoke z T spawn)"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-      </div>
+      <NadeVideoPicker video={video} />
 
-      <Input
-        aria-label="Link do YouTube (opcjonalnie)"
-        placeholder="Link do YouTube (opcjonalnie)"
-        value={youtubeUrl}
-        onChange={(event) => setYoutubeUrl(event.target.value)}
-      />
-
-      <Textarea
-        aria-label="Opis pozycji (opcjonalnie)"
-        placeholder="Opis pozycji (opcjonalnie)"
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-      />
-
+      {isSideMissing && !values.side && (
+        <p role="alert" className="text-sm text-danger-400">
+          Wybierz stronę.
+        </p>
+      )}
       {addNade.isError && <p className="text-sm text-danger-400">Nie udało się dodać granatu.</p>}
+      {createdId && !isWorking && (
+        <p role="status" className="text-sm text-text-muted">
+          Granat jest już dodany, ale film nie został wysłany.
+        </p>
+      )}
 
-      <Button type="submit" disabled={addNade.isPending}>
-        {addNade.isPending ? 'Dodawanie…' : 'Dodaj granat'}
+      <Button type="submit" disabled={isWorking}>
+        {isWorking ? 'Dodawanie…' : createdId ? 'Ponów wysyłkę filmu' : 'Dodaj granat'}
       </Button>
+      {createdId && !isWorking && (
+        <Button variant="ghost" onClick={onDone}>
+          Zakończ bez filmu
+        </Button>
+      )}
     </form>
   )
 }

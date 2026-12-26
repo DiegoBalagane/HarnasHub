@@ -3,6 +3,7 @@ import { Button } from '../../../components/ui/Button'
 import { DatePicker } from '../../../components/ui/DateTimePicker'
 import { Input } from '../../../components/ui/Input'
 import { useUpdateVacation } from '../hooks/useAvailability'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface VacationEditRowProps {
   vacation: { id: string; startDate: string; endDate: string; reason: string | null }
@@ -16,6 +17,9 @@ export function VacationEditRow({ vacation, onDone }: VacationEditRowProps) {
   const [reason, setReason] = useState(vacation.reason ?? '')
   const [validationError, setValidationError] = useState<string | null>(null)
   const updateVacation = useUpdateVacation()
+  useUnsavedWork(
+    startDate !== vacation.startDate || endDate !== vacation.endDate || reason !== (vacation.reason ?? ''),
+  )
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()

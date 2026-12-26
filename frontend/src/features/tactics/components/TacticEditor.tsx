@@ -13,6 +13,7 @@ import { economyLabels, formatEffectiveness, UNCALIBRATED_MAP_MESSAGE } from '..
 import { TacticDetailsForm, type TacticDetails } from './TacticDetailsForm'
 import { TacticPin } from './TacticPin'
 import { TacticPointEditor } from './TacticPointEditor'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface TacticEditorProps {
   tacticId: string
@@ -25,6 +26,17 @@ interface WorkingPoint {
   y: number
   description: string | null
   nadeEntryId: string | null
+}
+
+/** The saved part of a tactic in one comparable form. */
+function editableContent(
+  name: string,
+  economy: string,
+  note: string | null,
+  points: Omit<WorkingPoint, 'id'>[],
+) {
+  const pins = points.map(({ x, y, description, nadeEntryId }) => [x, y, description, nadeEntryId])
+  return JSON.stringify([name, economy, note ?? '', pins])
 }
 
 /** Radar view of one tactic; Coach/Manager drag pins, attach notes and nade lineups, and save once.
@@ -50,6 +62,12 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
     setDetails({ name: tactic.name, economy: tactic.economy, note: tactic.note ?? '' })
     setPoints(tactic.points.map((point) => ({ ...point })))
   }
+
+  useUnsavedWork(
+    loadedTactic !== undefined &&
+      editableContent(details.name, details.economy, details.note, points) !==
+        editableContent(loadedTactic.name, loadedTactic.economy, loadedTactic.note, loadedTactic.points),
+  )
 
   const drag = useRadarPinDrag(containerRef, {
     onTap: (id) => setSelectedId((current) => (current === id ? null : id)),

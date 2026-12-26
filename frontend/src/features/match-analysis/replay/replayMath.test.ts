@@ -93,3 +93,11 @@ describe('clampTime', () => {
     expect(clampTime(4, 10)).toBe(4)
   })
 })
+
+describe('positionAt on the last second', () => {
+  it('keeps the players on the map when the round ends between samples', () => {
+    const [series] = buildSeries(replay({ frames: [{ second: 3, players: [{ player: 0, x: 7, y: 8 }] }] }))
+
+    expect(positionAt(series, 4)).toEqual({ x: 7, y: 8 })
+  })
+})

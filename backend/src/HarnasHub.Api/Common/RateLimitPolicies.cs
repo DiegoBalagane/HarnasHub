@@ -26,5 +26,8 @@ public static class RateLimitPolicies
 	/// <summary>Exports that read many timelines.</summary>
 	public const string Export = "export";
 
+	/// <summary>Grenade video uploads.</summary>
+	public const string NadeVideo = "nade-video";
+
 	#endregion
 }

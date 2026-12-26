@@ -15,8 +15,13 @@ using Microsoft.Extensions.Logging;
 namespace HarnasHub.Infrastructure.BackgroundServices;
 
 /// <summary>Hourly sweep of objects nobody claimed: parked timelines older than <see cref="MatchTimelineStorage.PendingRetention"/>,
-/// uploaded demos no job is waiting for and board backgrounds no board uses, both older than <see cref="UploadRetention"/>.</summary>
-public partial class StorageCleanupService(IFileStorage fileStorage, IServiceScopeFactory scopeFactory, ILogger<StorageCleanupService> logger)
+/// uploaded demos no job is waiting for, board backgrounds no board uses and grenade videos no entry uses, older than
+/// <see cref="UploadRetention"/>.</summary>
+public partial class StorageCleanupService(
+	IFileStorage fileStorage,
+	IStorageOwnership ownership,
+	IServiceScopeFactory scopeFactory,
+	ILogger<StorageCleanupService> logger)
 	: BackgroundService
 {
 	#region Public Fields
@@ -34,9 +39,17 @@ public partial class StorageCleanupService(IFileStorage fileStorage, IServiceSco
 
 	#region Public Methods
 
-	/// <summary>Runs one sweep; a failure of one kind does not stop the others.</summary>
+	/// <summary>Runs one sweep, unless the bucket is not provably this environment's own; a failure of one kind does not
+	/// stop the others.</summary>
 	public async Task SweepAsync(DateTime nowUtc, CancellationToken cancellationToken)
 	{
+		var state = await ownership.CheckAsync(cancellationToken);
+		if (state != StorageOwnershipState.Owned)
+		{
+			logger.LogWarning("Sprzątanie magazynu plików wstrzymane, niczego nie usunięto: {Reason}", state.Describe());
+			return;
+		}
+
 		await RunAsync("tymczasowych osi czasu meczów", () => fileStorage.DeleteOlderThanAsync(
 			MatchTimelineStorage.PendingPrefix, nowUtc - MatchTimelineStorage.PendingRetention, cancellationToken));
 
@@ -45,6 +58,9 @@ public partial class StorageCleanupService(IFileStorage fileStorage, IServiceSco
 
 		await RunAsync("nieużywanych teł tablic", async () => await fileStorage.DeleteOlderThanAsync(
 			$"{StorageKeys.BoardImagePrefix}/", nowUtc - UploadRetention, cancellationToken, await UsedBoardImagesAsync(cancellationToken)));
+
+		await RunAsync("nieużywanych filmów granatów", async () => await fileStorage.DeleteOlderThanAsync(
+			$"{StorageKeys.NadeVideoPrefix}/", nowUtc - UploadRetention, cancellationToken, await UsedNadeVideosAsync(cancellationToken)));
 	}
 
 	#endregion
@@ -108,6 +124,18 @@ public partial class StorageCleanupService(IFileStorage fileStorage, IServiceSco
 			.ToListAsync(cancellationToken);
 
 		return keys.ToHashSet();
+	}
+
+	private async Task<HashSet<string>> UsedNadeVideosAsync(CancellationToken cancellationToken)
+	{
+		using var scope = scopeFactory.CreateScope();
+		var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+		var ids = await dbContext.NadeEntries
+			.Where(nade => nade.VideoId != null)
+			.Select(nade => nade.VideoId!.Value)
+			.ToListAsync(cancellationToken);
+
+		return ids.SelectMany(id => new[] { StorageKeys.NadeVideo(id), StorageKeys.NadePoster(id) }).ToHashSet();
 	}
 
 	[GeneratedRegex("demos/[0-9a-f]{32}")]

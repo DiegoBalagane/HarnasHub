@@ -31,7 +31,7 @@ export function makeMap(
 export function makePlayer(overrides: Partial<PlayerForm> = {}): PlayerForm {
   return {
     playerId: 'p1',
-    nickname: 'f0xelon',
+    nickname: 'zawzietyX',
     elo: 2450,
     skillLevel: 10,
     games: 40,

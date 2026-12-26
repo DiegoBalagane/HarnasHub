@@ -54,7 +54,7 @@ describe('AddOpponentForm', () => {
     const add = screen.getByRole('button', { name: 'Dodaj' })
     expect(add).toBeDisabled()
 
-    await userEvent.type(screen.getByPlaceholderText('Nazwa przeciwnika'), 'Team Y')
+    await userEvent.type(screen.getByPlaceholderText('Nazwa rywala'), 'Team Y')
     expect(add).toBeDisabled()
 
     await userEvent.type(screen.getByLabelText(/FACEIT/), 'nick1, nick2')
@@ -65,7 +65,7 @@ describe('AddOpponentForm', () => {
     mockFetch(opponents)
     renderForm()
 
-    await userEvent.type(screen.getByPlaceholderText('Nazwa przeciwnika'), 'team x')
+    await userEvent.type(screen.getByPlaceholderText('Nazwa rywala'), 'team x')
 
     expect(await screen.findByText(/już istnieje/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Przejdź do raportu' })).toHaveAttribute(
@@ -78,7 +78,7 @@ describe('AddOpponentForm', () => {
     const fetchMock = mockApi()
     renderForm()
 
-    await userEvent.type(screen.getByPlaceholderText('Nazwa przeciwnika'), 'Team Y')
+    await userEvent.type(screen.getByPlaceholderText('Nazwa rywala'), 'Team Y')
     await userEvent.type(screen.getByLabelText(/FACEIT/), 'nick1, nick2')
     await userEvent.click(screen.getByRole('button', { name: 'Dodaj' }))
 
@@ -108,12 +108,12 @@ describe('AddOpponentForm', () => {
   it('asks before closing the modal once something was typed', async () => {
     mockFetch([])
     renderWithProviders(
-      <Modal title="Dodaj przeciwnika" onClose={vi.fn()}>
+      <Modal title="Dodaj rywala" onClose={vi.fn()}>
         <AddOpponentForm />
       </Modal>,
     )
 
-    await userEvent.type(screen.getByPlaceholderText('Nazwa przeciwnika'), 'Team Y')
+    await userEvent.type(screen.getByPlaceholderText('Nazwa rywala'), 'Team Y')
     await userEvent.keyboard('{Escape}')
 
     expect(await screen.findByText('Porzuć')).toBeInTheDocument()

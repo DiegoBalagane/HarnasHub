@@ -61,7 +61,7 @@ export function OpponentList() {
         <EmptyState
           icon="opponents"
           title="Brak rywali."
-          description="Pojawią się tu z notatek, wyników i wydarzeń z wpisanym przeciwnikiem."
+          description="Pojawią się tu z notatek, wyników i wydarzeń z wpisanym rywalem."
         />
       )}
       {opponents && opponents.length > 0 && visible?.length === 0 && (

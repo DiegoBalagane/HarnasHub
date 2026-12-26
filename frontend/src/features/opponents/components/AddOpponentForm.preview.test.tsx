@@ -21,7 +21,7 @@ describe('AddOpponentForm name from FACEIT', () => {
   it('lets the coach pick the opponent of a room we did not play, then keep typing over it', async () => {
     mockPreview(['team_Alpha', 'team_Bravo'])
     renderWithProviders(<AddOpponentForm />)
-    const name = screen.getByPlaceholderText('Nazwa przeciwnika')
+    const name = screen.getByPlaceholderText('Nazwa rywala')
 
     await userEvent.click(screen.getByLabelText(/FACEIT/))
     await userEvent.paste(room)
@@ -39,6 +39,6 @@ describe('AddOpponentForm name from FACEIT', () => {
     await userEvent.click(screen.getByLabelText(/FACEIT/))
     await userEvent.paste(room)
 
-    await waitFor(() => expect(screen.getByPlaceholderText('Nazwa przeciwnika')).toHaveValue('Bravo Esports'))
+    await waitFor(() => expect(screen.getByPlaceholderText('Nazwa rywala')).toHaveValue('Bravo Esports'))
   })
 })

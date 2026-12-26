@@ -1,4 +1,5 @@
 import { memo, useEffect } from 'react'
+import { Button } from '../../../components/ui/Button'
 import type { OpponentDemo } from '../../../services/opponentDemosApi'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { useJob } from '../../jobs/hooks/useJob'
@@ -11,6 +12,8 @@ interface DemoUploadRowProps {
   onDone: (id: string, demo: OpponentDemo) => void
   /** Called once when the file's analysis job failed. */
   onFailed: (id: string, message: string) => void
+  /** Sends the failed file again; absent while another upload is running. */
+  onRetry?: (id: string) => void
 }
 
 const statusLabels: Record<DemoUploadItem['status'], string> = {
@@ -22,7 +25,12 @@ const statusLabels: Record<DemoUploadItem['status'], string> = {
 }
 
 /** One file of the opponent demo upload: upload progress, then its background analysis progress (per file). */
-export const DemoUploadRow = memo(function DemoUploadRow({ item, onDone, onFailed }: DemoUploadRowProps) {
+export const DemoUploadRow = memo(function DemoUploadRow({
+  item,
+  onDone,
+  onFailed,
+  onRetry,
+}: DemoUploadRowProps) {
   const isFollowing = item.status === 'analysing' && item.jobId !== undefined
   const analysis = useJob<OpponentDemo>(isFollowing ? (item.jobId ?? null) : null)
 
@@ -67,6 +75,17 @@ export const DemoUploadRow = memo(function DemoUploadRow({ item, onDone, onFaile
         <span className={`text-xs ${item.status === 'error' ? 'text-danger-400' : 'text-warning-300'}`}>
           {item.message}
         </span>
+      )}
+      {item.status === 'error' && onRetry && (
+        <Button
+          size="sm"
+          variant="secondary"
+          className="self-start"
+          aria-label={`Spróbuj ponownie: ${item.fileName}`}
+          onClick={() => onRetry(item.id)}
+        >
+          Spróbuj ponownie
+        </Button>
       )}
     </li>
   )

@@ -98,7 +98,7 @@ public class LinkOpponentFaceitHandler(
 		}
 		catch (HttpRequestException ex)
 		{
-			logger.LogError(ex, "Nie udało się powiązać przeciwnika {Opponent} z FACEIT", request.OpponentName);
+			logger.LogError(ex, "Nie udało się powiązać rywala {Opponent} z FACEIT", request.OpponentName);
 			return OpponentReportErrors.FaceitUnavailable;
 		}
 	}

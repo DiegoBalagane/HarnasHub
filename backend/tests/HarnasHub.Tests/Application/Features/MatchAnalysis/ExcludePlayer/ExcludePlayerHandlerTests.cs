@@ -25,13 +25,13 @@ public class ExcludePlayerHandlerTests
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
 		var exclude = new ExcludePlayerHandler(dbContext, new TestFileStorage(), NullLogger<ExcludePlayerHandler>.Instance);
-		Assert.False((await exclude.Handle(new ExcludePlayerCommand(matchId, 76561198210690651), CancellationToken.None)).IsError);
-		Assert.False((await exclude.Handle(new ExcludePlayerCommand(matchId, 76561198210690651), CancellationToken.None)).IsError);
+		Assert.False((await exclude.Handle(new ExcludePlayerCommand(matchId, 76561198000000651), CancellationToken.None)).IsError);
+		Assert.False((await exclude.Handle(new ExcludePlayerCommand(matchId, 76561198000000651), CancellationToken.None)).IsError);
 
 		var stored = await dbContext.MatchDemoAnalyses.AsNoTracking().SingleAsync();
-		Assert.Equal([76561198210690651L], stored.ExcludedSteamIds);
+		Assert.Equal([76561198000000651L], stored.ExcludedSteamIds);
 
-		await new IncludePlayerHandler(dbContext, new TestFileStorage(), NullLogger<IncludePlayerHandler>.Instance).Handle(new IncludePlayerCommand(matchId, 76561198210690651), CancellationToken.None);
+		await new IncludePlayerHandler(dbContext, new TestFileStorage(), NullLogger<IncludePlayerHandler>.Instance).Handle(new IncludePlayerCommand(matchId, 76561198000000651), CancellationToken.None);
 		Assert.Empty((await dbContext.MatchDemoAnalyses.AsNoTracking().SingleAsync()).ExcludedSteamIds);
 	}
 

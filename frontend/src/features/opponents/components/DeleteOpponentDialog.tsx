@@ -12,7 +12,7 @@ interface DeleteOpponentDialogProps {
   onDeleted: (hidden: boolean) => void
 }
 
-/** Confirmation for "Usuń przeciwnika": shows what goes, the results/events counts and the opt-in to delete them too. */
+/** Confirmation for "Usuń rywala": shows what goes, the results/events counts and the opt-in to delete them too. */
 export function DeleteOpponentDialog({ name, onCancel, onDeleted }: DeleteOpponentDialogProps) {
   const [includeHistory, setIncludeHistory] = useState(false)
   const { data: preview, isLoading, isError } = useOpponentDeletePreview(name, true)
@@ -27,7 +27,7 @@ export function DeleteOpponentDialog({ name, onCancel, onDeleted }: DeleteOppone
 
   return (
     <ConfirmDialog
-      title={`Usunąć przeciwnika „${name}”?`}
+      title={`Usunąć rywala „${name}”?`}
       confirmLabel="Usuń"
       isConfirming={deleteOpponent.isPending}
       onConfirm={confirm}
@@ -44,7 +44,7 @@ export function DeleteOpponentDialog({ name, onCancel, onDeleted }: DeleteOppone
               {hasHistory(preview) && (
                 <div className="flex flex-col gap-2 rounded-xl bg-surface-raised p-3">
                   <p>
-                    Przeciwnik ma też: <strong>{history}</strong>.
+                    Rywal ma też: <strong>{history}</strong>.
                   </p>
                   <Checkbox
                     checked={includeHistory}
@@ -53,8 +53,8 @@ export function DeleteOpponentDialog({ name, onCancel, onDeleted }: DeleteOppone
                   />
                   {!includeHistory && (
                     <p className="text-xs text-text-muted">
-                      Bez zaznaczenia mecze zostaną w historii wyników, ale przeciwnik zniknie z listy. Gdy
-                      dodasz go ponownie pod tą samą nazwą, zacznie od zera.
+                      Bez zaznaczenia mecze zostaną w historii wyników, ale rywal zniknie z listy. Gdy dodasz
+                      go ponownie pod tą samą nazwą, zacznie od zera.
                     </p>
                   )}
                 </div>

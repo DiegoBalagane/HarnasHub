@@ -15,8 +15,8 @@ public class DownloadOpponentDemosCommandValidator : AbstractValidator<DownloadO
 	public DownloadOpponentDemosCommandValidator()
 	{
 		RuleFor(x => x.OpponentName)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 
 		RuleFor(x => x.Count)
 			.InclusiveBetween(1, DownloadOpponentDemosCommand.MaxCount)

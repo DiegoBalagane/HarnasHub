@@ -5,6 +5,7 @@ import type { MapSide } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
 import { useRoster } from '../../roster/hooks/useRoster'
 import { useSetPlayerPosition } from '../hooks/useMapStrategy'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface AddPositionControlProps {
   mapName: MapName
@@ -18,6 +19,7 @@ export function AddPositionControl({ mapName, side, placedUserIds }: AddPosition
   const [userId, setUserId] = useState('')
   const { data: roster } = useRoster()
   const setPlayerPosition = useSetPlayerPosition()
+  useUnsavedWork(userId !== '')
 
   const selectable = (roster ?? []).filter(
     (member) => member.rosterSlot === 'Main' && !placedUserIds.includes(member.id),

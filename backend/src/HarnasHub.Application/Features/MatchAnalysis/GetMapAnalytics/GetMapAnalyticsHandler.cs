@@ -1,6 +1,7 @@
 #region Usings
 
 using ErrorOr;
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
@@ -66,6 +67,9 @@ public class GetMapAnalyticsHandler(IApplicationDbContext dbContext, IFileStorag
 				logger.LogWarning(ex, "Nie udało się wczytać osi czasu {ObjectKey} do statystyk mapy {Map}", candidate.ObjectKey, request.Map);
 			}
 		}
+
+		var named = await PlayerNameResolver.ApplyManyAsync(dbContext, loaded.Select(l => l.Stored.Timeline).ToList(), cancellationToken);
+		loaded = loaded.Select((l, i) => l with { Stored = l.Stored with { Timeline = named[i] } }).ToList();
 
 		return MapAnalyticsAggregator.Aggregate(request.Map, loaded, failed);
 	}

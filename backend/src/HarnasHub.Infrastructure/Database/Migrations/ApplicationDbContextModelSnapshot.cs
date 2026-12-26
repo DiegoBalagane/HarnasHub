@@ -878,6 +878,10 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("Side")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
                     b.Property<float?>("ThrowX")
                         .HasColumnType("real");
 
@@ -893,6 +897,15 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
+
+                    b.Property<int?>("VideoDurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("VideoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long?>("VideoSizeBytes")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("YoutubeUrl")
                         .HasMaxLength(500)

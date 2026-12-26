@@ -52,16 +52,17 @@ public static class DemoNadeFormatter
 		return prefix + nick + suffix;
 	}
 
-	/// <summary>Finds an existing entry of the same map and type whose landing pin lies within
+	/// <summary>Finds an existing entry of the same map, type and side (or with no side recorded) whose landing pin lies within
 	/// <see cref="DuplicateLandingDistance"/> of the given point (the nearest one if several); null if none.</summary>
-	public static NadeEntry? FindDuplicate(IEnumerable<NadeEntry> entries, MapName mapName, GrenadeType type, float landX, float landY)
+	public static NadeEntry? FindDuplicate(IEnumerable<NadeEntry> entries, MapName mapName, GrenadeType type, MapSide side, float landX, float landY)
 	{
 		NadeEntry? best = null;
 		var bestDistance = DuplicateLandingDistance * DuplicateLandingDistance;
 
 		foreach (var entry in entries)
 		{
-			if (entry.MapName != mapName || entry.Type != type || entry.LandingX is not { } x || entry.LandingY is not { } y)
+			if (entry.MapName != mapName || entry.Type != type || (entry.Side is { } entrySide && entrySide != side) ||
+				entry.LandingX is not { } x || entry.LandingY is not { } y)
 			{
 				continue;
 			}

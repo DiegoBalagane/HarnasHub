@@ -3,6 +3,8 @@ import { API_ENDPOINTS, API_SETTINGS, STORAGE_KEYS } from '../constants'
 /** Only the server can remove the HttpOnly cookie, so a sign-out it has not confirmed is remembered and sent again. */
 export function sendLogout() {
   localStorage.setItem(STORAGE_KEYS.logoutPending, '1')
+  // Another account signing in on this tab must not be handed this one's jobs.
+  sessionStorage.removeItem(STORAGE_KEYS.jobSlots)
 
   void fetch(`${API_SETTINGS.baseUrl}${API_ENDPOINTS.auth.logout}`, {
     method: 'POST',

@@ -84,6 +84,10 @@ public class TestFileStorage(bool isConfigured = true, Stream? streamToReturn = 
 	}
 
 	/// <inheritdoc />
+	public Task<IReadOnlyList<string>> ListKeysAsync(string keyPrefix, CancellationToken cancellationToken) =>
+		Task.FromResult<IReadOnlyList<string>>(Objects.Keys.Where(k => k.StartsWith(keyPrefix, StringComparison.Ordinal)).ToList());
+
+	/// <inheritdoc />
 	public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null)
 	{
 		var keys = Objects.Keys

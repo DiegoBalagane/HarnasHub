@@ -8,7 +8,7 @@ public class OfficialMatchDetectorTests
 {
 	#region Private Fields
 
-	private const string TeamId = "8bd4877a-4a03-4332-93a3-2a303d4073cc";
+	private const string TeamId = "00000000-0000-4000-8000-000000000001";
 	private static readonly DateTime Now = new(2026, 10, 7, 12, 0, 0, DateTimeKind.Utc);
 
 	#endregion

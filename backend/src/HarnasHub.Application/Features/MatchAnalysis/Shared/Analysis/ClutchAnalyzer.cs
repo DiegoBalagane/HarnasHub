@@ -46,7 +46,21 @@ public static class ClutchAnalyzer
 
 	private static List<ClutchDto> InRound(AnalysisContext context, DemoTimelineRound round, List<DemoKill> deaths)
 	{
-		var result = new List<ClutchDto>();
+		return FirstPerSide(round, deaths)
+			.Select(c => new ClutchDto(
+				round.Number,
+				c.Player.ToString(),
+				context.Name(c.Player),
+				c.Versus,
+				round.WinnerSide == c.Side,
+				context.IsOurs(c.Player)))
+			.ToList();
+	}
+
+	// Shared with the match insights, so "clutch" means the same thing everywhere.
+	internal static List<(MapSide Side, long Player, int Versus)> FirstPerSide(DemoTimelineRound round, IReadOnlyList<DemoKill> deaths)
+	{
+		var result = new List<(MapSide, long, int)>();
 		var alive = new Dictionary<MapSide, HashSet<long>>
 		{
 			[MapSide.T] = round.TerroristSteamIds.ToHashSet(),
@@ -68,14 +82,7 @@ public static class ClutchAnalyzer
 					continue;
 				}
 
-				var player = members.First();
-				result.Add(new ClutchDto(
-					round.Number,
-					player.ToString(),
-					context.Name(player),
-					enemies.Count,
-					round.WinnerSide == side,
-					context.IsOurs(player)));
+				result.Add((side, members.First(), enemies.Count));
 			}
 		}
 

@@ -6,6 +6,7 @@ import type { TrainingDemoAnalysis } from '../../../services/modelApi'
 import { proDemosApi } from '../../../services/proDemosApi'
 import { uploadWithProgress } from '../../../services/opponentDemosApi'
 import { resultsApi } from '../../../services/resultsApi'
+import { holdUnload } from '../../../services/unloadGuard'
 
 export type UploadStatus = 'queued' | 'uploading' | 'analysing' | 'done' | 'duplicate' | 'error'
 
@@ -24,6 +25,8 @@ interface ProUploadState {
   items: ProUploadItem[]
   /** Adds files with the date and source of their batch and starts as many as the limits allow. */
   enqueue: (files: File[], playedAtUtc: string, source: string) => void
+  /** Sends a failed file again. */
+  retry: (id: string) => void
   /** Drops finished rows. */
   clearFinished: () => void
 }
@@ -35,10 +38,8 @@ export const isPending = (item: ProUploadItem) => !finished.includes(item.status
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** The files must be sent again when the tab closes, so the browser asks first. */
-function warnBeforeUnload(event: BeforeUnloadEvent) {
-  event.preventDefault()
-}
+/** Held while files are queued: they would have to be sent again after a reload or a closed tab. */
+let releaseUnload: (() => void) | null = null
 
 /** The queue lives outside React, so it keeps going while the manager looks at other pages. */
 export const useProUploadStore = create<ProUploadState>((set, get) => {
@@ -128,8 +129,11 @@ export const useProUploadStore = create<ProUploadState>((set, get) => {
       void run(next)
     }
 
-    if (get().items.some(isPending)) window.addEventListener('beforeunload', warnBeforeUnload)
-    else window.removeEventListener('beforeunload', warnBeforeUnload)
+    if (get().items.some(isPending)) releaseUnload ??= holdUnload()
+    else {
+      releaseUnload?.()
+      releaseUnload = null
+    }
   }
 
   return {
@@ -144,6 +148,10 @@ export const useProUploadStore = create<ProUploadState>((set, get) => {
         progress: 0,
       }))
       set((state) => ({ items: [...state.items, ...added] }))
+      pump()
+    },
+    retry: (id) => {
+      update(id, { status: 'queued', progress: 0, message: undefined })
       pump()
     },
     clearFinished: () => set((state) => ({ items: state.items.filter(isPending) })),

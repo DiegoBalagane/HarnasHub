@@ -49,6 +49,7 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `S3__AccessKey` | Klucz dostępu do bucketa — **traktuj jak hasło** |
    | `S3__SecretKey` | Klucz tajny bucketa — **traktuj jak hasło** |
    | `S3__BucketName` | Nazwa bucketa (lokalnie `harnashub`) |
+   | `NadeVideos__TeamLimitMb` | `2048` (opcjonalne) — łączny limit miejsca na filmy granatów w MB. Filmy trafiają do tego samego bucketa (`nade-videos/`) i wymagają `S3__*`; nagłówek CSP `media-src` dopuszcza adres z `S3__Endpoint` |
    | `Jobs__DemoConcurrency` | `2` (opcjonalne) — ile demek parsuje się równolegle; parsowanie jest pamięciożerne, nie podnoś bez zapasu RAM. Limit dotyczy wszystkich analiz razem; demki pro analizują się po jednej, więc przy `2` mecz drużyny nie czeka za paczką demek pro. Pomiar jednej analizy demki pro (253 MB, 23 rundy, build Release w kontenerze, jeden komputer): proces ma ok. 215 MB przed analizą i 270–290 MB w szczycie, a czas to 15–17 s. Kontener pokazuje w szczycie ok. 450–465 MB, bo dolicza pamięć podręczną pliku tymczasowego, którą system zwalnia w razie potrzeby (przy limicie 300 MB analiza też się udała). Przy 0,5 GB ustaw `1`, bo zapas jest mały; przy 1 GB `1` to bezpieczny wybór, bo dwóch analiz naraz ani większych demek nie zmierzono |
    | `Jobs__FaceitConcurrency` | `2` (opcjonalne) — równoległe zadania FACEIT |
    | `Jobs__RetentionDays` | `7` (opcjonalne) — po ilu dniach zakończone zadania są usuwane z bazy |
@@ -61,6 +62,8 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie (domyślna lista jest pusta; `http://localhost:5173` jest tylko w `appsettings.Development.json`).
 
    Kontener działa jako użytkownik bez uprawnień roota. Każde środowisko (produkcja, staging, lokalne) musi mieć **osobny bucket**: aplikacja co godzinę kasuje z niego demki i nieużywane tła tablic starsze niż 24 h, a „nieużywane” ocenia po własnej bazie. Pod `training/` leżą osie czasu demek pro i `training/player-key` — tajny klucz łączący graczy między demkami. **Nie usuwaj go**: bez niego nie da się dodać kolejnych demek pro (naprawa: usunąć demki pro w panelu admina i wgrać je ponownie). Nie nakładaj na `training/` reguł cyklu życia kasujących pliki.
+
+   **Zabezpieczenie przed wspólnym bucketem.** Każda baza zapisuje w buckecie znacznik `system/owners/<tożsamość bazy>.json` (tożsamość pochodzi z samego PostgreSQL, więc nie przenosi się z kopią danych). Sprzątanie i usuwanie plików meczów, demek rywala, tła tablic i filmów działa tylko wtedy, gdy znacznik w buckecie jest jeden i należy do tej bazy. W przeciwnym razie aplikacja niczego nie kasuje, pisze ostrzeżenie w logu i pokazuje je menedżerowi w panelu admina. Dzieje się tak, gdy z bucketa korzysta inne środowisko, gdy w nieoznaczonym buckecie są pliki meczów nieznanych tej bazie, gdy baza wygląda na przywróconą z kopii (także po migracji na nowy serwer Postgresa lub nową wersję główną) albo gdy znacznika nie da się odczytać. Po upewnieniu się, że bucket należy tylko do tego środowiska, menedżer przypisuje go przyciskiem w panelu admina; pliki, których ta baza nie zna, skasuje wtedy najbliższe sprzątanie. Zabezpieczenie nie chroni przed środowiskiem działającym na starszej wersji aplikacji, która znaczników nie zna — osobny `S3__BucketName` pozostaje wymagany. Nie usuwaj `system/` regułami cyklu życia.
 
 4. Deploy. Migracje EF Core aplikują się **automatycznie przy starcie** (patrz `Program.cs` — `dbContext.Database.MigrateAsync()`), więc nie trzeba ręcznie odpalać `dotnet ef database update` na produkcji.
 5. Railway nada domenę `https://<nazwa>.up.railway.app` — to jest link, który dostają gracze. Custom domena (np. `hub.harnasiesport.pl`) — do dodania później w ustawieniach serwisu, gdy będzie potrzebna.
@@ -106,6 +109,10 @@ Po wdrożeniu dotychczasowe wpisy działają dalej jako „niepotwierdzone”; g
 6. Sprawdź **live-update**: otwórz appkę na dwóch urządzeniach (albo telefon + laptop) zalogowaną jako różni gracze, zmień dostępność na jednym — drugie powinno zaktualizować się samo, bez odświeżania.
 7. Sprawdź **Discorda**: dodaj wydarzenie albo zadanie — wiadomość powinna przyjść na skonfigurowany kanał w ciągu kilku sekund.
 8. Sprawdź **nagłówki bezpieczeństwa i CSP**: w konsoli przeglądarki nie powinno być naruszeń `Content-Security-Policy-Report-Only` (YouTube, avatary Discorda, upload do S3). Sesja żyje w ciasteczku HttpOnly: proxy musi przekazywać oryginalny nagłówek `Host` (Railway i Render to robią), inaczej zapisy i live-update dostaną 401. Aplikacja zakłada proxy platformy przed sobą (ufa `X-Forwarded-For`/`X-Forwarded-Proto`), więc limity zapytań (60/min na IP dla logowania przez Discorda, 30/min na użytkownika dla `POST /api/auth/refresh` i `/api/auth/logout-all`, 600/min na użytkownika globalnie; po przekroczeniu `429`) liczą się po prawdziwym IP klienta — nie wystawiaj kontenera bezpośrednio do internetu bez takiego proxy.
+
+## Przeliczenie statystyk z demek
+
+Po zmianie zasad liczenia statystyk (KAST, entry) stare mecze pokazują stare liczby, dopóki menedżer ich nie przeliczy: Panel admina → Statystyki → „Pokaż, co się zmieni” (podgląd, nic nie zapisuje) → kopia bazy (Railway → serwis Postgres → Backups) → „Zastosuj zmiany”. Wiersze poprawiane ręcznie lub pochodzące z innej demki są pomijane z podanym powodem. Nic nie przelicza się samo.
 
 ## Środowisko testowe (staging) — osobne od produkcji
 

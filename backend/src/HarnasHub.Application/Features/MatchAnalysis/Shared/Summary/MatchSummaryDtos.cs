@@ -35,7 +35,11 @@ public record SummaryInsightDto(
 	int SampleSize,
 	IReadOnlyList<int> Rounds,
 	double Weight,
-	InsightRatingTally Ratings);
+	InsightRatingTally Ratings)
+{
+	/// <summary>The observation rests on too few cases to be trusted on its own.</summary>
+	public bool IsSmallSample => SampleSize > 0 && SampleSize < MatchInsightRules.SmallSampleSize;
+}
 
 /// <summary>How often coaches gave each verdict to one insight type in other matches.</summary>
 public record InsightRatingTally(int Accurate, int Inaccurate, int Irrelevant)

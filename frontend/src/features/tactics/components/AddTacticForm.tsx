@@ -9,6 +9,7 @@ import { mapNames } from '../../nades/labels'
 import { mapSideLabels, mapSides } from '../../map-strategy/labels'
 import { useCreateTactic } from '../hooks/useTactics'
 import { economyLabels, economyTypes } from '../labels'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface AddTacticFormProps {
   onCreated: (tacticId: string) => void
@@ -24,6 +25,7 @@ export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps)
   const [name, setName] = useState('')
   const [note, setNote] = useState('')
   const createTactic = useCreateTactic()
+  useUnsavedWork(name !== '' || note !== '')
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()

@@ -85,7 +85,7 @@ public class ImportStatsFromDemoHandlerTests
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var parsed = new DemoParseResult(20, null, [
-			Player(1, "magnificull", entryKills: 4, entryDeaths: 2, utilityDamage: 120, flashAssists: 3,
+			Player(1, "graczA", entryKills: 4, entryDeaths: 2, utilityDamage: 120, flashAssists: 3,
 				multiKillRounds: new Dictionary<int, int> { [2] = 3, [3] = 1, [4] = 0, [5] = 0 })
 		], []);
 		var handler = new ImportStatsFromDemoHandler(new TestDemoParser(parsed), dbContext);

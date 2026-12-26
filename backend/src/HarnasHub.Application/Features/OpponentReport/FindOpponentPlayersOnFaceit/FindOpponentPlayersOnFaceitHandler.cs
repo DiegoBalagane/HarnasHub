@@ -88,7 +88,7 @@ public class FindOpponentPlayersOnFaceitHandler(
 			catch (Exception ex) when (ex is HttpRequestException or TimeoutException
 				|| (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
 			{
-				logger.LogWarning(ex, "Nie udało się wyszukać graczy przeciwnika na FACEIT");
+				logger.LogWarning(ex, "Nie udało się wyszukać graczy rywala na FACEIT");
 				complete = false;
 				accounts.Add(new(steamId, Failed, null, null, null));
 			}

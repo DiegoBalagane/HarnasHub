@@ -40,7 +40,7 @@ export function MyStatsHistory() {
           <thead className="text-text-subtle">
             <tr>
               <th className="p-2 font-normal">Data</th>
-              <th className="p-2 font-normal">Przeciwnik</th>
+              <th className="p-2 font-normal">Rywal</th>
               <th className="p-2 font-normal">K</th>
               <th className="p-2 font-normal">D</th>
               <th className="p-2 font-normal">A</th>

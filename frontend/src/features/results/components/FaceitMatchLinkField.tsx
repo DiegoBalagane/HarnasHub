@@ -5,6 +5,7 @@ import { Field } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
 import { ApiError } from '../../../services/apiClient'
 import { resultsApi, type AnalyzeDemoResult, type FaceitMatchPrefill } from '../../../services/resultsApi'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface FaceitMatchLinkFieldProps {
   analysis: AnalyzeDemoResult
@@ -20,6 +21,7 @@ export function FaceitMatchLinkField({ analysis, onFound }: FaceitMatchLinkField
       resultsApi.getFaceitMatch(link.trim(), analysis.teamA.steamIds, analysis.teamB.steamIds),
     onSuccess: onFound,
   })
+  useUnsavedWork(link.trim() !== '' && !lookup.isSuccess)
 
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-end">

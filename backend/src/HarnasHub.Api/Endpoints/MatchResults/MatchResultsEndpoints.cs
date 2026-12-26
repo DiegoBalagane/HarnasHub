@@ -69,7 +69,7 @@ public class MatchResultsEndpoints : IEndpoint
 
 			if (!request.HasFormContentType)
 			{
-				return Results.BadRequest("Oczekiwano pliku demki jako multipart/form-data.");
+				return DemoRejected("Oczekiwano pliku demki jako multipart/form-data.");
 			}
 
 			// ReadFormAsync's own MultipartBodyLengthLimit defaults to 128MB regardless of the Kestrel
@@ -80,12 +80,22 @@ public class MatchResultsEndpoints : IEndpoint
 
 			if (form.Files.Count > 1)
 			{
-				return Results.BadRequest("Można wysłać tylko jeden plik demki.");
+				return DemoRejected("Można wysłać tylko jeden plik demki.");
 			}
 
-			if (file is null || file.Length == 0)
+			if (file is null)
 			{
-				return Results.BadRequest("Brak pliku demki.");
+				return DemoRejected("Brak pliku demki.");
+			}
+
+			if (file.Length == 0)
+			{
+				return DemoRejected("Plik demki jest pusty. Pobierz go jeszcze raz.");
+			}
+
+			if (!file.FileName.EndsWith(".dem", StringComparison.OrdinalIgnoreCase))
+			{
+				return DemoRejected("To nie jest demka. Wybierz plik .dem (archiwum trzeba najpierw rozpakować).");
 			}
 
 			// Parsing runs as a background job (202 + job id), so the upload is buffered to a server-named temp file the job
@@ -123,6 +133,13 @@ public class MatchResultsEndpoints : IEndpoint
 			return result.ToAcceptedJob();
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager")).RequireRateLimiting(RateLimitPolicies.Demo);
 	}
+
+	#endregion
+
+	#region Private Methods
+
+	// A ProblemDetails body, so the browser can show the message instead of a generic one.
+	private static IResult DemoRejected(string message) => Results.Problem(detail: message, statusCode: StatusCodes.Status400BadRequest);
 
 	#endregion
 }

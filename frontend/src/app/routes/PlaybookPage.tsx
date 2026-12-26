@@ -11,6 +11,7 @@ import { MapRadarView } from '../../features/map-strategy/components/MapRadarVie
 import { MapStatsTab } from '../../features/match-analysis/components/MapStatsTab'
 import { MaterialsTab } from '../../features/materials/components/MaterialsTab'
 import { NadesTab } from '../../features/nades/components/NadesTab'
+import { nadeFilterParams } from '../../features/nades/hooks/useNadeFilters'
 import { mapNames } from '../../features/nades/labels'
 import { TacticsTab } from '../../features/tactics/components/TacticsTab'
 import type { MapName } from '../../services/nadesApi'
@@ -50,6 +51,7 @@ export function PlaybookPage() {
     next.set('tab', id)
     next.delete('tactic')
     next.delete('board')
+    for (const param of nadeFilterParams) next.delete(param)
     setSearchParams(next)
   }
 

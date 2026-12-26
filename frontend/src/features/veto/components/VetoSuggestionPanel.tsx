@@ -13,8 +13,8 @@ export function VetoSuggestionPanel({ opponentName }: { opponentName: string }) 
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-medium">Asystent veto</h2>
       <p className="text-xs text-text-subtle">
-        Na podstawie puli map, Waszych wyników (ogólnie i z tym przeciwnikiem), taktyk w bibliotece i
-        zapisanych veto przeciwnika. To podpowiedź, nie wyrocznia — kliknij mapę, żeby zobaczyć dlaczego.
+        Na podstawie puli map, Waszych wyników (ogólnie i z tym rywalem), taktyk w bibliotece i zapisanych
+        veto rywala. To podpowiedź, nie wyrocznia — kliknij mapę, żeby zobaczyć dlaczego.
       </p>
 
       {isLoading && <SectionLoading label="Liczenie sugestii…" />}
@@ -30,8 +30,8 @@ export function VetoSuggestionPanel({ opponentName }: { opponentName: string }) 
 
           <p className="text-xs text-text-subtle">
             {suggestion.recordedOpponentVetoes === 0
-              ? 'Brak zapisanych veto przeciwnika — zapisz veto przy wydarzeniu, a asystent zacznie uwzględniać ich nawyki.'
-              : `Nawyki przeciwnika z ${suggestion.recordedOpponentVetoes} zapisanych veto: ` +
+              ? 'Brak zapisanych veto rywala — zapisz veto przy wydarzeniu, a asystent zacznie uwzględniać ich nawyki.'
+              : `Nawyki rywala z ${suggestion.recordedOpponentVetoes} zapisanych veto: ` +
                 suggestion.opponentTendencies
                   .map(
                     (t) =>

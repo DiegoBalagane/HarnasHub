@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { REPLAY_SETTINGS } from '../../../constants'
 import type { ReplaySource, RoundReplay as RoundReplayData } from '../../../services/replayApi'
@@ -19,6 +19,8 @@ interface RoundReplayProps {
   roundNumber: number
   /** When given, previous/next round buttons are shown. */
   onRoundChange?: (roundNumber: number) => void
+  /** Offers to play the following round by itself once one has played out. */
+  autoAdvance?: boolean
 }
 
 const statusMessages = {
@@ -36,31 +38,55 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 /** Loads one round and renders its player; round navigation lives outside the player so playback state resets per round. */
-export function RoundReplay({ source, sourceId, roundNumber, onRoundChange }: RoundReplayProps) {
+export function RoundReplay({ source, sourceId, roundNumber, onRoundChange, autoAdvance }: RoundReplayProps) {
   const { data, isLoading, error } = useRoundReplay(source, sourceId, roundNumber)
   // Held here, above the per-round player, so the chosen speed survives a round change.
   const [speed, setSpeed] = useState(1)
+  const [playNext, setPlayNext] = useState(true)
+  // The round reached by auto-advance, which starts playing by itself.
+  const [autoPlayedRound, setAutoPlayedRound] = useState<number | null>(null)
+  const canAdvance =
+    autoAdvance &&
+    playNext &&
+    onRoundChange !== undefined &&
+    data !== undefined &&
+    roundNumber < data.roundsCount
+  const advance = useCallback(() => {
+    setAutoPlayedRound(roundNumber + 1)
+    onRoundChange?.(roundNumber + 1)
+  }, [roundNumber, onRoundChange])
+  const goTo = (next: number) => {
+    setAutoPlayedRound(null)
+    onRoundChange?.(next)
+  }
 
   return (
     <div className="flex flex-col gap-3">
       {onRoundChange && (
         <div className="flex items-center justify-between gap-2 text-sm sm:justify-start">
-          <Button
-            variant="secondary"
-            disabled={roundNumber <= 1}
-            onClick={() => onRoundChange(roundNumber - 1)}
-          >
+          <Button variant="secondary" disabled={roundNumber <= 1} onClick={() => goTo(roundNumber - 1)}>
             ← Poprzednia
           </Button>
           <span className="font-medium whitespace-nowrap">Runda {roundNumber}</span>
           <Button
             variant="secondary"
             disabled={data !== undefined && roundNumber >= data.roundsCount}
-            onClick={() => onRoundChange(roundNumber + 1)}
+            onClick={() => goTo(roundNumber + 1)}
           >
             Następna →
           </Button>
         </div>
+      )}
+      {autoAdvance && onRoundChange && (
+        <label className="flex min-h-11 items-center gap-3 text-sm text-text-muted">
+          <input
+            type="checkbox"
+            className="h-5 w-5 shrink-0 accent-primary-500"
+            checked={playNext}
+            onChange={(event) => setPlayNext(event.target.checked)}
+          />
+          Po końcu rundy włącz następną
+        </label>
       )}
       {isLoading && <SectionLoading label="Ładowanie rundy…" compact />}
       {error && <SectionError message={error.message} compact />}
@@ -72,6 +98,8 @@ export function RoundReplay({ source, sourceId, roundNumber, onRoundChange }: Ro
           sourceId={sourceId}
           speed={speed}
           onSpeedChange={setSpeed}
+          autoPlay={autoPlayedRound === roundNumber}
+          onPlayedOut={canAdvance ? advance : undefined}
         />
       )}
     </div>
@@ -84,6 +112,9 @@ interface ReplayPlayerProps {
   sourceId: string
   speed: number
   onSpeedChange: (speed: number) => void
+  autoPlay: boolean
+  /** Called shortly after the round has played to its end. */
+  onPlayedOut?: () => void
 }
 
 /** The 2D player itself: radar canvas, controls with space/←/→ shortcuts, kill feed and "board from this round". */
@@ -93,12 +124,20 @@ const ReplayPlayer = memo(function ReplayPlayer({
   sourceId,
   speed,
   onSpeedChange,
+  autoPlay,
+  onPlayedOut,
 }: ReplayPlayerProps) {
-  const playback = useReplayPlayback(replay.durationSeconds, speed)
-  const { second, togglePlay, seek, timeRef } = playback
+  const playback = useReplayPlayback(replay.durationSeconds, speed, autoPlay)
+  const { second, ended, togglePlay, seek, timeRef } = playback
   const canManage = useIsCoachOrManager()
   const createBoard = useCreateBoardFromRound(source, sourceId, replay.roundNumber)
   const hasPositions = replay.positionsStatus === 'Available' && replay.mapName !== null
+
+  useEffect(() => {
+    if (!ended || !onPlayedOut) return
+    const timer = setTimeout(onPlayedOut, REPLAY_SETTINGS.nextRoundDelayMs)
+    return () => clearTimeout(timer)
+  }, [ended, onPlayedOut])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {

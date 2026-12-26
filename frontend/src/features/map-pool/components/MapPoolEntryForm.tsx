@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { MapPoolMap, MapPoolStatus } from '../../../services/mapPoolApi'
 import { useSetMapPoolEntry } from '../hooks/useMapPool'
 import { mapPoolStatusLabels, mapPoolStatuses } from '../labels'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface MapPoolEntryFormProps {
   map: MapPoolMap
@@ -16,6 +17,7 @@ export function MapPoolEntryForm({ map, onDone }: MapPoolEntryFormProps) {
   const [status, setStatus] = useState<MapPoolStatus | ''>(map.status ?? '')
   const [note, setNote] = useState(map.note ?? '')
   const setEntry = useSetMapPoolEntry()
+  useUnsavedWork(status !== (map.status ?? '') || note !== (map.note ?? ''))
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()

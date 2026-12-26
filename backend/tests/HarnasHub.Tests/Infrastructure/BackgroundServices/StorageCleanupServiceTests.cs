@@ -1,4 +1,5 @@
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using HarnasHub.Infrastructure.BackgroundServices;
@@ -24,12 +25,17 @@ public class StorageCleanupServiceTests
 		var freshImage = Key("analysis-boards", 'e');
 		var usedImage = Key("analysis-boards", 'f');
 		var matchTimeline = "matches/1/timeline.json.gz";
+		var videoId = Guid.NewGuid();
+		var usedVideo = StorageKeys.NadeVideo(videoId);
+		var usedPoster = StorageKeys.NadePoster(videoId);
+		var oldVideo = StorageKeys.NadeVideo(Guid.NewGuid());
+		var freshVideo = StorageKeys.NadeVideo(Guid.NewGuid());
 
 		var storage = new TestFileStorage();
-		foreach (var key in new[] { oldDemo, freshDemo, awaitedDemo, oldImage, freshImage, usedImage, matchTimeline })
+		foreach (var key in new[] { oldDemo, freshDemo, awaitedDemo, oldImage, freshImage, usedImage, matchTimeline, usedVideo, usedPoster, oldVideo, freshVideo })
 		{
 			storage.Objects[key] = [1];
-			storage.ModifiedUtc[key] = now - (key == freshDemo || key == freshImage ? TimeSpan.FromHours(23) : TimeSpan.FromHours(25));
+			storage.ModifiedUtc[key] = now - (key == freshDemo || key == freshImage || key == freshVideo ? TimeSpan.FromHours(23) : TimeSpan.FromHours(25));
 		}
 
 		await using var db = TestApplicationDbContext.Create();
@@ -42,16 +48,18 @@ public class StorageCleanupServiceTests
 			CreatedAtUtc = now
 		});
 		db.AnalysisBoards.Add(new AnalysisBoard { Id = Guid.NewGuid(), Title = "T", StrokesJson = "[]", BackgroundImageObjectKey = usedImage });
+		db.NadeEntries.Add(new NadeEntry { Id = Guid.NewGuid(), Title = "T", VideoId = videoId });
 		await db.SaveChangesAsync(CancellationToken.None);
 
 		var scopes = new ServiceCollection().AddSingleton<IApplicationDbContext>(db).BuildServiceProvider()
 			.GetRequiredService<IServiceScopeFactory>();
-		var service = new StorageCleanupService(storage, scopes, NullLogger<StorageCleanupService>.Instance);
+		var service = new StorageCleanupService(
+			storage, new TestStorageOwnership(), scopes, NullLogger<StorageCleanupService>.Instance);
 
 		await service.SweepAsync(now, CancellationToken.None);
 
 		Assert.Equal(
-			new[] { awaitedDemo, freshDemo, freshImage, matchTimeline, usedImage }.Order(StringComparer.Ordinal),
+			new[] { awaitedDemo, freshDemo, freshImage, matchTimeline, usedImage, usedVideo, usedPoster, freshVideo }.Order(StringComparer.Ordinal),
 			storage.Objects.Keys.Order(StringComparer.Ordinal));
 	}
 

@@ -1,4 +1,5 @@
 using FluentValidation;
+using HarnasHub.Application.Features.Results.Shared;
 using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Core.Enums;
@@ -20,16 +21,18 @@ public class AddResultCommandValidator : AbstractValidator<AddResultCommand>
 	public AddResultCommandValidator()
 	{
 		RuleFor(x => x.Opponent)
-			.NotEmpty().WithMessage("Nazwa przeciwnika jest wymagana.")
-			.MaximumLength(100).WithMessage("Nazwa przeciwnika może mieć maksymalnie 100 znaków.");
+			.NotEmpty().WithMessage("Nazwa rywala jest wymagana.")
+			.MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
 
 		// Both scores are optional here: a result logged with a demo attached has them computed from its rounds,
 		// and a missing score with no usable demo is rejected by the handler (ResultErrors.ScoreRequired), not here.
 		// CurrentValidator for the same reason spelled out above the Tournament/League rules below.
 		RuleFor(x => x.OurScore)
-			.GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.").When(x => x.OurScore.HasValue, ApplyConditionTo.CurrentValidator);
+			.GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.").When(x => x.OurScore.HasValue, ApplyConditionTo.CurrentValidator)
+			.LessThanOrEqualTo(ResultLimits.MaxScore).WithMessage($"Wynik nie może być większy niż {ResultLimits.MaxScore}.").When(x => x.OurScore.HasValue, ApplyConditionTo.CurrentValidator);
 		RuleFor(x => x.OpponentScore)
-			.GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.").When(x => x.OpponentScore.HasValue, ApplyConditionTo.CurrentValidator);
+			.GreaterThanOrEqualTo(0).WithMessage("Wynik nie może być ujemny.").When(x => x.OpponentScore.HasValue, ApplyConditionTo.CurrentValidator)
+			.LessThanOrEqualTo(ResultLimits.MaxScore).WithMessage($"Wynik nie może być większy niż {ResultLimits.MaxScore}.").When(x => x.OpponentScore.HasValue, ApplyConditionTo.CurrentValidator);
 
 		RuleFor(x => x.DemoUrl)
 			.Must(url => string.IsNullOrWhiteSpace(url) || LinkRules.IsWebLink(url))

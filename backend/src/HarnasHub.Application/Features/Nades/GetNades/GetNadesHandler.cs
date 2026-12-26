@@ -30,8 +30,7 @@ public class GetNadesHandler(IApplicationDbContext dbContext)
 		return await query
 			.OrderBy(n => n.MapName).ThenBy(n => n.Type).ThenBy(n => n.Title)
 			.Page(request.Limit, request.Offset, ListLimits.Nades)
-			.Select(n => new NadeEntryDto(
-				n.Id, n.MapName, n.Type.ToString(), n.Title, n.Description, n.YoutubeUrl, n.LandingX, n.LandingY, n.CreatedByUserId, n.ThrowX, n.ThrowY))
+			.Select(NadeMapping.Projection)
 			.ToListAsync(cancellationToken);
 	}
 

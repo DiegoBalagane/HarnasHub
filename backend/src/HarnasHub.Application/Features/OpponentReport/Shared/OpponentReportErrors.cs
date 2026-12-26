@@ -18,7 +18,7 @@ public static class OpponentReportErrors
 	/// <summary>The opponent has no FACEIT roster linked yet.</summary>
 	public static Error NotLinked => Error.NotFound(
 		"OpponentReport.NotLinked",
-		"Przeciwnik nie jest powiązany z FACEIT — wklej link do drużyny, pokoju meczowego albo listę nicków.");
+		"Rywal nie jest powiązany z FACEIT — wklej link do drużyny, pokoju meczowego albo listę nicków.");
 
 	/// <summary>A manual refresh came in before the cooldown expired.</summary>
 	public static Error RefreshTooSoon(int minutesLeft) => Error.Conflict(
@@ -48,10 +48,10 @@ public static class OpponentReportErrors
 	/// <summary>Neither side of the match room could be identified as the opponent.</summary>
 	public static Error AmbiguousMatch => Error.Validation(
 		"OpponentReport.AmbiguousMatch",
-		"Nie da się ustalić, która drużyna w tym meczu to przeciwnik — wklej link do drużyny albo listę nicków.");
+		"Nie da się ustalić, która drużyna w tym meczu to rywal — wklej link do drużyny albo listę nicków.");
 
 	/// <summary>The resolved roster has no players.</summary>
 	public static Error EmptyRoster => Error.Validation(
 		"OpponentReport.EmptyRoster",
-		"Nie znaleziono żadnych graczy przeciwnika na FACEIT.");
+		"Nie znaleziono żadnych graczy rywala na FACEIT.");
 }

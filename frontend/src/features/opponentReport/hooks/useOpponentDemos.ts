@@ -9,6 +9,7 @@ import {
 } from '../../../services/opponentDemosApi'
 import { useBackgroundJob } from '../../jobs/hooks/useBackgroundJob'
 import { demoInsightsKey } from './useOpponentDemoInsights'
+import { holdUnload } from '../../../services/unloadGuard'
 
 /** Query key of one opponent's demo list. */
 function demosKey(name: string) {
@@ -41,11 +42,13 @@ export interface DemoUploadItem {
   progress: number
   jobId?: string
   message?: string
+  /** Kept so that a failed upload can be sent again. */
+  file: File
 }
 
 /** Uploads several demos one after another (each: presign → PUT with progress → start its analysis job) without waiting
  * for the analyses — they run in the background while the next file uploads; rows follow their job and report back via
- * `complete`/`fail`. */
+ * `complete`/`fail`; `retry` sends a failed one again. */
 export function useUploadOpponentDemos(name: string) {
   const invalidate = useInvalidateDemos(name)
   const [items, setItems] = useState<DemoUploadItem[]>([])
@@ -55,36 +58,57 @@ export function useUploadOpponentDemos(name: string) {
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)))
   }, [])
 
+  /** Sends one file and starts its analysis; a failure stays on its row. */
+  const send = useCallback(
+    async (id: string, file: File) => {
+      try {
+        update(id, { status: 'uploading', progress: 0, jobId: undefined, message: undefined })
+        const { jobId } = await opponentDemosApi.uploadAndAnalyze(name, file, (progress) =>
+          update(id, { progress, status: progress >= 1 ? 'analysing' : 'uploading' }),
+        )
+        update(id, { status: 'analysing', progress: 1, jobId })
+      } catch (error) {
+        update(id, {
+          status: 'error',
+          message: error instanceof Error ? error.message : 'Błąd analizy demki.',
+        })
+      }
+    },
+    [name, update],
+  )
+
   const upload = useCallback(
     async (files: File[]) => {
       const queued = files.map((file) => ({
         id: crypto.randomUUID(),
         fileName: file.name,
+        file,
         status: 'queued' as const,
         progress: 0,
       }))
       setItems((current) => [...current.filter((item) => item.status !== 'done'), ...queued])
       setBusy(true)
+      const release = holdUnload()
 
-      for (const [index, file] of files.entries()) {
-        const id = queued[index].id
-        try {
-          update(id, { status: 'uploading' })
-          const { jobId } = await opponentDemosApi.uploadAndAnalyze(name, file, (progress) =>
-            update(id, { progress, status: progress >= 1 ? 'analysing' : 'uploading' }),
-          )
-          update(id, { status: 'analysing', progress: 1, jobId })
-        } catch (error) {
-          update(id, {
-            status: 'error',
-            message: error instanceof Error ? error.message : 'Błąd analizy demki.',
-          })
-        }
-      }
+      for (const [index, file] of files.entries()) await send(queued[index].id, file)
 
+      release()
       setBusy(false)
     },
-    [name, update],
+    [send],
+  )
+
+  const retry = useCallback(
+    async (id: string) => {
+      const item = items.find((row) => row.id === id)
+      if (!item) return
+      setBusy(true)
+      const release = holdUnload()
+      await send(id, item.file)
+      release()
+      setBusy(false)
+    },
+    [items, send],
   )
 
   const complete = useCallback(
@@ -102,7 +126,7 @@ export function useUploadOpponentDemos(name: string) {
     [update],
   )
 
-  return { items, busy, upload, complete, fail }
+  return { items, busy, upload, retry, complete, fail }
 }
 
 /** Sets which team of a demo is the opponent (fallback when automatic detection failed). */

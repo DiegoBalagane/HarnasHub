@@ -74,7 +74,7 @@ public class GetMatchTimelineHandlerTests
 	}
 
 	[Fact]
-	public async Task Should_fail_gracefully_when_the_stored_file_cannot_be_read()
+	public async Task Should_say_when_the_stored_file_is_gone()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var match = await SeedAsync(dbContext, new TestFileStorage(), DemoTimelineFactory.TeamA);
@@ -82,7 +82,7 @@ public class GetMatchTimelineHandlerTests
 
 		var result = await handler.Handle(new GetMatchTimelineQuery(match.Id), CancellationToken.None);
 
-		Assert.Equal("MatchAnalysis.TimelineUnavailable", result.FirstError.Code);
+		Assert.Equal("MatchAnalysis.TimelineFileMissing", result.FirstError.Code);
 	}
 
 	#endregion

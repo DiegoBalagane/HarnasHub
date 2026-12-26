@@ -5,7 +5,7 @@ import type { MapName } from '../../../services/nadesApi'
 import type { MatchCategory } from '../../../services/resultsApi'
 import { mapNames } from '../../nades/labels'
 import { OpponentNameInput } from '../../opponents/components/OpponentNameInput'
-import { FIELD_CONTROL_CLASS } from '../constants'
+import { FIELD_CONTROL_CLASS, MAX_SCORE } from '../constants'
 import { useLeagues } from '../hooks/useLeagues'
 import { useTournaments } from '../hooks/useTournaments'
 import { matchCategories, matchCategoryLabels } from '../labels'
@@ -18,16 +18,18 @@ interface ResultFieldsProps {
   draft: ResultDraft
   /** Applies a change and says which field the coach edited by hand. */
   onChange: (patch: Partial<ResultDraft>, field: TouchedField) => void
+  /** The date is only the demo file's, so the coach has to check it. */
+  isDateGuessed?: boolean
 }
 
 /** Opponent, score, category, map and date of a result, one column that fits a 320px screen. */
-export function ResultFields({ draft, onChange }: ResultFieldsProps) {
+export function ResultFields({ draft, onChange, isDateGuessed = false }: ResultFieldsProps) {
   const { data: tournaments } = useTournaments()
   const { data: leagues } = useLeagues()
 
   return (
     <>
-      <Field label="Przeciwnik">
+      <Field label="Rywal">
         {(control) => (
           <OpponentNameInput
             id={control.id}
@@ -48,18 +50,20 @@ export function ResultFields({ draft, onChange }: ResultFieldsProps) {
               type="number"
               inputMode="numeric"
               min={0}
+              max={MAX_SCORE}
               value={draft.ourScore}
               onChange={(event) => onChange({ ourScore: event.target.value }, 'score')}
             />
           )}
         </Field>
-        <Field label="Wynik przeciwnika">
+        <Field label="Wynik rywala">
           {(control) => (
             <Input
               {...control}
               type="number"
               inputMode="numeric"
               min={0}
+              max={MAX_SCORE}
               value={draft.opponentScore}
               onChange={(event) => onChange({ opponentScore: event.target.value }, 'score')}
             />
@@ -115,6 +119,11 @@ export function ResultFields({ draft, onChange }: ResultFieldsProps) {
           onChange={(playedAt) => onChange({ playedAt }, 'playedAt')}
           className="min-h-11 w-full !rounded-lg !border-control-border !bg-surface-raised"
         />
+        {isDateGuessed && (
+          <p className="text-xs text-warning-300">
+            Data z pliku demki, nie z meczu — sprawdź ją przed zapisem.
+          </p>
+        )}
       </div>
 
       {draft.category === 'Tournament' && (

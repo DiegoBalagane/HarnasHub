@@ -23,6 +23,14 @@ public class AnalyzeDemoHandler(
 	ILogger<AnalyzeDemoHandler> logger)
 	: IRequestHandler<AnalyzeDemoCommand, ErrorOr<AnalyzeDemoResultDto>>
 {
+	#region Private Fields
+
+	private const string TimelineMissingNote =
+		"Nie udało się zapisać rund z tej demki, więc mecz zapisze się bez odtwarzacza i analizy rund. "
+		+ "Wgraj demkę ponownie albo dołącz ją później na stronie meczu.";
+
+	#endregion
+
 	#region Public Methods
 
 	public async Task<ErrorOr<AnalyzeDemoResultDto>> Handle(AnalyzeDemoCommand request, CancellationToken cancellationToken)
@@ -113,7 +121,10 @@ public class AnalyzeDemoHandler(
 		var pendingTimelineKey = await ParkTimelineAsync(timeline, cancellationToken);
 		return new AnalyzeDemoResultDto(
 			parsed.RoundsPlayed, parsed.MapName?.ToString(), teamA, teamB, suggestedTeam, players, pendingTimelineKey,
-			faceitPrefill, faceit.Note);
+			faceitPrefill, faceit.Note,
+			pendingTimelineKey is null ? TimelineMissingNote : null,
+			parsed.IsIncomplete,
+			await DuplicateMatchFinder.FindAsync(dbContext, fileStorage, timeline, cancellationToken));
 	}
 
 	#endregion

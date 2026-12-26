@@ -7,6 +7,7 @@ import { mapNames } from '../../nades/labels'
 import { useSetEventVeto } from '../hooks/useVeto'
 import { vetoActionLabels, vetoActions, vetoActorLabels, vetoActors } from '../labels'
 import { IconButton } from '../../../components/ui/IconButton'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface EventVetoEditorProps {
   eventId: string
@@ -21,6 +22,10 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
     initialSteps.map(({ actor, action, mapName }) => ({ actor, action, mapName })),
   )
   const setEventVeto = useSetEventVeto()
+  useUnsavedWork(
+    JSON.stringify(steps) !==
+      JSON.stringify(initialSteps.map(({ actor, action, mapName }) => ({ actor, action, mapName }))),
+  )
   const unusedMaps = mapNames.filter((map) => !steps.some((step) => step.mapName === map))
   const hasDeciderBeforeEnd = steps.slice(0, -1).some((step) => step.action === 'Decider')
 

@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Features.Results.AnalyzeUploadedDemo;
 using System.Security.Cryptography;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
@@ -51,7 +52,7 @@ public class AnalyzeTrainingDemoHandler(
 			return RoundModelErrors.StorageNotConfigured();
 		}
 
-		var tempFilePath = Path.GetTempFileName();
+		var tempFilePath = UploadedDemoFiles.NewTempPath();
 		try
 		{
 			var contentHash = await DownloadAsync(request.ObjectKey, tempFilePath, cancellationToken);

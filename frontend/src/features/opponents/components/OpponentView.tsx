@@ -29,7 +29,7 @@ export function OpponentView({ defaultTab }: { defaultTab: OpponentTab }) {
     setParams(next, { replace })
   }
 
-  if (name.trim() === '') return <EmptyState icon="opponents" title="Nie wybrano przeciwnika." />
+  if (name.trim() === '') return <EmptyState icon="opponents" title="Nie wybrano rywala." />
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
@@ -69,7 +69,7 @@ export function OpponentView({ defaultTab }: { defaultTab: OpponentTab }) {
         {tab === 'profile' ? (
           <>
             {isLoading && <SectionLoading label="Ładowanie profilu…" />}
-            {isError && <SectionError message="Nie udało się pobrać profilu przeciwnika." />}
+            {isError && <SectionError message="Nie udało się pobrać profilu rywala." />}
             {profile && (
               <>
                 <UpcomingGames events={profile.upcomingEvents} />

@@ -45,7 +45,7 @@ export const MatchHeader = memo(function MatchHeader({
   )
 
   const items: MenuItem[] = [
-    { label: 'Profil przeciwnika', icon: 'opponents', to: opponentProfilePath(result.opponent) },
+    { label: 'Profil rywala', icon: 'opponents', to: opponentProfilePath(result.opponent) },
   ]
   if (canManage) items.push({ label: 'Edytuj wynik', icon: 'edit', onSelect: onEdit })
 

@@ -37,7 +37,7 @@ export function OpponentActionsMenu({
 
   return (
     <div className={className}>
-      <Menu label={`Akcje przeciwnika ${name}`} items={items} />
+      <Menu label={`Akcje rywala ${name}`} items={items} />
 
       {dialog === 'rename' && (
         <RenameOpponentDialog

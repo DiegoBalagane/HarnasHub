@@ -1,4 +1,3 @@
-using System.Text.Json;
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.OpponentNotes.Shared;
@@ -75,12 +74,15 @@ public class AddResultHandler(
 		await notifications.NotifyResultSavedAsync(result, cancellationToken);
 
 		// Best-effort: the result is saved and valid without a timeline (one can still be attached later).
-		if (request.PendingTimelineKey is { } pendingKey
-			&& await MatchTimelineAttacher.ClaimPendingAsync(dbContext, fileStorage, logger, result, pendingKey, request.OurTeamSteamIds, cancellationToken))
+		var timelineAttached = request.PendingTimelineKey is { } pendingKey
+			&& await MatchTimelineAttacher.ClaimPendingAsync(dbContext, fileStorage, logger, result, pendingKey, request.OurTeamSteamIds, cancellationToken);
+		if (timelineAttached)
 		{
 			await realtimeNotifier.NotifyAsync($"match-analysis:{result.Id}", cancellationToken);
 			await notifications.NotifyDemoReviewAsync(result.Id, cancellationToken);
 		}
+
+		var hadDemo = request.DemoPlayers is { Count: > 0 } || request.PendingTimelineKey is not null;
 
 		var tournament = request.TournamentId is null
 			? null
@@ -104,7 +106,10 @@ public class AddResultHandler(
 			league?.Id,
 			league?.Name,
 			league?.Season,
-			league?.Type);
+			league?.Type,
+			hadDemo && !timelineAttached
+				? "Mecz zapisany, ale bez rund z demki: nie będzie odtwarzacza ani analizy rund. Dołącz demkę jeszcze raz."
+				: null);
 	}
 
 	#endregion
@@ -155,30 +160,17 @@ public class AddResultHandler(
 				[]);
 			var computed = PlayerStatCalculator.Compute(demoPlayer, roundsPlayed);
 
-			dbContext.PlayerMatchStats.Add(new PlayerMatchStat
+			var row = new PlayerMatchStat
 			{
 				Id = Guid.NewGuid(),
 				MatchResultId = matchResultId,
 				UserId = user?.Id,
 				DemoPlayerName = user is null ? player.DemoPlayerName : null,
-				Kills = player.Kills,
-				Deaths = player.Deaths,
-				Assists = player.Assists,
-				Adr = computed.Adr,
-				HeadshotPercentage = computed.HeadshotPercentage,
-				Rating = computed.Rating,
-				EntryKills = player.EntryKills,
-				EntryDeaths = player.EntryDeaths,
-				KastPercentage = computed.KastPercentage,
-				MultiKill2K = player.MultiKill2K,
-				MultiKill3K = player.MultiKill3K,
-				MultiKill4K = player.MultiKill4K,
-				MultiKill5K = player.MultiKill5K,
-				UtilityDamage = player.UtilityDamage,
-				FlashAssists = player.FlashAssists,
-				DeathPositionsJson = player.DeathPositions.Count == 0 ? null : JsonSerializer.Serialize(player.DeathPositions),
 				CreatedAtUtc = DateTime.UtcNow
-			});
+			};
+			DemoStatWriter.WriteNumbers(row, demoPlayer, computed);
+			row.DeathPositionsJson = DemoStatWriter.DeathPositionsJson(player.DeathPositions);
+			dbContext.PlayerMatchStats.Add(row);
 
 			imported++;
 		}

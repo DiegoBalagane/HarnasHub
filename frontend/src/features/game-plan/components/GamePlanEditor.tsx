@@ -9,6 +9,7 @@ import { mapSideLabels } from '../../map-strategy/labels'
 import { mapNames } from '../../nades/labels'
 import { useTactics } from '../../tactics/hooks/useTactics'
 import { useSetGamePlan } from '../hooks/useGamePlan'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface GamePlanEditorProps {
   plan: EventGamePlan
@@ -30,6 +31,11 @@ export function GamePlanEditor({ plan, onDone }: GamePlanEditorProps) {
   const { data: tactics } = useTactics({})
   const { data: boards } = useAnalysisBoards()
   const setGamePlan = useSetGamePlan()
+  useUnsavedWork(
+    notes !== (plan.notes ?? '') ||
+      tacticIds.join() !== plan.tactics.map((t) => t.id).join() ||
+      boardIds.join() !== plan.boards.map((b) => b.id).join(),
+  )
 
   const visibleTactics = useMemo(
     () => tactics?.filter((t) => !mapFilter || t.mapName === mapFilter || tacticIds.includes(t.id)),

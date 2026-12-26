@@ -4,6 +4,7 @@ import type { InsightRatingTally, SummaryInsight } from '../../../services/match
 import { insightToneStyles } from '../labels'
 import { InsightRatingControls } from './InsightRatingControls'
 import { RoundButtons } from './RoundButtons'
+import { SmallSampleNote } from './SmallSampleNote'
 
 interface SummaryInsightCardProps {
   insight: SummaryInsight
@@ -34,6 +35,7 @@ export const SummaryInsightCard = memo(function SummaryInsightCard({
   return (
     <li className={`min-w-0 rounded-xl border p-3 break-words ${insightToneStyles[insight.tone]}`}>
       <p className="font-medium">{insight.title}</p>
+      {insight.isSmallSample && <SmallSampleNote />}
       <p className="mt-1 text-sm text-text-muted">{insight.detail}</p>
       <RoundButtons rounds={insight.rounds} onOpenRound={(round) => onOpenRound(round, insight.title)} />
       <p className="mt-2 text-xs text-text-subtle">{ratingLine(insight.ratings)}</p>

@@ -12,6 +12,7 @@ using HarnasHub.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace HarnasHub.Infrastructure;
 
@@ -33,6 +34,7 @@ public static class DependencyInjection
 		services.Configure<ReminderSettings>(configuration.GetSection(ReminderSettings.SectionName));
 		services.Configure<FrontendSettings>(configuration.GetSection(FrontendSettings.SectionName));
 		services.Configure<S3Settings>(configuration.GetSection(S3Settings.SectionName));
+		services.Configure<NadeVideoOptions>(configuration.GetSection(NadeVideoOptions.SectionName));
 		services.Configure<FaceitOptions>(configuration.GetSection(FaceitOptions.SectionName));
 		services.Configure<SteamOpenIdSettings>(configuration.GetSection(SteamOpenIdSettings.SectionName));
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();
@@ -77,7 +79,18 @@ public static class DependencyInjection
 		services.AddHostedService<BackgroundJobWorker>();
 
 		// Singleton: AmazonS3Client is thread-safe and expensive to construct — one per process, not per request.
-		services.AddSingleton<IFileStorage, S3FileStorage>();
+		// Every delete of a retained file goes through the guard, so a shared or foreign bucket loses nothing.
+		services.AddSingleton<S3FileStorage>();
+		services.AddSingleton<IDatabaseIdentityProvider, PostgresDatabaseIdentityProvider>();
+		services.AddSingleton<IStorageOwnership>(provider => new StorageOwnershipGuard(
+			provider.GetRequiredService<S3FileStorage>(),
+			provider.GetRequiredService<IDatabaseIdentityProvider>(),
+			provider.GetRequiredService<IServiceScopeFactory>(),
+			provider.GetRequiredService<ILogger<StorageOwnershipGuard>>()));
+		services.AddSingleton<IFileStorage>(provider => new OwnershipGuardedStorage(
+			provider.GetRequiredService<S3FileStorage>(),
+			provider.GetRequiredService<IStorageOwnership>(),
+			provider.GetRequiredService<ILogger<OwnershipGuardedStorage>>()));
 		services.AddSingleton<IPlayerKeyProvider, StoragePlayerKeyProvider>();
 
 		return services;

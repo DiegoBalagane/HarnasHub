@@ -11,6 +11,15 @@ export interface InsightRating {
   importance: number | null
   comment: string | null
   isMine: boolean
+  /** A finding the players can read. */
+  isShared?: boolean
+}
+
+/** A coach finding shared with the players. */
+export interface CoachNote {
+  id: string
+  text: string
+  importance: number | null
 }
 
 /** Verdict sent for one insight. */
@@ -29,6 +38,10 @@ export const insightRatingsApi = {
     apiClient.post<InsightRating>(API_ENDPOINTS.missedInsights(matchResultId), { text, importance }),
   remove: (matchResultId: string, ratingId: string) =>
     apiClient.delete<void>(API_ENDPOINTS.insightRating(matchResultId, ratingId)),
+  setShared: (matchResultId: string, ratingId: string, shared: boolean) =>
+    apiClient.put<void>(API_ENDPOINTS.insightSharing(matchResultId, ratingId), { shared }),
+  getCoachNotes: (matchResultId: string) =>
+    apiClient.get<CoachNote[]>(API_ENDPOINTS.coachNotes(matchResultId)),
   /** The anonymised test set of every rated match. */
   exportAll: () => apiClient.get<unknown>(API_ENDPOINTS.exportInsightRatings),
 }

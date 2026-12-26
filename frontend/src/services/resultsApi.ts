@@ -1,4 +1,4 @@
-import { API_ENDPOINTS } from '../constants'
+import { API_ENDPOINTS, UPLOAD_TIMEOUTS } from '../constants'
 import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { LeagueType } from './leaguesApi'
@@ -22,6 +22,8 @@ export interface MatchResult {
   leagueName: string | null
   leagueSeason: string | null
   leagueType: LeagueType | null
+  /** Set only by the save that was given a demo but kept no round timeline. */
+  timelineWarning?: string | null
 }
 
 /** One demo participant's raw totals, as returned by analyzeDemo — round-tripped back on addResult so a stat line
@@ -54,7 +56,16 @@ export interface DemoTeamPreview {
   opponentScore: number
 }
 
+/** A logged match played in the same game as an analysed demo. */
+export interface DuplicateMatch {
+  matchResultId: string
+  opponent: string
+  playedAtUtc: string
+}
+
 export interface AnalyzeDemoResult {
+  /** A logged match of the same game, when this demo was already saved once. */
+  duplicateOf?: DuplicateMatch | null
   roundsPlayed: number
   mapName: string | null
   teamA: DemoTeamPreview
@@ -68,6 +79,10 @@ export interface AnalyzeDemoResult {
   faceitMatch?: FaceitMatchPrefill | null
   /** Subtle explanation why a FACEIT-named demo got no prefill. */
   faceitNote?: string | null
+  /** Why there will be no round timeline for this demo. */
+  timelineNote?: string | null
+  /** The recording stops before the end of the match. */
+  isIncomplete?: boolean
 }
 
 /** One faction of a recognised FACEIT match; `demoTeam` is the demo team ('A' started T) it played as, when known. */
@@ -159,10 +174,18 @@ export const resultsApi = {
   /** For demos too large for analyzeDemo's own request — this asks the server for a time-limited URL, the caller
    * then PUTs the file straight to it (see uploadFileToPresignedUrl), bypassing this app's own server entirely. */
   presignDemoUpload: (sizeBytes: number) =>
-    apiClient.post<PresignedDemoUpload>(API_ENDPOINTS.presignResultDemo, { sizeBytes }),
+    apiClient.post<PresignedDemoUpload>(
+      API_ENDPOINTS.presignResultDemo,
+      { sizeBytes },
+      UPLOAD_TIMEOUTS.requestMs,
+    ),
   /** Starts a background analysis job (result: AnalyzeDemoResult) of a presigned upload; `fileName` enables FACEIT recognition. */
   analyzeDemoFromStorage: (objectKey: string, fileName?: string) =>
-    apiClient.post<JobAccepted>(API_ENDPOINTS.analyzeResultDemoFromStorage, { objectKey, fileName }),
+    apiClient.post<JobAccepted>(
+      API_ENDPOINTS.analyzeResultDemoFromStorage,
+      { objectKey, fileName },
+      UPLOAD_TIMEOUTS.requestMs,
+    ),
 }
 
 /** Uploads a file (or any other blob, e.g. a pasted clipboard image) directly to a presigned object-storage URL —

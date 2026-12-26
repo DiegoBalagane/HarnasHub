@@ -5,7 +5,7 @@ export const vetoActions: VetoAction[] = ['Ban', 'Pick', 'Decider']
 
 export const vetoActorLabels: Record<VetoActor, string> = {
   Us: 'My',
-  Opponent: 'Przeciwnik',
+  Opponent: 'Rywal',
 }
 
 export const vetoActionLabels: Record<VetoAction, string> = {

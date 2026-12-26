@@ -29,5 +29,20 @@ export function useInsightRatings(matchResultId: string, enabled: boolean) {
     onSuccess: refresh,
   })
 
-  return { query, rate, addMissed, remove }
+  const share = useMutation({
+    mutationFn: ({ ratingId, shared }: { ratingId: string; shared: boolean }) =>
+      insightRatingsApi.setShared(matchResultId, ratingId, shared),
+    onSuccess: refresh,
+  })
+
+  return { query, rate, addMissed, remove, share }
+}
+
+/** The findings a coach shared for one match, as the players read them. */
+export function useCoachNotes(matchResultId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['match-analysis', matchResultId, 'coach-notes'],
+    queryFn: () => insightRatingsApi.getCoachNotes(matchResultId),
+    enabled,
+  })
 }

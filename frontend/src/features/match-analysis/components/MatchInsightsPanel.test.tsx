@@ -80,4 +80,37 @@ describe('MatchInsightsPanel ratings', () => {
     expect(screen.queryByRole('button')).toBeNull()
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('insight-ratings'))).toBe(false)
   })
+
+  it('lets the coach show a finding to the players', async () => {
+    const fetchMock = stubApi([
+      { id: 'r9', insightCode: null, verdict: null, importance: null, comment: 'Rotacje', isMine: true },
+    ])
+
+    renderWithProviders(<MatchInsightsPanel matchResultId="m1" />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Pokaż zawodnikom' }))
+
+    await waitFor(() => expect(sent(fetchMock, 'PUT')).toBeDefined())
+    const [url, init] = sent(fetchMock, 'PUT')!
+    expect(String(url)).toContain('/api/results/m1/insight-ratings/r9/sharing')
+    expect(JSON.parse(String(init?.body))).toEqual({ shared: true })
+  })
+
+  it('shows a player the shared notes and marks a small sample', async () => {
+    canRate = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        const body = String(input).endsWith('/coach-notes')
+          ? [{ id: 'r9', text: 'Za późne rotacje', importance: 2 }]
+          : [{ ...insights[0], isSmallSample: true }]
+        return new Response(JSON.stringify(body), { status: 200 })
+      }),
+    )
+
+    renderWithProviders(<MatchInsightsPanel matchResultId="m1" />)
+
+    expect(await screen.findByText('Za późne rotacje')).toBeInTheDocument()
+    expect(await screen.findByText(/mała próba/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pokaż zawodnikom' })).not.toBeInTheDocument()
+  })
 })

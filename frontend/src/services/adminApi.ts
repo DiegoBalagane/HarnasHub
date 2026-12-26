@@ -12,6 +12,48 @@ export interface DiscordChannelsStatus {
 /** A Discord notification channel as the API names it. */
 export type DiscordChannel = 'Announcements' | 'MatchSchedule' | 'DemoReview' | 'OpponentScouting'
 
+/** Whether the file bucket is provably this environment's own; cleanup runs only for 'Owned'. */
+export type StorageOwnership =
+  'NotConfigured' | 'Owned' | 'SharedBucket' | 'UnknownFiles' | 'RestoredDatabase' | 'Unverified'
+
+/** One stored stat row whose numbers differ from what the match's demo gives. */
+export interface RecalculatedStat {
+  matchResultId: string
+  statId: string
+  playerName: string
+  oldKast: number | null
+  newKast: number
+  oldRating: number
+  newRating: number
+  oldKills: number
+  newKills: number
+  oldDeaths: number
+  newDeaths: number
+  oldAssists: number | null
+  newAssists: number
+  oldEntryKills: number | null
+  newEntryKills: number
+  oldEntryDeaths: number | null
+  newEntryDeaths: number
+}
+
+/** A match or a single row the recalculation left untouched, and why. */
+export interface SkippedRecalculation {
+  matchResultId: string
+  statId: string | null
+  playerName: string | null
+  reason: string
+}
+
+/** Outcome of a recalculation run; a preview when `applied` is false. */
+export interface RecalculationReport {
+  applied: boolean
+  matchesChecked: number
+  changes: RecalculatedStat[]
+  skipped: SkippedRecalculation[]
+  matches: { matchResultId: string; opponent: string; playedAtUtc: string }[]
+}
+
 /** Which optional integrations are configured on this deployment — flags only, never the secret values. */
 export interface AdminStatus {
   faceitApiKeyConfigured: boolean
@@ -21,11 +63,17 @@ export interface AdminStatus {
   frontendBaseUrlConfigured: boolean
   discordChannels: DiscordChannelsStatus
   steamOpenIdConfigured: boolean
+  storageOwnership?: StorageOwnership
 }
 
 export const adminApi = {
   /** Manager only. */
   getStatus: () => apiClient.get<AdminStatus>(API_ENDPOINTS.admin.status),
+  /** Declares the file bucket this environment's own. Manager only. */
+  claimStorage: () => apiClient.post<void>(API_ENDPOINTS.admin.storageClaim, {}),
+  /** Recounts demo statistics; writes nothing unless `apply` is true. Manager only. */
+  recalculateStats: (apply: boolean) =>
+    apiClient.post<RecalculationReport>(`${API_ENDPOINTS.admin.statsRecalculate}?apply=${apply}`, {}),
   /** Posts a test message to the channel; fails when Discord rejects it. Manager only. */
   sendDiscordTest: (channel: DiscordChannel) =>
     apiClient.post<void>(API_ENDPOINTS.admin.discordTest, { channel }),

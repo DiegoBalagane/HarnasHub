@@ -1,4 +1,4 @@
-import { API_ENDPOINTS } from '../constants'
+import { API_ENDPOINTS, UPLOAD_TIMEOUTS } from '../constants'
 import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { GrenadeType, MapName } from './nadesApi'
@@ -117,7 +117,11 @@ export const tacticsApi = {
   /** Parses a demo already uploaded through the presigned demo upload; the server deletes the object afterwards. */
   /** Starts a background job (result: DemoNades) parsing a presigned-uploaded demo. */
   extractDemoNades: (objectKey: string) =>
-    apiClient.post<JobAccepted>(API_ENDPOINTS.tactics.importDemoExtract, { objectKey }),
+    apiClient.post<JobAccepted>(
+      API_ENDPOINTS.tactics.importDemoExtract,
+      { objectKey },
+      UPLOAD_TIMEOUTS.requestMs,
+    ),
   importFromDemo: (payload: ImportTacticFromDemoPayload) =>
     apiClient.post<TacticDetail>(API_ENDPOINTS.tactics.importDemo, payload),
   getTactics: (filters: { mapName?: MapName; side?: MapSide; economy?: EconomyType }) => {

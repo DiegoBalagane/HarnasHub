@@ -28,7 +28,7 @@ describe('SidebarNav', () => {
     expect(activeLinks()).toEqual(['/results'])
   })
 
-  it('keeps Przeciwnicy active on /opponents/report with a query string', () => {
+  it('keeps Rywale active on /opponents/report with a query string', () => {
     renderWithProviders(<SidebarNav collapsed={false} />, { route: '/opponents/report?name=Navi' })
     expect(activeLinks()).toEqual(['/opponents'])
   })

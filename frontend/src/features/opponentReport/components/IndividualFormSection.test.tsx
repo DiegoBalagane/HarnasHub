@@ -9,7 +9,7 @@ const form: IndividualForm = {
   theirs: {
     players: [
       makePlayer({
-        nickname: 'f0xelon',
+        nickname: 'zawzietyX',
         maps: [makeMap('Mirage', 12, { share: 30 }), makeMap('Inferno', 4, { share: 10 })],
         recentForm: {
           recentGames: 10,
@@ -36,7 +36,7 @@ describe('IndividualFormSection', () => {
   it('shows the opponent cards with ELO, form arrow and map chips by default', () => {
     render(<IndividualFormSection form={form} />)
 
-    const card = screen.getByRole('article', { name: 'f0xelon' })
+    const card = screen.getByRole('article', { name: 'zawzietyX' })
     expect(within(card).getByText('2450 ELO · lvl 10')).toBeInTheDocument()
     expect(within(card).getByLabelText('forma w górę')).toHaveClass('text-success-400')
     const chips = within(card).getByRole('list', { name: 'Najczęstsze mapy' })
@@ -51,7 +51,7 @@ describe('IndividualFormSection', () => {
 
     expect(screen.getByRole('article', { name: 'Kacper' })).toBeInTheDocument()
     expect(screen.getByText('— ELO')).toBeInTheDocument()
-    expect(screen.queryByRole('article', { name: 'f0xelon' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('article', { name: 'zawzietyX' })).not.toBeInTheDocument()
   })
 
   it('renders nothing for an old report without individual form', () => {
