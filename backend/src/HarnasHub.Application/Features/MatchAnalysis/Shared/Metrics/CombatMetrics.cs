@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
 
 #endregion
@@ -28,6 +29,11 @@ internal static class CombatMetrics
 			tally.Add(player, side, PlayerMetricId.OpeningInvolvement, inOpening ? 1 : 0);
 
 			var death = round.DeathOf(player);
+			if (death is not null && DemoCombatTotals.IsIgnoredDeath(death, round.Round))
+			{
+				death = null;
+			}
+
 			var enemyDeath = death is not null && RoundFacts.IsEnemyKill(death);
 			var traded = enemyDeath && TradeAnalyzer.FindAvenger(round.EnemyKills, death!) is not null;
 			if (enemyDeath)
@@ -35,8 +41,9 @@ internal static class CombatMetrics
 				tally.Add(player, side, PlayerMetricId.TradedDeaths, traded ? 1 : 0);
 			}
 
-			var contributed = death is null || traded || round.EnemyKills.Any(k =>
-				k.Killer!.SteamId64 == player || k.Assister?.SteamId64 == player);
+			var contributed = death is null || traded
+				|| round.EnemyKills.Any(k => k.Killer!.SteamId64 == player)
+				|| round.Kills.Any(k => k.Assister?.SteamId64 == player && DemoCombatTotals.CountsAsAssist(k));
 			tally.Add(player, side, PlayerMetricId.Kast, contributed ? 1 : 0);
 
 			var early = death is not null && death.SecondsIntoRound <= PlayerMetricRules.EarlyDeathSeconds;

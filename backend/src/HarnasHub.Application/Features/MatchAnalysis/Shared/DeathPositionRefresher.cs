@@ -45,7 +45,7 @@ public static class DeathPositionRefresher
 
 	#region Private Methods
 
-	private static DemoPlayerStats? FindPlayer(
+	internal static DemoPlayerStats? FindPlayer(
 		PlayerMatchStat row,
 		IReadOnlyDictionary<Guid, long> steamIdByUserId,
 		IReadOnlyList<DemoPlayerStats> players)

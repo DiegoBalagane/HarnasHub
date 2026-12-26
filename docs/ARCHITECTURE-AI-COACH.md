@@ -1,6 +1,6 @@
 # AI trener — projekt
 
-> Status: projekt zaakceptowany 2026-12-22. Zaimplementowane jest liczenie 20 metryk (czyste funkcje w `Features/MatchAnalysis/Shared/Metrics/`), potrzebne im dane parsera (wersja 5), zapis wyników per mecz i gracz (tabela `PlayerMatchMetrics`), trendy graczy i podsumowanie meczu z reguł. Nie ma jeszcze: poprawki KAST w statystykach meczu, roli przy meczu, sprawdzenia promienia wsparcia, raportu z wnioskami per gracz. Oceny trenera są zbierane na razie przy wnioskach drużynowych z meczu (sekcja 6) i ustawiają kolejność wniosków w podsumowaniu meczu (sekcja „Podsumowanie meczu z reguł”).
+> Status: projekt zaakceptowany 2026-12-22. Zaimplementowane jest liczenie 20 metryk (czyste funkcje w `Features/MatchAnalysis/Shared/Metrics/`), potrzebne im dane parsera (wersja 5), zapis wyników per mecz i gracz (tabela `PlayerMatchMetrics`), trendy graczy i podsumowanie meczu z reguł. Nie ma jeszcze: roli przy meczu, sprawdzenia promienia wsparcia, raportu z wnioskami per gracz. Oceny trenera są zbierane na razie przy wnioskach drużynowych z meczu (sekcja 6) i ustawiają kolejność wniosków w podsumowaniu meczu (sekcja „Podsumowanie meczu z reguł”).
 > Oznaczenie **[niepewne]** = nie da się tego potwierdzić w repo ani w dokumentacji. **[szacunek]** = wartość startowa do kalibracji.
 
 ## 1. Cel i decyzja
@@ -44,7 +44,7 @@ Gotowe analizatory do użycia: trade'y, clutche, otwarcia, flashe, zgodność z 
 ### Problemy do rozwiązania
 
 1. **Plik `.dem` jest usuwany po analizie.** Nowe dane z parsera obejmą tylko nowe mecze albo demki wgrane ponownie. Dotyczy to też pozycji w meczach sprzed wersji 4.
-2. **KAST jest zaniżony.** Dokumentacja pola obiecuje rundy z pomszczoną śmiercią, ale `FoldRoundIntoTotals` w [StatsCollector.cs](../backend/src/HarnasHub.Infrastructure/Demos/Collectors/StatsCollector.cs) liczy tylko zabójstwo, asystę i przeżycie.
+2. **KAST był zaniżony (naprawione w wersji 6 parsera).** Zasady liczenia K/D/A, entry i KAST są w jednym miejscu, [DemoCombatTotals.cs](../backend/src/HarnasHub.Application/Common/Demos/DemoCombatTotals.cs). Mecze zapisane wcześniej przelicza się na żądanie (patrz [ARCHITECTURE.md](ARCHITECTURE.md), „Przeliczanie statystyk”).
 3. **Strefy działają na 5 mapach** (Mirage, Ancient, Anubis, Cache, Nuke). Dust2 i Inferno czekają na sprawdzenie kalibracji na prawdziwej demce.
 4. **Strefy nie uwzględniają wysokości**, więc na Nuke poziomy mogą się mylić.
 5. **Rola nie ma historii.** `User.TeamRole` trzyma tylko stan bieżący, a role dodatkowe nie wskazują mapy ani strony.
@@ -311,8 +311,8 @@ Migracje bazy wymagają osobnej zgody przed każdym etapem, który ich potrzebuj
 
 Zakres: poprawka KAST, obrażenia per runda i granaty przy śmierci w parserze (nowa wersja parsera), rola zapisana przy meczu.
 
-- [ ] KAST uwzględnia pomszczone śmierci i ma test takiej rundy.
-- [ ] Wiadomo, co robimy ze starymi wartościami KAST, żeby poprawka nie udawała postępu w trendzie.
+- [x] KAST uwzględnia pomszczone śmierci i ma test takiej rundy.
+- [x] Wiadomo, co robimy ze starymi wartościami KAST: przeliczamy je z zapisanych osi czasu na żądanie menedżera.
 - [ ] Suma obrażeń z rund równa się sumie z meczu.
 - [ ] Wyniki zgadzają się z ręcznym sprawdzeniem 3 demek.
 - [ ] Starsze osie czasu nadal się wczytują, a brak danych nie jest pokazywany jako zero.
