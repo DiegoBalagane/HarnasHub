@@ -195,8 +195,11 @@ app.Use(async (context, next) =>
 	await next();
 });
 
+app.UseUnknownApiNotFound();
+
 app.MapAllEndpoints();
 app.MapHub<TeamHub>("/hubs/team");
+
 
 // Serves the built React app (see docs/DEPLOYMENT.md) so the whole product is a single deployable unit.
 // A local `dotnet run` with no wwwroot/ built yet just serves nothing here — API/hub routes are unaffected.
@@ -226,7 +229,7 @@ var staticFileOptions = new StaticFileOptions
 
 app.UseDefaultFiles();
 app.UseStaticFiles(staticFileOptions);
-app.MapFallbackToFile("index.html", staticFileOptions);
+app.MapFallbackToFile(UnknownApiFallback.SpaPattern, "index.html", staticFileOptions);
 
 app.Run();
 
