@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import { useModalGuard } from '../../../components/ModalGuardContext'
 import { Button } from '../../../components/ui/Button'
 import { Select } from '../../../components/ui/Input'
 import type { MapName } from '../../../services/nadesApi'
 import { useAddNade } from '../hooks/useNades'
+import { useNadeVideoUpload } from '../hooks/useNadeVideoUpload'
 import { mapNames } from '../labels'
 import type { NadeFormValues } from '../nadeForm'
 import { NadeFields } from './NadeFields'
+import { NadeVideoPicker } from './NadeVideoPicker'
 
 const emptyValues: NadeFormValues = { type: 'Smoke', side: '', title: '', description: '', youtubeUrl: '' }
 
@@ -16,53 +19,76 @@ interface AddNadeFormProps {
   defaultMapName?: MapName
 }
 
-/** Form for any team member to add a nade lineup entry. */
+/** Form for any team member to add a nade lineup entry, with or without its own film. */
 export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
   const [mapName, setMapName] = useState<MapName>(defaultMapName ?? mapNames[0])
   const [values, setValues] = useState(emptyValues)
   const [isSideMissing, setIsSideMissing] = useState(false)
+  // Set once the entry exists, so that sending the film again does not add a second one.
+  const [createdId, setCreatedId] = useState<string | null>(null)
   const addNade = useAddNade()
+  const video = useNadeVideoUpload()
+  const isWorking = addNade.isPending || video.stage !== 'idle'
+  useModalGuard({ isBusy: false, isDirty: isWorking || video.file !== null })
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     const { type, side, title, description, youtubeUrl } = values
     if (!side) {
       setIsSideMissing(true)
       return
     }
-    addNade.mutate(
-      {
-        mapName,
-        type,
-        side,
-        title,
-        description: description || undefined,
-        youtubeUrl: youtubeUrl || undefined,
-      },
-      {
-        onSuccess: () => {
-          setValues(emptyValues)
-          onDone?.()
-        },
-      },
-    )
+
+    // Compressed first: a recording that cannot be read leaves no half-made entry behind.
+    const film = video.file ? await video.prepare() : null
+    if (video.file && !film) return
+
+    let nadeId = createdId
+    if (!nadeId) {
+      try {
+        const created = await addNade.mutateAsync({
+          mapName,
+          type,
+          side,
+          title,
+          description: description || undefined,
+          youtubeUrl: youtubeUrl || undefined,
+        })
+        nadeId = created.id
+      } catch {
+        // The mutation keeps the error, which is shown under the form.
+        return
+      }
+      setCreatedId(nadeId)
+    }
+
+    if (film && !(await video.upload(nadeId, film))) return
+
+    setValues(emptyValues)
+    setCreatedId(null)
+    video.setFile(null)
+    onDone?.()
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
-      <Select
-        aria-label="Mapa"
-        value={mapName}
-        onChange={(event) => setMapName(event.target.value as MapName)}
-      >
-        {mapNames.map((map) => (
-          <option key={map} value={map}>
-            {map}
-          </option>
-        ))}
-      </Select>
+      <fieldset disabled={createdId !== null || isWorking} className="flex min-w-0 flex-col gap-3">
+        <Select
+          aria-label="Mapa"
+          value={mapName}
+          onChange={(event) => setMapName(event.target.value as MapName)}
+        >
+          {mapNames.map((map) => (
+            <option key={map} value={map}>
+              {map}
+            </option>
+          ))}
+        </Select>
 
-      <NadeFields values={values} onChange={(changes) => setValues({ ...values, ...changes })} />
+        <NadeFields values={values} onChange={(changes) => setValues({ ...values, ...changes })} />
+      </fieldset>
+
+      <NadeVideoPicker video={video} />
 
       {isSideMissing && !values.side && (
         <p role="alert" className="text-sm text-danger-400">
@@ -70,10 +96,20 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
         </p>
       )}
       {addNade.isError && <p className="text-sm text-danger-400">Nie udało się dodać granatu.</p>}
+      {createdId && !isWorking && (
+        <p role="status" className="text-sm text-text-muted">
+          Granat jest już dodany, ale film nie został wysłany.
+        </p>
+      )}
 
-      <Button type="submit" disabled={addNade.isPending}>
-        {addNade.isPending ? 'Dodawanie…' : 'Dodaj granat'}
+      <Button type="submit" disabled={isWorking}>
+        {isWorking ? 'Dodawanie…' : createdId ? 'Ponów wysyłkę filmu' : 'Dodaj granat'}
       </Button>
+      {createdId && !isWorking && (
+        <Button variant="ghost" onClick={onDone}>
+          Zakończ bez filmu
+        </Button>
+      )}
     </form>
   )
 }

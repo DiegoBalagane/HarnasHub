@@ -11,6 +11,7 @@ import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useDeleteNade } from '../hooks/useNades'
 import { grenadeTypeLabels, nadeSideLabel } from '../labels'
 import { EditNadeForm } from './EditNadeForm'
+import { NadeVideoActions } from './NadeVideoActions'
 
 interface NadeLibraryProps {
   /** Entries already narrowed by the filters. */
@@ -52,6 +53,7 @@ export function NadeLibrary({ nades, resetKey }: NadeLibraryProps) {
               <NadeMedia nade={nade} className="mt-3" />
               {(canModerate || nade.createdByUserId === userId) && (
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
+                  <NadeVideoActions nade={nade} />
                   <Button variant="ghost" size="sm" onClick={() => setEditing(nade)}>
                     Edytuj
                   </Button>

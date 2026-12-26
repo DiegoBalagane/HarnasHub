@@ -52,6 +52,23 @@ export function useDeleteNade() {
   })
 }
 
+/** Removes the film of a nade entry and refreshes the library. */
+export function useDeleteNadeVideo() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (nadeId: string) => nadesApi.deleteVideo(nadeId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['nades'] })
+    },
+  })
+}
+
+/** How full the team's room for films is; kept under ['nades'] so every change of the library refreshes it. */
+export function useNadeVideoUsage() {
+  return useQuery({ queryKey: ['nades', 'video-usage'], queryFn: nadesApi.getVideoUsage })
+}
+
 /** Sets or clears a nade entry's landing-spot pin on its map radar. */
 export function useUpdateNadePosition() {
   const queryClient = useQueryClient()

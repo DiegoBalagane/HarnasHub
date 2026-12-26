@@ -55,6 +55,13 @@ export interface UpdateNadePositionPayload {
   y: number | null
 }
 
+/** How much of the team's room for films is taken. */
+export interface NadeVideoUsage {
+  usedBytes: number
+  limitBytes: number
+  count: number
+}
+
 /** A temporary address the film can be streamed from. */
 export interface NadeVideoLink {
   url: string
@@ -62,6 +69,14 @@ export interface NadeVideoLink {
 }
 
 export const nadesApi = {
+  uploadVideo: (
+    nadeId: string,
+    form: FormData,
+    onProgress: (fraction: number) => void,
+    signal: AbortSignal,
+  ) => apiClient.postForm<unknown>(API_ENDPOINTS.nadeVideo(nadeId), form, onProgress, signal),
+  deleteVideo: (nadeId: string) => apiClient.delete<void>(API_ENDPOINTS.nadeVideo(nadeId)),
+  getVideoUsage: () => apiClient.get<NadeVideoUsage>(API_ENDPOINTS.nadeVideoUsage),
   getVideoLink: (nadeId: string) => apiClient.get<NadeVideoLink>(API_ENDPOINTS.nadeVideo(nadeId)),
   posterUrl: (nadeId: string, videoId: string) =>
     `${API_SETTINGS.baseUrl}${API_ENDPOINTS.nadeVideo(nadeId)}/poster?v=${videoId}`,
