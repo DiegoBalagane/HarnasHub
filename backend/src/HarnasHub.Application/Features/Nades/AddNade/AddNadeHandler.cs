@@ -19,6 +19,7 @@ public class AddNadeHandler(IApplicationDbContext dbContext, ICurrentUserService
 			Id = Guid.NewGuid(),
 			MapName = request.MapName,
 			Type = request.Type,
+			Side = request.Side,
 			Title = request.Title,
 			Description = request.Description,
 			YoutubeUrl = request.YoutubeUrl,
@@ -30,9 +31,7 @@ public class AddNadeHandler(IApplicationDbContext dbContext, ICurrentUserService
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("nades", cancellationToken);
 
-		return new NadeEntryDto(
-			entry.Id, entry.MapName, entry.Type.ToString(), entry.Title, entry.Description, entry.YoutubeUrl,
-			entry.LandingX, entry.LandingY, entry.CreatedByUserId, entry.ThrowX, entry.ThrowY);
+		return entry.ToDto();
 	}
 
 	#endregion

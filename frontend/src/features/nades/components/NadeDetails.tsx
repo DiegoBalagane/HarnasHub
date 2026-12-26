@@ -1,6 +1,6 @@
-import { YoutubeEmbed } from '../../../components/YoutubeEmbed'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
+import { NadeMedia } from './NadeMedia'
 import type { NadeEntry } from '../../../services/nadesApi'
 import { grenadeTypeLabels } from '../labels'
 
@@ -26,7 +26,7 @@ export function NadeDetails({ nade, onClearPosition, isClearing, onClose }: Nade
         </Button>
       </div>
       {nade.description && <p className="mt-2 text-sm text-text-muted">{nade.description}</p>}
-      {nade.youtubeUrl && <YoutubeEmbed url={nade.youtubeUrl} title={nade.title} className="mt-3" />}
+      <NadeMedia key={nade.id} nade={nade} className="mt-3" />
       {onClearPosition && (
         <Button variant="ghost" size="sm" className="mt-3" disabled={isClearing} onClick={onClearPosition}>
           Usuń pozycję z mapy

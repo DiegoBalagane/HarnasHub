@@ -25,7 +25,8 @@ export default defineConfig({
         // or logs into the app gets the latest deployed version straight away, without an "Odśwież" step. The
         // cached copy is only a fallback when the network is down or slow. Already-open tabs are still switched
         // over by PwaUpdatePrompt (on navigation / when backgrounded).
-        globIgnores: ['**/index.html'],
+        // The video compressor is large and only needed to add a film, so it is fetched when that happens.
+        globIgnores: ['**/index.html', '**/video-compressor-*.js'],
         navigateFallback: null,
         cleanupOutdatedCaches: true,
         runtimeCaching: [

@@ -20,6 +20,9 @@ public static partial class StorageKeys
 	/// <summary>Prefix of analysis board backgrounds, without the trailing slash.</summary>
 	public const string BoardImagePrefix = "analysis-boards";
 
+	/// <summary>Prefix of grenade videos and their posters, without the trailing slash.</summary>
+	public const string NadeVideoPrefix = "nade-videos";
+
 	#endregion
 
 	#region Public Methods
@@ -29,6 +32,12 @@ public static partial class StorageKeys
 
 	/// <summary>Whether <paramref name="key"/> is the key of an uploaded board background.</summary>
 	public static bool IsBoardImage(string? key) => key is not null && BoardImageKey().IsMatch(key);
+
+	/// <summary>Key of a grenade video. Built by the server only; a client never names it.</summary>
+	public static string NadeVideo(Guid videoId) => $"{NadeVideoPrefix}/{videoId:N}.mp4";
+
+	/// <summary>Key of the poster belonging to <see cref="NadeVideo"/>.</summary>
+	public static string NadePoster(Guid videoId) => $"{NadeVideoPrefix}/{videoId:N}.jpg";
 
 	/// <summary>Key of a match's key moments approval.</summary>
 	public static string KeyMomentsApproval(Guid matchResultId) => $"matches/{matchResultId}/key-moments.json";

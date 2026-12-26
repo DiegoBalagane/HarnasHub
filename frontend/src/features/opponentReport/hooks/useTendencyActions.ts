@@ -51,6 +51,8 @@ export function useAddClusterToLibrary() {
       const nade = await nadesApi.addNade({
         mapName,
         type,
+        // Clusters come from the opponent's T rounds.
+        side: 'T',
         title:
           `Ich ${grenadeLabels[cluster.type]}${cluster.area ? ` ${cluster.area}` : ''} (${opponentName})`.slice(
             0,

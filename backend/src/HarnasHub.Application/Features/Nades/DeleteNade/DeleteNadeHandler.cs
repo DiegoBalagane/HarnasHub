@@ -3,11 +3,17 @@ using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Nades.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace HarnasHub.Application.Features.Nades.DeleteNade;
 
 /// <summary>Handles <see cref="DeleteNadeCommand"/>.</summary>
-public class DeleteNadeHandler(IApplicationDbContext dbContext, ICurrentUserService currentUser, IRealtimeNotifier realtimeNotifier)
+public class DeleteNadeHandler(
+	IApplicationDbContext dbContext,
+	ICurrentUserService currentUser,
+	IRealtimeNotifier realtimeNotifier,
+	IFileStorage fileStorage,
+	ILogger<DeleteNadeHandler> logger)
 	: IRequestHandler<DeleteNadeCommand, ErrorOr<Success>>
 {
 	#region Public Methods
@@ -21,16 +27,19 @@ public class DeleteNadeHandler(IApplicationDbContext dbContext, ICurrentUserServ
 			return NadeErrors.NotFound;
 		}
 
-		var isOwner = entry.CreatedByUserId == currentUser.UserId;
-		var isCoachOrManager = currentUser.Role == "Manager" || currentUser.IsCoach;
-
-		if (!isOwner && !isCoachOrManager)
+		if (!currentUser.CanModify(entry))
 		{
 			return NadeErrors.NotYourEntry;
 		}
 
 		dbContext.NadeEntries.Remove(entry);
 		await dbContext.SaveChangesAsync(cancellationToken);
+
+		if (entry.VideoId is { } videoId)
+		{
+			await NadeVideoFiles.DeleteAsync(fileStorage, videoId, logger);
+		}
+
 		await realtimeNotifier.NotifyAsync("nades", cancellationToken);
 
 		return Result.Success;

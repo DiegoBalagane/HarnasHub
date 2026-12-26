@@ -14,4 +14,7 @@ public record NadeEntryDto(
 	float? LandingY,
 	Guid CreatedByUserId,
 	float? ThrowX,
-	float? ThrowY);
+	float? ThrowY,
+	MapSide? Side,
+	Guid? VideoId,
+	int? VideoDurationMs);

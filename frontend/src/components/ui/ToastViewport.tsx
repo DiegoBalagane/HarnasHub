@@ -33,7 +33,8 @@ export function ToastViewport() {
   // The top layer keeps toasts visible over open dialogs; re-showing moves them above a newer one.
   useEffect(() => {
     const element = ref.current
-    if (!element || typeof element.showPopover !== 'function') return
+    // A toast raised while its host dialog closes lands in a detached element first; showing that one throws.
+    if (!element?.isConnected || typeof element.showPopover !== 'function') return
     if (element.matches(':popover-open')) element.hidePopover()
     element.showPopover()
   }, [toasts, host])

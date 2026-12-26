@@ -171,6 +171,8 @@ export const API_ENDPOINTS = {
   nades: '/api/nades',
   nadeById: (nadeId: string) => `/api/nades/${nadeId}`,
   nadePosition: (nadeId: string) => `/api/nades/${nadeId}/position`,
+  nadeVideo: (nadeId: string) => `/api/nades/${nadeId}/video`,
+  nadeVideoUsage: '/api/nades/video-usage',
   mapStrategy: {
     positions: (mapName: string, side: string) => `/api/map-strategy/${mapName}/${side}`,
     set: '/api/map-strategy',
