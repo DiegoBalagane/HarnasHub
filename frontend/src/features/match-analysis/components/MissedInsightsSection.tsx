@@ -54,14 +54,14 @@ export function MissedInsightsSection({ findings, addMissed, remove, share }: Mi
       </p>
       <ul className="flex flex-col gap-1 text-sm">
         {findings.map((finding) => (
-          <li key={finding.id} className="flex items-start justify-between gap-2">
+          <li key={finding.id} className="flex min-w-0 flex-col">
             <span className="min-w-0 break-words">
               {finding.comment}
               {finding.importance && (
                 <span className="ml-2 text-xs text-text-subtle">ważność {finding.importance}</span>
               )}
             </span>
-            <span className="flex shrink-0 flex-col items-end">
+            <span className="flex flex-wrap justify-end">
               <Button
                 variant="ghost"
                 type="button"
