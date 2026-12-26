@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { useIsCoachOrManager } from '../../features/auth/hooks/useIsCoachOrManager'
 import { MatchHeader } from '../../features/match-analysis/components/MatchHeader'
 import { MatchTabs } from '../../features/match-analysis/components/MatchTabs'
+import { TimelineWarning } from '../../features/match-analysis/components/TimelineWarning'
 import { useMatchView } from '../../features/match-analysis/hooks/useMatchView'
 import { EditResultForm } from '../../features/results/components/EditResultForm'
 import { useResults } from '../../features/results/hooks/useResults'
@@ -64,11 +65,7 @@ export function MatchDetailPage() {
               onSelectRound={view.openRound}
             />
 
-            {timelineWarning && (
-              <p role="alert" className="rounded-xl bg-surface-raised p-3 text-sm text-warning-300">
-                {timelineWarning}
-              </p>
-            )}
+            {timelineWarning && <TimelineWarning matchResultId={result.id} message={timelineWarning} />}
 
             {isEditing && (
               <Modal title="Edytuj wynik" onClose={() => setIsEditing(false)}>
