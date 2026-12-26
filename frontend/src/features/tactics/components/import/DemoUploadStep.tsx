@@ -33,6 +33,7 @@ export function DemoUploadStep({ onExtracted }: DemoUploadStepProps) {
       <input
         type="file"
         accept=".dem"
+        aria-label="Plik demki"
         onChange={(event) => {
           const split = splitDemoFiles(Array.from(event.target.files ?? []))
           setRejected(split.rejected)
@@ -52,7 +53,7 @@ export function DemoUploadStep({ onExtracted }: DemoUploadStepProps) {
       />
 
       <Button type="submit" disabled={!file || extract.isBusy}>
-        {extract.isBusy ? 'Analiza…' : 'Analizuj demkę'}
+        {extract.isBusy ? 'Analiza…' : extract.error ? 'Spróbuj ponownie' : 'Analizuj demkę'}
       </Button>
     </form>
   )

@@ -1,4 +1,4 @@
-import { API_ENDPOINTS } from '../constants'
+import { API_ENDPOINTS, UPLOAD_TIMEOUTS } from '../constants'
 import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { TrainingDemo } from './modelApi'
@@ -52,12 +52,11 @@ export const proDemosApi = {
   getDemos: () => apiClient.get<ProDemos>(API_ENDPOINTS.admin.proDemos.list),
   /** Starts the analysis job (result: TrainingDemoAnalysis) of a file already uploaded to storage. */
   analyzeDemo: (objectKey: string, playedAtUtc: string, source: string, fileName: string) =>
-    apiClient.post<JobAccepted>(API_ENDPOINTS.admin.proDemos.list, {
-      objectKey,
-      playedAtUtc,
-      source,
-      fileName,
-    }),
+    apiClient.post<JobAccepted>(
+      API_ENDPOINTS.admin.proDemos.list,
+      { objectKey, playedAtUtc, source, fileName },
+      UPLOAD_TIMEOUTS.requestMs,
+    ),
   updateDemo: (id: string, playedAtUtc: string, source: string) =>
     apiClient.put<TrainingDemo>(API_ENDPOINTS.admin.proDemos.demoById(id), { playedAtUtc, source }),
   deleteDemo: (id: string) => apiClient.delete<void>(API_ENDPOINTS.admin.proDemos.demoById(id)),

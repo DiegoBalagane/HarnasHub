@@ -1,9 +1,10 @@
-import { API_ENDPOINTS } from '../constants'
+import { API_ENDPOINTS, UPLOAD_TIMEOUTS } from '../constants'
 import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { MapName } from './nadesApi'
 import type { ConfidenceLevel } from './opponentReportApi'
 import { resultsApi } from './resultsApi'
+import { watchUpload } from './uploadWatchdog'
 
 /** "A" started the demo on T, "B" on CT. */
 export type DemoTeam = 'A' | 'B'
@@ -165,16 +166,26 @@ export function uploadWithProgress(
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('PUT', uploadUrl)
+    if (signal?.aborted) return reject(new DOMException('Upload aborted', 'AbortError'))
+    const watchdog = watchUpload(xhr, reject)
+    xhr.upload.onload = watchdog.sent
     xhr.upload.onprogress = (event) => {
+      watchdog.moving()
       if (event.lengthComputable) onProgress(event.loaded / event.total)
     }
-    xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300
-        ? resolve()
-        : reject(new Error(`Wgrywanie pliku do magazynu nie powiodło się (status ${xhr.status}).`))
-    xhr.onerror = () => reject(new Error('Wgrywanie pliku do magazynu nie powiodło się.'))
-    xhr.onabort = () => reject(new DOMException('Upload aborted', 'AbortError'))
-    if (signal?.aborted) return reject(new DOMException('Upload aborted', 'AbortError'))
+    xhr.onload = () => {
+      watchdog.stop()
+      if (xhr.status >= 200 && xhr.status < 300) resolve()
+      else reject(new Error(`Wgrywanie pliku do magazynu nie powiodło się (status ${xhr.status}).`))
+    }
+    xhr.onerror = () => {
+      watchdog.stop()
+      reject(new Error('Wgrywanie pliku do magazynu nie powiodło się. Sprawdź internet i spróbuj ponownie.'))
+    }
+    xhr.onabort = () => {
+      watchdog.stop()
+      reject(new DOMException('Upload aborted', 'AbortError'))
+    }
     signal?.addEventListener('abort', () => xhr.abort())
     xhr.send(file)
   })
@@ -187,11 +198,11 @@ export const opponentDemosApi = {
   uploadAndAnalyze: async (opponentName: string, file: File, onProgress: (fraction: number) => void) => {
     const { uploadUrl, objectKey } = await resultsApi.presignDemoUpload(file.size)
     await uploadWithProgress(uploadUrl, file, onProgress)
-    return apiClient.post<JobAccepted>(API_ENDPOINTS.opponents.analyzeDemo, {
-      opponentName,
-      objectKey,
-      fileName: file.name,
-    })
+    return apiClient.post<JobAccepted>(
+      API_ENDPOINTS.opponents.analyzeDemo,
+      { opponentName, objectKey, fileName: file.name },
+      UPLOAD_TIMEOUTS.requestMs,
+    )
   },
   setTeam: (demoId: string, team: DemoTeam) =>
     apiClient.put<OpponentDemo>(API_ENDPOINTS.opponents.demoTeam(demoId), { team }),

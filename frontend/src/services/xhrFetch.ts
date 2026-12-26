@@ -1,3 +1,5 @@
+import { watchUpload } from './uploadWatchdog'
+
 /** fetch() for request bodies whose upload progress matters: XMLHttpRequest is the only transport that reports it. */
 export function xhrFetch(
   url: string,
@@ -14,10 +16,15 @@ export function xhrFetch(
     xhr.open(init.method ?? 'POST', url)
     xhr.withCredentials = true
     for (const [name, value] of Object.entries(init.headers)) xhr.setRequestHeader(name, value)
+    if (init.signal?.aborted) return reject(new DOMException('Upload aborted', 'AbortError'))
+    const watchdog = watchUpload(xhr, reject)
+    xhr.upload.onload = watchdog.sent
     xhr.upload.onprogress = (event) => {
+      watchdog.moving()
       if (event.lengthComputable) onUploadProgress(event.loaded / event.total)
     }
     xhr.onload = () => {
+      watchdog.stop()
       const headers = new Headers()
       for (const line of xhr
         .getAllResponseHeaders()
@@ -28,9 +35,14 @@ export function xhrFetch(
       }
       resolve(new Response(xhr.status === 204 ? null : xhr.responseText, { status: xhr.status, headers }))
     }
-    xhr.onerror = () => reject(new TypeError('Failed to fetch'))
-    xhr.onabort = () => reject(new DOMException('Upload aborted', 'AbortError'))
-    if (init.signal?.aborted) return reject(new DOMException('Upload aborted', 'AbortError'))
+    xhr.onerror = () => {
+      watchdog.stop()
+      reject(new TypeError('Failed to fetch'))
+    }
+    xhr.onabort = () => {
+      watchdog.stop()
+      reject(new DOMException('Upload aborted', 'AbortError'))
+    }
     init.signal?.addEventListener('abort', () => xhr.abort())
     xhr.send(init.body)
   })

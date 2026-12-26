@@ -22,7 +22,7 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
   autoDownloadAvailable,
 }: DemoUploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const { items, busy, upload, complete, fail } = useUploadOpponentDemos(opponentName)
+  const { items, busy, upload, retry, complete, fail } = useUploadOpponentDemos(opponentName)
   const download = useFaceitDemoDownload(opponentName)
   const [maps, setMaps] = useState<MapName[]>([])
   const [rejected, setRejected] = useState<string[]>([])
@@ -73,7 +73,13 @@ export const DemoUploadPanel = memo(function DemoUploadPanel({
       {items.length > 0 && (
         <ul className="flex flex-col gap-1 text-sm">
           {items.map((item) => (
-            <DemoUploadRow key={item.id} item={item} onDone={complete} onFailed={fail} />
+            <DemoUploadRow
+              key={item.id}
+              item={item}
+              onDone={complete}
+              onFailed={fail}
+              onRetry={busy ? undefined : retry}
+            />
           ))}
         </ul>
       )}

@@ -1,4 +1,4 @@
-import { API_ENDPOINTS } from '../constants'
+import { API_ENDPOINTS, UPLOAD_TIMEOUTS } from '../constants'
 import { apiClient } from './apiClient'
 
 /** Lifecycle state of a background job. */
@@ -29,7 +29,8 @@ export function isJobFinished(job: Pick<Job, 'status'> | undefined): boolean {
 }
 
 export const jobsApi = {
-  getJob: <TResult>(jobId: string) => apiClient.get<Job<TResult>>(API_ENDPOINTS.jobs.byId(jobId)),
+  getJob: <TResult>(jobId: string) =>
+    apiClient.get<Job<TResult>>(API_ENDPOINTS.jobs.byId(jobId), UPLOAD_TIMEOUTS.requestMs),
   /** Stops a queued or running job the caller started. */
   cancelJob: (jobId: string) => apiClient.delete<void>(API_ENDPOINTS.jobs.byId(jobId)),
 }

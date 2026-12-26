@@ -260,11 +260,15 @@ export const API_ENDPOINTS = {
   },
 } as const
 
-/** Background jobs: status poll interval without a live SignalR connection, and the slower safety poll while connected
- * (pushes on the `job:{id}` topic normally drive the refetches). */
+/** When a demo upload is given up: no bytes moving (`stallMs`), no answer to a sent file (`responseMs`) or to a small
+ * request that starts or checks an analysis (`requestMs`). The total time is never limited. */
+export const UPLOAD_TIMEOUTS = { stallMs: 60_000, responseMs: 120_000, requestMs: 60_000 } as const
+
 /** When a new deployed build is checked for and how soon after opening it may be applied without asking. */
 export const PWA_UPDATE_SETTINGS = { checkIntervalMs: 60_000, applyImmediatelyWithinMs: 10_000 } as const
 
+/** Background jobs: status poll interval without a live SignalR connection, and the slower safety poll while connected
+ * (pushes on the `job:{id}` topic normally drive the refetches). */
 export const JOB_SETTINGS = { pollIntervalMs: 2_000, connectedPollIntervalMs: 10_000 } as const
 
 export const STORAGE_KEYS = {

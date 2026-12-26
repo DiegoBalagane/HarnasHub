@@ -1,4 +1,4 @@
-import { API_ENDPOINTS } from '../constants'
+import { API_ENDPOINTS, UPLOAD_TIMEOUTS } from '../constants'
 import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { GrenadeType } from './nadesApi'
@@ -336,8 +336,9 @@ export const matchAnalysisApi = {
     apiClient.post<void>(API_ENDPOINTS.includeAnalysisPlayer(matchResultId), { steamId64 }),
   /** Starts a background job (result: MatchDemoAnalysis); objectKey comes from resultsApi.presignDemoUpload after the PUT. */
   attachDemo: (matchResultId: string, objectKey: string, allowIncomplete = false) =>
-    apiClient.post<JobAccepted>(API_ENDPOINTS.attachResultDemo(matchResultId), {
-      objectKey,
-      allowIncomplete,
-    }),
+    apiClient.post<JobAccepted>(
+      API_ENDPOINTS.attachResultDemo(matchResultId),
+      { objectKey, allowIncomplete },
+      UPLOAD_TIMEOUTS.requestMs,
+    ),
 }

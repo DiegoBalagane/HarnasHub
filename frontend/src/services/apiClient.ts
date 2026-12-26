@@ -1,6 +1,7 @@
 import { useListLimitStore } from '../components/useListLimitStore'
 import { API_ENDPOINTS, API_SETTINGS, STORAGE_KEYS } from '../constants'
 import { legacyToken, renewSession } from './sessionRenewal'
+import { NO_RESPONSE_MESSAGE } from './uploadWatchdog'
 import { xhrFetch } from './xhrFetch'
 
 export class ApiError extends Error {
@@ -58,6 +59,9 @@ async function retryAfter401(
 
 /** Replaces the browser's "Failed to fetch" with a message the user can act on; aborts pass through unchanged. */
 function explainNetworkError(error: unknown): never {
+  if (error instanceof DOMException && error.name === 'TimeoutError') {
+    throw new ApiError(0, NO_RESPONSE_MESSAGE)
+  }
   if (!(error instanceof TypeError)) throw error
   throw new ApiError(0, 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.')
 }
@@ -107,10 +111,16 @@ async function request<TResponse>(
   return data as TResponse
 }
 
+/** A limit for requests that must not keep a progress bar waiting for ever. */
+function withTimeout(timeoutMs: number | undefined): RequestInit {
+  return timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}
+}
+
 export const apiClient = {
-  get: <TResponse>(path: string) => request<TResponse>(path, { method: 'GET' }),
-  post: <TResponse>(path: string, body: unknown) =>
-    request<TResponse>(path, { method: 'POST', body: JSON.stringify(body) }),
+  get: <TResponse>(path: string, timeoutMs?: number) =>
+    request<TResponse>(path, { method: 'GET', ...withTimeout(timeoutMs) }),
+  post: <TResponse>(path: string, body: unknown, timeoutMs?: number) =>
+    request<TResponse>(path, { method: 'POST', body: JSON.stringify(body), ...withTimeout(timeoutMs) }),
   postForm: <TResponse>(
     path: string,
     formData: FormData,
