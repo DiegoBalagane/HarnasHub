@@ -1,4 +1,4 @@
-import { API_ENDPOINTS } from '../constants'
+import { API_ENDPOINTS, API_SETTINGS } from '../constants'
 import type { MapSide } from './mapStrategyApi'
 import { apiClient } from './apiClient'
 
@@ -21,6 +21,9 @@ export interface NadeEntry {
   createdByUserId: string
   /** Side the lineup is thrown from; null for older entries. */
   side: MapSide | null
+  /** Identifies the own video; null when there is none. */
+  videoId: string | null
+  videoDurationMs: number | null
   /** Radar-relative throw spot; set only for entries imported from a demo. */
   throwX?: number | null
   throwY?: number | null
@@ -52,7 +55,16 @@ export interface UpdateNadePositionPayload {
   y: number | null
 }
 
+/** A temporary address the film can be streamed from. */
+export interface NadeVideoLink {
+  url: string
+  expiresAtUtc: string
+}
+
 export const nadesApi = {
+  getVideoLink: (nadeId: string) => apiClient.get<NadeVideoLink>(API_ENDPOINTS.nadeVideo(nadeId)),
+  posterUrl: (nadeId: string, videoId: string) =>
+    `${API_SETTINGS.baseUrl}${API_ENDPOINTS.nadeVideo(nadeId)}/poster?v=${videoId}`,
   getNades: (filters: { mapName?: MapName; type?: GrenadeType }) => {
     const params = new URLSearchParams()
     if (filters.mapName) params.set('mapName', filters.mapName)

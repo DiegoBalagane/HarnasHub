@@ -13,6 +13,8 @@ export function nadeFixture(overrides: Partial<NadeEntry> = {}): NadeEntry {
     landingY: null,
     createdByUserId: 'author',
     side: null,
+    videoId: null,
+    videoDurationMs: null,
     ...overrides,
   }
 }

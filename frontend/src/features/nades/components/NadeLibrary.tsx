@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { YoutubeEmbed } from '../../../components/YoutubeEmbed'
 import { confirmAction } from '../../../components/confirmAction'
 import { useShowMore } from '../../../components/useShowMore'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { Sheet } from '../../../components/ui/Sheet'
+import { NadeMedia } from './NadeMedia'
 import type { NadeEntry } from '../../../services/nadesApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
@@ -49,7 +49,7 @@ export function NadeLibrary({ nades, resetKey }: NadeLibraryProps) {
                 </p>
               </div>
               {nade.description && <p className="mt-2 text-sm text-text-muted">{nade.description}</p>}
-              {nade.youtubeUrl && <YoutubeEmbed url={nade.youtubeUrl} title={nade.title} className="mt-3" />}
+              <NadeMedia nade={nade} className="mt-3" />
               {(canModerate || nade.createdByUserId === userId) && (
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
                   <Button variant="ghost" size="sm" onClick={() => setEditing(nade)}>
