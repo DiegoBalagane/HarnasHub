@@ -38,3 +38,6 @@ CLAUDE.local.md
 .omc/
 **/.omc/
 .serena/
+
+# Internal QA and security reports, kept out of the public repository
+docs/QA-*.md
