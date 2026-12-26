@@ -12,9 +12,11 @@ public static class DuplicateMatchFinder
 {
 	#region Public Methods
 
-	/// <summary>The first such match, or null. Only matches with as many rounds are opened.</summary>
+	/// <summary>The first such match other than <paramref name="ignoredMatchResultId"/>, or null. Only matches with as many
+	/// rounds are opened.</summary>
 	public static async Task<DuplicateMatchDto?> FindAsync(
-		IApplicationDbContext dbContext, IFileStorage fileStorage, DemoTimeline timeline, CancellationToken cancellationToken)
+		IApplicationDbContext dbContext, IFileStorage fileStorage, DemoTimeline timeline, CancellationToken cancellationToken,
+		Guid? ignoredMatchResultId = null)
 	{
 		if (!fileStorage.IsConfigured || timeline.Rounds.Count == 0)
 		{
@@ -22,7 +24,7 @@ public static class DuplicateMatchFinder
 		}
 
 		var candidates = await dbContext.MatchDemoAnalyses.AsNoTracking()
-			.Where(a => a.RoundsCount == timeline.Rounds.Count)
+			.Where(a => a.RoundsCount == timeline.Rounds.Count && a.MatchResultId != ignoredMatchResultId)
 			.Join(dbContext.MatchResults.AsNoTracking(), a => a.MatchResultId, r => r.Id,
 				(a, r) => new { a.Id, a.ObjectKey, a.CreatedAtUtc, MatchResultId = r.Id, r.Opponent, r.PlayedAtUtc })
 			.OrderByDescending(c => c.PlayedAtUtc)

@@ -9,9 +9,9 @@ import { splitDemoFiles } from '../../../services/demoFile'
 import { RejectedFiles } from '../../../components/RejectedFiles'
 import { useLinkOpponentFaceit } from '../../opponentReport/hooks/useOpponentReport'
 import { linkSourceOf, toDateTimeLocal } from '../faceitPrefill'
-import { useAddResult, useAnalyzeDemo } from '../hooks/useResults'
+import { useAddResult, useAnalyzeDemo, useResults } from '../hooks/useResults'
 import { useResultDraft } from '../hooks/useResultDraft'
-import { missingDraftFields } from '../resultDraft'
+import { findSameResult, missingDraftFields } from '../resultDraft'
 import { DemoAnalysisSection } from './DemoAnalysisSection'
 import { ResultFields } from './ResultFields'
 
@@ -30,6 +30,7 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
   const [demoInputKey, setDemoInputKey] = useState(0)
   const [rejected, setRejected] = useState<string[]>([])
   const addResult = useAddResult()
+  const results = useResults()
   const analyzeDemo = useAnalyzeDemo()
   const form = useResultDraft(analyzeDemo.result)
   const { draft, analysis, faction, selectedTeam, notes, linkOpponent } = form
@@ -88,6 +89,8 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
   }
 
   const missing = missingDraftFields(draft)
+  // A demo of an already logged game is recognised by the server; this covers matches that have no demo to compare.
+  const sameResult = analysis?.duplicateOf ? undefined : findSameResult(results.data ?? [], draft)
   const needsConfirmation = !!analysis?.isIncomplete && !form.acceptIncomplete
 
   useModalGuard({
@@ -159,6 +162,16 @@ export function AddResultForm({ onDone }: AddResultFormProps) {
       {showFields && (
         <>
           <ResultFields draft={draft} onChange={form.change} isDateGuessed={form.isDateGuessed} />
+
+          {sameResult && !addResult.isPending && (
+            <p role="alert" className="rounded-xl bg-surface-raised p-3 text-sm text-warning-300">
+              Taki wynik jest już zapisany tego dnia (ten sam rywal, mapa i wynik). Jeśli to inny mecz, zapisz
+              mimo to.{' '}
+              <Link className="underline" to={`/results/${sameResult.id}`}>
+                Otwórz zapisany mecz
+              </Link>
+            </p>
+          )}
 
           <Field label="Notatki pomeczowe (opcjonalnie)">
             {(control) => (

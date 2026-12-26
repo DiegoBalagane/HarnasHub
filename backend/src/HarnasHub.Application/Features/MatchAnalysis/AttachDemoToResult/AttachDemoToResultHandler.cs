@@ -70,6 +70,8 @@ public class AttachDemoToResultHandler(
 		var roster = await MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken);
 		var ourTeam = TimelineTeamResolver.ResolveOurTeam(timeline.Rounds, roster, result.OurScore, result.OpponentScore);
 
+		var duplicateOf = await DuplicateMatchFinder.FindAsync(dbContext, fileStorage, timeline, cancellationToken, result.Id);
+
 		try
 		{
 			var analysis = await MatchTimelineAttacher.AttachAsync(
@@ -98,7 +100,8 @@ public class AttachDemoToResultHandler(
 				ImportedStats = imported,
 				DemoOurScore = score?.OurScore,
 				DemoOpponentScore = score?.OpponentScore,
-				DemoMapName = timeline.MapName?.ToString()
+				DemoMapName = timeline.MapName?.ToString(),
+				DuplicateOf = duplicateOf
 			};
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)

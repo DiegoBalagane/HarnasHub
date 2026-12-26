@@ -191,6 +191,30 @@ public class AttachDemoToResultHandlerTests
 		Assert.All(rows, row => Assert.Equal(7, row.Kills));
 	}
 
+	[Fact]
+	public async Task Should_warn_that_the_same_game_is_already_logged_under_another_match()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var first = MatchTimelineFactory.Result();
+		var second = MatchTimelineFactory.Result(opponentScore: 5);
+		dbContext.MatchResults.AddRange(first, second);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var storage = new TestFileStorage();
+		var parser = new TestDemoParser(timeline: WithStats(kills: 3));
+
+		var original = await Handler(dbContext, storage, parser)
+			.Handle(new AttachDemoToResultCommand(first.Id, DemoKey), CancellationToken.None);
+		var replaced = await Handler(dbContext, storage, parser)
+			.Handle(new AttachDemoToResultCommand(first.Id, DemoKey), CancellationToken.None);
+		var copy = await Handler(dbContext, storage, parser)
+			.Handle(new AttachDemoToResultCommand(second.Id, DemoKey), CancellationToken.None);
+
+		Assert.Null(original.Value.DuplicateOf);
+		Assert.Null(replaced.Value.DuplicateOf);
+		Assert.Equal(first.Id, copy.Value.DuplicateOf?.MatchResultId);
+		Assert.Equal(2, await dbContext.MatchDemoAnalyses.CountAsync());
+	}
+
 	[Theory]
 	[InlineData(false, 0)]
 	[InlineData(true, 1)]

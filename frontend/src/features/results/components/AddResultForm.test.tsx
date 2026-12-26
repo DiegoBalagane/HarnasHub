@@ -8,9 +8,11 @@ import { AddResultForm } from './AddResultForm'
 const analysisState = vi.hoisted(() => ({
   result: undefined as AnalyzeDemoResult | undefined,
   reset: vi.fn(),
+  saved: [] as object[],
 }))
 
 vi.mock('../hooks/useResults', () => ({
+  useResults: () => ({ data: analysisState.saved }),
   useAddResult: () => ({ mutate: vi.fn(), isPending: false, isError: false, error: null }),
   useAnalyzeDemo: () => ({
     start: vi.fn(),
@@ -67,7 +69,29 @@ function analysis(isMatchmaking = false): AnalyzeDemoResult {
 describe('AddResultForm demo warnings', () => {
   beforeEach(() => {
     analysisState.result = undefined
+    analysisState.saved = []
     mockFetch([])
+  })
+
+  it('warns about a hand-typed result that is already logged and still lets it be saved', async () => {
+    analysisState.saved = [
+      {
+        id: 'm9',
+        opponent: 'Rywal',
+        ourScore: 13,
+        opponentScore: 7,
+        mapName: null,
+        playedAtUtc: new Date().toISOString(),
+      },
+    ]
+    renderWithProviders(<AddResultForm />)
+    await userEvent.click(screen.getByRole('button', { name: 'Wpisz ręcznie' }))
+    await userEvent.type(screen.getByLabelText('Rywal'), 'rywal ')
+    await userEvent.type(screen.getByLabelText('Nasz wynik'), '13')
+    await userEvent.type(screen.getByLabelText('Wynik rywala'), '7')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Taki wynik jest już zapisany')
+    expect(screen.getByRole('button', { name: 'Zapisz wynik' })).toBeEnabled()
   })
 
   it('saves a truncated demo only after the coach confirms it', async () => {

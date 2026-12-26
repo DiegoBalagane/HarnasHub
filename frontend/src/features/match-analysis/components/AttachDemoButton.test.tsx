@@ -53,6 +53,16 @@ describe('AttachDemoButton', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('0:999, bez mapy')
   })
 
+  it('warns that the attached game is already logged under another match', () => {
+    attach.result = {
+      ...outcome,
+      duplicateOf: { matchResultId: 'm2', opponent: 'Rywal', playedAtUtc: '2026-05-01T12:00:00Z' },
+    }
+    renderWithProviders(<AttachDemoNotice matchResultId="m1" />)
+
+    expect(screen.getByRole('link', { name: 'Otwórz tamten mecz' })).toHaveAttribute('href', '/results/m2')
+  })
+
   it('sends an incomplete demo again only when the coach says so', async () => {
     attach.result = { ...outcome, needsConfirmation: true }
     renderWithProviders(<AttachDemoButton matchResultId="m1" />)

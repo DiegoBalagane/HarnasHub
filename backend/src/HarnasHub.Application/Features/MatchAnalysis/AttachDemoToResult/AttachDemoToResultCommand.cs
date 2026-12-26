@@ -1,6 +1,7 @@
 #region Usings
 
 using ErrorOr;
+using HarnasHub.Application.Features.Results.Shared;
 using MediatR;
 
 #endregion
@@ -31,4 +32,7 @@ public record MatchDemoAnalysisDto(Guid MatchResultId, int RoundsCount, int Pars
 
 	/// <summary>True when the demo is incomplete and has to be sent again with the coach's consent.</summary>
 	public bool NeedsConfirmation { get; init; }
+
+	/// <summary>Another logged match of the same game — attached all the same, but its stats now count twice.</summary>
+	public DuplicateMatchDto? DuplicateOf { get; init; }
 }

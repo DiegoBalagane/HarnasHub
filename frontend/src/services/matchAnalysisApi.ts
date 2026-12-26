@@ -2,6 +2,7 @@ import { API_ENDPOINTS, UPLOAD_TIMEOUTS } from '../constants'
 import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { GrenadeType } from './nadesApi'
+import type { DuplicateMatch } from './resultsApi'
 
 export type Side = 'T' | 'CT'
 export type BuyType = 'Pistol' | 'Eco' | 'SemiEco' | 'Force' | 'Full'
@@ -112,6 +113,8 @@ export interface MatchDemoAnalysis {
   demoMapName?: string | null
   /** The demo is incomplete and nothing was saved; send it again with consent. */
   needsConfirmation?: boolean
+  /** Another logged match of the same game; the demo is attached, but the stats now count twice. */
+  duplicateOf?: DuplicateMatch | null
 }
 
 /** One 1vX situation. */

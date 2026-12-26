@@ -56,9 +56,16 @@ export interface DemoTeamPreview {
   opponentScore: number
 }
 
+/** A logged match played in the same game as an analysed demo. */
+export interface DuplicateMatch {
+  matchResultId: string
+  opponent: string
+  playedAtUtc: string
+}
+
 export interface AnalyzeDemoResult {
   /** A logged match of the same game, when this demo was already saved once. */
-  duplicateOf?: { matchResultId: string; opponent: string; playedAtUtc: string } | null
+  duplicateOf?: DuplicateMatch | null
   roundsPlayed: number
   mapName: string | null
   teamA: DemoTeamPreview
