@@ -17,6 +17,8 @@ export interface PreparedVideo {
   video: Blob
   poster: Blob
   sourceBytes: number
+  /** Something the player should know, e.g. that the film starts a little earlier than chosen. */
+  note?: string
 }
 
 /** Why a recording could not be turned into a film. */
@@ -24,7 +26,7 @@ export type VideoErrorCode = 'no-encoder' | 'unreadable' | 'too-big' | 'result-t
 
 const messages: Record<VideoErrorCode, string> = {
   'no-encoder':
-    'Ta przeglądarka nie potrafi skompresować filmu. Użyj Chrome, Edge albo Firefoksa na komputerze lub Safari 16.4+, albo wklej link do YouTube.',
+    'Ta przeglądarka nie potrafi skompresować filmu, a bez kompresji przyjmiemy tylko nagranie H.264 do 1920 px i 32 MB. Użyj Chrome, Edge albo Firefoksa na komputerze lub Safari 16.4+, albo wklej link do YouTube.',
   unreadable: 'Nie da się odczytać tego nagrania. Zapisz je jako MP4 (H.264) i spróbuj ponownie.',
   'too-big': 'Plik ma ponad 2 GB. Przytnij nagranie w innym programie albo nagraj krótsze.',
   'result-too-big': 'Film po kompresji jest za duży. Skróć wybrany fragment.',
@@ -75,6 +77,25 @@ export function fitDimensions(width: number, height: number): { width: number; h
   const scale = Math.min(1, maxWidth / width, maxHeight / height)
   const even = (side: number) => Math.max(2, Math.round((side * scale) / 2) * 2)
   return { width: even(width), height: even(height) }
+}
+
+/** Longest film the server takes without compression; it allows a second more than the chosen 30. */
+export const MAX_REMUX_SECONDS = 30.5
+/** Longest side of a frame the server accepts. */
+export const MAX_VIDEO_SIDE = 1920
+
+/** What a recording must be to go out as it is, only cut: null when it can. */
+export function remuxProblem(source: {
+  codec: string | null
+  width: number
+  height: number
+  seconds: number
+}): VideoErrorCode | null {
+  const fits =
+    source.codec === 'avc' &&
+    Math.max(source.width, source.height) <= MAX_VIDEO_SIDE &&
+    source.seconds <= MAX_REMUX_SECONDS
+  return fits ? null : 'no-encoder'
 }
 
 /** A file size in MB or, from 1 GB, in GB. */

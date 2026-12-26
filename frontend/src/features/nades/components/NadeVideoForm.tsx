@@ -21,7 +21,8 @@ export function NadeVideoForm({ nadeId, onDone }: NadeVideoFormProps) {
     event.preventDefault()
     const film = await video.prepare()
     if (!film || !(await video.upload(nadeId, film))) return
-    toast(`Film zapisany: ${formatSize(film.sourceBytes)} → ${formatSize(film.video.size)}`, {
+    const sizes = `Film zapisany: ${formatSize(film.sourceBytes)} → ${formatSize(film.video.size)}`
+    toast(film.note ? `${sizes}. ${film.note}` : sizes, {
       tone: 'success',
     })
     onDone()
