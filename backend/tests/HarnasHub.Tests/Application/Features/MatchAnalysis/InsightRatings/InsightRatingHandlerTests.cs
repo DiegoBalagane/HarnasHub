@@ -121,6 +121,23 @@ public class InsightRatingHandlerTests
 	}
 
 	[Fact]
+	public async Task Export_masks_names_the_rules_wrote_into_a_rated_insight()
+	{
+		var match = await SeedAsync();
+		await RateAsync(match.Id, InsightVerdict.Accurate, "ok");
+		_db.Users.Add(new User { Id = Guid.NewGuid(), DiscordId = "2", DisplayName = "Zawodnik", InGameNickname = "Kowal" });
+		var rating = await _db.MatchInsightRatings.SingleAsync();
+		rating.InsightTitle = "Wejścia – Kowal: 0/4";
+		rating.InsightDetail = "Najczęściej ginął: Kowal (4: R1, R2, R3, R4).";
+		await _db.SaveChangesAsync(default);
+
+		var json = JsonSerializer.Serialize(await Export());
+
+		Assert.DoesNotContain("Kowal", json);
+		Assert.Contains("[gracz]", json);
+	}
+
+	[Fact]
 	public async Task Export_contains_no_names_steam_ids_or_match_identifiers()
 	{
 		var match = await SeedAsync();
