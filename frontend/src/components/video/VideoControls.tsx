@@ -19,6 +19,8 @@ interface VideoControlsProps {
   onSpeed: (speed: number) => void
   onToggleLoop: () => void
   onFullscreen: () => void
+  /** The player fills the page itself, so the button closes it. */
+  isExpanded: boolean
   isMarkerShown: boolean
   /** Absent when the film has no crosshair marker to switch. */
   onToggleMarker?: () => void
@@ -37,6 +39,7 @@ export const VideoControls = memo(function VideoControls({
   onSpeed,
   onToggleLoop,
   onFullscreen,
+  isExpanded,
   isMarkerShown,
   onToggleMarker,
 }: VideoControlsProps) {
@@ -98,7 +101,7 @@ export const VideoControls = memo(function VideoControls({
           </button>
         )}
         <button type="button" onClick={onFullscreen} className={`${textButton} text-text-muted`}>
-          Pełny ekran
+          {isExpanded ? 'Zamknij pełny ekran' : 'Pełny ekran'}
         </button>
       </div>
     </div>

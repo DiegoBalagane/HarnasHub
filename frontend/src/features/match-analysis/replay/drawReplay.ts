@@ -1,5 +1,5 @@
 import { REPLAY_SETTINGS } from '../../../constants'
-import { placeLabel, type LabelBox } from './labelLayout'
+import { layoutLabels, type LabelledDot } from './labelLayout'
 import { playerLabel } from './playerLabel'
 import type { DemoGrenadeType } from '../../../services/opponentDemosApi'
 import type { RoundReplay } from '../../../services/replayApi'
@@ -31,7 +31,7 @@ export function drawReplay(
   height: number,
   scene: ScenePlusTime,
 ): void {
-  const { replay, series, deaths, t } = scene
+  const { replay, t } = scene
   const size = Math.min(width, height)
   ctx.clearRect(0, 0, width, height)
 
@@ -76,9 +76,24 @@ export function drawReplay(
     ctx.stroke()
   }
 
+  drawPlayers(ctx, width, height, scene)
+}
+
+// Where each name stood in the previous frame, per replay.
+const labelPlaces = new WeakMap<RoundReplay, Map<number, number>>()
+
+/** Every dot first and every name after, so that no dot is painted over a name. */
+function drawPlayers(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  { replay, series, deaths, t }: ScenePlusTime,
+): void {
+  const radius = REPLAY_SETTINGS.dotRadiusPx
   ctx.font = `${REPLAY_SETTINGS.labelFontPx}px sans-serif`
   ctx.textAlign = 'center'
-  const labels: LabelBox[] = []
+
+  const alive: (LabelledDot & { name: string; color: string })[] = []
   replay.players.forEach((player, index) => {
     const death = deaths.get(index)
     if (death !== undefined && death <= t) return
@@ -88,17 +103,41 @@ export function drawReplay(
     const y = point.y * height
     ctx.fillStyle = sideColors[player.side]
     ctx.beginPath()
-    const radius = REPLAY_SETTINGS.dotRadiusPx
     if (player.side === 'T') ctx.arc(x, y, radius, 0, Math.PI * 2)
     else ctx.rect(x - radius, y - radius, radius * 2, radius * 2)
     ctx.fill()
     ctx.lineWidth = player.team === 'Ours' ? 2 : 1
     ctx.strokeStyle = player.team === 'Ours' ? '#ffffff' : 'rgba(0, 0, 0, 0.6)'
     ctx.stroke()
+    const name = playerLabel(player.name)
+    alive.push({ id: index, x, y, width: ctx.measureText(name).width, name, color: sideColors[player.side] })
+  })
+
+  let places = labelPlaces.get(replay)
+  if (!places) labelPlaces.set(replay, (places = new Map()))
+  const labels = layoutLabels(
+    alive,
+    { width, height },
+    { lineHeight: REPLAY_SETTINGS.labelFontPx, dotRadius: radius },
+    places,
+  )
+
+  labels.forEach((label, index) => {
+    const { x, y, name, color } = alive[index]
+    if (label.isDetached) {
+      ctx.lineWidth = 1
+      ctx.strokeStyle = color
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(label.x, label.y > y ? label.y - REPLAY_SETTINGS.labelFontPx : label.y)
+      ctx.stroke()
+    }
+    // A dark edge keeps the name readable over the map, smoke and leader lines.
+    ctx.lineWidth = 3
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)'
+    ctx.strokeText(name, label.x, label.y)
     ctx.fillStyle = '#f5f5f5'
-    const label = playerLabel(player.name)
-    const labelWidth = ctx.measureText(label).width
-    ctx.fillText(label, x, placeLabel(labels, x, y - radius - 3, labelWidth, REPLAY_SETTINGS.labelFontPx))
+    ctx.fillText(name, label.x, label.y)
   })
 }
 

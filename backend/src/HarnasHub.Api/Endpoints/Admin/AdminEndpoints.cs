@@ -1,4 +1,5 @@
 using HarnasHub.Api.Common;
+using HarnasHub.Application.Features.Admin.ClaimStorage;
 using HarnasHub.Application.Features.Admin.GetAdminStatus;
 using HarnasHub.Application.Features.Admin.SendDiscordTest;
 using HarnasHub.Application.Features.Stats.RecalculateDemoStats;
@@ -28,6 +29,13 @@ public class AdminEndpoints : IEndpoint
 		group.MapPost("/stats/recalculate", async (ISender sender, CancellationToken cancellationToken, bool apply = false) =>
 		{
 			var result = await sender.Send(new RecalculateDemoStatsCommand(apply), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		});
+
+		// Declares the bucket this environment's own, which lets the hourly cleanup delete from it again.
+		group.MapPost("/storage/claim", async (ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new ClaimStorageCommand(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fitDimensions, initialRange, moveRange, VideoError } from './videoRules'
+import { fitDimensions, initialRange, moveRange, VideoError, remuxProblem } from './videoRules'
 
 describe('initialRange', () => {
   it('keeps the beginning, at most 30 seconds', () => {
@@ -45,5 +45,22 @@ describe('fitDimensions', () => {
 describe('VideoError', () => {
   it('says what the player can do about it', () => {
     expect(new VideoError('no-encoder').message).toContain('YouTube')
+  })
+})
+
+describe('remuxProblem', () => {
+  const fits = { codec: 'avc', width: 1920, height: 1080, seconds: 29 }
+
+  it('lets an H.264 recording within the server limits through', () => {
+    expect(remuxProblem(fits)).toBeNull()
+  })
+
+  it.each([
+    [{ ...fits, codec: 'hevc' }],
+    [{ ...fits, codec: null }],
+    [{ ...fits, width: 2560, height: 1440 }],
+    [{ ...fits, seconds: 31 }],
+  ])('refuses what only compression could fix: %o', (source) => {
+    expect(remuxProblem(source)).toBe('no-encoder')
   })
 })

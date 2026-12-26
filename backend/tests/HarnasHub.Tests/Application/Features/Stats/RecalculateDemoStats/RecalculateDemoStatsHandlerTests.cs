@@ -31,6 +31,9 @@ public class RecalculateDemoStatsHandlerTests
 		// Every number a run may rewrite is in the preview, not only the headline ones.
 		Assert.Equal((row.Assists, row.EntryKills, row.EntryDeaths), (change.OldAssists, change.OldEntryKills, change.OldEntryDeaths));
 		Assert.Equal((0, 0, 1), (change.NewAssists, change.NewEntryKills, change.NewEntryDeaths));
+		// The report names the player and the match, so a manager can tell what would change.
+		Assert.NotEmpty(change.PlayerName);
+		Assert.Equal(row.MatchResultId, Assert.Single(result.Value.Matches).MatchResultId);
 		Assert.Equal(0, (await dbContext.PlayerMatchStats.AsNoTracking().SingleAsync(s => s.Id == row.Id)).KastPercentage);
 	}
 

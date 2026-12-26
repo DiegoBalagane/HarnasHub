@@ -16,7 +16,11 @@ public record RecalculateDemoStatsDto(
 	bool Applied,
 	int MatchesChecked,
 	IReadOnlyList<RecalculatedStatDto> Changes,
-	IReadOnlyList<SkippedRecalculationDto> Skipped);
+	IReadOnlyList<SkippedRecalculationDto> Skipped,
+	IReadOnlyList<RecalculatedMatchDto> Matches);
+
+/// <summary>Names a match listed in the report.</summary>
+public record RecalculatedMatchDto(Guid MatchResultId, string Opponent, DateTime PlayedAtUtc);
 
 /// <summary>One stat row whose numbers differ from what the stored timeline gives.</summary>
 public record RecalculatedStatDto(
@@ -35,7 +39,8 @@ public record RecalculatedStatDto(
 	int? OldEntryKills,
 	int NewEntryKills,
 	int? OldEntryDeaths,
-	int NewEntryDeaths);
+	int NewEntryDeaths,
+	string PlayerName = "");
 
 /// <summary>A match or row left untouched, and why.</summary>
-public record SkippedRecalculationDto(Guid MatchResultId, Guid? StatId, string Reason);
+public record SkippedRecalculationDto(Guid MatchResultId, Guid? StatId, string Reason, string? PlayerName = null);

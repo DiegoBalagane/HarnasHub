@@ -14,12 +14,13 @@ import {
 import {
   fitDimensions,
   MAX_CLIP_SECONDS,
-  MAX_POSTER_BYTES,
   MAX_VIDEO_BYTES,
   VideoError,
   type ClipRange,
   type PreparedVideo,
 } from './videoRules'
+import { canvasToJpeg } from './video-poster'
+import { remuxVideo } from './video-remuxer'
 
 interface CompressOptions {
   range: ClipRange
@@ -28,17 +29,6 @@ interface CompressOptions {
 }
 
 const aborted = () => new DOMException('Compression cancelled', 'AbortError')
-
-async function canvasToJpeg(canvas: HTMLCanvasElement | OffscreenCanvas): Promise<Blob> {
-  for (const quality of [0.8, 0.6, 0.4]) {
-    const blob =
-      'convertToBlob' in canvas
-        ? await canvas.convertToBlob({ type: 'image/jpeg', quality })
-        : await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
-    if (blob && blob.size <= MAX_POSTER_BYTES) return blob
-  }
-  throw new VideoError('unreadable')
-}
 
 async function makePoster(video: Blob): Promise<Blob> {
   const input = new Input({ source: new BlobSource(video), formats: ALL_FORMATS })
@@ -55,12 +45,13 @@ async function makePoster(video: Blob): Promise<Blob> {
   }
 }
 
-/** Cuts the recording to the range and re-encodes it as a small silent H.264 MP4 with a poster. */
-export async function compressVideo(
-  file: File,
-  { range, onProgress, signal }: CompressOptions,
-): Promise<PreparedVideo> {
-  if (typeof VideoEncoder === 'undefined') throw new VideoError('no-encoder')
+/**
+ * Cuts the recording to the range and re-encodes it as a small silent H.264 MP4 with a poster. A browser that cannot
+ * encode sends the recording's own H.264 instead, when that already fits the server's limits.
+ */
+export async function compressVideo(file: File, options: CompressOptions): Promise<PreparedVideo> {
+  const { range, onProgress, signal } = options
+  if (typeof VideoEncoder === 'undefined') return remuxVideo(file, options)
 
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS })
   try {
@@ -98,7 +89,8 @@ export async function compressVideo(
     // With the sound left out on purpose the picture is all there is: without it the conversion is invalid.
     if (!conversion.isValid) {
       const dropped = conversion.discardedTracks.find((entry) => entry.track.type === 'video')
-      throw new VideoError(dropped?.reason === 'no_encodable_target_codec' ? 'no-encoder' : 'unreadable')
+      if (dropped?.reason === 'no_encodable_target_codec') return await remuxVideo(file, options)
+      throw new VideoError('unreadable')
     }
 
     const cancel = () => void conversion.cancel()

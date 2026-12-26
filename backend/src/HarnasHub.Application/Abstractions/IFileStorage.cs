@@ -43,6 +43,9 @@ public interface IFileStorage
 	/// timeline, never for user uploads, which always go browser → presigned URL.</summary>
 	Task UploadAsync(string objectKey, Stream content, string contentType, CancellationToken cancellationToken);
 
+	/// <summary>Every object key starting with <paramref name="keyPrefix"/>.</summary>
+	Task<IReadOnlyList<string>> ListKeysAsync(string keyPrefix, CancellationToken cancellationToken);
+
 	/// <summary>Deletes every object under <paramref name="keyPrefix"/> last modified before <paramref name="olderThanUtc"/>
 	/// and returns how many were removed — the sweep for temporary objects nobody claimed. Keys in <paramref name="keep"/> stay.</summary>
 	Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null);

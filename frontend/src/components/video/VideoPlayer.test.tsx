@@ -89,6 +89,28 @@ describe('VideoPlayer', () => {
     expect(screen.queryByTestId('crosshair-marker')).not.toBeInTheDocument()
   })
 
+  it('fills the page itself where there is no element full screen, and leaves it again', async () => {
+    const user = userEvent.setup()
+    const outside = vi.fn()
+    document.addEventListener('keydown', outside)
+    const { player } = renderPlayer()
+
+    await user.click(screen.getByRole('button', { name: 'Pełny ekran' }))
+    expect(player).toHaveAttribute('data-expanded')
+    expect(document.body.style.overflow).toBe('hidden')
+
+    // Escape closes only the full screen, not the dialog the player sits in.
+    fireEvent.keyDown(player, { key: 'Escape' })
+    expect(player).not.toHaveAttribute('data-expanded')
+    expect(outside).not.toHaveBeenCalled()
+    expect(document.body.style.overflow).toBe('')
+
+    await user.click(screen.getByRole('button', { name: 'Pełny ekran' }))
+    await user.click(screen.getByRole('button', { name: 'Zamknij pełny ekran' }))
+    expect(player).not.toHaveAttribute('data-expanded')
+    document.removeEventListener('keydown', outside)
+  })
+
   it('plays one film at a time', () => {
     const { container } = render(
       <>

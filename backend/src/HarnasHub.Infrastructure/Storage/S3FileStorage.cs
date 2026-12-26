@@ -172,6 +172,23 @@ public class S3FileStorage : IFileStorage
 		await _client.Value.PutObjectAsync(request, cancellationToken);
 	}
 
+	public async Task<IReadOnlyList<string>> ListKeysAsync(string keyPrefix, CancellationToken cancellationToken)
+	{
+		var keys = new List<string>();
+		var request = new ListObjectsV2Request { BucketName = _settings.BucketName, Prefix = keyPrefix };
+
+		ListObjectsV2Response response;
+		do
+		{
+			response = await _client.Value.ListObjectsV2Async(request, cancellationToken);
+			keys.AddRange((response.S3Objects ?? []).Select(o => o.Key));
+			request.ContinuationToken = response.NextContinuationToken;
+		}
+		while (response.IsTruncated == true);
+
+		return keys;
+	}
+
 	public async Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null)
 	{
 		var deleted = 0;
