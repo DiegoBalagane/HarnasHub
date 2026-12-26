@@ -19,7 +19,7 @@ HarnasHub is a full-stack web app built for a competitive Counter-Strike 2 team 
 - **Calendar & availability** — matches, tournaments, trainings, and pickup games; players mark their availability and see the roster's at a glance.
 - **Coach-assigned tasks** — coach/manager assigns action items to players, with status tracking.
 - **Match results & demos** — scrim/match/tournament results, grouped by tournament or league season, with post-match notes and a demo link. Attach the `.dem` itself and the score and map are read straight out of it, round by round, so halftime and overtime side swaps are handled on their own.
-- **Per-map nade library** — organized smoke/flash/molotov lineups with embedded video clips, plus an optional pin on the map radar for each lineup.
+- **Per-map nade library** — organized smoke/flash/molotov lineups filtered by map and CT/T side, with YouTube links or short own clips (trimmed and compressed in the browser, played in a small player with slow motion, frame steps and a crosshair marker), plus an optional pin on the map radar for each lineup.
 - **Map starting positions** — a per-map radar board where the coach drags each player's pin onto their CT/T spot, and the team reads the setup at a glance.
 - **Training materials** — a categorized library of learning resources.
 - **Opponent scouting** — a profile per opponent that merges scouting notes, the head-to-head record (overall and per map), match history and upcoming games; the next match gets a "prepare" banner on the dashboard.
