@@ -5,6 +5,7 @@ import { Input } from '../../../components/ui/Input'
 import type { TeamMember } from '../../../services/rosterApi'
 import { useFindFaceitNickname, useSetFaceitNickname } from '../../roster/hooks/useRoster'
 import { parseFaceitNickname } from '../faceitNickname'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 /** Longest FACEIT nickname the backend accepts. */
 const faceitNicknameMaxLength = 64
@@ -18,6 +19,7 @@ export function FaceitNicknameField({ member }: { member: TeamMember }) {
   const value = draft ?? saved
   const trimmed = parseFaceitNickname(value)
   const isDirty = trimmed !== saved
+  useUnsavedWork(draft !== null && isDirty)
   const isValid = trimmed.length <= faceitNicknameMaxLength && (value === '' || trimmed !== '')
 
   function save() {

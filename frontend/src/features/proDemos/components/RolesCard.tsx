@@ -3,6 +3,7 @@ import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { useSaveRoles } from '../hooks/useProDemos'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 const example = `{
   "76561198000000000": "AWPer",
@@ -14,6 +15,7 @@ export function RolesCard({ rolePlayers }: { rolePlayers: number }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const save = useSaveRoles()
   const [removing, setRemoving] = useState(false)
+  useUnsavedWork(save.isPending)
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]

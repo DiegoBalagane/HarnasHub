@@ -6,6 +6,7 @@ import { Input, Select, Textarea } from '../../../components/ui/Input'
 import type { TeamTaskWithAssignee } from '../../../services/tasksApi'
 import { useMaterials } from '../../materials/hooks/useMaterials'
 import { useUpdateTask } from '../hooks/useTasks'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface TaskEditRowProps {
   task: TeamTaskWithAssignee
@@ -20,6 +21,12 @@ export function TaskEditRow({ task, onDone }: TaskEditRowProps) {
   const [trainingMaterialId, setTrainingMaterialId] = useState(task.trainingMaterialId ?? '')
   const { data: materials } = useMaterials()
   const updateTask = useUpdateTask()
+  useUnsavedWork(
+    title !== task.title ||
+      description !== (task.description ?? '') ||
+      dueAtUtc !== (task.dueAtUtc ? task.dueAtUtc.slice(0, 10) : '') ||
+      trainingMaterialId !== (task.trainingMaterialId ?? ''),
+  )
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()

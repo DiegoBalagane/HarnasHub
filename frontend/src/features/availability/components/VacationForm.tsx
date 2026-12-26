@@ -4,6 +4,7 @@ import { DatePicker } from '../../../components/ui/DateTimePicker'
 import { Field } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
 import { useSetVacation } from '../hooks/useAvailability'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface VacationFormProps {
   /** Called after a successful submit — e.g. to close the modal hosting this form. */
@@ -17,6 +18,7 @@ export function VacationForm({ onDone }: VacationFormProps) {
   const [reason, setReason] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
   const setVacation = useSetVacation()
+  useUnsavedWork(startDate !== '' || endDate !== '' || reason !== '')
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()

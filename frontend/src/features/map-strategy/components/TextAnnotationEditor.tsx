@@ -2,6 +2,7 @@ import { Textarea } from '../../../components/ui/Input'
 import { Button } from '../../../components/ui/Button'
 import { useState } from 'react'
 import type { MapTextAnnotation } from '../../../services/mapStrategyApi'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface TextAnnotationEditorProps {
   annotation: MapTextAnnotation
@@ -22,6 +23,9 @@ export function TextAnnotationEditor({
   const [text, setText] = useState(annotation.text)
   const [color, setColor] = useState(annotation.color)
   const [fontSizePx, setFontSizePx] = useState(annotation.fontSizePx)
+  useUnsavedWork(
+    text !== annotation.text || color !== annotation.color || fontSizePx !== annotation.fontSizePx,
+  )
 
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-surface-card p-3">

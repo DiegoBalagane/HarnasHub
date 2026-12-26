@@ -4,6 +4,7 @@ import type { NadeEntry } from '../../../services/nadesApi'
 import { useUpdateNade } from '../hooks/useNades'
 import type { NadeFormValues } from '../nadeForm'
 import { NadeFields } from './NadeFields'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface EditNadeFormProps {
   nade: NadeEntry
@@ -21,6 +22,13 @@ export function EditNadeForm({ nade, onDone }: EditNadeFormProps) {
     youtubeUrl: nade.youtubeUrl ?? '',
   })
   const updateNade = useUpdateNade()
+  useUnsavedWork(
+    values.type !== nade.type ||
+      values.side !== (nade.side ?? '') ||
+      values.title !== nade.title ||
+      values.description !== (nade.description ?? '') ||
+      values.youtubeUrl !== (nade.youtubeUrl ?? ''),
+  )
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()

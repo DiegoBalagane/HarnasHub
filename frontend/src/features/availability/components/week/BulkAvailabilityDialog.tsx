@@ -8,6 +8,7 @@ import type { MemberWeek } from '../../../../services/availabilityApi'
 import { chipSelection, type BulkChip } from '../../bulkDays'
 import { useSetDayAvailability } from '../../hooks/useAvailability'
 import { entryFor, parseIsoDate, weekdayLabelFor } from '../../weekDates'
+import { useUnsavedWork } from '../../../../components/useUnsavedWork'
 
 const dayFormatter = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: '2-digit' })
 const statusOptions = [
@@ -41,6 +42,7 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
   const [isSaving, setIsSaving] = useState(false)
   const { mutateAsync } = useSetDayAvailability()
   const isPartial = status === 'Available' && !fullDay
+  useUnsavedWork(status !== 'Available' || !fullDay || selected.length !== eligible.length || isSaving)
 
   function toggle(date: string) {
     setSelected((current) =>

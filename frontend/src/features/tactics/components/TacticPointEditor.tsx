@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { MapName } from '../../../services/nadesApi'
 import { useNades } from '../../nades/hooks/useNades'
 import { grenadeTypeLabels } from '../../nades/labels'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface TacticPointEditorProps {
   displayNumber: number
@@ -29,6 +30,7 @@ export function TacticPointEditor({
 }: TacticPointEditorProps) {
   const [text, setText] = useState(description)
   const [selectedNadeId, setSelectedNadeId] = useState(nadeEntryId ?? '')
+  useUnsavedWork(canEdit && (text !== description || selectedNadeId !== (nadeEntryId ?? '')))
   const { data: nades } = useNades({ mapName })
 
   function handleSave() {

@@ -2,6 +2,7 @@ import { memo, useCallback, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import type { KeyMomentsContent, KeyMomentsReview } from '../../../services/keyMomentsApi'
 import { KeyMomentsList } from './KeyMomentsList'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface KeyMomentsReviewFormProps {
   content: KeyMomentsContent
@@ -46,6 +47,7 @@ export const KeyMomentsReviewForm = memo(function KeyMomentsReviewForm({
   const selected = content.moments.filter((m) => !unticked.has(m.id)).map((m) => m.id)
   const changed =
     unticked.size !== review.hiddenMomentIds.length || review.hiddenMomentIds.some((id) => !unticked.has(id))
+  useUnsavedWork(changed)
 
   return (
     <>

@@ -13,6 +13,7 @@ import { useCreateBoard, useUpdateBoard } from '../hooks/useAnalysisBoards'
 import { confirmAction } from '../../../components/confirmAction'
 import { brushColors } from '../canvas/brushColors'
 import { BoardToolbar } from './BoardToolbar'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface BoardEditorProps {
   /** Omitted when creating a brand new board. */
@@ -44,6 +45,13 @@ export function BoardEditor({ board, defaultMapName, onClose }: BoardEditorProps
   const createBoard = useCreateBoard()
   const updateBoard = useUpdateBoard()
   const isSaving = createBoard.isPending || updateBoard.isPending
+  useUnsavedWork(
+    title !== (board?.title ?? '') ||
+      JSON.stringify(strokes) !== JSON.stringify(board ? JSON.parse(board.strokesJson) : []) ||
+      pendingImageFile !== null ||
+      backgroundCleared ||
+      isSaving,
+  )
 
   // Ctrl+V anywhere while the editor is open sets a pasted screenshot as the background.
   useEffect(() => {

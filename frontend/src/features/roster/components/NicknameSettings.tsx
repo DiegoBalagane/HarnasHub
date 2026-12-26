@@ -6,6 +6,7 @@ import { Input } from '../../../components/ui/Input'
 import { toast } from '../../../components/ui/toastStore'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useUpdateOwnNickname } from '../hooks/useRoster'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 /** Settings form for the caller's in-game nickname: set/change it, or clear it back to the Discord name. */
 export function NicknameSettings() {
@@ -13,6 +14,7 @@ export function NicknameSettings() {
   const inGameNickname = useAuthStore((state) => state.inGameNickname)
   const updateNickname = useUpdateOwnNickname()
   const [draft, setDraft] = useState(inGameNickname ?? '')
+  useUnsavedWork(draft.trim() !== (inGameNickname ?? ''))
 
   // The store only learns the nickname from the roster fetch, which resolves after this
   // component's first render — without this, the field stays stuck on the empty initial state.

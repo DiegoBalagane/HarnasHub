@@ -11,12 +11,14 @@ import type { TrainingDemo } from '../../../services/modelApi'
 import { formatDate } from '../../roundModel/labels'
 import { useDeleteDemo, useUpdateDemo } from '../hooks/useProDemos'
 import { dateToUtc, demoName } from '../labels'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 /** Inline form correcting one demo's date and source. */
 function EditDemo({ demo, onClose }: { demo: TrainingDemo; onClose: () => void }) {
   const update = useUpdateDemo()
   const [day, setDay] = useState(demo.playedAtUtc.slice(0, 10))
   const [source, setSource] = useState(demo.source)
+  useUnsavedWork(day !== demo.playedAtUtc.slice(0, 10) || source !== demo.source)
 
   function save(event: FormEvent) {
     event.preventDefault()

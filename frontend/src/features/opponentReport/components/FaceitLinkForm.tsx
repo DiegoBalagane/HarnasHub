@@ -5,6 +5,7 @@ import type { OpponentFaceitLink } from '../../../services/opponentReportApi'
 import { Button } from '../../../components/ui/Button'
 import { JobProgress } from '../../jobs/components/JobProgress'
 import { useLinkOpponentFaceit } from '../hooks/useOpponentReport'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 /** Props of {@link FaceitLinkForm}. */
 interface FaceitLinkFormProps {
@@ -18,6 +19,7 @@ export function FaceitLinkForm({ opponentName, link }: FaceitLinkFormProps) {
   const [source, setSource] = useState('')
   const [isOpen, setIsOpen] = useState(link === null)
   const linkJob = useLinkOpponentFaceit(opponentName)
+  useUnsavedWork(source.trim() !== '' && !linkJob.isBusy && !linkJob.isSucceeded)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()

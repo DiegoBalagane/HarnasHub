@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { insightRatingsApi, type InsightRating } from '../../../services/insightRatingsApi'
 import type { useInsightRatings } from '../hooks/useInsightRatings'
 import { ImportanceSelect } from './ImportanceSelect'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 interface MissedInsightsSectionProps {
   findings: InsightRating[]
@@ -27,6 +28,7 @@ export function MissedInsightsSection({ findings, addMissed, remove, share }: Mi
   const [text, setText] = useState('')
   const [importance, setImportance] = useState<number | null>(null)
   const [exportError, setExportError] = useState<string | null>(null)
+  useUnsavedWork(text.trim() !== '' || importance !== null)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()

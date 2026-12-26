@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { OpponentNote } from '../../../services/opponentsApi'
 import { useAddOpponentNote, useUpdateOpponentNote } from '../hooks/useOpponents'
 import { OpponentNameInput } from './OpponentNameInput'
+import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
 const inputClass =
   'min-h-11 w-full rounded-lg border border-control-border bg-surface-raised px-3 text-base text-text lg:text-sm'
@@ -25,6 +26,11 @@ export function OpponentNoteForm({ note, defaultOpponentName, onDone }: Opponent
   const addNote = useAddOpponentNote()
   const updateNote = useUpdateOpponentNote()
   const mutation = note ? updateNote : addNote
+  useUnsavedWork(
+    opponentName !== (note?.opponentName ?? defaultOpponentName ?? '') ||
+      content !== (note?.content ?? '') ||
+      materialUrl !== (note?.materialUrl ?? ''),
+  )
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
