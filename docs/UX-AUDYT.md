@@ -56,25 +56,27 @@ Data przejścia: 2026-12-27. Role: Zawodnik, Trener, Manager (kapitan). Widoki: 
 
 ## 2. Problemy
 
+✅ = wdrożone (gałąź `feat/ux-fixes`). F3 dodaje cykl jako osobne wydarzenia — całej serii nie da się usunąć jednym kliknięciem.
+
 Nakład: S — do kilku godzin, M — 1–2 dni, L — więcej.
 
 | # | Waga | Ekran | Plik | Poprawka | Nakład |
 |---|---|---|---|---|---|
-| P1 | wysoka | „Sugestia asystenta” w wydarzeniu otwiera zakładkę bez asystenta veto | `frontend/src/features/veto/components/EventVetoSection.tsx` | Linkować do `/opponents/report?name=…&tab=maps`. | S |
-| P2 | wysoka | Gość „Gosc” na liście obecności wydarzenia i na liście przydziału zadań | `backend/src/HarnasHub.Application/Features/Calendar/GetEventAvailability/`, `frontend/src/features/tasks/components/AssignTaskForm.tsx` | Odfiltrować `AccessLevel.Guest`. | S |
-| P3 | wysoka | „Dzisiaj” przy ok. 1024 px: tytuły zadań skrócone do „Ob e…”, „100%” i „1.11” łamią się na dwie linie | `frontend/src/features/dashboard/components/DashboardSummary.tsx`, `MyTasksCard.tsx`, `ResultCards.tsx` | Układ dwukolumnowy od `xl` albo termin pod tytułem. | S |
-| P4 | średnia | „Skład dziś: 5 z 6” obok paska „4/5” | `frontend/src/features/dashboard/components/SquadCard.tsx`, `WeekStrip.tsx` | Liczyć obie liczby tak samo albo dopisać „+1 ławka”. | S |
-| P5 | średnia | Trener nie widzi na „Dzisiaj” zadań czekających na zatwierdzenie | `frontend/src/features/dashboard/components/DashboardSummary.tsx` | Karta „Do zatwierdzenia (N)” dla sztabu. | S |
-| P6 | średnia | Trener w „Zadaniach” ląduje na pustym „Moje” z tekstem „Trener doda je tutaj” | `frontend/src/features/tasks/components/TaskList.tsx` | Dla sztabu domyślnie „Drużyna”, inny tekst pustego stanu. | S |
-| P7 | średnia | Telefon, „Rozwój”: kolumna „Rating HH” schowana za przewijaniem w bok | `frontend/src/features/stats/components/PlayerLeaderboard.tsx` | Rating jako druga kolumna, przypięta kolumna gracza. | S |
-| P8 | średnia | Veto wpisuje się krok po kroku od zera | `frontend/src/features/veto/components/EventVetoEditor.tsx` | Przyciski „BO1” / „BO3” wstawiające gotową sekwencję. | S |
-| P9 | średnia | Taktyka: opisy punktów poza ekranem pod dużym radarem | `frontend/src/features/tactics/components/TacticsTab.tsx` | Na desktopie radar obok listy, z ograniczoną wysokością. | M |
-| P10 | średnia | Telefon, Granaty: filtry zajmują cały pierwszy ekran | `frontend/src/features/nades/components/NadeFilterBar.tsx` | Zwinąć filtry pod przycisk „Filtry”. | S |
-| P11 | niska | Odtwarzacz 2D na telefonie: nakładające się nicki | `frontend/src/features/match-analysis/components/ReplayCanvas.tsx` | Skracać nicki lub rozsuwać etykiety. | M |
-| P12 | niska | „3 punktów” zamiast „3 punkty” | `frontend/src/features/tactics/components/TacticList.tsx` | Odmiana liczebnika. | S |
-| P13 | niska | Zawodnik czyta „aby ustawić pozycje” | `frontend/src/app/routes/PlaybookPage.tsx` | Tekst zależny od roli. | S |
-| P14 | niska | Wniosek „potem 1/2 przegranych” jest niezrozumiały | `backend/src/HarnasHub.Application/Features/MatchAnalysis/Shared/MatchInsightRules.Economy.cs` | Napisać wprost, które rundy po pistolówce przegraliśmy. | S |
-| P15 | niska | Ranking: K, D, A jako „28.0”, „13.0” | `frontend/src/features/stats/components/PlayerLeaderboard.tsx` | Bez miejsca po przecinku przy jednym meczu lub opisać jako średnie. | S |
+| P1 ✅ | wysoka | „Sugestia asystenta” w wydarzeniu otwiera zakładkę bez asystenta veto | `frontend/src/features/veto/components/EventVetoSection.tsx` | Linkować do `/opponents/report?name=…&tab=maps`. | S |
+| P2 ✅ | wysoka | Gość „Gosc” na liście obecności wydarzenia i na liście przydziału zadań | `backend/src/HarnasHub.Application/Features/Calendar/GetEventAvailability/`, `frontend/src/features/tasks/components/AssignTaskForm.tsx` | Odfiltrować `AccessLevel.Guest`. | S |
+| P3 ✅ | wysoka | „Dzisiaj” przy ok. 1024 px: tytuły zadań skrócone do „Ob e…”, „100%” i „1.11” łamią się na dwie linie | `frontend/src/features/dashboard/components/DashboardSummary.tsx`, `MyTasksCard.tsx`, `ResultCards.tsx` | Układ dwukolumnowy od `xl` albo termin pod tytułem. | S |
+| P4 ✅ | średnia | „Skład dziś: 5 z 6” obok paska „4/5” | `frontend/src/features/dashboard/components/SquadCard.tsx`, `WeekStrip.tsx` | Liczyć obie liczby tak samo albo dopisać „+1 ławka”. | S |
+| P5 ✅ | średnia | Trener nie widzi na „Dzisiaj” zadań czekających na zatwierdzenie | `frontend/src/features/dashboard/components/DashboardSummary.tsx` | Karta „Do zatwierdzenia (N)” dla sztabu. | S |
+| P6 ✅ | średnia | Trener w „Zadaniach” ląduje na pustym „Moje” z tekstem „Trener doda je tutaj” | `frontend/src/features/tasks/components/TaskList.tsx` | Dla sztabu domyślnie „Drużyna”, inny tekst pustego stanu. | S |
+| P7 ✅ | średnia | Telefon, „Rozwój”: kolumna „Rating HH” schowana za przewijaniem w bok | `frontend/src/features/stats/components/PlayerLeaderboard.tsx` | Rating jako druga kolumna, przypięta kolumna gracza. | S |
+| P8 ✅ | średnia | Veto wpisuje się krok po kroku od zera | `frontend/src/features/veto/components/EventVetoEditor.tsx` | Przyciski „BO1” / „BO3” wstawiające gotową sekwencję. | S |
+| P9 ✅ | średnia | Taktyka: opisy punktów poza ekranem pod dużym radarem | `frontend/src/features/tactics/components/TacticsTab.tsx` | Na desktopie radar obok listy, z ograniczoną wysokością. | M |
+| P10 ✅ | średnia | Telefon, Granaty: filtry zajmują cały pierwszy ekran | `frontend/src/features/nades/components/NadeFilterBar.tsx` | Zwinąć filtry pod przycisk „Filtry”. | S |
+| P11 ✅ | niska | Odtwarzacz 2D na telefonie: nakładające się nicki | `frontend/src/features/match-analysis/components/ReplayCanvas.tsx` | Skracać nicki lub rozsuwać etykiety. | M |
+| P12 ✅ | niska | „3 punktów” zamiast „3 punkty” | `frontend/src/features/tactics/components/TacticList.tsx` | Odmiana liczebnika. | S |
+| P13 ✅ | niska | Zawodnik czyta „aby ustawić pozycje” | `frontend/src/app/routes/PlaybookPage.tsx` | Tekst zależny od roli. | S |
+| P14 ✅ | niska | Wniosek „potem 1/2 przegranych” jest niezrozumiały | `backend/src/HarnasHub.Application/Features/MatchAnalysis/Shared/MatchInsightRules.Economy.cs` | Napisać wprost, które rundy po pistolówce przegraliśmy. | S |
+| P15 ✅ | niska | Ranking: K, D, A jako „28.0”, „13.0” | `frontend/src/features/stats/components/PlayerLeaderboard.tsx` | Bez miejsca po przecinku przy jednym meczu lub opisać jako średnie. | S |
 
 ## 3. Propozycje nowych funkcji i ulepszeń
 
@@ -82,18 +84,18 @@ Posortowane od najlepszego stosunku wartości do nakładu. Sprawdzone z `ROADMAP
 
 | # | Propozycja | Jaki problem drużyny rozwiązuje | Co już mamy | Nakład |
 |---|---|---|---|---|
-| F1 | „Zrób z tego zadanie” przy punktach „Do przećwiczenia” w raporcie meczu | Wnioski z meczu kończą się na czytaniu | Raport trenera, zadania, numery rund | S |
-| F2 | Karta „Wymaga Twojej uwagi” dla sztabu: zadania do zatwierdzenia, brak odpowiedzi, mecz bez planu i veto | Kapitan musi obchodzić kilka ekranów | „Dzisiaj”, zadania, plan meczu, veto | S |
-| F3 | Treningi cykliczne (np. wt i czw 20:00 przez 8 tygodni) | Ręczne wpisywanie tego samego co tydzień | Kalendarz i formularz wydarzenia | M |
+| F1 ✅ | „Zrób z tego zadanie” przy punktach „Do przećwiczenia” w raporcie meczu | Wnioski z meczu kończą się na czytaniu | Raport trenera, zadania, numery rund | S |
+| F2 ✅ | Karta „Wymaga Twojej uwagi” dla sztabu: zadania do zatwierdzenia, brak odpowiedzi, mecz bez planu i veto | Kapitan musi obchodzić kilka ekranów | „Dzisiaj”, zadania, plan meczu, veto | S |
+| F3 ✅ | Treningi cykliczne (np. wt i czw 20:00 przez 8 tygodni) | Ręczne wpisywanie tego samego co tydzień | Kalendarz i formularz wydarzenia | M |
 | F4 | „Umiem / ćwiczę” przy granacie i podgląd dla trenera, kto co umie | IGL nie wie, czy może wołać taktykę z danym smokiem | Biblioteka granatów, filmy, skład | M |
 | F5 | Punkt taktyki przypisany do gracza lub roli i widok „moje zadania w taktykach na mapę” | Zawodnik nie wie, który punkt jest jego | Taktyki z punktami, role w składzie, powiązanie z granatami | M |
-| F6 | „Ściąga na mecz”: jeden ekran na telefon z planem, veto, 3 wnioskami o rywalu i taktykami | Przed meczem informacje są w czterech miejscach | Plan meczu, veto, raport rywala | M |
+| F6 ✅ | „Ściąga na mecz”: jeden ekran na telefon z planem, veto, 3 wnioskami o rywalu i taktykami | Przed meczem informacje są w czterech miejscach | Plan meczu, veto, raport rywala | M |
 | F7 | Przypomnienie na Discordzie o braku odpowiedzi na 24 h przed wydarzeniem, z nickami | Kapitan sam goni ludzi | Webhook, przypomnienia o wydarzeniach, dostępność | S–M |
 | F8 | Cel rozwojowy zawodnika (np. KAST ≥ 70% przez 5 meczów) z paskiem postępu | „Rozwój” pokazuje liczby, ale nie mówi, nad czym pracować | Statystyki per mecz, historia gracza | M |
 | F9 | Agenda treningu: lista punktów (taktyki, granaty, rundy z meczu) w wydarzeniu „Trening”, odhaczana w trakcie | Trening bez planu | Plan meczu (ta sama mechanika), granaty, odtwarzacz | M |
 | F10 | Potwierdzenie „przeczytałem plan / taktykę” z listą, kto jeszcze nie | Trener nie wie, czy drużyna widziała plan | Plan meczu, SignalR, Discord | M |
 | F11 | Komentarz do konkretnej rundy w odtwarzaczu, widoczny dla drużyny, z oznaczeniem gracza | Uwagi po meczu giną na czacie | Odtwarzacz 2D, rundy, zadania | L |
-| F12 | Subskrypcja kalendarza (iCal) w telefonie | Zawodnicy zapominają o terminach bez otwierania apki | Wydarzenia | M (nowy publiczny endpoint z tokenem — wymaga przeglądu bezpieczeństwa) |
+| F12 ✅ | Subskrypcja kalendarza (iCal) w telefonie | Zawodnicy zapominają o terminach bez otwierania apki | Wydarzenia | M (nowy publiczny endpoint z tokenem — wymaga przeglądu bezpieczeństwa) |
 
 F3, F4, F5, F8, F10 i F11 prawdopodobnie wymagają migracji bazy.
 
