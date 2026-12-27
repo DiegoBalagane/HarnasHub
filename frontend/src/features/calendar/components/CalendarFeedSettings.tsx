@@ -11,6 +11,7 @@ import { calendarFeedUrl } from '../calendarFeedUrl'
 export function CalendarFeedSettings() {
   const [url, setUrl] = useState<string | null>(null)
   const [isCopied, setIsCopied] = useState(false)
+  const [hasCopyFailed, setHasCopyFailed] = useState(false)
   const load = useMutation({
     mutationFn: calendarApi.getFeedToken,
     onSuccess: (feed) => setUrl(calendarFeedUrl(API_SETTINGS.baseUrl || window.location.origin, feed)),
@@ -25,8 +26,13 @@ export function CalendarFeedSettings() {
   })
 
   async function copy(link: string) {
-    await navigator.clipboard.writeText(link)
-    setIsCopied(true)
+    try {
+      await navigator.clipboard.writeText(link)
+      setIsCopied(true)
+      setHasCopyFailed(false)
+    } catch {
+      setHasCopyFailed(true)
+    }
   }
 
   return (
@@ -68,6 +74,11 @@ export function CalendarFeedSettings() {
             </Button>
           </div>
         </>
+      )}
+      {hasCopyFailed && (
+        <p role="alert" className="text-sm text-danger-400">
+          Nie udało się skopiować. Zaznacz link i skopiuj go ręcznie.
+        </p>
       )}
       {revoke.isError && (
         <p role="alert" className="text-sm text-danger-400">

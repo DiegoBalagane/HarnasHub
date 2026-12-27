@@ -56,6 +56,27 @@ describe('ModelTab', () => {
     useProUploadStore.setState({ items: [] })
   })
 
+  it('shows what to do next above the panels', async () => {
+    mock({})
+    vi.spyOn(modelApi, 'getReadiness').mockResolvedValue({
+      stage: 'CollectingData',
+      matches: { have: 1, need: 100, missing: 99 },
+      rounds: { have: 20, need: 2000, missing: 1980 },
+      series: 1,
+      proDemos: 1,
+      ownMatches: 0,
+      ownMatchesUnusable: [],
+      matchesSinceLastTraining: null,
+      failedChecks: [],
+      ownMatchesReadyForKeyMoments: 0,
+      nextStep: 'Brakuje meczów: 99.',
+    })
+    renderWithProviders(<ModelTab />)
+
+    expect(await screen.findByRole('heading', { name: 'Co dalej' })).toBeInTheDocument()
+    expect(screen.getByText('Brakuje meczów: 99.')).toBeInTheDocument()
+  })
+
   it('shows the empty states and explains why training is blocked', async () => {
     mock({})
     renderWithProviders(<ModelTab />)

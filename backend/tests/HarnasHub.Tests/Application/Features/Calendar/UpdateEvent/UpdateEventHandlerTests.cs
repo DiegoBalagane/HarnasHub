@@ -50,6 +50,25 @@ public class UpdateEventHandlerTests
 		Assert.Equal("Notatka", stored.Notes);
 	}
 
+	[Theory]
+	[InlineData(0, true)]
+	[InlineData(24, false)]
+	public async Task Should_reset_the_reminders_only_when_the_event_is_moved(int movedByHours, bool keepsReminders)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var start = new DateTime(2026, 9, 20, 18, 0, 0, DateTimeKind.Utc);
+		var calendarEvent = new Event { Id = Guid.NewGuid(), Title = "Trening", Type = EventType.Training, StartsAtUtc = start, ReminderSentAtUtc = start, AnswerReminderSentAtUtc = start };
+		dbContext.Events.Add(calendarEvent);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var handler = new UpdateEventHandler(dbContext, new TestRealtimeNotifier(), new TestDiscordNotifier());
+
+		await handler.Handle(new UpdateEventCommand(calendarEvent.Id, "Trening", EventType.Training, start.AddHours(movedByHours), null, null, null, null), CancellationToken.None);
+
+		var stored = await dbContext.Events.SingleAsync();
+		Assert.Equal(keepsReminders, stored.ReminderSentAtUtc is not null);
+		Assert.Equal(keepsReminders, stored.AnswerReminderSentAtUtc is not null);
+	}
+
 	[Fact]
 	public async Task Should_return_not_found_for_a_missing_event()
 	{
