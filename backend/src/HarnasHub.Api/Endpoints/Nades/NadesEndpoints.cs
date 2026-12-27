@@ -6,6 +6,8 @@ using HarnasHub.Application.Features.Nades.GetNades;
 using HarnasHub.Application.Features.Nades.UpdateNade;
 using HarnasHub.Application.Features.Nades.UpdateNadePosition;
 using HarnasHub.Core.Enums;
+using HarnasHub.Application.Features.Nades.GetNadeSkills;
+using HarnasHub.Application.Features.Nades.SetNadeSkill;
 using MediatR;
 
 namespace HarnasHub.Api.Endpoints.Nades;
@@ -52,6 +54,22 @@ public class NadesEndpoints : IEndpoint
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
+		group.MapGet("/skills", async (ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetNadeSkillsQuery(), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		});
+
+		group.MapPut("/{nadeId:guid}/skill", async (
+			Guid nadeId,
+			SetNadeSkillRequest request,
+			ISender sender,
+			CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new SetNadeSkillCommand(nadeId, request.Level), cancellationToken);
+			return result.Match(success => Results.NoContent(), errors => errors.ToProblemResult());
+		});
+
 		group.MapDelete("/{nadeId:guid}", async (Guid nadeId, ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new DeleteNadeCommand(nadeId), cancellationToken);
@@ -90,3 +108,6 @@ public record UpdateNadeRequest(GrenadeType Type, string Title, MapSide? Side, s
 
 /// <summary>Request body for PATCH /api/nades/{nadeId}/position. Both fields null clears the pin.</summary>
 public record UpdateNadePositionRequest(float? X, float? Y);
+
+/// <summary>Request body for PUT /api/nades/{nadeId}/skill; a null level withdraws the statement.</summary>
+public record SetNadeSkillRequest(HarnasHub.Core.Enums.NadeSkillLevel? Level);

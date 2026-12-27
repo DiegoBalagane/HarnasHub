@@ -44,6 +44,7 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	public DbSet<EventGamePlan> EventGamePlans => Set<EventGamePlan>();
 	public DbSet<EventGamePlanItem> EventGamePlanItems => Set<EventGamePlanItem>();
 	public DbSet<TrainingAgendaItem> TrainingAgendaItems => Set<TrainingAgendaItem>();
+	public DbSet<NadeSkill> NadeSkills => Set<NadeSkill>();
 	public DbSet<OpponentFaceitLink> OpponentFaceitLinks => Set<OpponentFaceitLink>();
 	public DbSet<FaceitPlayer> FaceitPlayers => Set<FaceitPlayer>();
 	public DbSet<FaceitMatch> FaceitMatches => Set<FaceitMatch>();

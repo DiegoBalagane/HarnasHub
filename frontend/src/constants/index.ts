@@ -123,6 +123,8 @@ export const API_ENDPOINTS = {
     },
   },
   dashboard: '/api/dashboard',
+  nadeSkills: '/api/nades/skills',
+  nadeSkill: (nadeId: string) => `/api/nades/${nadeId}/skill`,
   agenda: (eventId: string) => `/api/agendas/${eventId}`,
   agendaItemDone: (eventId: string, itemId: string) => `/api/agendas/${eventId}/items/${itemId}/done`,
   calendar: {

@@ -921,6 +921,34 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("NadeEntries", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.NadeSkill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("NadeEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NadeEntryId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("NadeSkills", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.OpponentDemoAnalysis", b =>
                 {
                     b.Property<Guid>("Id")
