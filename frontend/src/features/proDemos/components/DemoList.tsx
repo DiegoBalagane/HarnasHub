@@ -5,7 +5,7 @@ import { Card } from '../../../components/ui/Card'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { Field } from '../../../components/ui/Field'
 import { Input } from '../../../components/ui/Input'
-import { useShowMore } from '../../../components/useShowMore'
+import { Pager } from '../../../components/ui/Pager'
 import { PRO_DEMO_PAGE_SIZE } from '../../../constants'
 import type { TrainingDemo } from '../../../services/modelApi'
 import { formatDate } from '../../roundModel/labels'
@@ -67,7 +67,11 @@ export function DemoList({ demos }: { demos: TrainingDemo[] }) {
   const remove = useDeleteDemo()
   const [editing, setEditing] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<TrainingDemo | null>(null)
-  const { visible, hasMore, showMore } = useShowMore(demos, PRO_DEMO_PAGE_SIZE)
+  const [requestedPage, setPage] = useState(0)
+  const pageCount = Math.max(1, Math.ceil(demos.length / PRO_DEMO_PAGE_SIZE))
+  // Removing demos can leave the requested page past the end.
+  const page = Math.min(requestedPage, pageCount - 1)
+  const visible = demos.slice(page * PRO_DEMO_PAGE_SIZE, (page + 1) * PRO_DEMO_PAGE_SIZE)
 
   return (
     <Card className="flex flex-col gap-3">
@@ -80,7 +84,7 @@ export function DemoList({ demos }: { demos: TrainingDemo[] }) {
         />
       ) : (
         <ul className="flex flex-col divide-y divide-surface-raised">
-          {visible?.map((demo) => (
+          {visible.map((demo) => (
             <li key={demo.id} className="py-1">
               {editing === demo.id ? (
                 <EditDemo demo={demo} onClose={() => setEditing(null)} />
@@ -90,6 +94,7 @@ export function DemoList({ demos }: { demos: TrainingDemo[] }) {
                     <p className="text-sm text-text">
                       {demoName(demo)} · {formatDate(demo.playedAtUtc)}
                     </p>
+                    {demo.fileName && <p className="text-xs break-all text-text">{demo.fileName}</p>}
                     <p className="text-xs text-text-muted">wgrana {formatDate(demo.createdAtUtc)}</p>
                     <p className="truncate text-xs text-text-muted">
                       {demo.source} · rundy do nauki: {demo.roundsCount}
@@ -127,10 +132,15 @@ export function DemoList({ demos }: { demos: TrainingDemo[] }) {
           ))}
         </ul>
       )}
-      {hasMore && (
-        <Button variant="secondary" onClick={showMore}>
-          Pokaż więcej
-        </Button>
+      {pageCount > 1 && (
+        // Paging away would drop the open correction form.
+        <Pager
+          label="Strony listy demek"
+          page={page}
+          pageCount={pageCount}
+          disabled={editing !== null}
+          onChange={setPage}
+        />
       )}
 
       {deleting && (

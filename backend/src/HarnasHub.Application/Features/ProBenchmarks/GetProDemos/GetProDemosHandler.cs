@@ -35,7 +35,7 @@ public class GetProDemosHandler(IApplicationDbContext dbContext, IFileStorage fi
 		var demos = await dbContext.TrainingDemos.AsNoTracking()
 			.OrderByDescending(d => d.CreatedAtUtc)
 			.Select(d => new TrainingDemoDto(
-				d.Id, d.MapName, d.RawMapName, d.RoundsCount, d.PlayedAtUtc, d.Source, d.CreatedAtUtc, d.PlayerMetricsJson != null))
+				d.Id, d.MapName, d.RawMapName, d.RoundsCount, d.PlayedAtUtc, d.Source, d.CreatedAtUtc, d.PlayerMetricsJson != null, d.FileName))
 			.ToListAsync(cancellationToken);
 
 		var since = DateTime.UtcNow - JobHistory;
