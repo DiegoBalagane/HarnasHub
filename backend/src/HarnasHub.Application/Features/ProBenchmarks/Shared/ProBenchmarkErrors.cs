@@ -16,6 +16,11 @@ public static class ProBenchmarkErrors
 		"ProBenchmarks.PlayerKeyMissing",
 		"Brak klucza graczy w magazynie plików. Usuń demki pro z wartościami odniesienia i wgraj je ponownie.");
 
+	/// <summary>Another recalculation of the values held the lock for longer than the wait limit.</summary>
+	public static Error RecalculationBusy() => Error.Conflict(
+		"ProBenchmarks.RecalculationBusy",
+		"Trwa inne przeliczanie wartości z demek pro. Spróbuj ponownie za chwilę.");
+
 	/// <summary>No such finished job of a pro demo.</summary>
 	public static Error FailedJobNotFound() => Error.NotFound("ProBenchmarks.FailedJobNotFound", "Nie znaleziono tego wpisu.");
 

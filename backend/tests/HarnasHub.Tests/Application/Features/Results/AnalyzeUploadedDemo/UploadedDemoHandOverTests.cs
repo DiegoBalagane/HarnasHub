@@ -37,12 +37,14 @@ public class UploadedDemoHandOverTests
 	[Fact]
 	public async Task A_cancelled_upload_leaves_no_file()
 	{
-		var before = TempDemos();
+		var source = new BrokenStream();
 
 		await Assert.ThrowsAsync<OperationCanceledException>(() => UploadedDemoFiles.HandOverAsync<Success>(
-			new BrokenStream(), _ => throw new InvalidOperationException("never reached"), CancellationToken.None));
+			source, _ => throw new InvalidOperationException("never reached"), CancellationToken.None));
 
-		Assert.DoesNotContain(TempDemos().Except(before), path => new FileInfo(path).Length == BrokenStream.BytesBeforeFailure);
+		// The very file of this upload: other tests add and remove demo files in the same temp directory.
+		Assert.True(UploadedDemoFiles.IsUploadTempPath(source.WrittenTo));
+		Assert.False(File.Exists(source.WrittenTo));
 	}
 
 	[Fact]
@@ -74,20 +76,15 @@ public class UploadedDemoHandOverTests
 
 	#endregion
 
-	#region Private Methods
-
-	private static string[] TempDemos() => Directory.GetFiles(Path.GetTempPath(), "harnashub-demo-*.dem");
-
-	#endregion
-
 	/// <summary>Delivers a few bytes and then fails like a dropped upload.</summary>
 	private sealed class BrokenStream : MemoryStream
 	{
-		public const int BytesBeforeFailure = 7919;
+		public string? WrittenTo { get; private set; }
 
 		public override async Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
 		{
-			await destination.WriteAsync(new byte[BytesBeforeFailure], cancellationToken);
+			WrittenTo = ((FileStream)destination).Name;
+			await destination.WriteAsync(new byte[7919], cancellationToken);
 			throw new OperationCanceledException();
 		}
 	}

@@ -43,6 +43,32 @@ public class ProBenchmarkRecalculationServiceTests
 	}
 
 	[Fact]
+	public async Task Tries_again_while_the_lock_is_busy()
+	{
+		await using var db = TestApplicationDbContext.Create();
+		db.TrainingDemos.Add(TrainingTimelines.Demo(1));
+		await db.SaveChangesAsync(CancellationToken.None);
+
+		var benchmarkLock = await RunAsync(db, busy: ProBenchmarkRecalculationService.Attempts - 1);
+
+		Assert.Equal((0, 1), (benchmarkLock.Busy, benchmarkLock.Acquired));
+	}
+
+	[Fact]
+	public async Task Gives_up_after_the_last_attempt_and_changes_nothing()
+	{
+		await using var db = TestApplicationDbContext.Create();
+		var old = Old();
+		db.ProBenchmarks.Add(old);
+		await db.SaveChangesAsync(CancellationToken.None);
+
+		var benchmarkLock = await RunAsync(db, busy: ProBenchmarkRecalculationService.Attempts + 1);
+
+		Assert.Equal((1, 0), (benchmarkLock.Busy, benchmarkLock.Acquired));
+		Assert.Equal(old.Id, Assert.Single(db.ProBenchmarks).Id);
+	}
+
+	[Fact]
 	public async Task Does_nothing_without_demos_with_metrics()
 	{
 		await using var db = TestApplicationDbContext.Create();
@@ -63,16 +89,17 @@ public class ProBenchmarkRecalculationServiceTests
 
 	private static ProBenchmark Old() => new() { Id = Guid.NewGuid(), MetricId = (int)PlayerMetricId.Kast, Variant = "" };
 
-	private static async Task<TestProBenchmarkLock> RunAsync(TestApplicationDbContext db)
+	private static async Task<TestProBenchmarkLock> RunAsync(TestApplicationDbContext db, int busy = 0)
 	{
 		// Registered as an instance, so disposing the service's scope leaves the test's context alive.
-		var benchmarkLock = new TestProBenchmarkLock();
+		var benchmarkLock = new TestProBenchmarkLock { Busy = busy };
 		await using var provider = new ServiceCollection()
 			.AddSingleton<IApplicationDbContext>(db)
 			.AddSingleton<IProBenchmarkLock>(benchmarkLock)
 			.BuildServiceProvider();
 		var service = new ProBenchmarkRecalculationService(
-			provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ProBenchmarkRecalculationService>.Instance);
+			provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ProBenchmarkRecalculationService>.Instance,
+			TimeSpan.Zero);
 
 		await service.StartAsync(CancellationToken.None);
 		await service.ExecuteTask!;

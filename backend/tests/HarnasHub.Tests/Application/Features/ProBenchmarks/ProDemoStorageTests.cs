@@ -152,6 +152,35 @@ public class ProDemoStorageTests
 	}
 
 	[Fact]
+	public async Task A_busy_lock_adds_no_demo_and_leaves_no_file()
+	{
+		_lock.Busy = 1;
+
+		var result = await Analyze("one", TrainingTimelines.Game());
+
+		Assert.Equal(ErrorType.Conflict, result.FirstError.Type);
+		Assert.Equal("ProBenchmarks.RecalculationBusy", result.FirstError.Code);
+		Assert.Empty(_db.TrainingDemos);
+		Assert.Empty(_db.ProBenchmarks);
+		Assert.Equal([StoragePlayerKeyProvider.ObjectKey], _storage.Objects.Keys);
+	}
+
+	[Fact]
+	public async Task A_busy_lock_removes_no_demo()
+	{
+		var added = await Analyze("one", TrainingTimelines.Game());
+		var files = _storage.Objects.Keys.Order().ToList();
+		_lock.Busy = 1;
+
+		var result = await new DeleteTrainingDemoHandler(_db, _storage, _lock, NullLogger<DeleteTrainingDemoHandler>.Instance)
+			.Handle(new DeleteTrainingDemoCommand(added.Value.Demo!.Id), CancellationToken.None);
+
+		Assert.Equal("ProBenchmarks.RecalculationBusy", result.FirstError.Code);
+		Assert.Equal(1, await _db.TrainingDemos.CountAsync());
+		Assert.Equal(files, _storage.Objects.Keys.Order().ToList());
+	}
+
+	[Fact]
 	public async Task Pro_demos_never_reach_team_data_or_opponents()
 	{
 		await Analyze("one", TrainingTimelines.Game());
@@ -177,7 +206,7 @@ public class ProDemoStorageTests
 		_storage.Objects[Key] = Encoding.UTF8.GetBytes(content);
 		return await new AnalyzeTrainingDemoHandler(
 				_db, _storage, new TestDemoParser(timeline: timeline), new TestCurrentUserService(Guid.NewGuid(), "Manager"),
-				new StoragePlayerKeyProvider(_storage), _lock, NullLogger<AnalyzeTrainingDemoHandler>.Instance)
+				new StoragePlayerKeyProvider(_storage, new TestPlayerKeyLock()), _lock, NullLogger<AnalyzeTrainingDemoHandler>.Instance)
 			.Handle(new AnalyzeTrainingDemoCommand(Key, new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), "HLTV"),
 				CancellationToken.None);
 	}

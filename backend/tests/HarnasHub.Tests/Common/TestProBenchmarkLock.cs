@@ -21,6 +21,9 @@ public class TestProBenchmarkLock : IProBenchmarkLock
 	/// <summary>Times a holder was disposed, committed or not.</summary>
 	public int Released { get; private set; }
 
+	/// <summary>How many of the next acquisitions find the lock busy for longer than the wait limit.</summary>
+	public int Busy { get; set; }
+
 	/// <summary>Runs when the lock is taken, to look at what is stored at that moment.</summary>
 	public Action? OnAcquire { get; set; }
 
@@ -32,11 +35,17 @@ public class TestProBenchmarkLock : IProBenchmarkLock
 	#region Public Methods
 
 	/// <inheritdoc />
-	public Task<IProBenchmarkTransaction> AcquireAsync(CancellationToken cancellationToken)
+	public Task<IProBenchmarkTransaction?> AcquireAsync(CancellationToken cancellationToken)
 	{
+		if (Busy > 0)
+		{
+			Busy--;
+			return Task.FromResult<IProBenchmarkTransaction?>(null);
+		}
+
 		Acquired++;
 		OnAcquire?.Invoke();
-		return Task.FromResult<IProBenchmarkTransaction>(new Held(this));
+		return Task.FromResult<IProBenchmarkTransaction?>(new Held(this));
 	}
 
 	#endregion
