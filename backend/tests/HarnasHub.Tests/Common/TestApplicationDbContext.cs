@@ -43,6 +43,7 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	public DbSet<EventVetoStep> EventVetoSteps => Set<EventVetoStep>();
 	public DbSet<EventGamePlan> EventGamePlans => Set<EventGamePlan>();
 	public DbSet<EventGamePlanItem> EventGamePlanItems => Set<EventGamePlanItem>();
+	public DbSet<TrainingAgendaItem> TrainingAgendaItems => Set<TrainingAgendaItem>();
 	public DbSet<OpponentFaceitLink> OpponentFaceitLinks => Set<OpponentFaceitLink>();
 	public DbSet<FaceitPlayer> FaceitPlayers => Set<FaceitPlayer>();
 	public DbSet<FaceitMatch> FaceitMatches => Set<FaceitMatch>();

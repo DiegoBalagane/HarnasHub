@@ -32,6 +32,8 @@ public static class EventRemoval
 			await dbContext.EventGamePlans.Where(p => ids.Contains(p.EventId)).ToListAsync(cancellationToken));
 		dbContext.EventGamePlanItems.RemoveRange(
 			await dbContext.EventGamePlanItems.Where(i => ids.Contains(i.EventId)).ToListAsync(cancellationToken));
+		dbContext.TrainingAgendaItems.RemoveRange(
+			await dbContext.TrainingAgendaItems.Where(i => ids.Contains(i.EventId)).ToListAsync(cancellationToken));
 		dbContext.Events.RemoveRange(events);
 	}
 

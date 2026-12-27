@@ -123,6 +123,8 @@ export const API_ENDPOINTS = {
     },
   },
   dashboard: '/api/dashboard',
+  agenda: (eventId: string) => `/api/agendas/${eventId}`,
+  agendaItemDone: (eventId: string, itemId: string) => `/api/agendas/${eventId}/items/${itemId}/done`,
   calendar: {
     events: '/api/calendar/events',
     feed: '/api/calendar/feed.ics',

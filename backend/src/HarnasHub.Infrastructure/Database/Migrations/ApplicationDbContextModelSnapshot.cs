@@ -1604,6 +1604,44 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("Tournaments", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.TrainingAgendaItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDone")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RoundNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.ToTable("TrainingAgendaItems", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.TrainingDemo", b =>
                 {
                     b.Property<Guid>("Id")

@@ -57,6 +57,7 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
     'map-pool': ['map-pool'],
     veto: ['veto'],
     'game-plan': ['game-plan'],
+    agenda: ['agenda'],
     'analysis-boards': ['analysis-boards'],
     attendance: ['attendance'],
     'team-info': ['team-info'],
