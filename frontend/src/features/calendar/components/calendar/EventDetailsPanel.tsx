@@ -77,6 +77,14 @@ export function EventDetailsPanel({ event, onClose }: EventDetailsPanelProps) {
                 profil rywala
               </Link>
             )}
+            {event.opponent && (
+              <Link
+                to={`/match-sheet?event=${event.id}`}
+                className="text-sm text-primary-400 hover:underline"
+              >
+                Ściąga na mecz
+              </Link>
+            )}
 
             {canManage && (
               <div className="flex flex-wrap items-center gap-2">
