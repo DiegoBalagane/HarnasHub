@@ -7,13 +7,13 @@ using HarnasHub.Core.Enums;
 
 namespace HarnasHub.Application.Features.ProBenchmarks.Shared;
 
-/// <summary>Reference value of one metric for one group; <paramref name="Map"/> null means all maps,
-/// <paramref name="Role"/> null means all players.</summary>
-public record BenchmarkRow(MapName? Map, MapSide Side, TeamRole? Role, PlayerMetricId Metric, string? Variant)
+/// <summary>Reference value of one metric for one group; <paramref name="Map"/> null means all maps.</summary>
+public record BenchmarkRow(MapName? Map, MapSide Side, PlayerMetricId Metric, string? Variant)
 {
 	#region Public Fields
 
-	/// <summary>Fewest players with a big enough sample a group needs before it gets a value (a starting estimate).</summary>
+	/// <summary>Fewest players with a big enough sample a group needs before it gets a value (a starting estimate).
+	/// The same limit applies to both sample levels.</summary>
 	public const int DefaultMinimumPlayers = 5;
 
 	/// <summary>Status of a row with values.</summary>
@@ -38,16 +38,19 @@ public record BenchmarkRow(MapName? Map, MapSide Side, TeamRole? Role, PlayerMet
 	/// <summary>Upper quartile (spread).</summary>
 	public double? Percentile75 { get; init; }
 
-	/// <summary>Players who reached the minimum sample.</summary>
+	/// <summary>Whether the value comes from the small sample level (<see cref="ProSampleRules"/>).</summary>
+	public bool SmallSample { get; init; }
+
+	/// <summary>Players who reached <see cref="MinimumSample"/>.</summary>
 	public int Players { get; init; }
 
-	/// <summary>Players in the group, including those below the minimum.</summary>
+	/// <summary>Players with collected data, including those below the minimum; 0 means the demos lack the data.</summary>
 	public int PlayersSeen { get; init; }
 
-	/// <summary>Events behind the values, summed over the qualified players.</summary>
+	/// <summary>Events summed over the players counted in <see cref="Players"/>.</summary>
 	public int Samples { get; init; }
 
-	/// <summary>Sample each player needs.</summary>
+	/// <summary>Sample each counted player needs at the level the row was computed at.</summary>
 	public int MinimumSample { get; init; }
 
 	#endregion

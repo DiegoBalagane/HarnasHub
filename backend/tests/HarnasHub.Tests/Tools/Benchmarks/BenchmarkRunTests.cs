@@ -86,9 +86,7 @@ public sealed class BenchmarkRunTests : IDisposable
 		Assert.DoesNotContain("steam", values, StringComparison.OrdinalIgnoreCase);
 		Assert.DoesNotContain("\"p1\"", values);
 		Assert.Contains("brak danych", values);
-		var template = await File.ReadAllTextAsync(Path.Combine(Output, "roles.template.json"));
-		Assert.NotNull(RoleMap.Parse(template));
-		Assert.Contains("\"1\": \"\"", template);
+		Assert.False(File.Exists(Path.Combine(Output, "roles.template.json")));
 	}
 
 	[Fact]
@@ -149,6 +147,7 @@ public sealed class BenchmarkRunTests : IDisposable
 	[Theory]
 	[InlineData("--min-players", "0")]
 	[InlineData("--unknown", "x")]
+	[InlineData("--roles", "roles.json")]
 	public void Parse_RejectsBadOptions(string option, string value) =>
 		Assert.Throws<BenchmarkInputException>(() => BenchmarkOptions.Parse([Demos, Output, option, value]));
 

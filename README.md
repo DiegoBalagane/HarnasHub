@@ -107,7 +107,7 @@ Every environment variable the app reads is listed in [`.env.example`](.env.exam
 An offline console tool computes reference values for the player metrics from a local folder of CS2 demos (no database, no network; both folders must be outside any git repository):
 
 ```bash
-dotnet run --project backend/tools/HarnasHub.Benchmarks -c Release -- <demo-folder> <output-folder> [--roles roles.json]
+dotnet run --project backend/tools/HarnasHub.Benchmarks -c Release -- <demo-folder> <output-folder> [--min-players 5]
 ```
 
 ## Status

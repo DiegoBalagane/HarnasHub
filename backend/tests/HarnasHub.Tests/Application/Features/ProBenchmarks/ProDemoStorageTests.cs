@@ -44,7 +44,6 @@ public class ProDemoStorageTests
 		Assert.Equal(10, ProMetricsJson.Deserialize(MapName.Mirage, json).Players.Count);
 		Assert.Equal(5, Kast(MapName.Mirage).PlayersSeen);
 		Assert.Equal(5, Kast(null).PlayersSeen);
-		Assert.Empty(_db.ProPlayerRoles);
 	}
 
 	[Fact]
@@ -167,7 +166,7 @@ public class ProDemoStorageTests
 	}
 
 	private Core.Entities.ProBenchmark Kast(MapName? map) => _db.ProBenchmarks.Single(b =>
-		b.MapName == map && b.Side == MapSide.T && b.Role == null && b.MetricId == (int)PlayerMetricId.Kast);
+		b.MapName == map && b.Side == MapSide.T && b.MetricId == (int)PlayerMetricId.Kast);
 
 	#endregion
 }

@@ -2,31 +2,27 @@
 
 using HarnasHub.Application.Common.Jobs;
 using HarnasHub.Application.Features.Jobs.Shared;
-using HarnasHub.Application.Features.ProBenchmarks.DeleteProRoles;
+using HarnasHub.Application.Features.MatchAnalysis.Shared.Metrics;
 using HarnasHub.Application.Features.ProBenchmarks.DismissProDemoJob;
 using HarnasHub.Application.Features.ProBenchmarks.GetProBenchmarks;
 using HarnasHub.Application.Features.ProBenchmarks.GetProDemos;
-using HarnasHub.Application.Features.ProBenchmarks.SetProRoles;
 using HarnasHub.Application.Features.ProBenchmarks.Shared;
 using HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
-using HarnasHub.Infrastructure.Security;
 using HarnasHub.Tests.Application.Features.RoundModel;
 using HarnasHub.Tests.Common;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 #endregion
 
 namespace HarnasHub.Tests.Application.Features.ProBenchmarks;
 
-/// <summary>The upload list, the roles and the stored values of the pro demo tab.</summary>
+/// <summary>The upload list and the stored values of the pro demo tab.</summary>
 public class ProPanelHandlerTests
 {
 	#region Private Fields
 
-	private const string SteamId = "76561198000000001";
 	private readonly TestApplicationDbContext _db = TestApplicationDbContext.Create();
 	private readonly TestFileStorage _storage = new();
 
@@ -66,46 +62,26 @@ public class ProPanelHandlerTests
 	}
 
 	[Fact]
-	public async Task Roles_are_stored_under_keyed_hashes_and_can_be_removed()
+	public async Task Values_are_listed_with_the_sample_minimum_of_their_level()
 	{
-		var handler = Roles();
-
-		var saved = await handler.Handle(
-			new SetProRolesCommand($$"""{ "{{SteamId}}": { "default": "AWPer", "mirage:ct": "Support" }, "1": "" }"""), CancellationToken.None);
-		var again = await handler.Handle(new SetProRolesCommand($$"""{ "{{SteamId}}": "AWPer" }"""), CancellationToken.None);
-
-		Assert.Equal(1, saved.Value.Players);
-		Assert.Equal(1, again.Value.Players);
-		var role = await _db.ProPlayerRoles.SingleAsync();
-		Assert.NotEqual(long.Parse(SteamId), role.PlayerKey);
-		Assert.Equal(("default", TeamRole.AWPer), (role.Scope, role.Role));
-
-		await new DeleteProRolesHandler(_db).Handle(new DeleteProRolesCommand(), CancellationToken.None);
-
-		Assert.Empty(_db.ProPlayerRoles);
-	}
-
-	[Fact]
-	public async Task A_bad_role_file_changes_nothing()
-	{
-		var result = await Roles().Handle(new SetProRolesCommand("""{ "nick": "AWPer" }"""), CancellationToken.None);
-
-		Assert.Equal("ProBenchmarks.InvalidRoleFile", result.FirstError.Code);
-		Assert.Empty(_storage.Objects);
-		Assert.False(new SetProRolesCommandValidator().Validate(new SetProRolesCommand("")).IsValid);
-		Assert.False(new SetProRolesCommandValidator().Validate(new SetProRolesCommand(new string('x', 100_001))).IsValid);
-	}
-
-	[Fact]
-	public async Task Values_are_listed_with_their_sample_minimum()
-	{
-		_db.ProBenchmarks.Add(new ProBenchmark { Id = Guid.NewGuid(), MetricId = 6, Variant = "", PlayersSeen = 2, Players = 2 });
+		_db.ProBenchmarks.AddRange(
+			Value(PlayerMetricId.Kast, 0.7, small: false),
+			Value(PlayerMetricId.EarlyDeaths, 0.2, small: true),
+			Value(PlayerMetricId.Adr, null, small: false),
+			Value(PlayerMetricId.RepeatedDeathZone, null, small: false));
 		await _db.SaveChangesAsync(CancellationToken.None);
 
 		var result = await new GetProBenchmarksHandler(_db).Handle(new GetProBenchmarksQuery(), CancellationToken.None);
 
-		var value = Assert.Single(result.Value.Values);
-		Assert.Equal((BenchmarkRow.DefaultMinimumPlayers, 100, (string?)null), (result.Value.MinimumPlayers, value.MinimumSample, value.Variant));
+		Assert.Equal(BenchmarkRow.DefaultMinimumPlayers, result.Value.MinimumPlayers);
+		Assert.Equal((5, 40), (result.Value.MinimumPlayerSample, result.Value.MinimumTotalSample));
+		Assert.Equal(
+			[
+				(PlayerMetricId.Kast, 100, false), (PlayerMetricId.EarlyDeaths, 5, true),
+				(PlayerMetricId.RepeatedDeathZone, 30, false), (PlayerMetricId.Adr, 5, false)
+			],
+			result.Value.Values.Select(v => (v.Metric, v.MinimumSample, v.SmallSample)));
+		Assert.All(result.Value.Values, v => Assert.Null(v.Variant));
 	}
 
 	[Fact]
@@ -121,8 +97,14 @@ public class ProPanelHandlerTests
 
 	#region Private Methods
 
-	private SetProRolesHandler Roles() =>
-		new(_db, _storage, new StoragePlayerKeyProvider(_storage), NullLogger<SetProRolesHandler>.Instance);
+	private static ProBenchmark Value(PlayerMetricId id, double? median, bool small) => new()
+	{
+		Id = Guid.NewGuid(),
+		MetricId = (int)id,
+		Variant = "",
+		Median = median,
+		SmallSample = small
+	};
 
 	private static BackgroundJob Job(BackgroundJobStatus status, string fileName, string? error = null, string? result = null) => new()
 	{

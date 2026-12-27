@@ -11,8 +11,8 @@ export const ProComparisonList = memo(function ProComparisonList({
   if (comparisons.length === 0) {
     return (
       <p className="text-xs text-text-subtle">
-        Brak porównania z demkami pro: dla tej mapy nie ma jeszcze wartości odniesienia albo za mało rund
-        jednego z graczy.
+        Brak porównania z demkami pro: nie ma jeszcze wartości odniesienia dla metryk tego meczu albo w meczu
+        było za mało rund naszej drużyny.
       </p>
     )
   }
@@ -39,6 +39,7 @@ export const ProComparisonList = memo(function ProComparisonList({
                 nasza próba: {item.ourSample} · pro 25–75: {format(item.proPercentile25)}–
                 {format(item.proPercentile75)}, graczy: {item.proPlayers}, próbki: {item.proSamples}
                 {item.allMaps && ' · wszystkie mapy'}
+                {item.smallSample && ' · mała próba'}
               </p>
             </li>
           )

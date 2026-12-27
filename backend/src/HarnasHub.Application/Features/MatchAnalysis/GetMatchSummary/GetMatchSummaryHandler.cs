@@ -45,7 +45,7 @@ public class GetMatchSummaryHandler(IApplicationDbContext dbContext, IFileStorag
 	private async Task<IReadOnlyList<ProComparisonDto>> CompareAsync(Guid matchResultId, string? mapName, CancellationToken cancellationToken)
 	{
 		var values = await dbContext.ProBenchmarks.AsNoTracking()
-			.Where(b => b.Role == null && b.Median != null)
+			.Where(b => b.Median != null)
 			.ToListAsync(cancellationToken);
 		if (values.Count == 0)
 		{
