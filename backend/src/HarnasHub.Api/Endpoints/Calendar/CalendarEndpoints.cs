@@ -46,7 +46,7 @@ public class CalendarEndpoints : IEndpoint
 
 		group.MapPost("/events", async (CreateEventRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var command = new CreateEventCommand(request.Title, request.Type, request.StartsAtUtc, request.EndsAtUtc, request.Location, request.Url, request.Notes, request.Opponent);
+			var command = new CreateEventCommand(request.Title, request.Type, request.StartsAtUtc, request.EndsAtUtc, request.Location, request.Url, request.Notes, request.Opponent, request.RepeatOn, request.RepeatWeeks ?? 1);
 			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
@@ -105,7 +105,7 @@ public class CalendarEndpoints : IEndpoint
 }
 
 /// <summary>Request body for POST /api/calendar/events.</summary>
-public record CreateEventRequest(string Title, EventType Type, DateTime StartsAtUtc, DateTime? EndsAtUtc, string? Location, string? Url, string? Notes, string? Opponent);
+public record CreateEventRequest(string Title, EventType Type, DateTime StartsAtUtc, DateTime? EndsAtUtc, string? Location, string? Url, string? Notes, string? Opponent, List<DayOfWeek>? RepeatOn = null, int? RepeatWeeks = null);
 
 /// <summary>Request body for PUT /api/calendar/events/{eventId}.</summary>
 public record UpdateEventRequest(string Title, EventType Type, DateTime StartsAtUtc, DateTime? EndsAtUtc, string? Location, string? Url, string? Notes, string? Opponent);

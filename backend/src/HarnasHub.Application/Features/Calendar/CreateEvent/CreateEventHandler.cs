@@ -19,26 +19,35 @@ public class CreateEventHandler(
 
 	public async Task<ErrorOr<EventDto>> Handle(CreateEventCommand request, CancellationToken cancellationToken)
 	{
-		var calendarEvent = new Event
-		{
-			Id = Guid.NewGuid(),
-			Title = request.Title,
-			Type = request.Type,
-			StartsAtUtc = request.StartsAtUtc,
-			EndsAtUtc = request.EndsAtUtc,
-			Location = request.Location,
-			Url = request.Url,
-			Notes = request.Notes,
-			Opponent = EventMappings.NormalizeOpponent(request.Opponent),
-			CreatedByUserId = currentUser.UserId,
-			CreatedAtUtc = DateTime.UtcNow
-		};
+		var createdAtUtc = DateTime.UtcNow;
+		var duration = request.EndsAtUtc - request.StartsAtUtc;
+		var events = EventRecurrence.Starts(request.StartsAtUtc, request.RepeatOn, request.RepeatWeeks)
+			.Select(startsAtUtc => new Event
+			{
+				Id = Guid.NewGuid(),
+				Title = request.Title,
+				Type = request.Type,
+				StartsAtUtc = startsAtUtc,
+				EndsAtUtc = startsAtUtc + duration,
+				Location = request.Location,
+				Url = request.Url,
+				Notes = request.Notes,
+				Opponent = EventMappings.NormalizeOpponent(request.Opponent),
+				CreatedByUserId = currentUser.UserId,
+				CreatedAtUtc = createdAtUtc
+			})
+			.ToList();
+		var calendarEvent = events[0];
 
-		dbContext.Events.Add(calendarEvent);
+		foreach (var item in events)
+		{
+			dbContext.Events.Add(item);
+		}
+
 		await OpponentRevival.ReviveAsync(dbContext, EventMappings.NormalizeOpponent(request.Opponent), cancellationToken);
 		await dbContext.SaveChangesAsync(cancellationToken);
 
-		await discordNotifier.SendAsync(MatchEventFormatter.ChannelFor(calendarEvent.Type), MatchEventFormatter.Created(calendarEvent), cancellationToken);
+		await discordNotifier.SendAsync(MatchEventFormatter.ChannelFor(calendarEvent.Type), MatchEventFormatter.Created(calendarEvent, events.Count), cancellationToken);
 		await realtimeNotifier.NotifyAsync("calendar", cancellationToken);
 		await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
 

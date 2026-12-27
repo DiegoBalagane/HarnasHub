@@ -29,9 +29,10 @@ public static class MatchEventFormatter
 		_ => type.ToString()
 	};
 
-	/// <summary>Text for a freshly created event of any type.</summary>
-	public static string Created(Event calendarEvent) =>
-		$"📅 Nowe wydarzenie: **{DiscordMessage.Escape(calendarEvent.Title)}** ({TypeLabel(calendarEvent.Type)}){OpponentPart(calendarEvent)} — {When(calendarEvent)}";
+	/// <summary>Text for a freshly created event of any type; a series is announced once, with its length.</summary>
+	public static string Created(Event calendarEvent, int occurrences = 1) =>
+		$"📅 Nowe wydarzenie: **{DiscordMessage.Escape(calendarEvent.Title)}** ({TypeLabel(calendarEvent.Type)}){OpponentPart(calendarEvent)} — {When(calendarEvent)}"
+			+ (occurrences > 1 ? $" (co tydzień, terminów: {occurrences})" : "");
 
 	/// <summary>Text for an edited match event.</summary>
 	public static string Updated(Event calendarEvent) =>

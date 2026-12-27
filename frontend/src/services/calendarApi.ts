@@ -34,7 +34,12 @@ export interface CalendarFeedToken {
   token: string
 }
 
+export type Weekday = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday'
+
 export interface CreateEventPayload {
+  /** Weekdays of a weekly series (create only); absent for a single event. */
+  repeatOn?: Weekday[]
+  repeatWeeks?: number
   title: string
   type: EventType
   startsAtUtc: string

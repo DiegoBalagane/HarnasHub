@@ -8,6 +8,8 @@ import { isoUtcToLocalValue, localValueToIsoUtc } from '../../../components/ui/d
 import type { CreateEventPayload, EventType } from '../../../services/calendarApi'
 import { OpponentNameInput } from '../../opponents/components/OpponentNameInput'
 import { eventTypeLabels } from '../labels'
+import { noRepeat, repeatPayload } from '../repeat'
+import { RepeatFields } from './RepeatFields'
 
 const eventTypes: EventType[] = ['Training', 'PickupGame', 'Match', 'Tournament', 'Scrim']
 /** Event types played against a specific opposing team — only these get an opponent field. */
@@ -32,6 +34,8 @@ interface EventFormProps {
   isPending: boolean
   isError: boolean
   submitLabel: string
+  /** Offers a weekly series; only for new events. */
+  allowRepeat?: boolean
 }
 
 /** Shared title/type/time/location/link fields for both creating and editing a calendar event. */
@@ -42,7 +46,9 @@ export function EventForm({
   isPending,
   isError,
   submitLabel,
+  allowRepeat = false,
 }: EventFormProps) {
+  const [repeat, setRepeat] = useState(noRepeat)
   const [title, setTitle] = useState(initialValues?.title ?? '')
   const [type, setType] = useState<EventType>(initialValues?.type ?? 'Training')
   const [startsAt, setStartsAt] = useState(isoUtcToLocalValue(initialValues?.startsAtUtc))
@@ -52,7 +58,7 @@ export function EventForm({
   const [opponent, setOpponent] = useState(initialValues?.opponent ?? '')
   const hasOpponent = opponentEventTypes.includes(type)
 
-  const fieldsSnapshot = JSON.stringify([title, type, startsAt, endsAt, location, url, opponent])
+  const fieldsSnapshot = JSON.stringify([title, type, startsAt, endsAt, location, url, opponent, repeat])
   const [initialSnapshot] = useState(fieldsSnapshot)
   useModalGuard({ isBusy: isPending, isDirty: fieldsSnapshot !== initialSnapshot })
 
@@ -66,6 +72,7 @@ export function EventForm({
       location: location || undefined,
       url: url || undefined,
       opponent: hasOpponent && opponent.trim() ? opponent : null,
+      ...repeatPayload(repeat),
     })
   }
 
@@ -109,6 +116,14 @@ export function EventForm({
           />
         </div>
       </div>
+
+      {allowRepeat && (
+        <RepeatFields
+          value={repeat}
+          onChange={setRepeat}
+          startDay={startsAt ? new Date(startsAt).getDay() : new Date().getDay()}
+        />
+      )}
 
       {hasOpponent && (
         <OpponentNameInput
