@@ -65,16 +65,3 @@ export function useDismissJob() {
   const invalidate = useInvalidateProDemos()
   return useMutation({ mutationFn: proDemosApi.dismissJob, onSettled: invalidate })
 }
-
-/** Uploads a role file, or with `null` removes all roles. */
-export function useSaveRoles() {
-  const invalidate = useInvalidateProDemos()
-  return useMutation({
-    mutationFn: async (file: File | null) => {
-      if (file) return proDemosApi.setRoles(await file.text())
-      await proDemosApi.deleteRoles()
-      return null
-    },
-    onSuccess: invalidate,
-  })
-}

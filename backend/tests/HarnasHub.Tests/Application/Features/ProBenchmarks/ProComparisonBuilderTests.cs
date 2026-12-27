@@ -33,6 +33,28 @@ public class ProComparisonBuilderTests
 	}
 
 	[Fact]
+	public void Takes_a_full_sample_before_a_small_one_and_all_maps_before_the_map_among_small_ones()
+	{
+		var mapFull = Pro(MapName.Mirage, 0.1);
+		var allFull = Pro(null, 0.2);
+		var allSmall = Pro(null, 0.3, small: true);
+		var mapSmall = Pro(MapName.Mirage, 0.4, small: true);
+		var otherMap = Pro(MapName.Nuke, 0.9);
+
+		(double, bool, bool) Pick(params ProBenchmark[] values)
+		{
+			var row = Assert.Single(Build([Ours(1, 30, 40)], values));
+			return (row.ProMedian, row.AllMaps, row.SmallSample);
+		}
+
+		Assert.Equal((0.1, false, false), Pick(mapSmall, allSmall, allFull, mapFull, otherMap));
+		Assert.Equal((0.2, true, false), Pick(mapSmall, allSmall, allFull, otherMap));
+		Assert.Equal((0.3, true, true), Pick(mapSmall, allSmall, otherMap));
+		Assert.Equal((0.4, false, true), Pick(mapSmall, otherMap));
+		Assert.Empty(Build([Ours(1, 30, 40)], [otherMap]));
+	}
+
+	[Fact]
 	public void Needs_40_events_of_ours_even_when_one_player_needs_more()
 	{
 		Assert.Empty(Build([Ours(1, 30, 39)], [Pro(null, 0.6)]));
@@ -49,10 +71,8 @@ public class ProComparisonBuilderTests
 	}
 
 	[Fact]
-	public void Leaves_out_non_shares_uncollected_rows_role_groups_and_missing_values()
+	public void Leaves_out_non_shares_uncollected_rows_and_missing_values()
 	{
-		var role = Pro(null, 0.6);
-		role.Role = TeamRole.AWPer;
 		var uncollected = Ours(1, 30, 60);
 		uncollected.Collected = false;
 
@@ -60,7 +80,6 @@ public class ProComparisonBuilderTests
 		Assert.Empty(Build([Ours(1, 30, 60, PlayerMetricId.RepeatedDeathZone, "Mirage")],
 			[Pro(MapName.Mirage, 0.3, PlayerMetricId.RepeatedDeathZone, "Mirage")]));
 		Assert.Empty(Build([uncollected], [Pro(null, 0.6)]));
-		Assert.Empty(Build([Ours(1, 30, 60)], [role]));
 		Assert.Empty(Build([Ours(1, 30, 60)], []));
 	}
 
@@ -83,18 +102,20 @@ public class ProComparisonBuilderTests
 			Collected = true
 		};
 
-	private static ProBenchmark Pro(MapName? map, double? median, PlayerMetricId id = PlayerMetricId.Kast, string variant = "") => new()
-	{
-		MapName = map,
-		Side = MapSide.CT,
-		MetricId = (int)id,
-		Variant = variant,
-		Median = median,
-		Percentile25 = median,
-		Percentile75 = median,
-		Players = median is null ? 2 : 5,
-		Samples = 500
-	};
+	private static ProBenchmark Pro(
+		MapName? map, double? median, PlayerMetricId id = PlayerMetricId.Kast, string variant = "", bool small = false) => new()
+		{
+			SmallSample = small,
+			MapName = map,
+			Side = MapSide.CT,
+			MetricId = (int)id,
+			Variant = variant,
+			Median = median,
+			Percentile25 = median,
+			Percentile75 = median,
+			Players = median is null ? 2 : 5,
+			Samples = 500
+		};
 
 	#endregion
 }

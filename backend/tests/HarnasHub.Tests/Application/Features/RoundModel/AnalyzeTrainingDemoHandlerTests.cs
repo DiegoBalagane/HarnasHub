@@ -90,8 +90,10 @@ public class AnalyzeTrainingDemoHandlerTests
 		await using var dbContext = new RacingDbContext(options);
 		var storage = Uploaded("file one");
 
-		var result = await Handle(dbContext, storage, new TestDemoParser(timeline: TrainingTimelines.Game()));
+		var benchmarkLock = new TestProBenchmarkLock();
+		var result = await Handle(dbContext, storage, new TestDemoParser(timeline: TrainingTimelines.Game()), benchmarkLock);
 
+		Assert.Equal((1, 0, 1), (benchmarkLock.Acquired, benchmarkLock.Committed, benchmarkLock.Released));
 		Assert.Equal(AnalyzeTrainingDemoHandler.SameFile, result.Value.DuplicateReason);
 		Assert.Equal([StoragePlayerKeyProvider.ObjectKey], storage.Objects.Keys);
 	}
@@ -168,10 +170,10 @@ public class AnalyzeTrainingDemoHandlerTests
 	}
 
 	private static async Task<ErrorOr.ErrorOr<HarnasHub.Application.Features.RoundModel.Shared.TrainingDemoAnalysisDto>> Handle(
-		IApplicationDbContext dbContext, TestFileStorage storage, IDemoParser parser) =>
+		IApplicationDbContext dbContext, TestFileStorage storage, IDemoParser parser, TestProBenchmarkLock? benchmarkLock = null) =>
 		await new AnalyzeTrainingDemoHandler(
 				dbContext, storage, parser, new TestCurrentUserService(Guid.NewGuid(), "Manager"),
-				new StoragePlayerKeyProvider(storage),
+				new StoragePlayerKeyProvider(storage, new TestPlayerKeyLock()), benchmarkLock ?? new TestProBenchmarkLock(),
 				NullLogger<AnalyzeTrainingDemoHandler>.Instance)
 			.Handle(
 				new AnalyzeTrainingDemoCommand(Key, new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), "HLTV"),

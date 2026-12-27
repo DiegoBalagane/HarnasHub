@@ -20,7 +20,6 @@ public class ProBenchmarkConfiguration : IEntityTypeConfiguration<ProBenchmark>
 		builder.HasKey(b => b.Id);
 		builder.Property(b => b.MapName).HasConversion<string>().HasMaxLength(20);
 		builder.Property(b => b.Side).HasConversion<string>().HasMaxLength(2);
-		builder.Property(b => b.Role).HasConversion<string>().HasMaxLength(20);
 		builder.Property(b => b.Variant).IsRequired().HasMaxLength(32);
 	}
 

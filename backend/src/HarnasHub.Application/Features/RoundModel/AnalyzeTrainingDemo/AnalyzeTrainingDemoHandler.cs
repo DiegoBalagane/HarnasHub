@@ -27,6 +27,7 @@ public class AnalyzeTrainingDemoHandler(
 	IDemoParser demoParser,
 	ICurrentUserService currentUser,
 	IPlayerKeyProvider playerKeys,
+	IProBenchmarkLock benchmarkLock,
 	ILogger<AnalyzeTrainingDemoHandler> logger) : IRequestHandler<AnalyzeTrainingDemoCommand, ErrorOr<TrainingDemoAnalysisDto>>
 {
 	#region Public Fields
@@ -188,8 +189,12 @@ public class AnalyzeTrainingDemoHandler(
 			buffer.Position = 0;
 			await fileStorage.UploadAsync(demo.TimelineObjectKey, buffer, "application/gzip", cancellationToken);
 
-			await SaveAsync(demo, cancellationToken);
-			saved = true;
+			saved = await SaveAsync(demo, cancellationToken);
+			if (!saved)
+			{
+				return ProBenchmarkErrors.RecalculationBusy();
+			}
+
 			return new TrainingDemoAnalysisDto(
 				TrainingDemoDto.From(demo), null, timeline.Stats?.IsIncomplete == true ? Incomplete : null);
 		}
@@ -220,10 +225,15 @@ public class AnalyzeTrainingDemoHandler(
 		}
 	}
 
-	// The demo and the values that include it are saved together.
-	private async Task SaveAsync(TrainingDemo demo, CancellationToken cancellationToken)
+	// The demo and the values that include it are saved together. False, with nothing saved, when the lock stayed busy.
+	private async Task<bool> SaveAsync(TrainingDemo demo, CancellationToken cancellationToken)
 	{
-		using var _ = await ProBenchmarkStore.LockAsync(cancellationToken);
+		await using var transaction = await benchmarkLock.AcquireAsync(cancellationToken);
+		if (transaction is null)
+		{
+			return false;
+		}
+
 		if (demo.PlayerMetricsJson is { } json)
 		{
 			MatchPlayerMetrics added = ProMetricsJson.Deserialize(demo.MapName, json);
@@ -233,6 +243,8 @@ public class AnalyzeTrainingDemoHandler(
 		dbContext.TrainingDemos.Add(demo);
 		// Not cancellable: an interrupted commit would leave a row whose file the caller deletes.
 		await dbContext.SaveChangesAsync(CancellationToken.None);
+		await transaction.CommitAsync();
+		return true;
 	}
 
 	// Not tied to the job's token: a cancelled job must still not leave files behind.

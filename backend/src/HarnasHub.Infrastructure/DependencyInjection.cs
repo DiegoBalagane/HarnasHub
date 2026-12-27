@@ -27,6 +27,7 @@ public static class DependencyInjection
 			options.UseNpgsql(configuration.GetConnectionString("Database")));
 
 		services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
+		services.AddScoped<IProBenchmarkLock, ProBenchmarkLock>();
 
 		services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 		services.Configure<DiscordSettings>(configuration.GetSection(DiscordSettings.SectionName));
@@ -60,6 +61,7 @@ public static class DependencyInjection
 		services.AddHostedService<EventReminderService>();
 		services.AddHostedService<StorageCleanupService>();
 		services.AddHostedService<PlayerMetricBackfillService>();
+		services.AddHostedService<ProBenchmarkRecalculationService>();
 
 		// Without Faceit:ApiKey the client reports IsConfigured = false and the sync service exits at once — the app still starts.
 		services.AddHttpClient<IFaceitClient, FaceitClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
@@ -92,6 +94,7 @@ public static class DependencyInjection
 			provider.GetRequiredService<S3FileStorage>(),
 			provider.GetRequiredService<IStorageOwnership>(),
 			provider.GetRequiredService<ILogger<OwnershipGuardedStorage>>()));
+		services.AddSingleton<IPlayerKeyLock, PlayerKeyLock>();
 		services.AddSingleton<IPlayerKeyProvider, StoragePlayerKeyProvider>();
 
 		return services;

@@ -8,8 +8,9 @@ using HarnasHub.Application.Abstractions;
 
 namespace HarnasHub.Infrastructure.Security;
 
-/// <summary><see cref="IPlayerKeyProvider"/> using HMAC-SHA256 with a random secret kept in object storage.</summary>
-public sealed class StoragePlayerKeyProvider(IFileStorage fileStorage) : IPlayerKeyProvider
+/// <summary><see cref="IPlayerKeyProvider"/> using HMAC-SHA256 with a random secret kept in object storage. The secret
+/// is created under <see cref="IPlayerKeyLock"/> and never overwritten.</summary>
+public sealed class StoragePlayerKeyProvider(IFileStorage fileStorage, IPlayerKeyLock keyLock) : IPlayerKeyProvider
 {
 	#region Public Fields
 
@@ -21,7 +22,6 @@ public sealed class StoragePlayerKeyProvider(IFileStorage fileStorage) : IPlayer
 	#region Private Fields
 
 	private const int SecretBytes = 32;
-	private readonly SemaphoreSlim _gate = new(1, 1);
 
 	#endregion
 
@@ -30,28 +30,28 @@ public sealed class StoragePlayerKeyProvider(IFileStorage fileStorage) : IPlayer
 	/// <inheritdoc />
 	public async Task<Func<long, long>?> GetHasherAsync(bool allowCreate, CancellationToken cancellationToken)
 	{
-		await _gate.WaitAsync(cancellationToken);
-		try
+		if (await fileStorage.ExistsAsync(ObjectKey, cancellationToken))
 		{
-			if (await fileStorage.ExistsAsync(ObjectKey, cancellationToken))
-			{
-				return Hasher(await ReadAsync(cancellationToken));
-			}
-
-			if (!allowCreate)
-			{
-				return null;
-			}
-
-			var secret = RandomNumberGenerator.GetBytes(SecretBytes);
-			using var content = new MemoryStream(secret);
-			await fileStorage.UploadAsync(ObjectKey, content, "application/octet-stream", cancellationToken);
-			return Hasher(secret);
+			return Hasher(await ReadAsync(cancellationToken));
 		}
-		finally
+
+		if (!allowCreate)
 		{
-			_gate.Release();
+			return null;
 		}
+
+		await using var held = await keyLock.AcquireAsync(cancellationToken);
+
+		// Another instance may have created it while this one waited.
+		if (await fileStorage.ExistsAsync(ObjectKey, cancellationToken))
+		{
+			return Hasher(await ReadAsync(cancellationToken));
+		}
+
+		var secret = RandomNumberGenerator.GetBytes(SecretBytes);
+		using var content = new MemoryStream(secret);
+		await fileStorage.UploadAsync(ObjectKey, content, "application/octet-stream", cancellationToken);
+		return Hasher(secret);
 	}
 
 	#endregion

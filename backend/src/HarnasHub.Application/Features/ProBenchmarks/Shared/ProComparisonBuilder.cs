@@ -9,7 +9,7 @@ using HarnasHub.Core.Enums;
 namespace HarnasHub.Application.Features.ProBenchmarks.Shared;
 
 /// <summary>One match value of our team next to the pro players' median and middle half. <paramref name="AllMaps"/> says
-/// the pro numbers come from all maps because the match's map has too few players.</summary>
+/// the pro numbers come from all maps, <paramref name="SmallSample"/> that they come from the small sample level.</summary>
 public record ProComparisonDto(
 	PlayerMetricId Metric,
 	MapSide Side,
@@ -22,9 +22,10 @@ public record ProComparisonDto(
 	double ProPercentile75,
 	int ProPlayers,
 	int ProSamples,
-	bool AllMaps);
+	bool AllMaps,
+	bool SmallSample);
 
-/// <summary>Compares our team's shares in one match with the pro reference values of all players. No verdicts: one match
+/// <summary>Compares our team's shares in one match with the pro reference values. No verdicts: one match
 /// is too small a sample for them.</summary>
 public static class ProComparisonBuilder
 {
@@ -42,7 +43,7 @@ public static class ProComparisonBuilder
 	public static IReadOnlyList<ProComparisonDto> Build(
 		MapName? map, IReadOnlyCollection<PlayerMatchMetric> ours, IReadOnlyCollection<ProBenchmark> values)
 	{
-		var reference = values.Where(v => v.Role is null && v.Median is not null)
+		var reference = values.Where(v => v.Median is not null)
 			.ToLookup(v => (v.Side, v.MetricId, v.Variant));
 
 		return ours
@@ -71,17 +72,30 @@ public static class ProComparisonBuilder
 			return null;
 		}
 
-		var rows = reference.ToList();
-		var onMap = map is null ? null : rows.FirstOrDefault(r => r.MapName == map);
-		if ((onMap ?? rows.FirstOrDefault(r => r.MapName is null)) is not { } pro)
+		var pro = reference
+			.Where(r => r.MapName is null || r.MapName == map)
+			.OrderBy(Preference)
+			.FirstOrDefault();
+		if (pro is null)
 		{
 			return null;
 		}
 
 		return new ProComparisonDto(
 			id, side, variant.Length == 0 ? null : variant, numerator, sample, (double)numerator / sample,
-			pro.Median!.Value, pro.Percentile25!.Value, pro.Percentile75!.Value, pro.Players, pro.Samples, onMap is null);
+			pro.Median!.Value, pro.Percentile25!.Value, pro.Percentile75!.Value, pro.Players, pro.Samples,
+			pro.MapName is null, pro.SmallSample);
 	}
+
+	// A full sample beats a small one. The map comes first among full samples; among small ones all maps do, because one
+	// map's sample is far thinner.
+	private static int Preference(ProBenchmark row) => (row.SmallSample, AllMaps: row.MapName is null) switch
+	{
+		(false, false) => 0,
+		(false, true) => 1,
+		(true, true) => 2,
+		(true, false) => 3
+	};
 
 	#endregion
 }

@@ -3,10 +3,9 @@ import { useProBenchmarks, useProDemos, useRefreshAfterUploads } from '../hooks/
 import { BenchmarkTable } from './BenchmarkTable'
 import { DemoList } from './DemoList'
 import { DemoUpload } from './DemoUpload'
-import { RolesCard } from './RolesCard'
 import { UploadList } from './UploadList'
 
-/** "Demki pro" tab of the admin panel: upload, stored demos, reference values and player roles. */
+/** "Demki pro" tab of the admin panel: upload, stored demos and reference values. */
 export function ProDemosTab() {
   const demos = useProDemos()
   const benchmarks = useProBenchmarks(demos.data?.demos.length ?? 0)
@@ -34,12 +33,7 @@ export function ProDemosTab() {
       <DemoUpload disabled={!demos.data.storageConfigured} />
       <UploadList jobs={demos.data.jobs} />
       <DemoList demos={demos.data.demos} />
-      {benchmarks.data && (
-        <>
-          <BenchmarkTable data={benchmarks.data} />
-          <RolesCard rolePlayers={benchmarks.data.rolePlayers} />
-        </>
-      )}
+      {benchmarks.data && <BenchmarkTable data={benchmarks.data} />}
       {benchmarks.isError && <SectionError message="Nie udało się pobrać wartości odniesienia." />}
     </div>
   )
