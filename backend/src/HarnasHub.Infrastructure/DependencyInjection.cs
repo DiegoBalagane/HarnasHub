@@ -27,6 +27,7 @@ public static class DependencyInjection
 			options.UseNpgsql(configuration.GetConnectionString("Database")));
 
 		services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
+		services.AddScoped<IProBenchmarkLock, ProBenchmarkLock>();
 
 		services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 		services.Configure<DiscordSettings>(configuration.GetSection(DiscordSettings.SectionName));

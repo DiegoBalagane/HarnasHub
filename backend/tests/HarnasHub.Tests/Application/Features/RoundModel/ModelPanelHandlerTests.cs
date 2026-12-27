@@ -63,7 +63,7 @@ public class ModelPanelHandlerTests
 
 		var updated = await new UpdateTrainingDemoHandler(dbContext)
 			.Handle(new UpdateTrainingDemoCommand(demo.Id, date, " FACEIT "), CancellationToken.None);
-		var deleter = new DeleteTrainingDemoHandler(dbContext, storage, NullLogger<DeleteTrainingDemoHandler>.Instance);
+		var deleter = new DeleteTrainingDemoHandler(dbContext, storage, new TestProBenchmarkLock(), NullLogger<DeleteTrainingDemoHandler>.Instance);
 		var deleted = await deleter.Handle(new DeleteTrainingDemoCommand(demo.Id), CancellationToken.None);
 		var again = await deleter.Handle(new DeleteTrainingDemoCommand(demo.Id), CancellationToken.None);
 

@@ -12,23 +12,10 @@ namespace HarnasHub.Application.Features.ProBenchmarks.Shared;
 /// <summary>Keeps <c>ProBenchmarks</c> in step with the stored pro demos.</summary>
 public static class ProBenchmarkStore
 {
-	#region Private Fields
-
-	private static readonly SemaphoreSlim Gate = new(1, 1);
-
-	#endregion
-
 	#region Public Methods
 
-	/// <summary>Held from the recalculation until <c>SaveChanges</c>, so two changes can't overwrite each other's values.</summary>
-	public static async Task<IDisposable> LockAsync(CancellationToken cancellationToken)
-	{
-		await Gate.WaitAsync(cancellationToken);
-		return new Releaser();
-	}
-
 	/// <summary>Replaces the values with those of the saved demos plus the pending change; the caller holds
-	/// <see cref="LockAsync"/> and saves.</summary>
+	/// <see cref="IProBenchmarkLock"/>, saves and commits.</summary>
 	/// <param name="added">Metrics of a demo about to be saved.</param>
 	/// <param name="removedDemoId">A demo about to be deleted.</param>
 	public static async Task RecalculateAsync(
@@ -65,24 +52,6 @@ public static class ProBenchmarkStore
 			PlayersSeen = r.PlayersSeen,
 			Samples = r.Samples
 		}));
-	}
-
-	#endregion
-
-	#region Private Types
-
-	private sealed class Releaser : IDisposable
-	{
-		private bool _released;
-
-		public void Dispose()
-		{
-			if (!_released)
-			{
-				_released = true;
-				Gate.Release();
-			}
-		}
 	}
 
 	#endregion

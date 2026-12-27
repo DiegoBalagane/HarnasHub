@@ -27,6 +27,7 @@ public class ProDemoStorageTests
 	private const string Key = "demos/0123456789abcdef0123456789abcdef";
 	private readonly TestApplicationDbContext _db = TestApplicationDbContext.Create();
 	private readonly TestFileStorage _storage = new();
+	private readonly TestProBenchmarkLock _lock = new();
 
 	#endregion
 
@@ -127,11 +128,27 @@ public class ProDemoStorageTests
 	public async Task Removing_a_demo_recalculates_the_values()
 	{
 		var first = await Analyze("one", TrainingTimelines.Game());
-		var deleter = new DeleteTrainingDemoHandler(_db, _storage, NullLogger<DeleteTrainingDemoHandler>.Instance);
+		var deleter = new DeleteTrainingDemoHandler(_db, _storage, _lock, NullLogger<DeleteTrainingDemoHandler>.Instance);
 
 		await deleter.Handle(new DeleteTrainingDemoCommand(first.Value.Demo!.Id), CancellationToken.None);
 
 		Assert.Empty(_db.ProBenchmarks);
+	}
+
+	[Fact]
+	public async Task Adding_and_removing_a_demo_save_it_and_the_values_under_the_lock()
+	{
+		var seen = new List<(int Demos, bool Values)>();
+		void Look() => seen.Add((_db.TrainingDemos.Count(), _db.ProBenchmarks.Any()));
+		_lock.OnAcquire = Look;
+		_lock.OnCommit = Look;
+
+		var added = await Analyze("one", TrainingTimelines.Game());
+		await new DeleteTrainingDemoHandler(_db, _storage, _lock, NullLogger<DeleteTrainingDemoHandler>.Instance)
+			.Handle(new DeleteTrainingDemoCommand(added.Value.Demo!.Id), CancellationToken.None);
+
+		Assert.Equal([(0, false), (1, true), (1, true), (0, false)], seen);
+		Assert.Equal((2, 2, 2), (_lock.Acquired, _lock.Committed, _lock.Released));
 	}
 
 	[Fact]
@@ -160,7 +177,7 @@ public class ProDemoStorageTests
 		_storage.Objects[Key] = Encoding.UTF8.GetBytes(content);
 		return await new AnalyzeTrainingDemoHandler(
 				_db, _storage, new TestDemoParser(timeline: timeline), new TestCurrentUserService(Guid.NewGuid(), "Manager"),
-				new StoragePlayerKeyProvider(_storage), NullLogger<AnalyzeTrainingDemoHandler>.Instance)
+				new StoragePlayerKeyProvider(_storage), _lock, NullLogger<AnalyzeTrainingDemoHandler>.Instance)
 			.Handle(new AnalyzeTrainingDemoCommand(Key, new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), "HLTV"),
 				CancellationToken.None);
 	}

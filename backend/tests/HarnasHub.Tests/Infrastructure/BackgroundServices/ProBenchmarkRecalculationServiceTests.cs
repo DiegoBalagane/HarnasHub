@@ -34,8 +34,9 @@ public class ProBenchmarkRecalculationServiceTests
 		db.ProBenchmarks.Add(old);
 		await db.SaveChangesAsync(CancellationToken.None);
 
-		await RunAsync(db);
+		var benchmarkLock = await RunAsync(db);
 
+		Assert.Equal((1, 1, 1), (benchmarkLock.Acquired, benchmarkLock.Committed, benchmarkLock.Released));
 		Assert.DoesNotContain(db.ProBenchmarks, b => b.Id == old.Id);
 		Assert.Equal(2, db.ProBenchmarks.Count());
 		Assert.All(db.ProBenchmarks, b => Assert.Equal((0.6, true), (b.Median!.Value, b.SmallSample)));
@@ -50,8 +51,9 @@ public class ProBenchmarkRecalculationServiceTests
 		db.ProBenchmarks.Add(old);
 		await db.SaveChangesAsync(CancellationToken.None);
 
-		await RunAsync(db);
+		var benchmarkLock = await RunAsync(db);
 
+		Assert.Equal((1, 0, 1), (benchmarkLock.Acquired, benchmarkLock.Committed, benchmarkLock.Released));
 		Assert.Equal(old.Id, Assert.Single(db.ProBenchmarks).Id);
 	}
 
@@ -61,15 +63,20 @@ public class ProBenchmarkRecalculationServiceTests
 
 	private static ProBenchmark Old() => new() { Id = Guid.NewGuid(), MetricId = (int)PlayerMetricId.Kast, Variant = "" };
 
-	private static async Task RunAsync(TestApplicationDbContext db)
+	private static async Task<TestProBenchmarkLock> RunAsync(TestApplicationDbContext db)
 	{
 		// Registered as an instance, so disposing the service's scope leaves the test's context alive.
-		await using var provider = new ServiceCollection().AddSingleton<IApplicationDbContext>(db).BuildServiceProvider();
+		var benchmarkLock = new TestProBenchmarkLock();
+		await using var provider = new ServiceCollection()
+			.AddSingleton<IApplicationDbContext>(db)
+			.AddSingleton<IProBenchmarkLock>(benchmarkLock)
+			.BuildServiceProvider();
 		var service = new ProBenchmarkRecalculationService(
 			provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ProBenchmarkRecalculationService>.Instance);
 
 		await service.StartAsync(CancellationToken.None);
 		await service.ExecuteTask!;
+		return benchmarkLock;
 	}
 
 	#endregion
