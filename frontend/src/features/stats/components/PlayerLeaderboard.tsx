@@ -24,6 +24,7 @@ type SortKey =
   | 'avgRating'
 
 const columns: { key: SortKey; label: string; title: string }[] = [
+  { key: 'avgRating', label: 'Rating HH', title: `Średnia. ${RATING_HINT}` },
   { key: 'matchesPlayed', label: 'Mecze', title: 'Liczba rozegranych meczów w tym filtrze' },
   { key: 'avgKills', label: 'K', title: 'Średnie zabójstwa na mecz' },
   { key: 'avgDeaths', label: 'D', title: 'Średnie śmierci na mecz' },
@@ -51,7 +52,6 @@ const columns: { key: SortKey; label: string; title: string }[] = [
     label: 'FlashA',
     title: 'Średnie asysty za oślepienie na mecz (tylko mecze z importu demki)',
   },
-  { key: 'avgRating', label: 'Rating HH', title: `Średnia. ${RATING_HINT}` },
 ]
 
 function sortValue(entry: PlayerLeaderboardEntry, key: SortKey): number {
@@ -162,6 +162,7 @@ export function PlayerLeaderboard() {
                       {entry.inGameNickname ?? entry.displayName}
                     </span>
                   </td>
+                  <td className="pr-3 font-medium text-text">{entry.avgRating.toFixed(2)}</td>
                   <td className="pr-3">{entry.matchesPlayed}</td>
                   <td className="pr-3">{entry.avgKills.toFixed(1)}</td>
                   <td className="pr-3">{entry.avgDeaths.toFixed(1)}</td>
@@ -183,7 +184,6 @@ export function PlayerLeaderboard() {
                   <td className="pr-3">
                     {entry.avgFlashAssists !== null ? entry.avgFlashAssists.toFixed(1) : '—'}
                   </td>
-                  <td className="pr-3 font-medium text-text">{entry.avgRating.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
