@@ -29,9 +29,10 @@ public class SetEventAgendaCommandValidator : AbstractValidator<SetEventAgendaCo
 				.MaximumLength(200).WithMessage("Punkt może mieć maksymalnie 200 znaków.");
 			item.RuleFor(i => i.TargetId)
 				.NotNull().When(i => i.Kind != AgendaItemKind.Text).WithMessage("Wybierz, czego dotyczy punkt.");
+			// Without CurrentValidator the second condition would also switch off the NotNull above.
 			item.RuleFor(i => i.RoundNumber)
-				.NotNull().When(i => i.Kind == AgendaItemKind.Round).WithMessage("Podaj numer rundy.")
-				.InclusiveBetween(1, 60).When(i => i.RoundNumber.HasValue).WithMessage("Numer rundy musi być od 1 do 60.");
+				.NotNull().WithMessage("Podaj numer rundy.").When(i => i.Kind == AgendaItemKind.Round, ApplyConditionTo.CurrentValidator)
+				.InclusiveBetween(1, 60).WithMessage("Numer rundy musi być od 1 do 60.").When(i => i.RoundNumber.HasValue, ApplyConditionTo.CurrentValidator);
 		});
 	}
 
