@@ -4,6 +4,8 @@ import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Sheet } from '../../components/ui/Sheet'
 import { Tabs } from '../../components/ui/Tabs'
+import { useIsCoachOrManager } from '../../features/auth/hooks/useIsCoachOrManager'
+import { BestPlaysTab } from '../../features/best-plays/components/BestPlaysTab'
 import { AnalysisBoardsSection } from '../../features/analysis-boards/components/AnalysisBoardsSection'
 import { MapGrid } from '../../features/map-pool/components/MapGrid'
 import { MapPoolOverview } from '../../features/map-pool/components/MapPoolOverview'
@@ -22,6 +24,7 @@ const playbookTabs = [
   { id: 'positions', label: 'Pozycje' },
   { id: 'nades', label: 'Granaty' },
   { id: 'tactics', label: 'Taktyki' },
+  { id: 'best', label: 'Z demek' },
   { id: 'boards', label: 'Tablice' },
   { id: 'materials', label: 'Materiały' },
   { id: 'pool', label: 'Pula map' },
@@ -35,13 +38,18 @@ export function PlaybookPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [isPickingMap, setIsPickingMap] = useState(false)
   const mapName = mapNames.find((map) => map === searchParams.get('map'))
+  const canManage = useIsCoachOrManager()
+  // The generator is staff-only; a player following a link lands on the default tab.
+  const tabs = canManage ? playbookTabs : playbookTabs.filter((candidate) => candidate.id !== 'best')
   const tab: PlaybookTabId =
-    playbookTabs.find((candidate) => candidate.id === searchParams.get('tab'))?.id ?? 'positions'
+    tabs.find((candidate) => candidate.id === searchParams.get('tab'))?.id ?? 'positions'
 
   function selectMap(map: MapName | undefined) {
     const next = new URLSearchParams(searchParams)
     if (map) next.set('map', map)
     else next.delete('map')
+    // A generated result belongs to one map.
+    next.delete('job')
     setSearchParams(next, { replace: true })
     setIsPickingMap(false)
   }
@@ -73,7 +81,7 @@ export function PlaybookPage() {
         }
       />
 
-      <Tabs tabs={playbookTabs} value={tab} onChange={selectTab} idBase="playbook" />
+      <Tabs tabs={tabs} value={tab} onChange={selectTab} idBase="playbook" />
 
       <div
         id="playbook-panel"
@@ -85,6 +93,12 @@ export function PlaybookPage() {
           (mapName ? <MapRadarView mapName={mapName} /> : mapRequired('Wybierz mapę, aby ustawić pozycje.'))}
         {tab === 'nades' && <NadesTab mapName={mapName} onPickMap={selectMap} />}
         {tab === 'tactics' && <TacticsTab mapName={mapName} />}
+        {tab === 'best' &&
+          (mapName ? (
+            <BestPlaysTab key={mapName} mapName={mapName} />
+          ) : (
+            mapRequired('Wybierz mapę, aby wygenerować zagrania z demek.')
+          ))}
         {tab === 'boards' && <AnalysisBoardsSection mapName={mapName} />}
         {tab === 'materials' && <MaterialsTab />}
         {tab === 'pool' && <MapPoolOverview mapName={mapName} />}

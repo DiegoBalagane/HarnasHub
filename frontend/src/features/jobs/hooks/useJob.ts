@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { JOB_SETTINGS } from '../../../constants'
+import { ApiError } from '../../../services/apiClient'
 import { isJobFinished, jobsApi, type Job } from '../../../services/jobsApi'
 import { isRealtimeConnected } from '../../../services/realtime'
 
@@ -32,6 +33,8 @@ export function useJob<TResult>(jobId: string | null) {
     isActive: jobId !== null && !isSucceeded && !isFailed,
     isSucceeded,
     isFailed,
+    /** The server no longer knows the job (finished jobs are removed after a while). */
+    isMissing: jobId !== null && query.error instanceof ApiError && query.error.status === 404,
     result: isSucceeded ? (job.result as TResult) : undefined,
     error: isFailed ? (job?.error ?? query.error?.message ?? 'Nie udało się sprawdzić stanu zadania.') : null,
   }

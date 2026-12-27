@@ -101,6 +101,17 @@ export interface ImportedNadeInput {
   landX: number
   landY: number
   secondsIntoRound: number
+  /** Overrides the generated nade title (max 100 characters). */
+  title?: string
+  /** Overrides the generated nade description (max 300 characters). */
+  description?: string
+}
+
+/** A player position saved as a tactic point before the grenades. */
+export interface ImportedPositionInput {
+  x: number
+  y: number
+  description?: string
 }
 
 export interface ImportTacticFromDemoPayload {
@@ -111,6 +122,8 @@ export interface ImportTacticFromDemoPayload {
   note?: string | null
   grenades: ImportedNadeInput[]
   addToNadeLibrary: boolean
+  /** At most five. */
+  positions?: ImportedPositionInput[]
 }
 
 export const tacticsApi = {
