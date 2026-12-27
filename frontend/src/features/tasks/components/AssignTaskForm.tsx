@@ -90,14 +90,16 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
       <fieldset>
         <legend className="text-sm font-medium">Zawodnicy (można zaznaczyć kilku)</legend>
         <div className="max-h-48 overflow-y-auto rounded-lg bg-surface-raised px-2">
-          {roster?.map((member) => (
-            <Checkbox
-              key={member.id}
-              label={member.inGameNickname ?? member.displayName}
-              checked={assignedToUserIds.includes(member.id)}
-              onChange={() => toggleAssignee(member.id)}
-            />
-          ))}
+          {roster
+            ?.filter((member) => member.role !== 'Guest')
+            .map((member) => (
+              <Checkbox
+                key={member.id}
+                label={member.inGameNickname ?? member.displayName}
+                checked={assignedToUserIds.includes(member.id)}
+                onChange={() => toggleAssignee(member.id)}
+              />
+            ))}
         </div>
       </fieldset>
 
