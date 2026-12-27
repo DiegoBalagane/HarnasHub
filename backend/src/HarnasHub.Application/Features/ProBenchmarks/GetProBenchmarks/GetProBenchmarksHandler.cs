@@ -32,17 +32,18 @@ public class GetProBenchmarksHandler(IApplicationDbContext dbContext)
 				MinimumSampleOf(r)))
 			.ToList();
 
-		return new ProBenchmarksDto(BenchmarkRow.DefaultMinimumPlayers, demos, values);
+		return new ProBenchmarksDto(BenchmarkRow.DefaultMinimumPlayers, ProSampleRules.MinimumPlayerSample,
+			ProSampleRules.MinimumTotalSample, demos, values);
 	}
 
 	#endregion
 
 	#region Private Methods
 
-	// The metric's own minimum only for a full-sample value; a small one and a missing one use the small level.
+	// The metric's own minimum for a full-sample value; a small one and a missing one use the fallback level.
 	private static int MinimumSampleOf(ProBenchmark row) => row.Median is not null && !row.SmallSample
 		? PlayerMetricRules.MinimumSample((PlayerMetricId)row.MetricId)
-		: ProSampleRules.MinimumPlayerSample;
+		: ProSampleRules.FallbackMinimumSample((PlayerMetricId)row.MetricId);
 
 	#endregion
 }

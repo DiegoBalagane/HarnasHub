@@ -125,6 +125,30 @@ public class BenchmarkAggregatorTests
 	}
 
 	[Fact]
+	public void Aggregate_GivesTheRepeatedDeathZoneNoSmallSample()
+	{
+		var match = Match(MapName.Mirage, Enumerable.Range(1, 5).Select(id => Zone(id, 5, 10)).ToArray());
+
+		var row = Assert.Single(PerMap([match], 5));
+
+		Assert.Null(row.Median);
+		Assert.False(row.SmallSample);
+		Assert.Equal((0, 5, 0, 30), (row.Players, row.PlayersSeen, row.Samples, row.MinimumSample));
+	}
+
+	[Fact]
+	public void Aggregate_GivesTheRepeatedDeathZoneAValue_FromTheFullSample()
+	{
+		var match = Match(MapName.Mirage, Enumerable.Range(1, 5).Select(id => Zone(id, 12, 30)).ToArray());
+
+		var row = Assert.Single(PerMap([match], 5));
+
+		Assert.False(row.SmallSample);
+		Assert.Equal((5, 150, 30), (row.Players, row.Samples, row.MinimumSample));
+		Assert.Equal(0.4, row.Median!.Value, 10);
+	}
+
+	[Fact]
 	public void Aggregate_SeesNoPlayers_WhenTheMetricWasNotCollected()
 	{
 		var match = Match(MapName.Mirage, Enumerable.Range(1, 5)
@@ -156,6 +180,9 @@ public class BenchmarkAggregatorTests
 
 	private static PlayerMetrics Player(long id, int numerator, int sample, MapSide side = MapSide.T) =>
 		new(id, $"p{id}", [new PlayerMetric(PlayerMetricId.Kast, side, null, numerator, sample, true)]);
+
+	private static PlayerMetrics Zone(long id, int numerator, int sample) =>
+		new(id, $"p{id}", [new PlayerMetric(PlayerMetricId.RepeatedDeathZone, MapSide.T, "Mirage", numerator, sample, true)]);
 
 	private static MatchPlayerMetrics Match(MapName map, params PlayerMetrics[] players) => new(map, players);
 

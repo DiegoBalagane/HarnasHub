@@ -31,14 +31,19 @@ function Filter({ label, value, options, onChange }: FilterProps) {
   )
 }
 
-// With enough players but no value, it is their events together that fall short.
-function missingReason(value: ProBenchmarkValue, minimumPlayers: number) {
+// With enough players but no value, it is their events together that fall short. A row asking for more
+// than the small sample's events has no small level at all.
+function missingReason(value: ProBenchmarkValue, data: ProBenchmarks) {
+  const { minimumPlayers } = data
   if (value.playersSeen === 0) return 'brak danych w demkach'
+  if (value.minimumSample > data.minimumPlayerSample) {
+    return `za mało graczy z pełną próbą (${value.players} z ${minimumPlayers})`
+  }
   if (value.players >= minimumPlayers) return `za mało prób (razem ${value.samples})`
   return `za mało prób (${value.players} z ${minimumPlayers} graczy)`
 }
 
-function Row({ value, minimumPlayers }: { value: ProBenchmarkValue; minimumPlayers: number }) {
+function Row({ value, data }: { value: ProBenchmarkValue; data: ProBenchmarks }) {
   const format = (number: number) => formatValue(value.metric, number)
   return (
     <tr className="border-t border-surface-raised">
@@ -47,7 +52,7 @@ function Row({ value, minimumPlayers }: { value: ProBenchmarkValue; minimumPlaye
       </th>
       {value.median === null ? (
         <td colSpan={2} className="py-1 pr-3 text-text-muted">
-          {missingReason(value, minimumPlayers)}
+          {missingReason(value, data)}
         </td>
       ) : (
         <>
@@ -83,8 +88,9 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
       <p className="text-sm text-text-muted">
         Policzone z {data.demoCount} {data.demoCount === 1 ? 'demki' : 'demek'}. Jeden gracz to jedna
         obserwacja; wartość pojawia się od {data.minimumPlayers} graczy z pełną próbą. Gdy tylu nie ma,
-        liczymy ją z małej próby (od {data.minimumPlayers} graczy po co najmniej 5 prób i 40 prób razem) i
-        oznaczamy „mała próba”. Przy niej zakres 25–75 zawiera dużo przypadku.
+        liczymy ją z małej próby (od {data.minimumPlayers} graczy po co najmniej {data.minimumPlayerSample}{' '}
+        prób i {data.minimumTotalSample} prób razem) i oznaczamy „mała próba”. Przy niej zakres 25–75 zawiera
+        dużo przypadku. Powtarzana strefa śmierci wymaga pełnej próby.
       </p>
       {data.values.length === 0 ? (
         <EmptyState title="Nie ma jeszcze wartości." description="Wgraj demki pro powyżej." />
@@ -136,11 +142,7 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
                 </thead>
                 <tbody>
                   {rows.map((value) => (
-                    <Row
-                      key={`${value.metric}:${value.variant}`}
-                      value={value}
-                      minimumPlayers={data.minimumPlayers}
-                    />
+                    <Row key={`${value.metric}:${value.variant}`} value={value} data={data} />
                   ))}
                 </tbody>
               </table>

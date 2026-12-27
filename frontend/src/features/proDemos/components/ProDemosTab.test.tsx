@@ -31,10 +31,20 @@ const value = {
 
 const benchmarks: ProBenchmarks = {
   minimumPlayers: 5,
+  minimumPlayerSample: 5,
+  minimumTotalSample: 40,
   demoCount: 3,
   values: [
     { ...value, metric: 'Kast', median: 0.74, percentile25: 0.7, percentile75: 0.78, players: 8 },
-    { ...value, metric: 'Retake', median: null, percentile25: null, percentile75: null, players: 2 },
+    {
+      ...value,
+      metric: 'Retake',
+      median: null,
+      percentile25: null,
+      percentile75: null,
+      players: 2,
+      minimumSample: 5,
+    },
   ],
 }
 
@@ -137,14 +147,28 @@ describe('ProDemosTab', () => {
   })
 
   it('tells missing data in the demos apart from too few events', () => {
-    const empty = { ...benchmarks.values[1], metric: 'FlashToKill', playersSeen: 0, players: 0, samples: 0 }
-    const thin = { ...benchmarks.values[1], metric: 'Clutches', players: 6, samples: 33 }
+    const missing = { ...benchmarks.values[1], minimumSample: 5 }
+    const empty = { ...missing, metric: 'FlashToKill', playersSeen: 0, players: 0, samples: 0 }
+    const thin = { ...missing, metric: 'Clutches', players: 6, samples: 33 }
     render(<BenchmarkTable data={{ ...benchmarks, values: [empty, thin] }} />)
 
     const [first, second] = screen.getAllByRole('row').slice(1)
     expect(first).toHaveTextContent('brak danych w demkach')
     expect(second).toHaveTextContent('za mało prób (razem 33)')
     expect(screen.queryByText('mała próba')).not.toBeInTheDocument()
+  })
+
+  it('takes the limits of the small sample from the API', () => {
+    render(<BenchmarkTable data={{ ...benchmarks, minimumPlayerSample: 7, minimumTotalSample: 55 }} />)
+
+    expect(screen.getByText(/z małej próby/)).toHaveTextContent('po co najmniej 7 prób i 55 prób razem')
+  })
+
+  it('says a row without a small level lacks players with a full sample', () => {
+    const zone = { ...benchmarks.values[1], metric: 'RepeatedDeathZone', minimumSample: 30, players: 1 }
+    render(<BenchmarkTable data={{ ...benchmarks, values: [zone] }} />)
+
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('za mało graczy z pełną próbą (1 z 5)')
   })
 
   it('has no role card or role filter', async () => {

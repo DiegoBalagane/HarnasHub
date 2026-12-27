@@ -32,6 +32,9 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 		/// <inheritdoc />
 		protected override void Down(MigrationBuilder migrationBuilder)
 		{
+			// Without the column small-sample values would read as full-sample ones.
+			migrationBuilder.Sql("""DELETE FROM "ProBenchmarks" WHERE "SmallSample";""");
+
 			migrationBuilder.DropColumn(
 				name: "SmallSample",
 				table: "ProBenchmarks");

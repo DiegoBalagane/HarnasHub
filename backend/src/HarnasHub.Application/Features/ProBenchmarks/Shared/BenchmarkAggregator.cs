@@ -10,7 +10,7 @@ namespace HarnasHub.Application.Features.ProBenchmarks.Shared;
 /// <summary>Turns the metrics of many demos into reference values per map (and over all maps) and side. One player is
 /// one observation: their counters are added up over all demos of the group first. A group takes the players who reach the
 /// metric's minimum sample there; when there are too few of them, it falls back to the small sample of
-/// <see cref="ProSampleRules"/>.</summary>
+/// <see cref="ProSampleRules"/>, where the metric allows one.</summary>
 public static class BenchmarkAggregator
 {
 	#region Public Methods
@@ -72,17 +72,21 @@ public static class BenchmarkAggregator
 		var collected = players.Where(p => p.Collected).ToList();
 		var full = collected.Where(p => p.Status == PlayerMetricStatus.Ok).ToList();
 		var isFull = full.Count >= minimumPlayers;
-		var counted = isFull ? full : collected.Where(p => p.SampleSize >= ProSampleRules.MinimumPlayerSample).ToList();
+		var allowsSmall = ProSampleRules.AllowsSmallSample(row.Metric);
+		var minimumSample = isFull
+			? PlayerMetricRules.MinimumSample(row.Metric)
+			: ProSampleRules.FallbackMinimumSample(row.Metric);
+		var counted = isFull ? full : collected.Where(p => p.SampleSize >= minimumSample).ToList();
 		var samples = counted.Sum(p => p.SampleSize);
 		row = row with
 		{
 			Players = counted.Count,
 			PlayersSeen = collected.Count,
 			Samples = samples,
-			MinimumSample = isFull ? PlayerMetricRules.MinimumSample(row.Metric) : ProSampleRules.MinimumPlayerSample
+			MinimumSample = minimumSample
 		};
 
-		if (!isFull && (counted.Count < minimumPlayers || samples < ProSampleRules.MinimumTotalSample))
+		if (!isFull && (!allowsSmall || counted.Count < minimumPlayers || samples < ProSampleRules.MinimumTotalSample))
 		{
 			return row;
 		}

@@ -67,14 +67,19 @@ public class ProPanelHandlerTests
 		_db.ProBenchmarks.AddRange(
 			Value(PlayerMetricId.Kast, 0.7, small: false),
 			Value(PlayerMetricId.EarlyDeaths, 0.2, small: true),
-			Value(PlayerMetricId.Adr, null, small: false));
+			Value(PlayerMetricId.Adr, null, small: false),
+			Value(PlayerMetricId.RepeatedDeathZone, null, small: false));
 		await _db.SaveChangesAsync(CancellationToken.None);
 
 		var result = await new GetProBenchmarksHandler(_db).Handle(new GetProBenchmarksQuery(), CancellationToken.None);
 
 		Assert.Equal(BenchmarkRow.DefaultMinimumPlayers, result.Value.MinimumPlayers);
+		Assert.Equal((5, 40), (result.Value.MinimumPlayerSample, result.Value.MinimumTotalSample));
 		Assert.Equal(
-			[(PlayerMetricId.Kast, 100, false), (PlayerMetricId.EarlyDeaths, 5, true), (PlayerMetricId.Adr, 5, false)],
+			[
+				(PlayerMetricId.Kast, 100, false), (PlayerMetricId.EarlyDeaths, 5, true),
+				(PlayerMetricId.RepeatedDeathZone, 30, false), (PlayerMetricId.Adr, 5, false)
+			],
 			result.Value.Values.Select(v => (v.Metric, v.MinimumSample, v.SmallSample)));
 		Assert.All(result.Value.Values, v => Assert.Null(v.Variant));
 	}

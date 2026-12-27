@@ -44,6 +44,10 @@ export interface ProBenchmarkValue {
 /** The stored reference values with what they were counted from. */
 export interface ProBenchmarks {
   minimumPlayers: number
+  /** Events a player needs to count towards a small-sample value. */
+  minimumPlayerSample: number
+  /** Events all counted players need together in a small sample. */
+  minimumTotalSample: number
   demoCount: number
   values: ProBenchmarkValue[]
 }

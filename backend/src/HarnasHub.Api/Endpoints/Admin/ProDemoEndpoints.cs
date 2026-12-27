@@ -19,7 +19,7 @@ public class ProDemoEndpoints : IEndpoint
 {
 	#region Public Methods
 
-	/// <summary>Maps pro demos, reference values.</summary>
+	/// <summary>Maps pro demos and reference values.</summary>
 	public static void MapEndpoints(IEndpointRouteBuilder app)
 	{
 		var group = app.MapGroup("/api/admin/pro-demos").WithTags("ProDemos").RequireAuthorization(policy => policy.RequireRole("Manager"));
