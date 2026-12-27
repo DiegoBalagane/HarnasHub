@@ -30,6 +30,11 @@ public class DeleteTrainingDemoHandler(
 
 		await using (var transaction = await benchmarkLock.AcquireAsync(cancellationToken))
 		{
+			if (transaction is null)
+			{
+				return ProBenchmarkErrors.RecalculationBusy();
+			}
+
 			await ProBenchmarkStore.RecalculateAsync(dbContext, cancellationToken, removedDemoId: demo.Id);
 			dbContext.TrainingDemos.Remove(demo);
 			await dbContext.SaveChangesAsync(cancellationToken);

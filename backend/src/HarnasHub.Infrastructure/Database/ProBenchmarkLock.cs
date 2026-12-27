@@ -10,7 +10,7 @@ namespace HarnasHub.Infrastructure.Database;
 
 /// <summary><see cref="IProBenchmarkLock"/> as a PostgreSQL transaction-level advisory lock on the request's
 /// <see cref="ApplicationDbContext"/>; the server releases it on commit, rollback or a lost connection.</summary>
-public class ProBenchmarkLock(ApplicationDbContext dbContext) : IProBenchmarkLock
+public class ProBenchmarkLock(ApplicationDbContext dbContext, TimeSpan? waitLimit = null) : IProBenchmarkLock
 {
 	#region Private Fields
 
@@ -22,21 +22,13 @@ public class ProBenchmarkLock(ApplicationDbContext dbContext) : IProBenchmarkLoc
 	#region Public Methods
 
 	/// <inheritdoc />
-	public async Task<IProBenchmarkTransaction> AcquireAsync(CancellationToken cancellationToken)
+	public async Task<IProBenchmarkTransaction?> AcquireAsync(CancellationToken cancellationToken)
 	{
 		// Read committed (the default): every read after the lock sees what the previous holder committed.
-		var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-		try
-		{
-			await dbContext.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({Key})", cancellationToken);
-		}
-		catch
-		{
-			await transaction.DisposeAsync();
-			throw;
-		}
+		var transaction = await AdvisoryLock.TryAcquireAsync(
+			dbContext, Key, waitLimit ?? AdvisoryLock.DefaultWaitLimit, cancellationToken);
 
-		return new Held(transaction);
+		return transaction is null ? null : new Held(transaction);
 	}
 
 	#endregion

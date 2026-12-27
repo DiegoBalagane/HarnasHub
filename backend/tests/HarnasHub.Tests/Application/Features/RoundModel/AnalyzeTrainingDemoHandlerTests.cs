@@ -173,7 +173,7 @@ public class AnalyzeTrainingDemoHandlerTests
 		IApplicationDbContext dbContext, TestFileStorage storage, IDemoParser parser, TestProBenchmarkLock? benchmarkLock = null) =>
 		await new AnalyzeTrainingDemoHandler(
 				dbContext, storage, parser, new TestCurrentUserService(Guid.NewGuid(), "Manager"),
-				new StoragePlayerKeyProvider(storage), benchmarkLock ?? new TestProBenchmarkLock(),
+				new StoragePlayerKeyProvider(storage, new TestPlayerKeyLock()), benchmarkLock ?? new TestProBenchmarkLock(),
 				NullLogger<AnalyzeTrainingDemoHandler>.Instance)
 			.Handle(
 				new AnalyzeTrainingDemoCommand(Key, new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), "HLTV"),

@@ -94,6 +94,7 @@ public static class DependencyInjection
 			provider.GetRequiredService<S3FileStorage>(),
 			provider.GetRequiredService<IStorageOwnership>(),
 			provider.GetRequiredService<ILogger<OwnershipGuardedStorage>>()));
+		services.AddSingleton<IPlayerKeyLock, PlayerKeyLock>();
 		services.AddSingleton<IPlayerKeyProvider, StoragePlayerKeyProvider>();
 
 		return services;

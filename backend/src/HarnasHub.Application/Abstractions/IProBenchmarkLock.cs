@@ -4,8 +4,9 @@ namespace HarnasHub.Application.Abstractions;
 public interface IProBenchmarkLock
 {
 	/// <summary>Waits for the lock and starts the transaction it lives in; hold it from the first read of the pro demos
-	/// until <see cref="IProBenchmarkTransaction.CommitAsync"/>.</summary>
-	Task<IProBenchmarkTransaction> AcquireAsync(CancellationToken cancellationToken);
+	/// until <see cref="IProBenchmarkTransaction.CommitAsync"/>. Null when another holder kept it longer than the wait
+	/// limit.</summary>
+	Task<IProBenchmarkTransaction?> AcquireAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>A held pro benchmark lock: disposing it without a commit rolls the changes back.</summary>
