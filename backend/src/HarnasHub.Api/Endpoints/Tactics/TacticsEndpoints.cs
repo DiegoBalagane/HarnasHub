@@ -11,6 +11,7 @@ using HarnasHub.Application.Features.Tactics.GetTacticEffectiveness;
 using HarnasHub.Application.Features.Tactics.Shared;
 using HarnasHub.Application.Features.Tactics.UpdateTactic;
 using HarnasHub.Core.Enums;
+using HarnasHub.Application.Features.Tactics.GetMyTacticPoints;
 using MediatR;
 
 namespace HarnasHub.Api.Endpoints.Tactics;
@@ -37,6 +38,12 @@ public class TacticsEndpoints : IEndpoint
 			var result = await sender.Send(new GetTacticsQuery(mapName, side, economy, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).WithListLimit(ListLimits.Tactics);
+
+		group.MapGet("/my-points", async (MapName? mapName, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetMyTacticPointsQuery(mapName), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		});
 
 		group.MapGet("/effectiveness", async (MapName mapName, ISender sender, CancellationToken cancellationToken) =>
 		{

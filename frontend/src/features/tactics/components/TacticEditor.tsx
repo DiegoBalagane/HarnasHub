@@ -14,6 +14,7 @@ import { TacticDetailsForm, type TacticDetails } from './TacticDetailsForm'
 import { TacticPin } from './TacticPin'
 import { TacticPointEditor } from './TacticPointEditor'
 import { useUnsavedWork } from '../../../components/useUnsavedWork'
+import type { TeamRole } from '../../../services/rosterApi'
 
 interface TacticEditorProps {
   tacticId: string
@@ -26,6 +27,8 @@ interface WorkingPoint {
   y: number
   description: string | null
   nadeEntryId: string | null
+  assignedUserId?: string | null
+  assignedRole?: TeamRole | null
 }
 
 /** The saved part of a tactic in one comparable form. */
@@ -35,7 +38,14 @@ function editableContent(
   note: string | null,
   points: Omit<WorkingPoint, 'id'>[],
 ) {
-  const pins = points.map(({ x, y, description, nadeEntryId }) => [x, y, description, nadeEntryId])
+  const pins = points.map((p) => [
+    p.x,
+    p.y,
+    p.description,
+    p.nadeEntryId,
+    p.assignedUserId ?? null,
+    p.assignedRole ?? null,
+  ])
   return JSON.stringify([name, economy, note ?? '', pins])
 }
 
@@ -98,7 +108,14 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
       name: details.name,
       economy: details.economy,
       note: details.note || null,
-      points: points.map(({ x, y, description, nadeEntryId }) => ({ x, y, description, nadeEntryId })),
+      points: points.map(({ x, y, description, nadeEntryId, assignedUserId, assignedRole }) => ({
+        x,
+        y,
+        description,
+        nadeEntryId,
+        assignedUserId,
+        assignedRole,
+      })),
     })
   }
 
@@ -209,6 +226,7 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
               mapName={tactic.mapName}
               description={selected.description ?? ''}
               nadeEntryId={selected.nadeEntryId}
+              assignee={selected}
               canEdit={canEdit}
               onChange={(changes) =>
                 setPoints((current) =>

@@ -33,7 +33,7 @@ public class GetTacticDetailHandler(IApplicationDbContext dbContext)
 			tactic.CreatedByUserId,
 			tactic.Points
 				.OrderBy(p => p.Order)
-				.Select(p => new TacticPointDto(p.Id, p.Order, p.X, p.Y, p.Description, p.NadeEntryId))
+				.Select(p => new TacticPointDto(p.Id, p.Order, p.X, p.Y, p.Description, p.NadeEntryId, p.AssignedUserId, p.AssignedRole?.ToString()))
 				.ToList());
 	}
 

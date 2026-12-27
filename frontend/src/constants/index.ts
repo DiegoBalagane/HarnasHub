@@ -201,6 +201,8 @@ export const API_ENDPOINTS = {
     importDemoExtract: '/api/tactics/import-demo/extract',
     importDemo: '/api/tactics/import-demo',
     effectiveness: (mapName: string) => `/api/tactics/effectiveness?mapName=${mapName}`,
+    myPoints: (mapName?: string) =>
+      mapName ? `/api/tactics/my-points?mapName=${mapName}` : '/api/tactics/my-points',
   },
   analysisBoards: {
     list: (mapName?: string) =>

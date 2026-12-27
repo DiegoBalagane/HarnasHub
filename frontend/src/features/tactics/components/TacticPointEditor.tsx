@@ -5,14 +5,18 @@ import type { MapName } from '../../../services/nadesApi'
 import { useNades } from '../../nades/hooks/useNades'
 import { grenadeTypeLabels } from '../../nades/labels'
 import { useUnsavedWork } from '../../../components/useUnsavedWork'
+import { useRoster } from '../../roster/hooks/useRoster'
+import { teamRoleLabels } from '../../roster/labels'
+import { assigneeLabel, assigneeValue, parseAssignee, type PointAssignee } from '../assignee'
 
 interface TacticPointEditorProps {
   displayNumber: number
   mapName: MapName
   description: string
   nadeEntryId: string | null
+  assignee: PointAssignee
   canEdit: boolean
-  onChange: (changes: { description: string | null; nadeEntryId: string | null }) => void
+  onChange: (changes: { description: string | null; nadeEntryId: string | null } & PointAssignee) => void
   onRemove: () => void
   onClose: () => void
 }
@@ -23,6 +27,7 @@ export function TacticPointEditor({
   mapName,
   description,
   nadeEntryId,
+  assignee,
   canEdit,
   onChange,
   onRemove,
@@ -30,11 +35,22 @@ export function TacticPointEditor({
 }: TacticPointEditorProps) {
   const [text, setText] = useState(description)
   const [selectedNadeId, setSelectedNadeId] = useState(nadeEntryId ?? '')
-  useUnsavedWork(canEdit && (text !== description || selectedNadeId !== (nadeEntryId ?? '')))
+  const [selectedAssignee, setSelectedAssignee] = useState(assigneeValue(assignee))
+  const { data: roster } = useRoster()
+  useUnsavedWork(
+    canEdit &&
+      (text !== description ||
+        selectedNadeId !== (nadeEntryId ?? '') ||
+        selectedAssignee !== assigneeValue(assignee)),
+  )
   const { data: nades } = useNades({ mapName })
 
   function handleSave() {
-    onChange({ description: text.trim() === '' ? null : text.trim(), nadeEntryId: selectedNadeId || null })
+    onChange({
+      description: text.trim() === '' ? null : text.trim(),
+      nadeEntryId: selectedNadeId || null,
+      ...parseAssignee(selectedAssignee),
+    })
     onClose()
   }
 
@@ -56,6 +72,36 @@ export function TacticPointEditor({
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
+
+      {canEdit ? (
+        <Select
+          aria-label="Dla kogo"
+          value={selectedAssignee}
+          onChange={(event) => setSelectedAssignee(event.target.value)}
+        >
+          <option value="">Dla nikogo konkretnego</option>
+          <optgroup label="Role">
+            {Object.entries(teamRoleLabels).map(([role, label]) => (
+              <option key={role} value={`role:${role}`}>
+                {label}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Gracze">
+            {roster
+              ?.filter((member) => member.role !== 'Guest')
+              .map((member) => (
+                <option key={member.id} value={`user:${member.id}`}>
+                  {member.inGameNickname ?? member.displayName}
+                </option>
+              ))}
+          </optgroup>
+        </Select>
+      ) : (
+        assigneeLabel(assignee, roster) && (
+          <p className="text-xs text-text-subtle">Dla: {assigneeLabel(assignee, roster)}</p>
+        )
+      )}
 
       {canEdit ? (
         <Select

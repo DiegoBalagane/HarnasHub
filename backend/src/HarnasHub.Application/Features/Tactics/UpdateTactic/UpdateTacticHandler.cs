@@ -41,7 +41,9 @@ public class UpdateTacticHandler(IApplicationDbContext dbContext, IRealtimeNotif
 			X = point.X,
 			Y = point.Y,
 			Description = point.Description,
-			NadeEntryId = point.NadeEntryId
+			NadeEntryId = point.NadeEntryId,
+			AssignedUserId = point.AssignedUserId,
+			AssignedRole = point.AssignedRole
 		}).ToList();
 		dbContext.TacticPoints.AddRange(newPoints);
 
@@ -57,7 +59,7 @@ public class UpdateTacticHandler(IApplicationDbContext dbContext, IRealtimeNotif
 			tactic.Note,
 			tactic.CreatedByUserId,
 			newPoints
-				.Select(p => new TacticPointDto(p.Id, p.Order, p.X, p.Y, p.Description, p.NadeEntryId))
+				.Select(p => new TacticPointDto(p.Id, p.Order, p.X, p.Y, p.Description, p.NadeEntryId, p.AssignedUserId, p.AssignedRole?.ToString()))
 				.ToList());
 	}
 
