@@ -39,6 +39,7 @@ export interface ProComparison {
   proPlayers: number
   proSamples: number
   allMaps: boolean
+  smallSample: boolean
 }
 
 /** Rule-based summary of one match. */

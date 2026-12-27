@@ -252,12 +252,14 @@ describe('MatchSummaryPanel', () => {
       proPlayers: 8,
       proSamples: 900,
       allMaps: true,
+      smallSample: true,
     }
     stubApi({ ...summary, proComparisons: [comparison] })
     render()
 
     expect(await screen.findByText('KAST (CT): my 68%, pro mediana 74%')).toBeInTheDocument()
     expect(screen.getByText(/wszystkie mapy/)).toHaveTextContent('nasza próba: 50')
+    expect(screen.getByText(/wszystkie mapy/)).toHaveTextContent('mała próba')
   })
 
   it('has no pro section without pro values', async () => {

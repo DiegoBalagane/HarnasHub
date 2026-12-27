@@ -12,12 +12,12 @@ public sealed class BenchmarkInputException(string message) : Exception(message)
 
 /// <summary>Command line of the benchmark tool. Both folders must lie outside any git repository, so demos, parsed
 /// timelines and results can't end up committed.</summary>
-public record BenchmarkOptions(string DemoFolder, string OutputFolder, string? RolesFile, int MinimumPlayers)
+public record BenchmarkOptions(string DemoFolder, string OutputFolder, int MinimumPlayers)
 {
 	#region Public Fields
 
 	/// <summary>How to call the tool.</summary>
-	public const string Usage = "Użycie: HarnasHub.Benchmarks <folder z demkami> <folder wyników> [--roles <plik.json>] [--min-players <n>]";
+	public const string Usage = "Użycie: HarnasHub.Benchmarks <folder z demkami> <folder wyników> [--min-players <n>]";
 
 	#endregion
 
@@ -27,16 +27,12 @@ public record BenchmarkOptions(string DemoFolder, string OutputFolder, string? R
 	public static BenchmarkOptions Parse(IReadOnlyList<string> args)
 	{
 		var folders = new List<string>();
-		string? roles = null;
 		var minimumPlayers = BenchmarkRow.DefaultMinimumPlayers;
 
 		for (var i = 0; i < args.Count; i++)
 		{
 			switch (args[i])
 			{
-				case "--roles" when i + 1 < args.Count:
-					roles = Path.GetFullPath(args[++i]);
-					break;
 				case "--min-players" when i + 1 < args.Count
 					&& int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out var count) && count > 0:
 					minimumPlayers = count;
@@ -63,11 +59,6 @@ public record BenchmarkOptions(string DemoFolder, string OutputFolder, string? R
 			throw new BenchmarkInputException($"Folder z demkami nie istnieje: {folders[0]}");
 		}
 
-		if (roles is not null && !File.Exists(roles))
-		{
-			throw new BenchmarkInputException($"Plik ról nie istnieje: {roles}");
-		}
-
 		foreach (var folder in folders)
 		{
 			if (FindRepository(folder) is { } repository)
@@ -77,7 +68,7 @@ public record BenchmarkOptions(string DemoFolder, string OutputFolder, string? R
 			}
 		}
 
-		return new BenchmarkOptions(folders[0], folders[1], roles, minimumPlayers);
+		return new BenchmarkOptions(folders[0], folders[1], minimumPlayers);
 	}
 
 	#endregion

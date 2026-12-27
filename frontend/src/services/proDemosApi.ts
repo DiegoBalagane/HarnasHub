@@ -3,7 +3,6 @@ import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { TrainingDemo } from './modelApi'
 import type { MapName } from './nadesApi'
-import type { TeamRole } from './rosterApi'
 
 /** An upload that is queued, running, failed, a duplicate or added with a warning. */
 export interface ProDemoJob {
@@ -25,16 +24,17 @@ export interface ProDemos {
   jobs: ProDemoJob[]
 }
 
-/** One reference value; no median means too few players. A null map is all maps, a null role all players. */
+/** One reference value; no median means too few players. A null map is all maps. */
 export interface ProBenchmarkValue {
   map: MapName | null
   side: 'T' | 'CT'
-  role: TeamRole | null
   metric: string
   variant: string | null
   median: number | null
   percentile25: number | null
   percentile75: number | null
+  /** Counted from the small sample level, not from the metric's full minimum. */
+  smallSample: boolean
   players: number
   playersSeen: number
   samples: number
@@ -45,7 +45,6 @@ export interface ProBenchmarkValue {
 export interface ProBenchmarks {
   minimumPlayers: number
   demoCount: number
-  rolePlayers: number
   values: ProBenchmarkValue[]
 }
 
@@ -63,7 +62,4 @@ export const proDemosApi = {
   deleteDemo: (id: string) => apiClient.delete<void>(API_ENDPOINTS.admin.proDemos.demoById(id)),
   dismissJob: (jobId: string) => apiClient.delete<void>(API_ENDPOINTS.admin.proDemos.failedJob(jobId)),
   getBenchmarks: () => apiClient.get<ProBenchmarks>(API_ENDPOINTS.admin.proDemos.benchmarks),
-  setRoles: (content: string) =>
-    apiClient.put<{ players: number }>(API_ENDPOINTS.admin.proDemos.roles, { content }),
-  deleteRoles: () => apiClient.delete<void>(API_ENDPOINTS.admin.proDemos.roles),
 }

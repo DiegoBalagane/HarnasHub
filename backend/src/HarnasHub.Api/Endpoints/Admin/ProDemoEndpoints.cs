@@ -2,11 +2,9 @@
 
 using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
-using HarnasHub.Application.Features.ProBenchmarks.DeleteProRoles;
 using HarnasHub.Application.Features.ProBenchmarks.DismissProDemoJob;
 using HarnasHub.Application.Features.ProBenchmarks.GetProBenchmarks;
 using HarnasHub.Application.Features.ProBenchmarks.GetProDemos;
-using HarnasHub.Application.Features.ProBenchmarks.SetProRoles;
 using HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
 using HarnasHub.Application.Features.RoundModel.DeleteTrainingDemo;
 using HarnasHub.Application.Features.RoundModel.UpdateTrainingDemo;
@@ -21,7 +19,7 @@ public class ProDemoEndpoints : IEndpoint
 {
 	#region Public Methods
 
-	/// <summary>Maps pro demos, reference values and player roles.</summary>
+	/// <summary>Maps pro demos, reference values.</summary>
 	public static void MapEndpoints(IEndpointRouteBuilder app)
 	{
 		var group = app.MapGroup("/api/admin/pro-demos").WithTags("ProDemos").RequireAuthorization(policy => policy.RequireRole("Manager"));
@@ -61,18 +59,6 @@ public class ProDemoEndpoints : IEndpoint
 		{
 			var result = await sender.Send(new GetProBenchmarksQuery(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
-
-		group.MapPut("/roles", async (SetProRolesCommand command, ISender sender, CancellationToken cancellationToken) =>
-		{
-			var result = await sender.Send(command, cancellationToken);
-			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
-		});
-
-		group.MapDelete("/roles", async (ISender sender, CancellationToken cancellationToken) =>
-		{
-			var result = await sender.Send(new DeleteProRolesCommand(), cancellationToken);
-			return result.Match(_ => Results.NoContent(), errors => errors.ToProblemResult());
 		});
 	}
 

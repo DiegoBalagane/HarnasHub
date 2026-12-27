@@ -13,7 +13,7 @@ using HarnasHub.Application.Features.ProBenchmarks.Shared;
 namespace HarnasHub.Benchmarks;
 
 /// <summary>One run of the tool: reads every demo of the folder, skips the unusable ones and writes
-/// <c>benchmarks.json</c>, <c>report.json</c> and the <c>roles.template.json</c> to fill in.</summary>
+/// <c>benchmarks.json</c> and <c>report.json</c>.</summary>
 public class BenchmarkRun(IDemoParser parser, TextWriter log)
 {
 	#region Private Fields
@@ -35,10 +35,6 @@ public class BenchmarkRun(IDemoParser parser, TextWriter log)
 	/// <summary>Processes the folder and writes the files; returns what happened to each demo.</summary>
 	public async Task<RunReport> ExecuteAsync(BenchmarkOptions options, CancellationToken cancellationToken)
 	{
-		var roles = options.RolesFile is { } rolesFile
-			? RoleMap.Parse(await File.ReadAllTextAsync(rolesFile, cancellationToken))
-			: RoleMap.Empty;
-
 		var reader = new DemoMetricsReader(parser, Path.Combine(options.OutputFolder, "timelines"));
 		var processed = new List<ProcessedDemo>();
 		var skipped = new List<SkippedDemo>();
@@ -97,7 +93,7 @@ public class BenchmarkRun(IDemoParser parser, TextWriter log)
 		}
 
 		var report = new RunReport(processed, skipped);
-		await WriteAsync(options, report, matches, roles, cancellationToken);
+		await WriteAsync(options, report, matches, cancellationToken);
 		return report;
 
 		void Skip(string file, string reason)
@@ -112,7 +108,7 @@ public class BenchmarkRun(IDemoParser parser, TextWriter log)
 	#region Private Methods
 
 	private async Task WriteAsync(
-		BenchmarkOptions options, RunReport report, List<MatchPlayerMetrics> matches, RoleMap roles, CancellationToken cancellationToken)
+		BenchmarkOptions options, RunReport report, List<MatchPlayerMetrics> matches, CancellationToken cancellationToken)
 	{
 		Directory.CreateDirectory(options.OutputFolder);
 		await SaveAsync("report.json", report);
@@ -126,19 +122,9 @@ public class BenchmarkRun(IDemoParser parser, TextWriter log)
 			return;
 		}
 
-		var rows = BenchmarkAggregator.Aggregate(matches, roles, options.MinimumPlayers);
+		var rows = BenchmarkAggregator.Aggregate(matches, options.MinimumPlayers);
 		await SaveAsync("benchmarks.json", new BenchmarkFile(
 			DateTime.UtcNow, DemoTimelineSerializer.CurrentParserVersion, options.MinimumPlayers, matches.Count, rows));
-
-		// Keys are what --roles expects; the name is a comment so the roles can be filled in by hand.
-		var players = matches.SelectMany(m => m.Players)
-			.GroupBy(p => p.SteamId64)
-			.OrderBy(g => g.Last().Name, StringComparer.OrdinalIgnoreCase)
-			.Select(g => $"  \"{g.Key}\": \"\", // {g.Last().Name.ReplaceLineEndings(" ")} (demki: {g.Count()})");
-		await File.WriteAllTextAsync(
-			Path.Combine(options.OutputFolder, "roles.template.json"),
-			$"{{\n{string.Join('\n', players)}\n}}\n",
-			cancellationToken);
 
 		log.WriteLine($"Grupy z wartością: {rows.Count(r => r.Status == BenchmarkRow.Ok)} z {rows.Count} (reszta: brak danych).");
 		log.WriteLine($"Wyniki: {options.OutputFolder}");

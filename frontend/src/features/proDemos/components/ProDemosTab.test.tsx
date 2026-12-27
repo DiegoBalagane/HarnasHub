@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PRO_DEMO_UPLOAD } from '../../../constants'
@@ -22,17 +22,16 @@ const demo = {
 const value = {
   map: null,
   side: 'T' as const,
-  role: null,
   variant: null,
   playersSeen: 10,
   samples: 900,
   minimumSample: 100,
+  smallSample: false,
 }
 
 const benchmarks: ProBenchmarks = {
   minimumPlayers: 5,
   demoCount: 3,
-  rolePlayers: 0,
   values: [
     { ...value, metric: 'Kast', median: 0.74, percentile25: 0.7, percentile75: 0.78, players: 8 },
     { ...value, metric: 'Retake', median: null, percentile25: null, percentile75: null, players: 2 },
@@ -127,21 +126,34 @@ describe('ProDemosTab', () => {
     const row = (name: string) => screen.getByRole('rowheader', { name }).closest('tr')!
     expect(within(row('KAST (T)')).getByText('74%')).toBeInTheDocument()
     expect(within(row('KAST (T)')).getByText('70%–78%')).toBeInTheDocument()
-    expect(row("Retake'i (T)")).toHaveTextContent('za mało rund na gracza (pełna próba: 2 z 5 graczy)')
+    expect(row("Retake'i (T)")).toHaveTextContent('za mało prób (2 z 5 graczy)')
   })
 
-  it('shows the rows again when the chosen role is no longer in the data', () => {
-    const awper = { ...benchmarks.values[0], role: 'AWPer' as const }
-    const { rerender } = render(
-      <BenchmarkTable data={{ ...benchmarks, values: [...benchmarks.values, awper] }} />,
-    )
-    fireEvent.change(screen.getByLabelText('Rola'), { target: { value: 'AWPer' } })
-    expect(screen.getAllByRole('rowheader')).toHaveLength(1)
+  it('marks a value from a small sample with text', () => {
+    const small = { ...benchmarks.values[0], smallSample: true }
+    render(<BenchmarkTable data={{ ...benchmarks, values: [small] }} />)
 
-    rerender(<BenchmarkTable data={benchmarks} />)
+    expect(screen.getByRole('cell', { name: /74%/ })).toHaveTextContent('mała próba')
+  })
 
-    expect(screen.getAllByRole('rowheader')).toHaveLength(2)
-    expect(screen.getByLabelText('Rola')).toHaveDisplayValue('Wszyscy')
+  it('tells missing data in the demos apart from too few events', () => {
+    const empty = { ...benchmarks.values[1], metric: 'FlashToKill', playersSeen: 0, players: 0, samples: 0 }
+    const thin = { ...benchmarks.values[1], metric: 'Clutches', players: 6, samples: 33 }
+    render(<BenchmarkTable data={{ ...benchmarks, values: [empty, thin] }} />)
+
+    const [first, second] = screen.getAllByRole('row').slice(1)
+    expect(first).toHaveTextContent('brak danych w demkach')
+    expect(second).toHaveTextContent('za mało prób (razem 33)')
+    expect(screen.queryByText('mała próba')).not.toBeInTheDocument()
+  })
+
+  it('has no role card or role filter', async () => {
+    mock()
+    renderWithProviders(<ProDemosTab />)
+
+    expect(await screen.findByLabelText('Mapa')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Rola')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Plik ról')).not.toBeInTheDocument()
   })
 
   it('keeps the table and its filters while the values load again after a new demo', async () => {
@@ -168,16 +180,5 @@ describe('ProDemosTab', () => {
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Usuń' }))
 
     expect(remove.mock.calls[0][0]).toBe('d1')
-  })
-
-  it('sends the content of the role file', async () => {
-    const setRoles = vi.spyOn(proDemosApi, 'setRoles').mockResolvedValue({ players: 1 })
-    mock()
-    renderWithProviders(<ProDemosTab />)
-
-    await userEvent.upload(await screen.findByLabelText('Plik ról'), new File(['{"1":"AWPer"}'], 'r.json'))
-
-    expect(await screen.findByText('Zapisano role graczy: 1.')).toBeInTheDocument()
-    expect(setRoles).toHaveBeenCalledWith('{"1":"AWPer"}')
   })
 })

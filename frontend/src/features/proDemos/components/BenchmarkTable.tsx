@@ -4,7 +4,6 @@ import { EmptyState } from '../../../components/ui/EmptyState'
 import { Field } from '../../../components/ui/Field'
 import { Select } from '../../../components/ui/Input'
 import type { ProBenchmarks, ProBenchmarkValue } from '../../../services/proDemosApi'
-import { teamRoleLabels } from '../../roster/labels'
 import { formatValue, metricTitle } from '../labels'
 
 const ALL = ''
@@ -32,6 +31,13 @@ function Filter({ label, value, options, onChange }: FilterProps) {
   )
 }
 
+// With enough players but no value, it is their events together that fall short.
+function missingReason(value: ProBenchmarkValue, minimumPlayers: number) {
+  if (value.playersSeen === 0) return 'brak danych w demkach'
+  if (value.players >= minimumPlayers) return `za mało prób (razem ${value.samples})`
+  return `za mało prób (${value.players} z ${minimumPlayers} graczy)`
+}
+
 function Row({ value, minimumPlayers }: { value: ProBenchmarkValue; minimumPlayers: number }) {
   const format = (number: number) => formatValue(value.metric, number)
   return (
@@ -41,11 +47,16 @@ function Row({ value, minimumPlayers }: { value: ProBenchmarkValue; minimumPlaye
       </th>
       {value.median === null ? (
         <td colSpan={2} className="py-1 pr-3 text-text-muted">
-          za mało rund na gracza (pełna próba: {value.players} z {minimumPlayers} graczy)
+          {missingReason(value, minimumPlayers)}
         </td>
       ) : (
         <>
-          <td className="py-1 pr-3 text-text">{format(value.median)}</td>
+          <td className="py-1 pr-3 text-text">
+            {format(value.median)}
+            {value.smallSample && (
+              <span className="ml-2 text-xs whitespace-nowrap text-text-muted">mała próba</span>
+            )}
+          </td>
           <td className="py-1 pr-3 whitespace-nowrap">
             {format(value.percentile25!)}–{format(value.percentile75!)}
           </td>
@@ -57,32 +68,29 @@ function Row({ value, minimumPlayers }: { value: ProBenchmarkValue; minimumPlaye
   )
 }
 
-/** Reference values of the chosen map, side and role. */
+/** Reference values of the chosen map and side. */
 export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
   const [map, setMap] = useState(ALL)
   const [side, setSide] = useState<string>('T')
-  const [role, setRole] = useState(ALL)
   const maps = [...new Set(data.values.flatMap((v) => v.map ?? []))]
-  const roles = [...new Set(data.values.flatMap((v) => v.role ?? []))]
-  // New data may no longer have the chosen map or role.
+  // New data may no longer have the chosen map.
   const activeMap = maps.some((name) => name === map) ? map : ALL
-  const activeRole = roles.some((name) => name === role) ? role : ALL
-  const rows = data.values.filter(
-    (v) => (v.map ?? ALL) === activeMap && v.side === side && (v.role ?? ALL) === activeRole,
-  )
+  const rows = data.values.filter((v) => (v.map ?? ALL) === activeMap && v.side === side)
 
   return (
     <Card className="flex flex-col gap-3">
       <h2 className="text-base font-semibold text-text">Wartości odniesienia</h2>
       <p className="text-sm text-text-muted">
         Policzone z {data.demoCount} {data.demoCount === 1 ? 'demki' : 'demek'}. Jeden gracz to jedna
-        obserwacja; wartość pojawia się od {data.minimumPlayers} graczy z pełną próbą.
+        obserwacja; wartość pojawia się od {data.minimumPlayers} graczy z pełną próbą. Gdy tylu nie ma,
+        liczymy ją z małej próby (od {data.minimumPlayers} graczy po co najmniej 5 prób i 40 prób razem) i
+        oznaczamy „mała próba”. Przy niej zakres 25–75 zawiera dużo przypadku.
       </p>
       {data.values.length === 0 ? (
         <EmptyState title="Nie ma jeszcze wartości." description="Wgraj demki pro powyżej." />
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Filter
               label="Mapa"
               value={activeMap}
@@ -99,15 +107,6 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
               options={[
                 { value: 'T', text: 'T' },
                 { value: 'CT', text: 'CT' },
-              ]}
-            />
-            <Filter
-              label="Rola"
-              value={activeRole}
-              onChange={setRole}
-              options={[
-                { value: ALL, text: 'Wszyscy' },
-                ...roles.map((name) => ({ value: name, text: teamRoleLabels[name] })),
               ]}
             />
           </div>

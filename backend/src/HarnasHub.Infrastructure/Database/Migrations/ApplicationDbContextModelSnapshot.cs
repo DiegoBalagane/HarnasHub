@@ -1362,10 +1362,6 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.Property<int>("PlayersSeen")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Role")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
                     b.Property<int>("Samples")
                         .HasColumnType("integer");
 
@@ -1373,6 +1369,9 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .IsRequired()
                         .HasMaxLength(2)
                         .HasColumnType("character varying(2)");
+
+                    b.Property<bool>("SmallSample")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Variant")
                         .IsRequired()
@@ -1382,33 +1381,6 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ProBenchmarks", (string)null);
-                });
-
-            modelBuilder.Entity("HarnasHub.Core.Entities.ProPlayerRole", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("PlayerKey")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<string>("Scope")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PlayerKey", "Scope")
-                        .IsUnique();
-
-                    b.ToTable("ProPlayerRoles", (string)null);
                 });
 
             modelBuilder.Entity("HarnasHub.Core.Entities.ReadReceipt", b =>

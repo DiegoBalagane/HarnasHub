@@ -51,7 +51,6 @@ public interface IApplicationDbContext
 	DbSet<TrainingDemo> TrainingDemos { get; }
 	DbSet<RoundModelVersion> RoundModelVersions { get; }
 	DbSet<ProBenchmark> ProBenchmarks { get; }
-	DbSet<ProPlayerRole> ProPlayerRoles { get; }
 
 	Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

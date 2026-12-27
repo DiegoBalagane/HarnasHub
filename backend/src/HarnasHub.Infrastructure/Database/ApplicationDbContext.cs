@@ -55,7 +55,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 	public DbSet<TrainingDemo> TrainingDemos => Set<TrainingDemo>();
 	public DbSet<RoundModelVersion> RoundModelVersions => Set<RoundModelVersion>();
 	public DbSet<ProBenchmark> ProBenchmarks => Set<ProBenchmark>();
-	public DbSet<ProPlayerRole> ProPlayerRoles => Set<ProPlayerRole>();
 
 	#endregion
 
