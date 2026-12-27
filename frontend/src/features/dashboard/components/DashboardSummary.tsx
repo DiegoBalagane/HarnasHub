@@ -8,6 +8,7 @@ import { useEventNeedsAnswer } from '../hooks/useEventNeedsAnswer'
 import { EventAnswerAlert } from './EventAnswerAlert'
 import { MyTasksCard } from './MyTasksCard'
 import { NextEventCard } from './NextEventCard'
+import { PendingApprovalCard } from './PendingApprovalCard'
 import { FormCard, LastMatchCard } from './ResultCards'
 import { SquadCard } from './SquadCard'
 import { TodayAvailability } from './TodayAvailability'
@@ -58,6 +59,7 @@ export function DashboardSummary() {
         </Slot>
       </div>
       <div className={`${columnClass} xl:col-span-4`}>
+        <Slot order="order-3">{isCoach && <PendingApprovalCard />}</Slot>
         <Slot order="order-4">
           <MyTasksCard />
         </Slot>
