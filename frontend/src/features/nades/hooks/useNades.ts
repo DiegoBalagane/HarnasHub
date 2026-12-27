@@ -64,11 +64,6 @@ export function useDeleteNadeVideo() {
   })
 }
 
-/** How full the team's room for films is; kept under ['nades'] so every change of the library refreshes it. */
-export function useNadeVideoUsage() {
-  return useQuery({ queryKey: ['nades', 'video-usage'], queryFn: nadesApi.getVideoUsage })
-}
-
 /** Sets or clears a nade entry's landing-spot pin on its map radar. */
 export function useUpdateNadePosition() {
   const queryClient = useQueryClient()
