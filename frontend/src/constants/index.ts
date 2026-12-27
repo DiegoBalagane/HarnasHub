@@ -129,6 +129,7 @@ export const API_ENDPOINTS = {
   },
   nadeSkills: '/api/nades/skills',
   nadeSkill: (nadeId: string) => `/api/nades/${nadeId}/skill`,
+  readReceipt: (kind: string, targetId: string) => `/api/read-receipts/${kind}/${targetId}`,
   agenda: (eventId: string) => `/api/agendas/${eventId}`,
   agendaItemDone: (eventId: string, itemId: string) => `/api/agendas/${eventId}/items/${itemId}/done`,
   calendar: {

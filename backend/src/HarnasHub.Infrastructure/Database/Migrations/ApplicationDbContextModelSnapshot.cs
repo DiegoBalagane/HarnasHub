@@ -1406,6 +1406,34 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("ProPlayerRoles", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.ReadReceipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("ReadAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "TargetId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ReadReceipts", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.RoundModelVersion", b =>
                 {
                     b.Property<Guid>("Id")

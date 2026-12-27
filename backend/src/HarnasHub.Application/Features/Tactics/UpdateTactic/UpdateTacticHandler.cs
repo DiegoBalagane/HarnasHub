@@ -1,7 +1,9 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.ReadReceipts.Shared;
 using HarnasHub.Application.Features.Tactics.Shared;
 using HarnasHub.Core.Entities;
+using HarnasHub.Core.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -46,6 +48,8 @@ public class UpdateTacticHandler(IApplicationDbContext dbContext, IRealtimeNotif
 			AssignedRole = point.AssignedRole
 		}).ToList();
 		dbContext.TacticPoints.AddRange(newPoints);
+		// A changed tactic has to be read again.
+		await ReadReceiptRemoval.StageAsync(dbContext, ReadReceiptKind.Tactic, [tactic.Id], cancellationToken);
 
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("tactics", cancellationToken);

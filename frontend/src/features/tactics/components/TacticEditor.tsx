@@ -5,6 +5,7 @@ import { Badge } from '../../../components/ui/Badge'
 import { Button } from '../../../components/ui/Button'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { ReadReceiptBar } from '../../read-receipts/components/ReadReceiptBar'
 import { toFraction, useRadarPinDrag } from '../../map-strategy/hooks/useRadarPinDrag'
 import { mapSideLabels } from '../../map-strategy/labels'
 import { useTacticEffectiveness } from '../hooks/useTacticMatching'
@@ -176,6 +177,8 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
           )}
         </div>
       )}
+
+      <ReadReceiptBar kind="Tactic" targetId={tacticId} />
 
       <p className="text-xs text-text-subtle">
         {canEdit

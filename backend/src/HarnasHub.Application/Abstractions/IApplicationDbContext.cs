@@ -36,6 +36,7 @@ public interface IApplicationDbContext
 	DbSet<TrainingAgendaItem> TrainingAgendaItems { get; }
 	DbSet<NadeSkill> NadeSkills { get; }
 	DbSet<PlayerGoal> PlayerGoals { get; }
+	DbSet<ReadReceipt> ReadReceipts { get; }
 	DbSet<OpponentFaceitLink> OpponentFaceitLinks { get; }
 	DbSet<FaceitPlayer> FaceitPlayers { get; }
 	DbSet<FaceitMatch> FaceitMatches { get; }
