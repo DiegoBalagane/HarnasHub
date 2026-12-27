@@ -1,6 +1,7 @@
 import { Card } from '../../../components/ui/Card'
 import { EmptyState } from '../../../components/ui/EmptyState'
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
+import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { toIsoDate } from '../../availability/weekDates'
 import { useMyTasks } from '../hooks/useTasks'
 import { groupTasks, taskSectionTitles } from '../taskSections'
@@ -9,11 +10,13 @@ import { TaskRow } from './TaskRow'
 /** The current user's tasks: late ones first, finished ones folded away. */
 export function TaskList() {
   const { data: tasks, isPending, isError } = useMyTasks()
+  const isStaff = useIsCoachOrManager()
 
   if (isPending) return <SectionLoading label="Ładowanie zadań…" />
   if (isError) return <SectionError message="Nie udało się pobrać zadań." />
   if (tasks.length === 0) {
-    return <EmptyState icon="tasks" title="Nie masz zadań." description="Trener doda je tutaj." />
+    const description = isStaff ? 'Zadania zawodników są w widoku „Drużyna”.' : 'Trener doda je tutaj.'
+    return <EmptyState icon="tasks" title="Nie masz zadań." description={description} />
   }
 
   const today = toIsoDate(new Date())

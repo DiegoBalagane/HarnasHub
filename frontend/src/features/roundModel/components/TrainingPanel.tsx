@@ -13,8 +13,14 @@ interface TrainingResult {
   skippedMatches: number
 }
 
-/** The training button with the threshold it waits for, progress and cancelling. */
-export function TrainingPanel({ data, runningJobId }: { data: TrainingDemos; runningJobId: string | null }) {
+interface TrainingPanelProps {
+  data: TrainingDemos
+  runningJobId: string | null
+  matchesSinceLastTraining: number | null
+}
+
+/** The training button, progress and cancelling; what is still missing is said by the readiness card. */
+export function TrainingPanel({ data, runningJobId, matchesSinceLastTraining }: TrainingPanelProps) {
   const [startedJobId, setStartedJobId] = useState<string | null>(null)
   const invalidate = useInvalidateModel()
   const start = useMutation({
@@ -38,15 +44,15 @@ export function TrainingPanel({ data, runningJobId }: { data: TrainingDemos; run
   return (
     <Card className="flex flex-col gap-3">
       <h2 className="text-base font-semibold text-text">Trening</h2>
-      <p className="text-sm text-text-muted">
-        Mecze: {data.matchCount} z {data.minimumMatches} (w tym nasze: {data.ownMatchCount}) · rundy:{' '}
-        {data.roundCount} z {data.minimumRounds}
-      </p>
       {!data.canTrain && (
         <p className="text-sm text-warning-300">
           Trening jest zablokowany, dopóki nie ma co najmniej {data.minimumMatches} meczów i{' '}
-          {data.minimumRounds} rund. Przy mniejszej liczbie danych model niczego wiarygodnie się nie nauczy.
-          Dodaj więcej demek.
+          {data.minimumRounds} rund.
+        </p>
+      )}
+      {data.canTrain && matchesSinceLastTraining === 0 && (
+        <p className="text-sm text-warning-300">
+          Od ostatniego treningu nie doszły nowe mecze — wynik się nie zmieni.
         </p>
       )}
       <div className="flex flex-wrap gap-2">

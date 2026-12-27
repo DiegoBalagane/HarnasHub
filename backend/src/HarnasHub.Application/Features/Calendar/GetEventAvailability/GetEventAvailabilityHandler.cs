@@ -1,5 +1,6 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Application.Common.Time;
 using HarnasHub.Application.Features.Availability.Shared;
 using HarnasHub.Application.Features.Calendar.Shared;
@@ -30,9 +31,10 @@ public class GetEventAvailabilityHandler(IApplicationDbContext dbContext)
 			return CalendarErrors.EventNotFound;
 		}
 
-		// The coach and players hidden from the calendar are left out here too, like in the weekly grid.
+		// Guests, the coach and players hidden from the calendar are left out here too, like in the weekly grid.
 		var users = await dbContext.Users.AsNoTracking()
-			.Where(u => u.ShowInCalendar && !u.IsCoach)
+			.WherePlaysInSquad()
+			.Where(u => u.ShowInCalendar)
 			.OrderBy(u => u.DisplayName)
 			.Select(u => new { u.Id, u.DisplayName, u.InGameNickname })
 			.ToListAsync(cancellationToken);

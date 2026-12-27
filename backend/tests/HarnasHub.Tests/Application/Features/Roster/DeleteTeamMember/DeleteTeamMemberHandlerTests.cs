@@ -62,6 +62,30 @@ public class DeleteTeamMemberHandlerTests
 	}
 
 	[Fact]
+	public async Task Should_remove_goals_skills_and_receipts_and_unassign_the_deleted_member()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var userId = Guid.NewGuid();
+		dbContext.Users.Add(CreateUser(userId, "Zenek"));
+		dbContext.PlayerGoals.Add(new PlayerGoal { Id = Guid.NewGuid(), UserId = userId, Metric = GoalMetric.Kast, Target = 70, Matches = 5 });
+		dbContext.NadeSkills.Add(new NadeSkill { Id = Guid.NewGuid(), NadeEntryId = Guid.NewGuid(), UserId = userId });
+		dbContext.ReadReceipts.Add(new ReadReceipt { Id = Guid.NewGuid(), TargetId = Guid.NewGuid(), UserId = userId });
+		dbContext.TacticPoints.Add(new TacticPoint { Id = Guid.NewGuid(), TacticId = Guid.NewGuid(), AssignedUserId = userId });
+		dbContext.RoundComments.Add(new RoundComment { Id = Guid.NewGuid(), MatchResultId = Guid.NewGuid(), RoundNumber = 1, Text = "x", AuthorUserId = Guid.NewGuid(), TaggedUserId = userId });
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		var handler = new DeleteTeamMemberHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier());
+		var result = await handler.Handle(new DeleteTeamMemberCommand(userId), CancellationToken.None);
+
+		Assert.False(result.IsError);
+		Assert.Empty(await dbContext.PlayerGoals.ToListAsync());
+		Assert.Empty(await dbContext.NadeSkills.ToListAsync());
+		Assert.Empty(await dbContext.ReadReceipts.ToListAsync());
+		Assert.Null((await dbContext.TacticPoints.SingleAsync()).AssignedUserId);
+		Assert.Null((await dbContext.RoundComments.SingleAsync()).TaggedUserId);
+	}
+
+	[Fact]
 	public async Task Should_keep_match_stat_lines_but_unlink_them_from_the_deleted_account()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();

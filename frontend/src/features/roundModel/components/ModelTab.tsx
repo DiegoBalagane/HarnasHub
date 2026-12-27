@@ -1,7 +1,8 @@
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 import { useRefreshAfterUploads } from '../../proDemos/hooks/useProDemos'
-import { useModelVersions, useTrainingDemos } from '../hooks/useRoundModel'
+import { useModelReadiness, useModelVersions, useTrainingDemos } from '../hooks/useRoundModel'
 import { DemoCounts } from './DemoCounts'
+import { ReadinessCard } from './ReadinessCard'
 import { TrainingPanel } from './TrainingPanel'
 import { VersionList } from './VersionList'
 
@@ -9,6 +10,7 @@ import { VersionList } from './VersionList'
 export function ModelTab() {
   const demos = useTrainingDemos()
   const versions = useModelVersions()
+  const readiness = useModelReadiness()
   useRefreshAfterUploads()
 
   if (demos.isPending || versions.isPending) {
@@ -29,8 +31,14 @@ export function ModelTab() {
           Magazyn plików nie jest skonfigurowany — trening jest niedostępny.
         </p>
       )}
+      {readiness.data && <ReadinessCard data={readiness.data} />}
+      {readiness.isError && <SectionError message="Nie udało się sprawdzić, czego brakuje modelowi." />}
       <DemoCounts data={demos.data} />
-      <TrainingPanel data={demos.data} runningJobId={versions.data.trainingJobId} />
+      <TrainingPanel
+        data={demos.data}
+        runningJobId={versions.data.trainingJobId}
+        matchesSinceLastTraining={readiness.data?.matchesSinceLastTraining ?? null}
+      />
       <VersionList versions={versions.data.versions} />
     </div>
   )

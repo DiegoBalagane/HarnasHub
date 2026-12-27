@@ -20,7 +20,9 @@ public record TacticPointDto(
 	float X,
 	float Y,
 	string? Description,
-	Guid? NadeEntryId);
+	Guid? NadeEntryId,
+	Guid? AssignedUserId = null,
+	string? AssignedRole = null);
 
 /// <summary>A tactic together with its full radar layout, used by the editor.</summary>
 public record TacticDetailDto(
@@ -34,4 +36,4 @@ public record TacticDetailDto(
 	List<TacticPointDto> Points);
 
 /// <summary>One radar point as submitted by the editor when saving a tactic's layout.</summary>
-public record TacticPointInput(float X, float Y, string? Description, Guid? NadeEntryId);
+public record TacticPointInput(float X, float Y, string? Description, Guid? NadeEntryId, Guid? AssignedUserId = null, TeamRole? AssignedRole = null);

@@ -1,5 +1,6 @@
 using FluentValidation;
 using HarnasHub.Application.Common;
+using HarnasHub.Application.Features.Calendar.Shared;
 
 namespace HarnasHub.Application.Features.Calendar.CreateEvent;
 
@@ -23,6 +24,12 @@ public class CreateEventCommandValidator : AbstractValidator<CreateEventCommand>
 		RuleFor(x => x.Location).MaximumLength(200).WithMessage("Lokalizacja może mieć maksymalnie 200 znaków.");
 
 		RuleFor(x => x.Opponent).MaximumLength(100).WithMessage("Nazwa rywala może mieć maksymalnie 100 znaków.");
+
+		RuleFor(x => x.RepeatWeeks)
+			.InclusiveBetween(1, EventRecurrence.MaxWeeks)
+			.WithMessage($"Cykl może trwać od 1 do {EventRecurrence.MaxWeeks} tygodni.");
+
+		RuleForEach(x => x.RepeatOn).IsInEnum().WithMessage("Nieprawidłowy dzień tygodnia.");
 
 		RuleFor(x => x.Url)
 			.Must(url => string.IsNullOrWhiteSpace(url) || LinkRules.IsEventLink(url))

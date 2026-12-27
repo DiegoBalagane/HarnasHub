@@ -26,7 +26,7 @@ public static class DuplicateMatchFinder
 		var candidates = await dbContext.MatchDemoAnalyses.AsNoTracking()
 			.Where(a => a.RoundsCount == timeline.Rounds.Count && a.MatchResultId != ignoredMatchResultId)
 			.Join(dbContext.MatchResults.AsNoTracking(), a => a.MatchResultId, r => r.Id,
-				(a, r) => new { a.Id, a.ObjectKey, a.CreatedAtUtc, MatchResultId = r.Id, r.Opponent, r.PlayedAtUtc })
+				(a, r) => new { a.Id, a.ObjectKey, a.CreatedAtUtc, a.ExcludedSteamIds, MatchResultId = r.Id, r.Opponent, r.PlayedAtUtc })
 			.OrderByDescending(c => c.PlayedAtUtc)
 			.ToListAsync(cancellationToken);
 		if (candidates.Count == 0)
@@ -37,8 +37,9 @@ public static class DuplicateMatchFinder
 		var signature = RoundModelKeys.GameSignature(timeline);
 		foreach (var candidate in candidates)
 		{
-			if (await OwnMatchSignatures.GetAsync(
-				fileStorage, candidate.Id, candidate.ObjectKey, candidate.CreatedAtUtc, cancellationToken) == signature)
+			var info = await OwnMatchSignatures.GetAsync(
+				fileStorage, candidate.Id, candidate.ObjectKey, candidate.CreatedAtUtc, candidate.ExcludedSteamIds, cancellationToken);
+			if (info?.Signature == signature)
 			{
 				return new DuplicateMatchDto(candidate.MatchResultId, candidate.Opponent, candidate.PlayedAtUtc);
 			}

@@ -33,6 +33,11 @@ public interface IApplicationDbContext
 	DbSet<EventVetoStep> EventVetoSteps { get; }
 	DbSet<EventGamePlan> EventGamePlans { get; }
 	DbSet<EventGamePlanItem> EventGamePlanItems { get; }
+	DbSet<TrainingAgendaItem> TrainingAgendaItems { get; }
+	DbSet<NadeSkill> NadeSkills { get; }
+	DbSet<PlayerGoal> PlayerGoals { get; }
+	DbSet<ReadReceipt> ReadReceipts { get; }
+	DbSet<RoundComment> RoundComments { get; }
 	DbSet<OpponentFaceitLink> OpponentFaceitLinks { get; }
 	DbSet<FaceitPlayer> FaceitPlayers { get; }
 	DbSet<FaceitMatch> FaceitMatches { get; }

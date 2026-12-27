@@ -11,6 +11,7 @@ using HarnasHub.Application.Features.Tactics.GetTacticEffectiveness;
 using HarnasHub.Application.Features.Tactics.Shared;
 using HarnasHub.Application.Features.Tactics.UpdateTactic;
 using HarnasHub.Core.Enums;
+using HarnasHub.Application.Features.Tactics.GetMyTacticPoints;
 using MediatR;
 
 namespace HarnasHub.Api.Endpoints.Tactics;
@@ -37,6 +38,12 @@ public class TacticsEndpoints : IEndpoint
 			var result = await sender.Send(new GetTacticsQuery(mapName, side, economy, limit, offset), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).WithListLimit(ListLimits.Tactics);
+
+		group.MapGet("/my-points", async (MapName? mapName, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetMyTacticPointsQuery(mapName), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		});
 
 		group.MapGet("/effectiveness", async (MapName mapName, ISender sender, CancellationToken cancellationToken) =>
 		{
@@ -90,7 +97,8 @@ public class TacticsEndpoints : IEndpoint
 			CancellationToken cancellationToken) =>
 		{
 			var command = new ImportTacticFromDemoCommand(
-				request.MapName, request.Side, request.Name, request.Economy, request.Note, request.Grenades, request.AddToNadeLibrary);
+				request.MapName, request.Side, request.Name, request.Economy, request.Note, request.Grenades, request.AddToNadeLibrary,
+				request.Positions);
 			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager));
@@ -116,4 +124,5 @@ public record ImportTacticFromDemoRequest(
 	EconomyType Economy,
 	string? Note,
 	List<ImportedNadeInput> Grenades,
-	bool AddToNadeLibrary);
+	bool AddToNadeLibrary,
+	List<ImportedPositionInput>? Positions = null);

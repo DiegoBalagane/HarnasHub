@@ -18,6 +18,9 @@ internal sealed class GrenadeCollector(CsDemoParser demo, DemoRoundClock clock) 
 	// away is someone else's fire (or a fire from a grenade thrown before the recording started).
 	private const float MaxFireMatchDistance = 400f;
 
+	// FL_ONGROUND of the engine's entity flags.
+	private const uint OnGroundFlag = 1;
+
 	private readonly List<TrackedGrenade> _grenades = [];
 
 	// Keyed by entity index. Entries aren't removed on delete — a detonate event may be processed after the
@@ -93,6 +96,7 @@ internal sealed class GrenadeCollector(CsDemoParser demo, DemoRoundClock clock) 
 
 		var grenade = new TrackedGrenade(_nextId++, clock.CurrentRoundNumber, type, clock.SecondsIntoRound(), throwWorld);
 		ResolveThrower(grenade, projectile);
+		grenade.Lineup = ReadLineup(projectile);
 
 		_grenades.Add(grenade);
 		_byEntityIndex[index] = grenade;
@@ -116,6 +120,12 @@ internal sealed class GrenadeCollector(CsDemoParser demo, DemoRoundClock clock) 
 		}
 
 		grenade.LastWorld = (projectile.Origin.X, projectile.Origin.Y, projectile.Origin.Z);
+
+		if (grenade.Lineup is null && !grenade.LineupRetried)
+		{
+			grenade.LineupRetried = true;
+			grenade.Lineup = ReadLineup(projectile);
+		}
 
 		if (grenade.ThrowerSteamId64 is null)
 		{
@@ -146,6 +156,27 @@ internal sealed class GrenadeCollector(CsDemoParser demo, DemoRoundClock clock) 
 		grenade.ThrowerSteamId64 = (long)controller.SteamID;
 		grenade.ThrowerName = controller.PlayerName;
 		grenade.ThrowerSide = DemoTeams.Side(controller.CSTeamNum);
+	}
+
+	private static DemoThrowLineup? ReadLineup(CBaseCSGrenadeProjectile projectile)
+	{
+		if (projectile.Thrower is not { } pawn)
+		{
+			return null;
+		}
+
+		var origin = pawn.Origin;
+		var angles = pawn.EyeAngles;
+		var velocity = pawn.Velocity;
+		return new DemoThrowLineup(
+			origin.X,
+			origin.Y,
+			origin.Z,
+			angles.Pitch,
+			angles.Yaw,
+			MathF.Sqrt(velocity.X * velocity.X + velocity.Y * velocity.Y),
+			(pawn.Flags & OnGroundFlag) != 0,
+			pawn.MovementServices is CCSPlayer_MovementServices { Ducked: true });
 	}
 
 	#endregion

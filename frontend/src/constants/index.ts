@@ -56,6 +56,10 @@ export const REPLAY_SETTINGS = {
   /** Pause on a played-out round before the next one starts. */
   nextRoundDelayMs: 1500,
   labelFontPx: 11,
+  /** Radar width below which nicknames are drawn smaller and cut sooner. */
+  narrowWidthPx: 480,
+  narrowLabelFontPx: 9,
+  narrowLabelChars: 6,
 } as const
 
 export const API_SETTINGS = {
@@ -110,6 +114,7 @@ export const API_ENDPOINTS = {
     },
     model: {
       demos: '/api/admin/model/demos',
+      readiness: '/api/admin/model/readiness',
       train: '/api/admin/model/train',
       cancelTraining: '/api/admin/model/train/cancel',
       versions: '/api/admin/model/versions',
@@ -118,8 +123,20 @@ export const API_ENDPOINTS = {
     },
   },
   dashboard: '/api/dashboard',
+  goals: {
+    list: (userId: string | null) => (userId ? `/api/goals?userId=${userId}` : '/api/goals'),
+    byId: (goalId: string) => `/api/goals/${goalId}`,
+  },
+  nadeSkills: '/api/nades/skills',
+  nadeSkill: (nadeId: string) => `/api/nades/${nadeId}/skill`,
+  readReceipt: (kind: string, targetId: string) => `/api/read-receipts/${kind}/${targetId}`,
+  roundComments: (matchResultId: string) => `/api/round-comments/${matchResultId}`,
+  agenda: (eventId: string) => `/api/agendas/${eventId}`,
+  agendaItemDone: (eventId: string, itemId: string) => `/api/agendas/${eventId}/items/${itemId}/done`,
   calendar: {
     events: '/api/calendar/events',
+    feed: '/api/calendar/feed.ics',
+    feedToken: '/api/calendar/feed-token',
     event: (eventId: string) => `/api/calendar/events/${eventId}`,
     availability: (eventId: string) => `/api/calendar/events/${eventId}/availability`,
   },
@@ -170,11 +187,11 @@ export const API_ENDPOINTS = {
   tournamentById: (tournamentId: string) => `/api/tournaments/${tournamentId}`,
   leagues: '/api/leagues',
   leagueById: (leagueId: string) => `/api/leagues/${leagueId}`,
+  bestPlaysGenerate: '/api/best-plays/generate',
   nades: '/api/nades',
   nadeById: (nadeId: string) => `/api/nades/${nadeId}`,
   nadePosition: (nadeId: string) => `/api/nades/${nadeId}/position`,
   nadeVideo: (nadeId: string) => `/api/nades/${nadeId}/video`,
-  nadeVideoUsage: '/api/nades/video-usage',
   mapStrategy: {
     positions: (mapName: string, side: string) => `/api/map-strategy/${mapName}/${side}`,
     set: '/api/map-strategy',
@@ -190,6 +207,8 @@ export const API_ENDPOINTS = {
     importDemoExtract: '/api/tactics/import-demo/extract',
     importDemo: '/api/tactics/import-demo',
     effectiveness: (mapName: string) => `/api/tactics/effectiveness?mapName=${mapName}`,
+    myPoints: (mapName?: string) =>
+      mapName ? `/api/tactics/my-points?mapName=${mapName}` : '/api/tactics/my-points',
   },
   analysisBoards: {
     list: (mapName?: string) =>
@@ -293,7 +312,18 @@ export const REALTIME_RECONNECT_DELAYS_MS = [
  * (pushes on the `job:{id}` topic normally drive the refetches). */
 export const JOB_SETTINGS = { pollIntervalMs: 2_000, connectedPollIntervalMs: 10_000 } as const
 
+/** Limits of the "from demos" generator, mirroring the backend validator and MapRadarSupport. */
+export const BEST_PLAYS_SETTINGS = {
+  defaultNades: 5,
+  maxNades: 20,
+  defaultTactics: 3,
+  maxTactics: 10,
+  unverifiedRadarMaps: ['Dust2', 'Inferno'],
+} as const
+
 export const STORAGE_KEYS = {
+  /** Which generated results were already saved to the Playbook, kept for the browser tab. */
+  savedPlays: 'harnashub.savedPlays',
   /** Token kept by versions before the session cookie; removed once the cookie takes over. */
   accessToken: 'harnashub.accessToken',
   /** Profile of the signed-in account (no secrets). */

@@ -5,6 +5,7 @@ import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { Sheet } from '../../../components/ui/Sheet'
 import { NadeMedia } from './NadeMedia'
+import { NadeSkillBar } from './NadeSkillBar'
 import type { NadeEntry } from '../../../services/nadesApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
@@ -51,6 +52,7 @@ export function NadeLibrary({ nades, resetKey }: NadeLibraryProps) {
               </div>
               {nade.description && <p className="mt-2 text-sm text-text-muted">{nade.description}</p>}
               <NadeMedia nade={nade} className="mt-3" />
+              <NadeSkillBar nadeId={nade.id} />
               {(canModerate || nade.createdByUserId === userId) && (
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
                   <NadeVideoActions nade={nade} />

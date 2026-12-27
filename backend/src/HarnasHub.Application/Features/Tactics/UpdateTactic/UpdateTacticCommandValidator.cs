@@ -33,6 +33,9 @@ public class UpdateTacticCommandValidator : AbstractValidator<UpdateTacticComman
 			point.RuleFor(p => p.Y).InclusiveBetween(0f, 1f).WithMessage("Pozycja Y musi mieścić się w zakresie mapy.");
 			point.RuleFor(p => p.Description)
 				.MaximumLength(300).WithMessage("Opis punktu może mieć maksymalnie 300 znaków.");
+			point.RuleFor(p => p.AssignedRole).IsInEnum().WithMessage("Nieprawidłowa rola.");
+			point.RuleFor(p => p.AssignedRole)
+				.Null().When(p => p.AssignedUserId is not null).WithMessage("Punkt może być dla gracza albo dla roli, nie obu naraz.");
 		});
 	}
 

@@ -18,4 +18,5 @@ public record ImportTacticFromDemoCommand(
 	EconomyType Economy,
 	string? Note,
 	IReadOnlyList<ImportedNadeInput> Grenades,
-	bool AddToNadeLibrary) : IRequest<ErrorOr<TacticDetailDto>>;
+	bool AddToNadeLibrary,
+	IReadOnlyList<ImportedPositionInput>? Positions = null) : IRequest<ErrorOr<TacticDetailDto>>;

@@ -65,7 +65,9 @@ function stubApi(stored: unknown, status = 200) {
         : []
       : url.includes('/replay')
         ? replay
-        : {}
+        : ['/round-comments', '/api/roster', '-materials', '/api/tasks'].some((part) => url.includes(part))
+          ? []
+          : {}
     return new Response(JSON.stringify(body), { status: 200 })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -145,6 +147,17 @@ describe('MatchSummaryPanel', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Nie zapisano oceny')
     expect(screen.getByText(summary.overview)).toBeInTheDocument()
+  })
+
+  it('turns a practice item into a task with the match as its source', async () => {
+    stubApi(summary)
+
+    render()
+    await userEvent.click(await screen.findByRole('button', { name: 'Zrób z tego zadanie' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Przydziel zadanie' })
+    expect(within(dialog).getByLabelText('Tytuł zadania')).toHaveValue('Force buye')
+    expect(dialog).toHaveTextContent('Z meczu: 0/4 wygranych na force buyu (rundy: 2, 5)')
   })
 
   it('opens the 2D replay of a round', async () => {

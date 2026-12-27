@@ -64,7 +64,9 @@ public class GetEventAvailabilityDayFallbackTests
 	private async Task<TestApplicationDbContext> SeedAsync(DayAvailabilityStatus? day, AvailabilityStatus? answer)
 	{
 		var db = TestApplicationDbContext.Create();
-		db.Users.Add(new User { Id = _userId, DiscordId = "1", DisplayName = "Player" });
+		db.Users.Add(new User { Id = _userId, DiscordId = "1", DisplayName = "Player", AccessLevel = AccessLevel.Player });
+		// A guest is not part of the squad, so the answer list has only the player.
+		db.Users.Add(new User { Id = Guid.NewGuid(), DiscordId = "2", DisplayName = "Guest", AccessLevel = AccessLevel.Guest });
 		// 23:30 UTC in winter is already the next day in Poland.
 		db.Events.Add(new Event { Id = _eventId, Title = "T", StartsAtUtc = new DateTime(2026, 12, 25, 23, 30, 0, DateTimeKind.Utc) });
 

@@ -77,6 +77,14 @@ export function EventDetailsPanel({ event, onClose }: EventDetailsPanelProps) {
                 profil rywala
               </Link>
             )}
+            {event.opponent && (
+              <Link
+                to={`/match-sheet?event=${event.id}`}
+                className="text-sm text-primary-400 hover:underline"
+              >
+                Ściąga na mecz
+              </Link>
+            )}
 
             {canManage && (
               <div className="flex flex-wrap items-center gap-2">
@@ -84,16 +92,31 @@ export function EventDetailsPanel({ event, onClose }: EventDetailsPanelProps) {
                   Edytuj
                 </Button>
                 {isConfirmingDelete ? (
-                  <span className="flex items-center gap-2 text-xs text-text-muted">
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
                     Na pewno? Zniknie też dostępność zgłoszona przez wszystkich.
                     <Button
                       variant="danger"
                       size="sm"
                       disabled={deleteEvent.isPending}
-                      onClick={() => deleteEvent.mutate(event.id, { onSuccess: onClose })}
+                      onClick={() => deleteEvent.mutate({ eventId: event.id }, { onSuccess: onClose })}
                     >
-                      Usuń
+                      {event.isInSeries ? 'Usuń tylko to' : 'Usuń'}
                     </Button>
+                    {event.isInSeries && (
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        disabled={deleteEvent.isPending}
+                        onClick={() =>
+                          deleteEvent.mutate(
+                            { eventId: event.id, includeFollowing: true },
+                            { onSuccess: onClose },
+                          )
+                        }
+                      >
+                        Usuń to i kolejne z cyklu
+                      </Button>
+                    )}
                     <Button variant="ghost" size="sm" onClick={() => setIsConfirmingDelete(false)}>
                       Anuluj
                     </Button>

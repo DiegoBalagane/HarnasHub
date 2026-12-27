@@ -9,7 +9,6 @@ import { compressVideo } from '../video/video-compressor'
 import { VideoError } from '../video/videoRules'
 import { AddNadeForm } from './AddNadeForm'
 import { NadeVideoForm } from './NadeVideoForm'
-import { NadeVideoUsageBar } from './NadeVideoUsageBar'
 
 vi.mock('../video/video-compressor', () => ({ compressVideo: vi.fn() }))
 
@@ -86,18 +85,5 @@ describe('adding a grenade with a film', () => {
 
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(vi.mocked(compressVideo).mock.calls[0][1].range).toEqual({ start: 7, end: 30 })
-  })
-})
-
-describe('NadeVideoUsageBar', () => {
-  it('warns when the room for films is nearly gone', async () => {
-    vi.spyOn(nadesApi, 'getVideoUsage').mockResolvedValue({
-      usedBytes: 1800 * 1024 ** 2,
-      limitBytes: 2 * 1024 ** 3,
-      count: 70,
-    })
-    renderWithProviders(<NadeVideoUsageBar />)
-
-    expect(await screen.findByText(/Filmy: 1,8 GB z 2 GB/)).toHaveTextContent('Kończy się miejsce')
   })
 })

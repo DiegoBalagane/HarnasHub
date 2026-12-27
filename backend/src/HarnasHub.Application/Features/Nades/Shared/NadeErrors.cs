@@ -33,7 +33,7 @@ public static class NadeErrors
 		"Nades.InvalidPoster",
 		$"Nieprawidłowa miniatura: {reason}.");
 
-	public static Error TeamVideoLimit(long limitBytes) => Error.Validation(
+	public static Error TeamVideoLimit => Error.Validation(
 		"Nades.TeamVideoLimit",
-		$"Brak miejsca na filmy drużyny (limit {limitBytes / (1024 * 1024)} MB). Usuń któryś ze starszych filmów.");
+		"Brak miejsca na filmy drużyny. Usuń któryś ze starszych filmów.");
 }

@@ -19,6 +19,14 @@ public class AddNadeCommandValidator : AbstractValidator<AddNadeCommand>
 		RuleFor(x => x.Title).NadeTitle();
 
 		RuleFor(x => x.YoutubeUrl).NadeVideoLink();
+
+		RuleFor(x => x.LandingX).InclusiveBetween(0f, 1f).WithMessage("Pozycja lądowania musi mieścić się w zakresie mapy.");
+		RuleFor(x => x.LandingY).InclusiveBetween(0f, 1f).WithMessage("Pozycja lądowania musi mieścić się w zakresie mapy.");
+		RuleFor(x => x.ThrowX).InclusiveBetween(0f, 1f).WithMessage("Pozycja rzutu musi mieścić się w zakresie mapy.");
+		RuleFor(x => x.ThrowY).InclusiveBetween(0f, 1f).WithMessage("Pozycja rzutu musi mieścić się w zakresie mapy.");
+		RuleFor(x => x)
+			.Must(x => new[] { x.LandingX, x.LandingY, x.ThrowX, x.ThrowY }.Count(v => v is not null) is 0 or 4)
+			.WithMessage("Podaj wszystkie cztery współrzędne albo żadnej.");
 	}
 
 	#endregion

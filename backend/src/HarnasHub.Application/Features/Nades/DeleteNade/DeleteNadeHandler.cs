@@ -32,6 +32,8 @@ public class DeleteNadeHandler(
 			return NadeErrors.NotYourEntry;
 		}
 
+		dbContext.NadeSkills.RemoveRange(
+			await dbContext.NadeSkills.Where(s => s.NadeEntryId == entry.Id).ToListAsync(cancellationToken));
 		dbContext.NadeEntries.Remove(entry);
 		await dbContext.SaveChangesAsync(cancellationToken);
 

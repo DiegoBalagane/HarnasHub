@@ -5,6 +5,7 @@ import { Badge } from '../../../components/ui/Badge'
 import { Button } from '../../../components/ui/Button'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { ReadReceiptBar } from '../../read-receipts/components/ReadReceiptBar'
 import { toFraction, useRadarPinDrag } from '../../map-strategy/hooks/useRadarPinDrag'
 import { mapSideLabels } from '../../map-strategy/labels'
 import { useTacticEffectiveness } from '../hooks/useTacticMatching'
@@ -14,6 +15,7 @@ import { TacticDetailsForm, type TacticDetails } from './TacticDetailsForm'
 import { TacticPin } from './TacticPin'
 import { TacticPointEditor } from './TacticPointEditor'
 import { useUnsavedWork } from '../../../components/useUnsavedWork'
+import type { TeamRole } from '../../../services/rosterApi'
 
 interface TacticEditorProps {
   tacticId: string
@@ -26,6 +28,8 @@ interface WorkingPoint {
   y: number
   description: string | null
   nadeEntryId: string | null
+  assignedUserId?: string | null
+  assignedRole?: TeamRole | null
 }
 
 /** The saved part of a tactic in one comparable form. */
@@ -35,7 +39,14 @@ function editableContent(
   note: string | null,
   points: Omit<WorkingPoint, 'id'>[],
 ) {
-  const pins = points.map(({ x, y, description, nadeEntryId }) => [x, y, description, nadeEntryId])
+  const pins = points.map((p) => [
+    p.x,
+    p.y,
+    p.description,
+    p.nadeEntryId,
+    p.assignedUserId ?? null,
+    p.assignedRole ?? null,
+  ])
   return JSON.stringify([name, economy, note ?? '', pins])
 }
 
@@ -98,7 +109,14 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
       name: details.name,
       economy: details.economy,
       note: details.note || null,
-      points: points.map(({ x, y, description, nadeEntryId }) => ({ x, y, description, nadeEntryId })),
+      points: points.map(({ x, y, description, nadeEntryId, assignedUserId, assignedRole }) => ({
+        x,
+        y,
+        description,
+        nadeEntryId,
+        assignedUserId,
+        assignedRole,
+      })),
     })
   }
 
@@ -160,79 +178,87 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
         </div>
       )}
 
+      <ReadReceiptBar kind="Tactic" targetId={tacticId} />
+
       <p className="text-xs text-text-subtle">
         {canEdit
           ? 'Kliknij puste miejsce na radarze, aby dodać punkt. Przeciągnij pinezkę, aby ją przesunąć, kliknij, aby edytować opis.'
           : 'Kliknij pinezkę, aby zobaczyć opis tego punktu.'}
       </p>
 
-      <div
-        ref={containerRef}
-        onPointerMove={drag.move}
-        onPointerUp={drag.end}
-        onPointerCancel={drag.cancel}
-        className="relative w-full max-w-3xl overflow-hidden rounded-xl bg-surface-page select-none"
-      >
-        <img
-          src={`/maps/${tactic.mapName.toLowerCase()}.webp`}
-          alt={`Radar mapy ${tactic.mapName}`}
-          draggable={false}
-          onClick={handleRadarClick}
-          className={`block h-auto w-full ${canEdit ? 'cursor-copy' : ''}`}
-        />
-        {points.map((point, index) => {
-          const dragged = drag.draft?.id === point.id ? drag.draft : null
-          return (
-            <TacticPin
-              key={point.id}
-              pointId={point.id}
-              displayNumber={index + 1}
-              x={dragged?.x ?? point.x}
-              y={dragged?.y ?? point.y}
-              hasDescription={Boolean(point.description)}
-              isSelected={selectedId === point.id}
-              isDragging={dragged !== null}
-              canEdit={canEdit}
-              onDragStart={handlePinDown}
-            />
-          )
-        })}
-      </div>
-
-      {selected && (
-        <TacticPointEditor
-          key={selected.id}
-          displayNumber={selectedIndex + 1}
-          mapName={tactic.mapName}
-          description={selected.description ?? ''}
-          nadeEntryId={selected.nadeEntryId}
-          canEdit={canEdit}
-          onChange={(changes) =>
-            setPoints((current) =>
-              current.map((point) => (point.id === selected.id ? { ...point, ...changes } : point)),
+      {/* On desktop the radar fits the window height and the point texts stand beside it. */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,min(48rem,calc(100dvh-8rem)))_minmax(15rem,1fr)] lg:items-start">
+        <div
+          ref={containerRef}
+          onPointerMove={drag.move}
+          onPointerUp={drag.end}
+          onPointerCancel={drag.cancel}
+          className="relative w-full max-w-3xl overflow-hidden rounded-xl bg-surface-page select-none"
+        >
+          <img
+            src={`/maps/${tactic.mapName.toLowerCase()}.webp`}
+            alt={`Radar mapy ${tactic.mapName}`}
+            draggable={false}
+            onClick={handleRadarClick}
+            className={`block h-auto w-full ${canEdit ? 'cursor-copy' : ''}`}
+          />
+          {points.map((point, index) => {
+            const dragged = drag.draft?.id === point.id ? drag.draft : null
+            return (
+              <TacticPin
+                key={point.id}
+                pointId={point.id}
+                displayNumber={index + 1}
+                x={dragged?.x ?? point.x}
+                y={dragged?.y ?? point.y}
+                hasDescription={Boolean(point.description)}
+                isSelected={selectedId === point.id}
+                isDragging={dragged !== null}
+                canEdit={canEdit}
+                onDragStart={handlePinDown}
+              />
             )
-          }
-          onRemove={() => {
-            setPoints((current) => current.filter((point) => point.id !== selected.id))
-            setSelectedId(null)
-          }}
-          onClose={() => setSelectedId(null)}
-        />
-      )}
+          })}
+        </div>
 
-      {points.some((point) => point.description) && (
-        <ul className="flex flex-col gap-2">
-          {points.map(
-            (point, index) =>
-              point.description && (
-                <li key={point.id} className="rounded-lg bg-surface-card px-3 py-2 text-sm">
-                  <span className="font-medium text-text">Punkt {index + 1}</span>
-                  <p className="mt-0.5 text-text-muted">{point.description}</p>
-                </li>
-              ),
+        <div className="flex min-w-0 flex-col gap-4 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+          {selected && (
+            <TacticPointEditor
+              key={selected.id}
+              displayNumber={selectedIndex + 1}
+              mapName={tactic.mapName}
+              description={selected.description ?? ''}
+              nadeEntryId={selected.nadeEntryId}
+              assignee={selected}
+              canEdit={canEdit}
+              onChange={(changes) =>
+                setPoints((current) =>
+                  current.map((point) => (point.id === selected.id ? { ...point, ...changes } : point)),
+                )
+              }
+              onRemove={() => {
+                setPoints((current) => current.filter((point) => point.id !== selected.id))
+                setSelectedId(null)
+              }}
+              onClose={() => setSelectedId(null)}
+            />
           )}
-        </ul>
-      )}
+
+          {points.some((point) => point.description) && (
+            <ul className="flex flex-col gap-2">
+              {points.map(
+                (point, index) =>
+                  point.description && (
+                    <li key={point.id} className="rounded-lg bg-surface-card px-3 py-2 text-sm">
+                      <span className="font-medium text-text">Punkt {index + 1}</span>
+                      <p className="mt-0.5 text-text-muted">{point.description}</p>
+                    </li>
+                  ),
+              )}
+            </ul>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

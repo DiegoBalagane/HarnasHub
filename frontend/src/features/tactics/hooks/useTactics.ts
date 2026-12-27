@@ -60,3 +60,12 @@ export function useDeleteTactic() {
     },
   })
 }
+
+/** The points of tactics assigned to the signed-in member or their roles. */
+export function useMyTacticPoints(mapName?: MapName) {
+  return useQuery({
+    // Under 'tactics', so a saved tactic refreshes it.
+    queryKey: ['tactics', 'mine', mapName ?? null],
+    queryFn: () => tacticsApi.getMyPoints(mapName),
+  })
+}

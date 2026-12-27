@@ -24,7 +24,8 @@ Mecze parsujemy zestawem `DemoParseOptions.MatchAnalysis` ([IDemoParser.cs](../b
 | Rundy | składy stron, zwycięzca, powód końca, podłożenie i rozbrojenie bomby |
 | Zabójstwa | czas, broń, zabójca, ofiara, asysta, pozycje, headshot, przez smoke, przez ścianę, otwarcie |
 | Ekonomia | wartość ekwipunku, pieniądze, wydatki, pancerz, hełm, defuser, główna broń |
-| Granaty | typ, rzucający, miejsce rzutu i lądowania, czas detonacji |
+| Granaty | typ, rzucający, miejsce rzutu i lądowania, czas detonacji; od wersji parsera 7 ustawienie rzutu (pozycja stóp, pitch, yaw, prędkość, ziemia, kucnięcie) |
+| Trafienia HE i ogniem | runda, sekunda, rzucający, ofiara, obrażenia do pozostałego HP, rodzaj, czy swój; bez botów i samookaleczeń (od wersji 7) |
 | Oślepienia | kto, kogo, jak długo, czy swojego |
 | **Pozycje** | **tak, także w naszych meczach**: próbka co sekundę dla żywych graczy, z HP i aktywną bronią (od wersji parsera 4) |
 | Statystyki meczu | K/D/A, ADR, HS%, KAST, rating, obrażenia granatami, multikille, miejsca śmierci |
@@ -255,6 +256,7 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 | Endpoint pod `/api/admin/model` | Działanie |
 |---|---|
 | `GET /demos` | liczniki demek na mapę i czy danych starcza na trening |
+| `GET /readiness` | etap na drodze od demek do kluczowych momentów, braki, niespełnione warunki z poradą i następny krok |
 | `POST /train`, `POST /train/cancel` | trening jako zadanie, jeden naraz; anulowanie |
 | `GET /versions` | wersje z wynikami i identyfikatorem trwającego treningu |
 | `POST /versions/{id}/activate`, `POST /versions/deactivate` | włączenie (tylko wersja, która przeszła i ma dzisiejsze cechy) i wyłączenie |
@@ -263,7 +265,7 @@ Demkami zarządza się pod `/api/admin/pro-demos`:
 
 | Endpoint | Działanie |
 |---|---|
-| `GET /` | demki z bazy oraz zadania w kolejce, w toku, nieudane i duplikaty z ostatnich 7 dni |
+| `GET /` | demki z bazy oraz zadania w kolejce, w toku, nieudane, duplikaty i dodane z ostrzeżeniem (ucięta demka) z ostatnich 7 dni |
 | `POST /` | analiza wgranego pliku (`objectKey`, data meczu, źródło, `fileName`) jako zadanie |
 | `PUT /{id}`, `DELETE /{id}` | poprawka daty i źródła; usunięcie wpisu i pliku z przeliczeniem wartości (wersje modelu zostają) |
 | `DELETE /failed/{jobId}` | usunięcie zakończonego wpisu z listy (tylko analizy demek pro) |
@@ -274,10 +276,14 @@ Demkami zarządza się pod `/api/admin/pro-demos`:
 - **Porównanie w podsumowaniu meczu** (`ProComparisonBuilder`): tylko udziały procentowe (`MetricTrend.IsComparable`, bez 12 i 16), nasi gracze zsumowani per strona, pro z grupy „wszyscy”: z mapy meczu, a gdy tam za mało graczy, ze wszystkich map (z podpisem). Wiersz wymaga ≥ 5 graczy pro z pełną próbą i naszej próby ≥ min(minimum metryki, 40) — 40 to **[szacunek]**. Bez ocen „dobrze/źle”: jeden mecz to za mało.
 - **Demka:** wgrywana jak inne (presign `/api/results/analyze-demo/presign`), parsowana z pozycjami (`DemoParseOptions.MatchAnalysis`). Nicki i SteamID są zamieniane na numery przed zapisem pod `training/demos/`, a `.dem` kasowany zawsze.
 - **Duplikaty:** `ContentHash` (SHA-256 pliku) i `GameSignature` (mapa, zwycięzcy rund, sekundy i bronie zabójstw; bez SteamID), oba unikalne w bazie. `SeriesKey` to skrót dziesięciu SteamID. Nasze mecze i demki pro liczą te klucze tą samą funkcją (`RoundModelKeys`).
-- **Trening** (`TrainRoundModelHandler`, limit 15 min): wymaga 100 meczów i 2000 rund według bazy, czyta osie czasu po kolei z pominięciem `TimelineMemoryCache`, pomija nieczytelne i podaje ich liczbę. Podział dziedziczy po **najnowszej** wersji (nie włączonej); uszkodzony przerywa trening. Wersja jest zapisywana także, gdy nie spełnia warunków.
+- **Trening** (`TrainRoundModelHandler`, limit 15 min): wymaga 100 meczów i 2000 rund użytecznych (z naszych meczów liczą się tylko rundy, które przejdą `RoundStateExtractor` po wykluczeniach; ta sama liczba jest w panelu), czyta osie czasu po kolei z pominięciem `TimelineMemoryCache`, pomija nieczytelne i podaje ich liczbę. Podział dziedziczy po **najnowszej** wersji (nie włączonej); uszkodzony przerywa trening. Wersja jest zapisywana także, gdy nie spełnia warunków.
 - **Włączona wersja:** najwyżej jedna (filtrowany indeks unikalny). Kod czytający model bierze ją przez `ActiveRoundModel.LoadAsync`; `null` oznacza funkcję wyłączoną.
 - **Wgrywanie w przeglądarce:** tylko `.dem` do 600 MB (archiwów nie rozpakowujemy); po 2 pliki naraz, najwyżej 8 niezakończonych; odmowę przez limit serwera kolejka ponawia sama. Kartę trzeba zostawić otwartą.
 - **Licencje:** warunki użycia demek admin sprawdza sam; aplikacja niczego nie pobiera.
+
+### Czego brakuje, żeby model działał
+
+Karta „Co dalej” w zakładce „Model” (`GET /api/admin/model/readiness`, `Features/RoundModel/GetModelReadiness`) pokazuje etap: `StorageMissing`, `CollectingData`, `ReadyToTrain`, `Training`, `GateFailed`, `ReadyToActivate`, `Active` albo `ActiveIncompatible`. Kroki: demki → trening → warunki → włączenie → kluczowe momenty (widoczne dla zawodników dopiero po udostępnieniu przez trenera). Osie starsze niż wersja 7 działają dalej, tylko bez trafień i ustawienia rzutu; `.dem` jest kasowany, więc nie da się ich uzupełnić bez ponownego wgrania.
 
 ## Kluczowe momenty
 

@@ -35,6 +35,18 @@ public class AddNadeCommandValidatorTests
 		result.ShouldHaveValidationErrorFor(x => x.YoutubeUrl);
 	}
 
+	[Theory]
+	[InlineData(0.1f, 0.2f, 0.3f, 0.4f, true)]
+	[InlineData(0.1f, 0.2f, null, null, false)]
+	[InlineData(1.1f, 0.2f, 0.3f, 0.4f, false)]
+	public void Should_take_all_four_coordinates_or_none(float? landX, float? landY, float? throwX, float? throwY, bool valid)
+	{
+		var command = new AddNadeCommand(
+			MapName.Mirage, GrenadeType.Smoke, "Mid smoke", null, null, null, landX, landY, throwX, throwY);
+
+		Assert.Equal(valid, _validator.TestValidate(command).IsValid);
+	}
+
 	[Fact]
 	public void Should_not_have_errors_for_a_valid_command()
 	{

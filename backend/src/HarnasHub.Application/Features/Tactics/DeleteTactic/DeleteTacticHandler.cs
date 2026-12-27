@@ -1,6 +1,8 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.ReadReceipts.Shared;
 using HarnasHub.Application.Features.Tactics.Shared;
+using HarnasHub.Core.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +23,7 @@ public class DeleteTacticHandler(IApplicationDbContext dbContext, IRealtimeNotif
 			return TacticErrors.NotFound;
 		}
 
+		await ReadReceiptRemoval.StageAsync(dbContext, ReadReceiptKind.Tactic, [tactic.Id], cancellationToken);
 		dbContext.Tactics.Remove(tactic);
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("tactics", cancellationToken);

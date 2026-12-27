@@ -1,6 +1,7 @@
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { NadeMedia } from './NadeMedia'
+import { NadeSkillBar } from './NadeSkillBar'
 import type { NadeEntry } from '../../../services/nadesApi'
 import { grenadeTypeLabels } from '../labels'
 
@@ -27,6 +28,7 @@ export function NadeDetails({ nade, onClearPosition, isClearing, onClose }: Nade
       </div>
       {nade.description && <p className="mt-2 text-sm text-text-muted">{nade.description}</p>}
       <NadeMedia key={nade.id} nade={nade} className="mt-3" />
+      <NadeSkillBar key={`skill-${nade.id}`} nadeId={nade.id} />
       {onClearPosition && (
         <Button variant="ghost" size="sm" className="mt-3" disabled={isClearing} onClick={onClearPosition}>
           Usuń pozycję z mapy

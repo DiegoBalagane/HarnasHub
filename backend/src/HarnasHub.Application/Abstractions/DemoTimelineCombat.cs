@@ -33,6 +33,24 @@ public record DemoKill(
 /// <summary>Health damage one player dealt to enemies in one round, capped at what each victim had left.</summary>
 public record DemoRoundDamage(int RoundNumber, long SteamId64, int Damage);
 
+/// <summary>The grenade that hurt a player.</summary>
+public enum DemoUtilityKind
+{
+	HighExplosive = 0,
+	Fire = 1
+}
+
+/// <summary>One HE or fire hit, capped at what the victim had left; <paramref name="IsTeamHit"/> marks a teammate.
+/// Self-inflicted damage and bots are not listed.</summary>
+public record DemoUtilityHit(
+	int RoundNumber,
+	float SecondsIntoRound,
+	long ThrowerSteamId64,
+	long VictimSteamId64,
+	int Damage,
+	DemoUtilityKind Kind,
+	bool IsTeamHit);
+
 /// <summary>A player taking part in a kill, with their side at that moment and (for killer/victim) where they stood.</summary>
 public record DemoKillParticipant(long SteamId64, string Name, MapSide? Side, DemoPosition? Position);
 

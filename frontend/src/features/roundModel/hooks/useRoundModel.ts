@@ -4,8 +4,9 @@ import { modelApi } from '../../../services/modelApi'
 
 const demosKey = ['round-model', 'demos']
 const versionsKey = ['round-model', 'versions']
+const readinessKey = ['round-model', 'readiness']
 
-/** Refetches the demo list and the versions. */
+/** Refetches the demo list, the versions and the readiness. */
 export function useInvalidateModel() {
   const queryClient = useQueryClient()
   return useCallback(() => {
@@ -21,6 +22,11 @@ export function useTrainingDemos() {
 /** Trained versions and the training in progress. */
 export function useModelVersions() {
   return useQuery({ queryKey: versionsKey, queryFn: modelApi.getVersions })
+}
+
+/** How far the team is from a working model. */
+export function useModelReadiness() {
+  return useQuery({ queryKey: readinessKey, queryFn: modelApi.getReadiness })
 }
 
 /** Switches a version on, or with `null` switches the model off. */

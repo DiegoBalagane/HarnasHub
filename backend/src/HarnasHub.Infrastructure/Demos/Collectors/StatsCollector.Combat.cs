@@ -108,23 +108,45 @@ internal sealed partial class StatsCollector
 			return;
 		}
 
+		var damage = Math.Clamp(e.DmgHealth, 0, healthBefore);
+		var isTeamHit = attacker.CSTeamNum == victim.CSTeamNum;
+		RecordUtilityHit(e.Weapon, attacker, victim, damage, isTeamHit);
+
 		// Friendly fire isn't a contribution to the round, so it stays out of ADR the same way HLTV keeps it out.
-		if (attacker.CSTeamNum == victim.CSTeamNum)
+		if (isTeamHit)
 		{
 			return;
 		}
 
-		var damage = Math.Clamp(e.DmgHealth, 0, healthBefore);
 		var accumulator = GetOrAddAccumulator(attacker);
 		accumulator.DamageDealt += damage;
 
 		var key = (clock.CurrentRoundNumber, attacker.SteamID);
 		_roundDamage[key] = _roundDamage.GetValueOrDefault(key) + damage;
 
-		if (e.Weapon is "hegrenade" or "inferno" or "molotov")
+		if (UtilityKind(e.Weapon) is not null)
 		{
 			accumulator.UtilityDamage += damage;
 		}
+	}
+
+	private static DemoUtilityKind? UtilityKind(string? weapon) => weapon switch
+	{
+		"hegrenade" => DemoUtilityKind.HighExplosive,
+		"inferno" or "molotov" => DemoUtilityKind.Fire,
+		_ => null
+	};
+
+	private void RecordUtilityHit(string? weapon, CCSPlayerController attacker, CCSPlayerController victim, int damage, bool isTeamHit)
+	{
+		// A bot has SteamID 0 and cannot be told apart from another one.
+		if (damage == 0 || attacker.SteamID == 0 || victim.SteamID == 0 || UtilityKind(weapon) is not { } kind)
+		{
+			return;
+		}
+
+		_utilityHits.Add(new DemoUtilityHit(
+			clock.CurrentRoundNumber, clock.SecondsIntoRound(), (long)attacker.SteamID, (long)victim.SteamID, damage, kind, isTeamHit));
 	}
 
 	#endregion

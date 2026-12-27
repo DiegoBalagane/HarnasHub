@@ -63,6 +63,9 @@ export function NextEventCard({ event, isLaterMatch = false }: NextEventCardProp
           <Link to={`/calendar?event=${event.id}`} className={linkClass}>
             Plan meczu i veto
           </Link>
+          <Link to={`/match-sheet?event=${event.id}`} className={linkClass}>
+            Ściąga na mecz
+          </Link>
           <Link to={opponentProfilePath(event.opponent)} className={`${linkClass} max-w-full min-w-0`}>
             <span className="truncate">Rywal: {event.opponent}</span>
           </Link>

@@ -2,7 +2,7 @@
 const MAX_LABEL_CHARS = 10
 
 /** A nickname cut to fit above a replay dot (by whole characters, so emoji stay intact). */
-export function playerLabel(name: string): string {
+export function playerLabel(name: string, maxChars = MAX_LABEL_CHARS): string {
   const chars = Array.from(name)
-  return chars.length > MAX_LABEL_CHARS ? `${chars.slice(0, MAX_LABEL_CHARS - 1).join('')}…` : name
+  return chars.length > maxChars ? `${chars.slice(0, maxChars - 1).join('')}…` : name
 }

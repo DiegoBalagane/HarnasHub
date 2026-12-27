@@ -15,6 +15,7 @@ public class TacticPointConfiguration : IEntityTypeConfiguration<TacticPoint>
 		builder.HasKey(p => p.Id);
 
 		builder.Property(p => p.Description).HasMaxLength(300);
+		builder.Property(p => p.AssignedRole).HasConversion<string>().HasMaxLength(20);
 	}
 
 	#endregion

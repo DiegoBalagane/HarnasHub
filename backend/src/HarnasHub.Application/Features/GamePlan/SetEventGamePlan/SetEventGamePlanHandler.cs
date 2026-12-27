@@ -1,6 +1,7 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.GamePlan.Shared;
+using HarnasHub.Application.Features.ReadReceipts.Shared;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using MediatR;
@@ -44,6 +45,9 @@ public class SetEventGamePlanHandler(IApplicationDbContext dbContext, ICurrentUs
 		dbContext.EventGamePlanItems.AddRange(
 			BuildItems(request.EventId, GamePlanItemKind.Tactic, request.TacticIds)
 				.Concat(BuildItems(request.EventId, GamePlanItemKind.AnalysisBoard, request.BoardIds)));
+
+		// A changed plan has to be read again.
+		await ReadReceiptRemoval.StageAsync(dbContext, ReadReceiptKind.GamePlan, [request.EventId], cancellationToken);
 
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("game-plan", cancellationToken);

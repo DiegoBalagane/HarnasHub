@@ -51,7 +51,7 @@ public class MatchInsightRulesTests
 		var pistols = Assert.Single(Build(rounds), i => i.Code == "pistols");
 
 		Assert.Equal("Pistolówki: 1/2", pistols.Title);
-		Assert.Contains("R1 (T): wygrana, potem 2/2 wygranych", pistols.Detail);
+		Assert.Contains("R1 (T): wygrana, kolejne rundy też wzięliśmy", pistols.Detail);
 		Assert.Equal(InsightTone.Neutral, pistols.Tone);
 	}
 

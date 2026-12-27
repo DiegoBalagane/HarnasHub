@@ -24,7 +24,10 @@ export function MyTasksCard() {
         <h2 id="my-tasks-title" className="font-semibold">
           Twoje zadania ({open.length})
         </h2>
-        <Link to="/tasks" className="inline-flex min-h-11 items-center text-sm text-text-muted underline">
+        <Link
+          to="/tasks?view=mine"
+          className="inline-flex min-h-11 items-center text-sm text-text-muted underline"
+        >
           Wszystkie
         </Link>
       </div>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Modal } from '../../../components/Modal'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
-import { opponentProfilePath } from '../../opponents/paths'
+import { opponentReportPath } from '../../opponents/paths'
 import { useEventVeto } from '../hooks/useVeto'
 import { vetoActionClasses, vetoActionLabels, vetoActorLabels } from '../labels'
 import { EventVetoEditor } from './EventVetoEditor'
@@ -26,7 +26,7 @@ export function EventVetoSection({ eventId, opponent }: EventVetoSectionProps) {
         <h3 className="text-sm font-medium">Veto</h3>
         <div className="flex items-center gap-3 text-xs">
           <Link
-            to={opponentProfilePath(opponent)}
+            to={`${opponentReportPath(opponent)}&tab=maps`}
             className="inline-flex min-h-11 items-center text-primary-400 hover:underline"
           >
             Sugestia asystenta →

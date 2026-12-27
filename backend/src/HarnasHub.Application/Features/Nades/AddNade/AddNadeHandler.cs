@@ -23,6 +23,10 @@ public class AddNadeHandler(IApplicationDbContext dbContext, ICurrentUserService
 			Title = request.Title,
 			Description = request.Description,
 			YoutubeUrl = request.YoutubeUrl,
+			LandingX = request.LandingX,
+			LandingY = request.LandingY,
+			ThrowX = request.ThrowX,
+			ThrowY = request.ThrowY,
 			CreatedByUserId = currentUser.UserId,
 			CreatedAtUtc = DateTime.UtcNow
 		};

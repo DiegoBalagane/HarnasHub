@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Modal } from '../../../components/Modal'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { mapSideLabels } from '../../map-strategy/labels'
+import { ReadReceiptBar } from '../../read-receipts/components/ReadReceiptBar'
 import { economyLabels } from '../../tactics/labels'
 import { useGamePlan } from '../hooks/useGamePlan'
 import { GamePlanEditor } from './GamePlanEditor'
@@ -69,6 +70,8 @@ export function GamePlanSection({ eventId, title }: { eventId: string; title: st
               ))}
             </ul>
           )}
+
+          <ReadReceiptBar kind="GamePlan" targetId={eventId} />
 
           {plan.updatedAtUtc && (
             <p className="text-xs text-text-subtle">

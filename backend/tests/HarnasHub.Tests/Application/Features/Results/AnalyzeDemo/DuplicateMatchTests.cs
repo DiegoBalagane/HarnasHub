@@ -3,8 +3,10 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.Results.Shared;
+using HarnasHub.Application.Features.RoundModel;
 using HarnasHub.Application.Features.RoundModel.Shared;
 using HarnasHub.Core.Entities;
+using HarnasHub.Tests.Application.Features.RoundModel;
 using HarnasHub.Tests.Common;
 using Xunit;
 
@@ -39,7 +41,8 @@ public class DuplicateMatchTests
 	[Fact]
 	public async Task Should_count_a_game_stored_twice_once_in_the_training_data()
 	{
-		var game = Game("de_mirage");
+		var game = TrainingTimelines.Game();
+		var usableRounds = RoundStateExtractor.Extract(game).Count;
 		await LogAsync("Rywale", game);
 		await LogAsync("Rywale jeszcze raz", game);
 		_dbContext.TrainingDemos.Add(new TrainingDemo
@@ -54,7 +57,7 @@ public class DuplicateMatchTests
 
 		var summary = await TrainingDataSummary.LoadAsync(_dbContext, _storage, CancellationToken.None);
 
-		Assert.Equal((1, 1, 1), (summary.MatchCount, summary.OwnMatchCount, summary.RoundCount));
+		Assert.Equal((1, 1, usableRounds), (summary.MatchCount, summary.OwnMatchCount, summary.RoundCount));
 	}
 
 	#endregion

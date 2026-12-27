@@ -36,6 +36,8 @@ public static class ResultRemoval
 
 		var analyses = await dbContext.MatchDemoAnalyses.Where(a => ids.Contains(a.MatchResultId)).ToListAsync(cancellationToken);
 		dbContext.MatchDemoAnalyses.RemoveRange(analyses);
+		dbContext.RoundComments.RemoveRange(
+			await dbContext.RoundComments.Where(c => ids.Contains(c.MatchResultId)).ToListAsync(cancellationToken));
 		dbContext.MatchResults.RemoveRange(results);
 		return analyses;
 	}
