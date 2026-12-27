@@ -90,7 +90,11 @@ export function PlaybookPage() {
         className="flex flex-col items-start gap-4"
       >
         {tab === 'positions' &&
-          (mapName ? <MapRadarView mapName={mapName} /> : mapRequired('Wybierz mapę, aby ustawić pozycje.'))}
+          (mapName ? (
+            <MapRadarView mapName={mapName} />
+          ) : (
+            mapRequired(`Wybierz mapę, aby ${canManage ? 'ustawić' : 'zobaczyć'} pozycje.`)
+          ))}
         {tab === 'nades' && <NadesTab mapName={mapName} onPickMap={selectMap} />}
         {tab === 'tactics' && <TacticsTab mapName={mapName} />}
         {tab === 'best' &&
