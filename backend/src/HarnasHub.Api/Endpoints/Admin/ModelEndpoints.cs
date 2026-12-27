@@ -5,6 +5,7 @@ using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.RoundModel.ActivateModelVersion;
 using HarnasHub.Application.Features.RoundModel.CancelTraining;
 using HarnasHub.Application.Features.RoundModel.DeactivateModel;
+using HarnasHub.Application.Features.RoundModel.GetModelReadiness;
 using HarnasHub.Application.Features.RoundModel.GetModelVersions;
 using HarnasHub.Application.Features.RoundModel.GetTrainingDemos;
 using HarnasHub.Application.Features.RoundModel.TrainRoundModel;
@@ -27,6 +28,12 @@ public class ModelEndpoints : IEndpoint
 		group.MapGet("/demos", async (ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new GetTrainingDemosQuery(), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		});
+
+		group.MapGet("/readiness", async (ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetModelReadinessQuery(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 

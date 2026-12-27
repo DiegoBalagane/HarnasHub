@@ -78,7 +78,10 @@ public static class TimelineAnonymizer
 				.ToList(),
 			Blinds = timeline.Blinds.Select(b => b with { Attacker = Person(b.Attacker), Victim = Person(b.Victim) }).ToList(),
 			Positions = timeline.Positions.Select(t => t with { SteamId64 = Id(t.SteamId64) }).ToList(),
-			Damage = timeline.Damage.Select(d => d with { SteamId64 = Id(d.SteamId64) }).ToList()
+			Damage = timeline.Damage.Select(d => d with { SteamId64 = Id(d.SteamId64) }).ToList(),
+			UtilityHits = timeline.UtilityHits?
+				.Select(h => h with { ThrowerSteamId64 = Id(h.ThrowerSteamId64), VictimSteamId64 = Id(h.VictimSteamId64) })
+				.ToList()
 		};
 	}
 

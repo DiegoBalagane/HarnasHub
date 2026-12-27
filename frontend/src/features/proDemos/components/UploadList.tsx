@@ -7,21 +7,22 @@ import { useDismissJob } from '../hooks/useProDemos'
 const statusText = (job: ProDemoJob) => {
   if (job.status === 'Queued') return 'w kolejce'
   if (job.status === 'Running') return `analiza ${job.progress}%`
-  return job.status === 'Failed' ? 'błąd' : 'duplikat'
+  if (job.status === 'Failed') return 'błąd'
+  return job.warning ? 'dodana z ostrzeżeniem' : 'duplikat'
 }
 
-/** Uploads the server is still working on, and those that added nothing, with the reason. */
+/** Uploads the server is still working on, and those that added nothing or need a look, with the reason. */
 export const UploadList = memo(function UploadList({ jobs }: { jobs: ProDemoJob[] }) {
   const dismiss = useDismissJob()
   if (jobs.length === 0) return null
 
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold text-text">W toku i nieudane (ostatnie 7 dni)</h2>
+      <h2 className="text-base font-semibold text-text">W toku i do sprawdzenia (ostatnie 7 dni)</h2>
       <ul className="flex max-h-80 flex-col gap-1 overflow-y-auto text-sm">
         {jobs.map((job) => {
           const name = job.fileName ?? 'demka bez nazwy'
-          const reason = job.error ?? job.duplicateReason
+          const reason = job.error ?? job.duplicateReason ?? job.warning
           const finished = job.status === 'Failed' || job.status === 'Succeeded'
           return (
             <li key={job.jobId} className="flex flex-wrap items-center justify-between gap-2 py-1">

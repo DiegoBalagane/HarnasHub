@@ -37,6 +37,9 @@ public class AnalyzeTrainingDemoHandler(
 	/// <summary>Shown when the same match came from another file.</summary>
 	public const string SameGame = "Ten mecz jest już dodany (z innego pliku).";
 
+	/// <summary>Shown when the recording stops before the match ended.</summary>
+	public const string Incomplete = "Demka wygląda na uciętą (brak końca meczu). Dodano ją, ale sprawdź, czy ma wszystkie rundy.";
+
 	/// <summary>Object storage prefix of training timelines, apart from everything team statistics read.</summary>
 	public const string TimelinePrefix = "training/demos/";
 
@@ -187,7 +190,8 @@ public class AnalyzeTrainingDemoHandler(
 
 			await SaveAsync(demo, cancellationToken);
 			saved = true;
-			return new TrainingDemoAnalysisDto(TrainingDemoDto.From(demo), null);
+			return new TrainingDemoAnalysisDto(
+				TrainingDemoDto.From(demo), null, timeline.Stats?.IsIncomplete == true ? Incomplete : null);
 		}
 		catch (DbUpdateException ex)
 		{

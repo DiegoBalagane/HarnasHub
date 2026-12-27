@@ -5,7 +5,7 @@ import type { TrainingDemo } from './modelApi'
 import type { MapName } from './nadesApi'
 import type { TeamRole } from './rosterApi'
 
-/** An upload that is queued, running, failed or turned out to be a duplicate. */
+/** An upload that is queued, running, failed, a duplicate or added with a warning. */
 export interface ProDemoJob {
   jobId: string
   fileName: string | null
@@ -14,6 +14,7 @@ export interface ProDemoJob {
   stage: string | null
   error: string | null
   duplicateReason: string | null
+  warning?: string | null
   createdAtUtc: string
 }
 
