@@ -1174,6 +1174,40 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("PlayerAvailabilityDays", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.PlayerGoal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Matches")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Metric")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("SetByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Target")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Metric")
+                        .IsUnique();
+
+                    b.ToTable("PlayerGoals", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.PlayerMatchMetric", b =>
                 {
                     b.Property<Guid>("Id")

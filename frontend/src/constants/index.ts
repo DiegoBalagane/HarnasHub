@@ -123,6 +123,10 @@ export const API_ENDPOINTS = {
     },
   },
   dashboard: '/api/dashboard',
+  goals: {
+    list: (userId: string | null) => (userId ? `/api/goals?userId=${userId}` : '/api/goals'),
+    byId: (goalId: string) => `/api/goals/${goalId}`,
+  },
   nadeSkills: '/api/nades/skills',
   nadeSkill: (nadeId: string) => `/api/nades/${nadeId}/skill`,
   agenda: (eventId: string) => `/api/agendas/${eventId}`,
