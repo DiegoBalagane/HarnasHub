@@ -125,6 +125,8 @@ export const API_ENDPOINTS = {
   dashboard: '/api/dashboard',
   calendar: {
     events: '/api/calendar/events',
+    feed: '/api/calendar/feed.ics',
+    feedToken: '/api/calendar/feed-token',
     event: (eventId: string) => `/api/calendar/events/${eventId}`,
     availability: (eventId: string) => `/api/calendar/events/${eventId}/availability`,
   },

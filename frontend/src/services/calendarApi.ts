@@ -28,6 +28,12 @@ export interface MemberAvailability {
   fromDay?: boolean
 }
 
+/** What the calendar subscription link is built from. */
+export interface CalendarFeedToken {
+  userId: string
+  token: string
+}
+
 export interface CreateEventPayload {
   title: string
   type: EventType
@@ -42,6 +48,7 @@ export interface CreateEventPayload {
 export type UpdateEventPayload = CreateEventPayload
 
 export const calendarApi = {
+  getFeedToken: () => apiClient.get<CalendarFeedToken>(API_ENDPOINTS.calendar.feedToken),
   getUpcomingEvents: (includePast?: boolean) =>
     apiClient.get<CalendarEvent[]>(
       includePast ? `${API_ENDPOINTS.calendar.events}?includePast=true` : API_ENDPOINTS.calendar.events,
