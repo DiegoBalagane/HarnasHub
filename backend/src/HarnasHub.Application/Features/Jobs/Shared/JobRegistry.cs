@@ -1,6 +1,8 @@
 #region Usings
 
 using HarnasHub.Application.Common.Jobs;
+using HarnasHub.Application.Features.BestPlays.GenerateBestPlays;
+using HarnasHub.Application.Features.BestPlays.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.AttachDemoToResult;
 using HarnasHub.Application.Features.OpponentReport.AnalyzeOpponentDemo;
 using HarnasHub.Application.Features.OpponentReport.DownloadOpponentDemos;
@@ -53,7 +55,9 @@ public static class JobRegistry
 		new JobDefinition<AnalyzeTrainingDemoCommand, TrainingDemoAnalysisDto>(
 			JobKinds.AnalyzeTrainingDemo, JobLane.ProDemo, DownloadingDemo, ProDemoTimeout),
 		new JobDefinition<TrainRoundModelCommand, TrainRoundModelResultDto>(
-			JobKinds.TrainRoundModel, JobLane.Demo, "Przygotowanie treningu", DemoTimeout, exclusive: true)
+			JobKinds.TrainRoundModel, JobLane.Demo, "Przygotowanie treningu", DemoTimeout, exclusive: true),
+		new JobDefinition<GenerateBestPlaysCommand, BestPlaysDto>(
+			JobKinds.GenerateBestPlays, JobLane.Demo, "Czytanie demek", TimeSpan.FromMinutes(5))
 	];
 
 	private static readonly Dictionary<string, IJobDefinition> ByKindMap = Definitions.ToDictionary(d => d.Kind);
@@ -113,6 +117,9 @@ public static class JobKinds
 
 	/// <summary>The round win model trained and tested.</summary>
 	public const string TrainRoundModel = "round-model.train";
+
+	/// <summary>Best grenades and tactics searched in demos.</summary>
+	public const string GenerateBestPlays = "best-plays.generate";
 
 	#endregion
 }

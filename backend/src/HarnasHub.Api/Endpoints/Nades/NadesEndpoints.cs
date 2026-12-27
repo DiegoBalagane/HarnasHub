@@ -33,7 +33,9 @@ public class NadesEndpoints : IEndpoint
 
 		group.MapPost("/", async (AddNadeRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var command = new AddNadeCommand(request.MapName, request.Type, request.Title, request.Description, request.YoutubeUrl, request.Side);
+			var command = new AddNadeCommand(
+				request.MapName, request.Type, request.Title, request.Description, request.YoutubeUrl, request.Side,
+				request.LandingX, request.LandingY, request.ThrowX, request.ThrowY);
 			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
@@ -71,7 +73,17 @@ public class NadesEndpoints : IEndpoint
 }
 
 /// <summary>Request body for POST /api/nades.</summary>
-public record AddNadeRequest(MapName MapName, GrenadeType Type, string Title, string? Description, string? YoutubeUrl, MapSide? Side);
+public record AddNadeRequest(
+	MapName MapName,
+	GrenadeType Type,
+	string Title,
+	string? Description,
+	string? YoutubeUrl,
+	MapSide? Side,
+	float? LandingX = null,
+	float? LandingY = null,
+	float? ThrowX = null,
+	float? ThrowY = null);
 
 /// <summary>Request body for PATCH /api/nades/{nadeId}: every editable field.</summary>
 public record UpdateNadeRequest(GrenadeType Type, string Title, MapSide? Side, string? Description, string? YoutubeUrl);
