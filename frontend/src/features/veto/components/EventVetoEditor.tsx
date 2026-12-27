@@ -6,6 +6,7 @@ import type { VetoAction, VetoActor, VetoStep, VetoStepInput } from '../../../se
 import { mapNames } from '../../nades/labels'
 import { useSetEventVeto } from '../hooks/useVeto'
 import { vetoActionLabels, vetoActions, vetoActorLabels, vetoActors } from '../labels'
+import { vetoFormats, vetoTemplate } from '../templates'
 import { IconButton } from '../../../components/ui/IconButton'
 import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
@@ -33,6 +34,16 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
     setSteps((current) => current.map((step, i) => (i === index ? { ...step, ...patch } : step)))
   }
 
+  /** Picking a map another step holds swaps the two, so a full sequence can still be reordered. */
+  function changeMap(index: number, mapName: MapName) {
+    setSteps((current) =>
+      current.map((step, i) => {
+        if (i === index) return { ...step, mapName }
+        return step.mapName === mapName ? { ...step, mapName: current[index].mapName } : step
+      }),
+    )
+  }
+
   function addStep() {
     const previous = steps.at(-1)
     // Teams alternate, and the single map left once the rest are gone is the decider.
@@ -43,7 +54,23 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
 
   return (
     <div className="flex flex-col gap-3">
-      {steps.length === 0 && <p className="text-sm text-text-subtle">Brak kroków — dodaj pierwszy ban.</p>}
+      {steps.length === 0 && (
+        <>
+          <p className="text-sm text-text-subtle">Brak kroków — wstaw szablon albo dodaj pierwszy ban.</p>
+          <div className="flex gap-2">
+            {vetoFormats.map((format) => (
+              <Button
+                key={format}
+                variant="secondary"
+                type="button"
+                onClick={() => setSteps(vetoTemplate(format))}
+              >
+                {format}
+              </Button>
+            ))}
+          </div>
+        </>
+      )}
 
       <ol className="flex flex-col gap-2">
         {steps.map((step, index) => (
@@ -75,9 +102,9 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
               className="col-start-2 col-span-2"
               aria-label="Mapa"
               value={step.mapName}
-              onChange={(event) => updateStep(index, { mapName: event.target.value as MapName })}
+              onChange={(event) => changeMap(index, event.target.value as MapName)}
             >
-              {[step.mapName, ...unusedMaps].sort().map((map) => (
+              {mapNames.map((map) => (
                 <option key={map} value={map}>
                   {map}
                 </option>
