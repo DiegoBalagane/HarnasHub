@@ -12,6 +12,7 @@ export const Pages = {
   Calendar: lazyPage(() => import('./routes/CalendarPage'), 'CalendarPage'),
   Dashboard: lazyPage(() => import('./routes/DashboardPage'), 'DashboardPage'),
   MatchDetail: lazyPage(() => import('./routes/MatchDetailPage'), 'MatchDetailPage'),
+  MatchSheet: lazyPage(() => import('./routes/MatchSheetPage'), 'MatchSheetPage'),
   NotFound: lazyPage(() => import('./routes/NotFoundPage'), 'NotFoundPage'),
   OpponentProfile: lazyPage(() => import('./routes/OpponentProfilePage'), 'OpponentProfilePage'),
   OpponentReport: lazyPage(() => import('./routes/OpponentReportPage'), 'OpponentReportPage'),

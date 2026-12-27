@@ -57,6 +57,9 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
     'map-pool': ['map-pool'],
     veto: ['veto'],
     'game-plan': ['game-plan'],
+    agenda: ['agenda'],
+    'read-receipts': ['read-receipts'],
+    'round-comments': ['round-comments'],
     'analysis-boards': ['analysis-boards'],
     attendance: ['attendance'],
     'team-info': ['team-info'],
@@ -66,6 +69,11 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
 
   if (queryKey) {
     queryClient.invalidateQueries({ queryKey })
+  }
+
+  // Saving a tactic or a plan drops its read confirmations.
+  if (topic === 'tactics' || topic === 'game-plan') {
+    queryClient.invalidateQueries({ queryKey: ['read-receipts'] })
   }
 
   // Opponent profiles aggregate results and scheduled events, so those topics must refresh them too.

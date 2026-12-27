@@ -186,6 +186,9 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("AnswerReminderSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("BriefingSentAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -918,6 +921,34 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("NadeEntries", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.NadeSkill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("NadeEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NadeEntryId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("NadeSkills", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.OpponentDemoAnalysis", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1143,6 +1174,40 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("PlayerAvailabilityDays", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.PlayerGoal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Matches")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Metric")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("SetByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Target")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Metric")
+                        .IsUnique();
+
+                    b.ToTable("PlayerGoals", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.PlayerMatchMetric", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1341,6 +1406,67 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("ProPlayerRoles", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.ReadReceipt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("ReadAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "TargetId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ReadReceipts", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.RoundComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MatchResultId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RoundNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TaggedUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchResultId", "RoundNumber");
+
+                    b.ToTable("RoundComments", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.RoundModelVersion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1472,6 +1598,13 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AssignedRole")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid?>("AssignedUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Description")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
@@ -1599,6 +1732,44 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Tournaments", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.TrainingAgendaItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDone")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RoundNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.ToTable("TrainingAgendaItems", (string)null);
                 });
 
             modelBuilder.Entity("HarnasHub.Core.Entities.TrainingDemo", b =>

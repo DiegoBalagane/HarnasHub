@@ -11,6 +11,7 @@ import type { MapSide } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
 import type { EconomyType } from '../../../services/tacticsApi'
 import { mapSideLabels, mapSides } from '../../map-strategy/labels'
+import { plural } from '../../opponentReport/demoLabels'
 import { useTacticEffectiveness } from '../hooks/useTacticMatching'
 import { useTactics } from '../hooks/useTactics'
 import { economyLabels, economyTypes, formatEffectiveness, UNCALIBRATED_MAP_MESSAGE } from '../labels'
@@ -87,7 +88,7 @@ export function TacticList({ onSelect, mapName }: TacticListProps) {
             </span>
             <span className="text-sm text-text-muted">
               {tactic.mapName} · {mapSideLabels[tactic.side]} · {tactic.pointCount}{' '}
-              {tactic.pointCount === 1 ? 'punkt' : 'punktów'}
+              {plural(tactic.pointCount, 'punkt', 'punkty', 'punktów')}
             </span>
             {tactic.note && <span className="line-clamp-2 text-sm text-text-subtle">{tactic.note}</span>}
             {effectiveness?.mapCalibrated && (

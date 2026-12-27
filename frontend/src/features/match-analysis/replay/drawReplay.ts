@@ -89,8 +89,11 @@ function drawPlayers(
   height: number,
   { replay, series, deaths, t }: ScenePlusTime,
 ): void {
-  const radius = REPLAY_SETTINGS.dotRadiusPx
-  ctx.font = `${REPLAY_SETTINGS.labelFontPx}px sans-serif`
+  // On a phone-sized radar full names cover each other, so they get smaller and shorter.
+  const { dotRadiusPx: radius, narrowWidthPx, narrowLabelChars } = REPLAY_SETTINGS
+  const isNarrow = width < narrowWidthPx
+  const fontPx = isNarrow ? REPLAY_SETTINGS.narrowLabelFontPx : REPLAY_SETTINGS.labelFontPx
+  ctx.font = `${fontPx}px sans-serif`
   ctx.textAlign = 'center'
 
   const alive: (LabelledDot & { name: string; color: string })[] = []
@@ -109,18 +112,13 @@ function drawPlayers(
     ctx.lineWidth = player.team === 'Ours' ? 2 : 1
     ctx.strokeStyle = player.team === 'Ours' ? '#ffffff' : 'rgba(0, 0, 0, 0.6)'
     ctx.stroke()
-    const name = playerLabel(player.name)
+    const name = playerLabel(player.name, isNarrow ? narrowLabelChars : undefined)
     alive.push({ id: index, x, y, width: ctx.measureText(name).width, name, color: sideColors[player.side] })
   })
 
   let places = labelPlaces.get(replay)
   if (!places) labelPlaces.set(replay, (places = new Map()))
-  const labels = layoutLabels(
-    alive,
-    { width, height },
-    { lineHeight: REPLAY_SETTINGS.labelFontPx, dotRadius: radius },
-    places,
-  )
+  const labels = layoutLabels(alive, { width, height }, { lineHeight: fontPx, dotRadius: radius }, places)
 
   labels.forEach((label, index) => {
     const { x, y, name, color } = alive[index]
@@ -129,7 +127,7 @@ function drawPlayers(
       ctx.strokeStyle = color
       ctx.beginPath()
       ctx.moveTo(x, y)
-      ctx.lineTo(label.x, label.y > y ? label.y - REPLAY_SETTINGS.labelFontPx : label.y)
+      ctx.lineTo(label.x, label.y > y ? label.y - fontPx : label.y)
       ctx.stroke()
     }
     // A dark edge keeps the name readable over the map, smoke and leader lines.

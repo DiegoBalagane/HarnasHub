@@ -12,11 +12,11 @@ const views = [
   { id: 'team', label: 'Drużyna' },
 ] as const
 
-/** The user's own tasks; Coach/Manager can switch to the whole team (`?view=team`) and assign new ones. */
+/** Players see their own tasks; Coach/Manager start on the whole team (`?view=mine` for own) and assign new ones. */
 export function TasksPage() {
   const canManage = useIsCoachOrManager()
   const [searchParams, setSearchParams] = useSearchParams()
-  const view = canManage && searchParams.get('view') === 'team' ? 'team' : 'mine'
+  const view = canManage && searchParams.get('view') !== 'mine' ? 'team' : 'mine'
 
   return (
     <>

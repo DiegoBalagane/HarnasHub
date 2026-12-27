@@ -5,7 +5,8 @@ using MediatR;
 
 namespace HarnasHub.Application.Features.Calendar.CreateEvent;
 
-/// <summary>Creates a new calendar event. Coach/Manager only — enforced at the endpoint.</summary>
+/// <summary>Creates a new calendar event, or a weekly series when <c>RepeatOn</c> names weekdays (the first one is returned).
+/// Coach/Manager only — enforced at the endpoint.</summary>
 public record CreateEventCommand(
 	string Title,
 	EventType Type,
@@ -14,4 +15,6 @@ public record CreateEventCommand(
 	string? Location,
 	string? Url,
 	string? Notes,
-	string? Opponent = null) : IRequest<ErrorOr<EventDto>>;
+	string? Opponent = null,
+	List<DayOfWeek>? RepeatOn = null,
+	int RepeatWeeks = 1) : IRequest<ErrorOr<EventDto>>;

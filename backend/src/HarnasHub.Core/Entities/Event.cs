@@ -23,6 +23,8 @@ public class Event
 	public DateTime? ReminderSentAtUtc { get; set; }
 	/// <summary>When the opponent-report briefing was posted to Discord for this match, so it is sent only once.</summary>
 	public DateTime? BriefingSentAtUtc { get; set; }
+	/// <summary>When the members without an answer were named on Discord, so it happens only once.</summary>
+	public DateTime? AnswerReminderSentAtUtc { get; set; }
 
 	#endregion
 }

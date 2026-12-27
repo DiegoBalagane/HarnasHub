@@ -14,14 +14,17 @@ import { useUnsavedWork } from '../../../components/useUnsavedWork'
 interface AssignTaskFormProps {
   /** Called after saving, e.g. to close the modal hosting the form. */
   onDone?: () => void
+  /** Text the form starts with, e.g. taken from a match insight. */
+  initialTitle?: string
+  initialDescription?: string
 }
 
 /** Coach/Manager-only form for assigning a task to one or several players at once, optionally attaching a material to review. */
-export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
+export function AssignTaskForm({ onDone, initialTitle = '', initialDescription = '' }: AssignTaskFormProps) {
   const { data: roster } = useRoster()
   const { data: materials } = useMaterials()
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const [title, setTitle] = useState(initialTitle.slice(0, TASK_LIMITS.titleMaxLength))
+  const [description, setDescription] = useState(initialDescription)
   const [assignedToUserIds, setAssignedToUserIds] = useState<string[]>([])
   const [trainingMaterialId, setTrainingMaterialId] = useState('')
   const [dueAtUtc, setDueAtUtc] = useState('')
@@ -29,8 +32,8 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const assignTask = useAssignTask()
   useUnsavedWork(
-    title !== '' ||
-      description !== '' ||
+    title !== initialTitle.slice(0, TASK_LIMITS.titleMaxLength) ||
+      description !== initialDescription ||
       assignedToUserIds.length > 0 ||
       trainingMaterialId !== '' ||
       dueAtUtc !== '' ||
@@ -90,14 +93,16 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
       <fieldset>
         <legend className="text-sm font-medium">Zawodnicy (można zaznaczyć kilku)</legend>
         <div className="max-h-48 overflow-y-auto rounded-lg bg-surface-raised px-2">
-          {roster?.map((member) => (
-            <Checkbox
-              key={member.id}
-              label={member.inGameNickname ?? member.displayName}
-              checked={assignedToUserIds.includes(member.id)}
-              onChange={() => toggleAssignee(member.id)}
-            />
-          ))}
+          {roster
+            ?.filter((member) => member.role !== 'Guest')
+            .map((member) => (
+              <Checkbox
+                key={member.id}
+                label={member.inGameNickname ?? member.displayName}
+                checked={assignedToUserIds.includes(member.id)}
+                onChange={() => toggleAssignee(member.id)}
+              />
+            ))}
         </div>
       </fieldset>
 

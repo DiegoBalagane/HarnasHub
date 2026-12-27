@@ -22,6 +22,7 @@ const legacyPlaybookRoutes: Record<string, string> = {
 const protectedRoutes: [string, ComponentType][] = [
   ['/dashboard', Pages.Dashboard],
   ['/calendar', Pages.Calendar],
+  ['/match-sheet', Pages.MatchSheet],
   ['/tasks', Pages.Tasks],
   ['/results', Pages.Results],
   ['/results/:id', Pages.MatchDetail],

@@ -43,6 +43,7 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `SteamOpenId__FrontendUrl` | zostaw puste — frontend i backend są na jednym originie |
    | `Reminders__LookaheadMinutes` | `60` |
    | `Reminders__CheckIntervalSeconds` | `60` |
+   | `Reminders__MissingAnswersHoursBefore` | `24` — ile godzin przed wydarzeniem wypisać na Discordzie osoby bez odpowiedzi (`0` = wyłączone) |
    | `Reminders__MatchBriefingHoursBefore` | `24` — ile godzin przed meczem wysłać na Discorda odprawę z raportu rywala (`0` = wyłączone) |
    | `Frontend__BaseUrl` | publiczny adres aplikacji, np. `https://<twoja-domena-railway>` — używany do linku do raportu w odprawie (puste = bez linku) |
    | `S3__Endpoint` | Adres API bucketa S3-compatible (np. Cloudflare R2). Bez konfiguracji `S3__*` `IFileStorage.IsConfigured` = false — funkcje oparte na storage (presigned upload demek, osie czasu meczów, demki rywala, tła tablic analiz) są niedostępne; status widać w Panelu admina → Integracje. Origin tego adresu trafia też do `connect-src` i `img-src` w CSP (CSP jest egzekwowane). Adres do presigned uploadu przyjmuje tylko plik o zgłoszonym rozmiarze (demka do 600 MB, tło tablicy do 10 MB) |

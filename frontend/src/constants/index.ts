@@ -56,6 +56,10 @@ export const REPLAY_SETTINGS = {
   /** Pause on a played-out round before the next one starts. */
   nextRoundDelayMs: 1500,
   labelFontPx: 11,
+  /** Radar width below which nicknames are drawn smaller and cut sooner. */
+  narrowWidthPx: 480,
+  narrowLabelFontPx: 9,
+  narrowLabelChars: 6,
 } as const
 
 export const API_SETTINGS = {
@@ -119,8 +123,20 @@ export const API_ENDPOINTS = {
     },
   },
   dashboard: '/api/dashboard',
+  goals: {
+    list: (userId: string | null) => (userId ? `/api/goals?userId=${userId}` : '/api/goals'),
+    byId: (goalId: string) => `/api/goals/${goalId}`,
+  },
+  nadeSkills: '/api/nades/skills',
+  nadeSkill: (nadeId: string) => `/api/nades/${nadeId}/skill`,
+  readReceipt: (kind: string, targetId: string) => `/api/read-receipts/${kind}/${targetId}`,
+  roundComments: (matchResultId: string) => `/api/round-comments/${matchResultId}`,
+  agenda: (eventId: string) => `/api/agendas/${eventId}`,
+  agendaItemDone: (eventId: string, itemId: string) => `/api/agendas/${eventId}/items/${itemId}/done`,
   calendar: {
     events: '/api/calendar/events',
+    feed: '/api/calendar/feed.ics',
+    feedToken: '/api/calendar/feed-token',
     event: (eventId: string) => `/api/calendar/events/${eventId}`,
     availability: (eventId: string) => `/api/calendar/events/${eventId}/availability`,
   },
@@ -191,6 +207,8 @@ export const API_ENDPOINTS = {
     importDemoExtract: '/api/tactics/import-demo/extract',
     importDemo: '/api/tactics/import-demo',
     effectiveness: (mapName: string) => `/api/tactics/effectiveness?mapName=${mapName}`,
+    myPoints: (mapName?: string) =>
+      mapName ? `/api/tactics/my-points?mapName=${mapName}` : '/api/tactics/my-points',
   },
   analysisBoards: {
     list: (mapName?: string) =>

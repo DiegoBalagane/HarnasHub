@@ -1,7 +1,9 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.ReadReceipts.Shared;
 using HarnasHub.Application.Features.Tactics.Shared;
 using HarnasHub.Core.Entities;
+using HarnasHub.Core.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,9 +43,13 @@ public class UpdateTacticHandler(IApplicationDbContext dbContext, IRealtimeNotif
 			X = point.X,
 			Y = point.Y,
 			Description = point.Description,
-			NadeEntryId = point.NadeEntryId
+			NadeEntryId = point.NadeEntryId,
+			AssignedUserId = point.AssignedUserId,
+			AssignedRole = point.AssignedRole
 		}).ToList();
 		dbContext.TacticPoints.AddRange(newPoints);
+		// A changed tactic has to be read again.
+		await ReadReceiptRemoval.StageAsync(dbContext, ReadReceiptKind.Tactic, [tactic.Id], cancellationToken);
 
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("tactics", cancellationToken);
@@ -57,7 +63,7 @@ public class UpdateTacticHandler(IApplicationDbContext dbContext, IRealtimeNotif
 			tactic.Note,
 			tactic.CreatedByUserId,
 			newPoints
-				.Select(p => new TacticPointDto(p.Id, p.Order, p.X, p.Y, p.Description, p.NadeEntryId))
+				.Select(p => new TacticPointDto(p.Id, p.Order, p.X, p.Y, p.Description, p.NadeEntryId, p.AssignedUserId, p.AssignedRole?.ToString()))
 				.ToList());
 	}
 

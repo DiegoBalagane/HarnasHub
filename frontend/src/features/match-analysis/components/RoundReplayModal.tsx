@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Modal } from '../../../components/Modal'
 import type { ReplaySource } from '../../../services/replayApi'
+import { RoundComments } from '../../round-comments/components/RoundComments'
 import { RoundReplay } from './RoundReplay'
 
 interface RoundReplayModalProps {
@@ -40,6 +41,7 @@ export function RoundReplayModal({
         onRoundChange={changeRound}
         autoAdvance
       />
+      {source === 'Match' && <RoundComments matchResultId={sourceId} roundNumber={roundNumber} />}
     </Modal>
   )
 }

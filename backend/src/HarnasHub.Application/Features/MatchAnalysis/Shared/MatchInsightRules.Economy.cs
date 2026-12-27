@@ -56,10 +56,10 @@ public static partial class MatchInsightRules
 		var details = pistols.Select(r =>
 		{
 			var followUps = rounds.Where(n => n.Number > r.Number && n.Number <= r.Number + 2).ToList();
-			var converted = followUps.Count(n => n.WeWon == r.WeWon);
-			var followUp = followUps.Count == 0 ? "" : r.WeWon == true
-				? $", potem {converted}/{followUps.Count} wygranych"
-				: $", potem {converted}/{followUps.Count} przegranych";
+			var lostAfter = string.Join(", ", followUps.Where(n => n.WeWon == false).Select(n => $"R{n.Number}"));
+			var followUp = followUps.Count == 0 ? ""
+				: lostAfter.Length == 0 ? ", kolejne rundy też wzięliśmy"
+				: $", po niej przegraliśmy {lostAfter}";
 			return $"R{r.Number} ({r.OurSide}): {(r.WeWon == true ? "wygrana" : "przegrana")}{followUp}";
 		});
 

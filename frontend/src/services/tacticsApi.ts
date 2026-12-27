@@ -3,6 +3,7 @@ import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { GrenadeType, MapName } from './nadesApi'
 import type { MapSide } from './mapStrategyApi'
+import type { TeamRole } from './rosterApi'
 
 /** Round economy a tactic is designed for, mirrors the backend EconomyType enum. */
 export type EconomyType = 'Eco' | 'ForceBuy' | 'FullBuy' | 'AntiEco'
@@ -16,6 +17,19 @@ export interface TacticPoint {
   y: number
   description: string | null
   nadeEntryId: string | null
+  assignedUserId?: string | null
+  assignedRole?: TeamRole | null
+}
+
+/** A tactic point assigned to the signed-in member or one of their roles. */
+export interface MyTacticPoint {
+  tacticId: string
+  tacticName: string
+  mapName: MapName
+  side: MapSide
+  number: number
+  description: string | null
+  nadeTitle: string | null
 }
 
 export interface Tactic {
@@ -45,6 +59,8 @@ export interface TacticPointInput {
   y: number
   description?: string | null
   nadeEntryId?: string | null
+  assignedUserId?: string | null
+  assignedRole?: TeamRole | null
 }
 
 export interface CreateTacticPayload {
@@ -127,6 +143,7 @@ export interface ImportTacticFromDemoPayload {
 }
 
 export const tacticsApi = {
+  getMyPoints: (mapName?: MapName) => apiClient.get<MyTacticPoint[]>(API_ENDPOINTS.tactics.myPoints(mapName)),
   /** Parses a demo already uploaded through the presigned demo upload; the server deletes the object afterwards. */
   /** Starts a background job (result: DemoNades) parsing a presigned-uploaded demo. */
   extractDemoNades: (objectKey: string) =>

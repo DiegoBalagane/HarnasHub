@@ -7,6 +7,7 @@ import { MyStatsHistory } from '../../features/stats/components/MyStatsHistory'
 import { PlayerLeaderboard } from '../../features/stats/components/PlayerLeaderboard'
 import { TeamTrendChart } from '../../features/stats/components/TeamTrendChart'
 import { useTeamTrend } from '../../features/stats/hooks/useStats'
+import { GoalsCard } from '../../features/goals/components/GoalsCard'
 
 type StatsTab = 'overview' | 'advanced'
 
@@ -35,6 +36,7 @@ export function StatsPage() {
         aria-labelledby={`stats-tab-${tab}`}
         className="flex flex-col gap-6"
       >
+        {tab === 'overview' && <GoalsCard />}
         {tab === 'advanced' ? (
           <AdvancedStatsTab />
         ) : trend?.length === 0 ? (

@@ -43,6 +43,7 @@ export function CreateEventForm({ onDone, initialStartsAtUtc }: CreateEventFormP
       isPending={createEvent.isPending}
       isError={createEvent.isError}
       submitLabel="Dodaj wydarzenie"
+      allowRepeat
     />
   )
 }

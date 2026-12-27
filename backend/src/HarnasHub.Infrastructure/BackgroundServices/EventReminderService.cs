@@ -1,9 +1,12 @@
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.Availability.Shared;
+using HarnasHub.Application.Features.Calendar.GetEventAvailability;
 using HarnasHub.Application.Features.Calendar.Shared;
 using HarnasHub.Application.Features.OpponentNotes.Shared;
 using HarnasHub.Application.Features.OpponentReport.Shared;
 using HarnasHub.Core.Enums;
 using HarnasHub.Core.Options;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -33,6 +36,7 @@ public class EventReminderService(
 			{
 				await SendDueRemindersAsync(stoppingToken);
 				await SendMatchBriefingsAsync(stoppingToken);
+				await SendMissingAnswerRemindersAsync(stoppingToken);
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
@@ -128,5 +132,61 @@ public class EventReminderService(
 			await dbContext.SaveChangesAsync(cancellationToken);
 		}
 	}
+
+	/// <summary>Names on Discord the members without an answer to an event starting within
+	/// <see cref="ReminderSettings.MissingAnswersHoursBefore"/> hours, once per event (<c>AnswerReminderSentAtUtc</c>).</summary>
+	private async Task SendMissingAnswerRemindersAsync(CancellationToken cancellationToken)
+	{
+		var hours = settings.Value.MissingAnswersHoursBefore;
+		if (hours <= 0)
+		{
+			return;
+		}
+
+		using var scope = scopeFactory.CreateScope();
+		var dbContext = scope.ServiceProvider.GetRequiredService<Application.Abstractions.IApplicationDbContext>();
+		var discordNotifier = scope.ServiceProvider.GetRequiredService<IDiscordNotifier>();
+		var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+
+		var now = DateTime.UtcNow;
+		var horizon = now.AddHours(hours);
+		// A just created event has had its own announcement, so it waits an hour before anyone is chased.
+		var createdBefore = now.AddHours(-1);
+
+		var dueEvents = await dbContext.Events
+			.Where(e => e.AnswerReminderSentAtUtc == null && e.StartsAtUtc > now && e.StartsAtUtc <= horizon
+				&& e.CreatedAtUtc <= createdBefore)
+			.ToListAsync(cancellationToken);
+
+		foreach (var calendarEvent in dueEvents)
+		{
+			var answers = await sender.Send(new GetEventAvailabilityQuery(calendarEvent.Id), cancellationToken);
+			if (answers.IsError)
+			{
+				continue;
+			}
+
+			var missing = answers.Value
+				.Where(member => member.Status == EffectiveAvailabilityCalculator.NotSetStatus)
+				.Select(member => member.InGameNickname ?? member.DisplayName)
+				.ToList();
+
+			if (missing.Count > 0)
+			{
+				await discordNotifier.SendAsync(
+					MatchEventFormatter.ChannelFor(calendarEvent.Type),
+					MatchEventFormatter.MissingAnswers(calendarEvent, missing),
+					cancellationToken);
+			}
+
+			calendarEvent.AnswerReminderSentAtUtc = now;
+		}
+
+		if (dueEvents.Count > 0)
+		{
+			await dbContext.SaveChangesAsync(cancellationToken);
+		}
+	}
+
 	#endregion
 }

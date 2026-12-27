@@ -13,4 +13,7 @@ public class ReminderSettings
 
 	/// <summary>How many hours before a match with a known opponent the Discord briefing from the opponent report is sent; 0 turns it off.</summary>
 	public int MatchBriefingHoursBefore { get; set; } = 24;
+
+	/// <summary>How many hours before an event the members without an answer are named on Discord; 0 turns it off.</summary>
+	public int MissingAnswersHoursBefore { get; set; } = 24;
 }

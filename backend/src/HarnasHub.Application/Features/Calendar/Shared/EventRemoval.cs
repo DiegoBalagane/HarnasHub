@@ -1,7 +1,9 @@
 #region Usings
 
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.ReadReceipts.Shared;
 using HarnasHub.Core.Entities;
+using HarnasHub.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 
 #endregion
@@ -32,6 +34,9 @@ public static class EventRemoval
 			await dbContext.EventGamePlans.Where(p => ids.Contains(p.EventId)).ToListAsync(cancellationToken));
 		dbContext.EventGamePlanItems.RemoveRange(
 			await dbContext.EventGamePlanItems.Where(i => ids.Contains(i.EventId)).ToListAsync(cancellationToken));
+		dbContext.TrainingAgendaItems.RemoveRange(
+			await dbContext.TrainingAgendaItems.Where(i => ids.Contains(i.EventId)).ToListAsync(cancellationToken));
+		await ReadReceiptRemoval.StageAsync(dbContext, ReadReceiptKind.GamePlan, ids, cancellationToken);
 		dbContext.Events.RemoveRange(events);
 	}
 

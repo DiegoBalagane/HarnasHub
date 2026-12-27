@@ -40,6 +40,7 @@ public static class DependencyInjection
 		services.AddSingleton<IIntegrationSettings, IntegrationSettings>();
 
 		services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+		services.AddSingleton<ICalendarFeedTokens, CalendarFeedTokens>();
 		services.AddHttpClient<IDiscordOAuthClient, DiscordOAuthClient>(client => client.Timeout = TimeSpan.FromSeconds(15));
 
 		services.AddSingleton(TimeProvider.System);
