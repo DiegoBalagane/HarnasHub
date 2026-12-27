@@ -37,6 +37,9 @@ public class User
 	/// <summary>Raised by "sign out everywhere": tokens issued with an older value are no longer accepted.</summary>
 	public int SessionVersion { get; set; }
 
+	/// <summary>Raised to kill the member's calendar subscription link without signing them out.</summary>
+	public int CalendarFeedVersion { get; set; }
+
 	#endregion
 
 	#region Public Methods

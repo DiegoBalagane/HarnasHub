@@ -16,6 +16,14 @@ export function CalendarFeedSettings() {
     onSuccess: (feed) => setUrl(calendarFeedUrl(API_SETTINGS.baseUrl || window.location.origin, feed)),
   })
 
+  const revoke = useMutation({
+    mutationFn: calendarApi.revokeFeedToken,
+    onSuccess: (feed) => {
+      setUrl(calendarFeedUrl(API_SETTINGS.baseUrl || window.location.origin, feed))
+      setIsCopied(false)
+    },
+  })
+
   async function copy(link: string) {
     await navigator.clipboard.writeText(link)
     setIsCopied(true)
@@ -26,7 +34,7 @@ export function CalendarFeedSettings() {
       <h2 className="font-semibold">Kalendarz w telefonie</h2>
       <p className="text-sm text-text-muted">
         Subskrybuj terminy drużyny w swoim kalendarzu. Każdy, kto ma ten link, zobaczy tytuły i godziny
-        wydarzeń. Unieważnisz go, wylogowując się ze wszystkich urządzeń.
+        wydarzeń. Jeśli link wycieknie, zastąp go nowym — stary przestanie działać.
       </p>
       {url === null ? (
         <Button
@@ -55,8 +63,16 @@ export function CalendarFeedSettings() {
             >
               Otwórz w kalendarzu
             </a>
+            <Button variant="ghost" isLoading={revoke.isPending} onClick={() => revoke.mutate()}>
+              Unieważnij i utwórz nowy
+            </Button>
           </div>
         </>
+      )}
+      {revoke.isError && (
+        <p role="alert" className="text-sm text-danger-400">
+          Nie udało się zmienić linku.
+        </p>
       )}
       {load.isError && (
         <p role="alert" className="text-sm text-danger-400">

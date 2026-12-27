@@ -1,4 +1,5 @@
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common.Querying;
 using HarnasHub.Application.Features.Availability.Shared;
 using HarnasHub.Application.Features.Calendar.GetEventAvailability;
 using HarnasHub.Application.Features.Calendar.Shared;
@@ -134,7 +135,8 @@ public class EventReminderService(
 	}
 
 	/// <summary>Names on Discord the members without an answer to an event starting within
-	/// <see cref="ReminderSettings.MissingAnswersHoursBefore"/> hours, once per event (<c>AnswerReminderSentAtUtc</c>).</summary>
+	/// <see cref="ReminderSettings.MissingAnswersHoursBefore"/> hours, and those who have not confirmed its game plan,
+	/// once per event (<c>AnswerReminderSentAtUtc</c>).</summary>
 	private async Task SendMissingAnswerRemindersAsync(CancellationToken cancellationToken)
 	{
 		var hours = settings.Value.MissingAnswersHoursBefore;
@@ -179,6 +181,15 @@ public class EventReminderService(
 					cancellationToken);
 			}
 
+			var unread = await UnreadPlanNamesAsync(dbContext, calendarEvent.Id, cancellationToken);
+			if (unread.Count > 0)
+			{
+				await discordNotifier.SendAsync(
+					MatchEventFormatter.ChannelFor(calendarEvent.Type),
+					MatchEventFormatter.UnreadPlan(calendarEvent, unread),
+					cancellationToken);
+			}
+
 			calendarEvent.AnswerReminderSentAtUtc = now;
 		}
 
@@ -186,6 +197,30 @@ public class EventReminderService(
 		{
 			await dbContext.SaveChangesAsync(cancellationToken);
 		}
+	}
+
+	/// <summary>Squad members without a read receipt for the event's plan; empty when there is no plan to read.</summary>
+	private static async Task<List<string>> UnreadPlanNamesAsync(
+		Application.Abstractions.IApplicationDbContext dbContext, Guid eventId, CancellationToken cancellationToken)
+	{
+		var hasPlan = await dbContext.EventGamePlans.AnyAsync(p => p.EventId == eventId && p.Notes != null && p.Notes != "", cancellationToken)
+			|| await dbContext.EventGamePlanItems.AnyAsync(i => i.EventId == eventId, cancellationToken);
+		if (!hasPlan)
+		{
+			return [];
+		}
+
+		var readers = await dbContext.ReadReceipts
+			.Where(r => r.Kind == ReadReceiptKind.GamePlan && r.TargetId == eventId)
+			.Select(r => r.UserId)
+			.ToListAsync(cancellationToken);
+
+		return await dbContext.Users.AsNoTracking()
+			.WherePlaysInSquad()
+			.Where(u => !readers.Contains(u.Id))
+			.OrderBy(u => u.DisplayName)
+			.Select(u => u.InGameNickname ?? u.DisplayName)
+			.ToListAsync(cancellationToken);
 	}
 
 	#endregion

@@ -17,6 +17,8 @@ export interface CalendarEvent {
   notes: string | null
   /** Opposing team for a match-like event, null otherwise — links to that opponent's profile. */
   opponent: string | null
+  /** Created as part of a weekly series. */
+  isInSeries?: boolean
 }
 
 export interface MemberAvailability {
@@ -54,6 +56,8 @@ export type UpdateEventPayload = CreateEventPayload
 
 export const calendarApi = {
   getFeedToken: () => apiClient.get<CalendarFeedToken>(API_ENDPOINTS.calendar.feedToken),
+  /** Kills the current link and returns the data of a new one. */
+  revokeFeedToken: () => apiClient.post<CalendarFeedToken>(API_ENDPOINTS.calendar.feedToken, {}),
   getUpcomingEvents: (includePast?: boolean) =>
     apiClient.get<CalendarEvent[]>(
       includePast ? `${API_ENDPOINTS.calendar.events}?includePast=true` : API_ENDPOINTS.calendar.events,
@@ -64,7 +68,10 @@ export const calendarApi = {
   updateEvent: (eventId: string, payload: UpdateEventPayload) =>
     apiClient.put<CalendarEvent>(API_ENDPOINTS.calendar.event(eventId), payload),
   /** Coach/Manager only; also clears everyone's declared availability for that event. */
-  deleteEvent: (eventId: string) => apiClient.delete<void>(API_ENDPOINTS.calendar.event(eventId)),
+  deleteEvent: (eventId: string, includeFollowing = false) =>
+    apiClient.delete<void>(
+      `${API_ENDPOINTS.calendar.event(eventId)}${includeFollowing ? '?includeFollowing=true' : ''}`,
+    ),
   getEventAvailability: (eventId: string) =>
     apiClient.get<MemberAvailability[]>(API_ENDPOINTS.calendar.availability(eventId)),
   setAvailability: (eventId: string, status: AvailabilityStatus) =>

@@ -30,10 +30,10 @@ public class GetCalendarFeedHandler(IApplicationDbContext dbContext, ICalendarFe
 	{
 		var account = await dbContext.Users.AsNoTracking()
 			.Where(user => user.Id == request.UserId && user.AccessLevel != AccessLevel.Guest)
-			.Select(user => new { user.SessionVersion })
+			.Select(user => new { user.SessionVersion, user.CalendarFeedVersion })
 			.FirstOrDefaultAsync(cancellationToken);
 
-		if (account is null || !tokens.IsValid(request.UserId, account.SessionVersion, request.Token))
+		if (account is null || !tokens.IsValid(request.UserId, account.SessionVersion, account.CalendarFeedVersion, request.Token))
 		{
 			return CalendarErrors.FeedNotFound;
 		}

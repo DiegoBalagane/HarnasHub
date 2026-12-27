@@ -49,7 +49,8 @@ export function useDeleteEvent() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (eventId: string) => calendarApi.deleteEvent(eventId),
+    mutationFn: ({ eventId, includeFollowing }: { eventId: string; includeFollowing?: boolean }) =>
+      calendarApi.deleteEvent(eventId, includeFollowing),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['calendar', 'events'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })

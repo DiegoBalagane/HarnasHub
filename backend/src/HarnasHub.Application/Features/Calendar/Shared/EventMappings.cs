@@ -22,7 +22,8 @@ public static class EventMappings
 		e.Location,
 		e.Url,
 		e.Notes,
-		e.Opponent);
+		e.Opponent,
+		e.SeriesId != null);
 
 	#endregion
 

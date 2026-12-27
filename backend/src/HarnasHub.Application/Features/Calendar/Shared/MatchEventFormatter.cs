@@ -39,8 +39,9 @@ public static class MatchEventFormatter
 		$"✏️ Zmiana w meczu: **{DiscordMessage.Escape(calendarEvent.Title)}**{OpponentPart(calendarEvent)} — {When(calendarEvent)}{LocationPart(calendarEvent)}";
 
 	/// <summary>Text for a deleted match event.</summary>
-	public static string Deleted(Event calendarEvent) =>
-		$"🗑️ Usunięto mecz z kalendarza: **{DiscordMessage.Escape(calendarEvent.Title)}**{OpponentPart(calendarEvent)} — {When(calendarEvent)}";
+	public static string Deleted(Event calendarEvent, int count = 1) =>
+		$"🗑️ Usunięto mecz z kalendarza: **{DiscordMessage.Escape(calendarEvent.Title)}**{OpponentPart(calendarEvent)} — {When(calendarEvent)}"
+			+ (count > 1 ? $" i kolejne z cyklu (razem {count})" : "");
 
 	/// <summary>Reminder text: "⏰ … zaczyna się za N min".</summary>
 	public static string Reminder(Event calendarEvent, int minutesUntil) =>
@@ -49,6 +50,11 @@ public static class MatchEventFormatter
 	/// <summary>Names the members who have not said whether they will play.</summary>
 	public static string MissingAnswers(Event calendarEvent, IEnumerable<string> names) =>
 		$"❓ Brak odpowiedzi na **{DiscordMessage.Escape(calendarEvent.Title)}** ({When(calendarEvent)}): "
+			+ string.Join(", ", names.Select(DiscordMessage.Escape));
+
+	/// <summary>Names the members who have not confirmed reading the event's game plan.</summary>
+	public static string UnreadPlan(Event calendarEvent, IEnumerable<string> names) =>
+		$"📋 Plan na **{DiscordMessage.Escape(calendarEvent.Title)}** ({When(calendarEvent)}) — nie potwierdzili: "
 			+ string.Join(", ", names.Select(DiscordMessage.Escape));
 
 	/// <summary>True when an edit touched type, title, time, place or opponent — notes/link-only edits stay silent.</summary>
