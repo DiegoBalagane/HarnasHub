@@ -36,6 +36,11 @@ export interface AddNadePayload {
   description?: string
   youtubeUrl?: string
   side?: MapSide
+  /** Radar fractions of the landing and throw spots; all four or none. */
+  landingX?: number
+  landingY?: number
+  throwX?: number
+  throwY?: number
 }
 
 /** Every editable field of an entry; the map stays fixed. */

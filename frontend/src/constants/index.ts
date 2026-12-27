@@ -171,6 +171,7 @@ export const API_ENDPOINTS = {
   tournamentById: (tournamentId: string) => `/api/tournaments/${tournamentId}`,
   leagues: '/api/leagues',
   leagueById: (leagueId: string) => `/api/leagues/${leagueId}`,
+  bestPlaysGenerate: '/api/best-plays/generate',
   nades: '/api/nades',
   nadeById: (nadeId: string) => `/api/nades/${nadeId}`,
   nadePosition: (nadeId: string) => `/api/nades/${nadeId}/position`,
@@ -293,7 +294,18 @@ export const REALTIME_RECONNECT_DELAYS_MS = [
  * (pushes on the `job:{id}` topic normally drive the refetches). */
 export const JOB_SETTINGS = { pollIntervalMs: 2_000, connectedPollIntervalMs: 10_000 } as const
 
+/** Limits of the "from demos" generator, mirroring the backend validator and MapRadarSupport. */
+export const BEST_PLAYS_SETTINGS = {
+  defaultNades: 5,
+  maxNades: 20,
+  defaultTactics: 3,
+  maxTactics: 10,
+  unverifiedRadarMaps: ['Dust2', 'Inferno'],
+} as const
+
 export const STORAGE_KEYS = {
+  /** Which generated results were already saved to the Playbook, kept for the browser tab. */
+  savedPlays: 'harnashub.savedPlays',
   /** Token kept by versions before the session cookie; removed once the cookie takes over. */
   accessToken: 'harnashub.accessToken',
   /** Profile of the signed-in account (no secrets). */
