@@ -46,6 +46,11 @@ public static class MatchEventFormatter
 	public static string Reminder(Event calendarEvent, int minutesUntil) =>
 		$"⏰ **{DiscordMessage.Escape(calendarEvent.Title)}** zaczyna się za {minutesUntil} min{LocationPart(calendarEvent)}";
 
+	/// <summary>Names the members who have not said whether they will play.</summary>
+	public static string MissingAnswers(Event calendarEvent, IEnumerable<string> names) =>
+		$"❓ Brak odpowiedzi na **{DiscordMessage.Escape(calendarEvent.Title)}** ({When(calendarEvent)}): "
+			+ string.Join(", ", names.Select(DiscordMessage.Escape));
+
 	/// <summary>True when an edit touched type, title, time, place or opponent — notes/link-only edits stay silent.</summary>
 	public static bool IsSignificantChange(Event before, Event after) =>
 		before.Type != after.Type

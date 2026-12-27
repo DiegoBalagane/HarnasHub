@@ -186,6 +186,9 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("AnswerReminderSentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("BriefingSentAtUtc")
                         .HasColumnType("timestamp with time zone");
 
