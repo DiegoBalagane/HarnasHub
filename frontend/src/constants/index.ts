@@ -18,7 +18,7 @@ export const PRO_DEMO_UPLOAD = {
 } as const
 
 /** Page size of the pro demo list. */
-export const PRO_DEMO_PAGE_SIZE = 20
+export const PRO_DEMO_PAGE_SIZE = 10
 
 /** Sizes of the model panel; the own-match count mirrors the server's activation criteria. */
 export const MODEL_PANEL = { minOwnTestMatches: 10 } as const

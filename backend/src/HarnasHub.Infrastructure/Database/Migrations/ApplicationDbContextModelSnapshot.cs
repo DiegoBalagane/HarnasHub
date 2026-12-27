@@ -1766,6 +1766,10 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.Property<Guid>("CreatedByUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("FileName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("GameSignature")
                         .IsRequired()
                         .HasMaxLength(64)

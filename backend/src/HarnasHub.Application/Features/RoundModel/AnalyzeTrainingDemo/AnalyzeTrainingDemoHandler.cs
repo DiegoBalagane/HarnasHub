@@ -170,6 +170,7 @@ public class AnalyzeTrainingDemoHandler(
 			RoundsCount = usableRounds,
 			PlayedAtUtc = request.PlayedAtUtc,
 			Source = request.Source.Trim(),
+			FileName = string.IsNullOrWhiteSpace(request.FileName) ? null : request.FileName.Trim(),
 			TimelineObjectKey = $"{TimelinePrefix}{id:N}.json.gz",
 			ParserVersion = DemoTimelineSerializer.CurrentParserVersion,
 			ContentHash = contentHash,

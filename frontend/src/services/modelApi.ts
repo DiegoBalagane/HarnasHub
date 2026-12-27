@@ -14,6 +14,8 @@ export interface TrainingDemo {
   createdAtUtc: string
   /** False for a map outside the pool or a demo uploaded before reference values existed. */
   hasBenchmarks: boolean
+  /** Null for a demo uploaded before file names were kept. */
+  fileName: string | null
 }
 
 /** The demo list plus the totals the training button depends on. */
