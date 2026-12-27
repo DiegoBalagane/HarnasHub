@@ -58,6 +58,8 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 		dbContext.MatchInsightRatings.RemoveRange(
 			await dbContext.MatchInsightRatings.Where(r => r.RatedByUserId == request.UserId).ToListAsync(cancellationToken));
 
+		await RemoveMembershipTracesAsync(request.UserId, cancellationToken);
+
 		dbContext.Users.Remove(user);
 		await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -73,6 +75,27 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 	#endregion
 
 	#region Private Methods
+
+	/// <summary>Removes his goals, grenade levels and read receipts, and unassigns tactic points and round comments.</summary>
+	private async Task RemoveMembershipTracesAsync(Guid userId, CancellationToken cancellationToken)
+	{
+		dbContext.PlayerGoals.RemoveRange(
+			await dbContext.PlayerGoals.Where(g => g.UserId == userId).ToListAsync(cancellationToken));
+		dbContext.NadeSkills.RemoveRange(
+			await dbContext.NadeSkills.Where(s => s.UserId == userId).ToListAsync(cancellationToken));
+		dbContext.ReadReceipts.RemoveRange(
+			await dbContext.ReadReceipts.Where(r => r.UserId == userId).ToListAsync(cancellationToken));
+
+		foreach (var point in await dbContext.TacticPoints.Where(p => p.AssignedUserId == userId).ToListAsync(cancellationToken))
+		{
+			point.AssignedUserId = null;
+		}
+
+		foreach (var comment in await dbContext.RoundComments.Where(c => c.TaggedUserId == userId).ToListAsync(cancellationToken))
+		{
+			comment.TaggedUserId = null;
+		}
+	}
 
 	/// <summary>Removes the metrics of the current and every earlier SteamID64, except ids another account holds now.</summary>
 	private async Task RemoveMetricsAsync(User user, CancellationToken cancellationToken)

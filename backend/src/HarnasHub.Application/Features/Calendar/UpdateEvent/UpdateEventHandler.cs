@@ -35,6 +35,13 @@ public class UpdateEventHandler(IApplicationDbContext dbContext, IRealtimeNotifi
 		calendarEvent.Url = request.Url;
 		calendarEvent.Notes = request.Notes;
 		calendarEvent.Opponent = EventMappings.NormalizeOpponent(request.Opponent);
+		// A moved event is a new date to remind about.
+		if (before.StartsAtUtc != calendarEvent.StartsAtUtc)
+		{
+			calendarEvent.ReminderSentAtUtc = null;
+			calendarEvent.AnswerReminderSentAtUtc = null;
+		}
+
 		await OpponentRevival.ReviveIfRenamedAsync(dbContext, before.Opponent, calendarEvent.Opponent, cancellationToken);
 
 		await dbContext.SaveChangesAsync(cancellationToken);

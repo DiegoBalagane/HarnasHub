@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import { stubRoutes, writes } from '../../test/stubRoutes'
 import { calendarFeedUrl } from './calendarFeedUrl'
@@ -64,5 +64,19 @@ describe('CalendarFeedSettings', () => {
 
     await waitFor(() => expect(writes(fetchMock)).toHaveLength(1))
     expect(writes(fetchMock)[0]).toMatchObject({ method: 'POST', url: expect.stringContaining('feed-token') })
+  })
+})
+
+describe('CalendarFeedSettings copying', () => {
+  it('says so when the browser refuses the clipboard', async () => {
+    stubRoutes({ 'feed-token': { userId: 'u1', token: 'old' } })
+    const user = userEvent.setup()
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'))
+    renderWithProviders(<CalendarFeedSettings />)
+
+    await user.click(screen.getByRole('button', { name: 'Pokaż mój link' }))
+    await user.click(await screen.findByRole('button', { name: 'Kopiuj link' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się skopiować')
   })
 })
