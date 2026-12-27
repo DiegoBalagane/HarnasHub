@@ -13,7 +13,7 @@ import { SquadCard } from './SquadCard'
 import { TodayAvailability } from './TodayAvailability'
 
 // On phones the two columns dissolve (`contents`) and `order-*` puts the blocks in one reading order.
-const columnClass = 'contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4'
+const columnClass = 'contents xl:flex xl:min-w-0 xl:flex-col xl:gap-4'
 
 function Slot({ order, children }: { order: string; children: ReactNode }) {
   return <div className={`min-w-0 empty:hidden ${order}`}>{children}</div>
@@ -32,8 +32,8 @@ export function DashboardSummary() {
   const eventOrder = answerSoon ? 'order-5' : 'order-3'
 
   return (
-    <div className="flex w-full flex-col gap-3 lg:grid lg:gap-4 lg:grid-cols-12 lg:items-start">
-      <div className={`${columnClass} lg:col-span-8`}>
+    <div className="flex w-full flex-col gap-3 xl:grid xl:gap-4 xl:grid-cols-12 xl:items-start">
+      <div className={`${columnClass} xl:col-span-8`}>
         <Slot order="order-1">
           {nextEvent && answerSoon && (
             <EventAnswerAlert key={nextEvent.id} event={nextEvent} soon={answerSoon} />
@@ -57,7 +57,7 @@ export function DashboardSummary() {
           {data && <SquadCard today={data.today} tomorrow={data.tomorrow} showUnanswered={isCoach} />}
         </Slot>
       </div>
-      <div className={`${columnClass} lg:col-span-4`}>
+      <div className={`${columnClass} xl:col-span-4`}>
         <Slot order="order-4">
           <MyTasksCard />
         </Slot>
