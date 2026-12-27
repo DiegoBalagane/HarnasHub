@@ -56,7 +56,7 @@ Data przejścia: 2026-12-27. Role: Zawodnik, Trener, Manager (kapitan). Widoki: 
 
 ## 2. Problemy
 
-✅ = wdrożone (gałąź `feat/ux-fixes`). F3 dodaje cykl jako osobne wydarzenia — całej serii nie da się usunąć jednym kliknięciem.
+✅ = wdrożone (gałąź `feat/ux-fixes`). F3 dodaje cykl jako osobne wydarzenia — całej serii nie da się usunąć jednym kliknięciem. F10 pokazuje brakujących tylko w aplikacji (bez wiadomości na Discordzie).
 
 Nakład: S — do kilku godzin, M — 1–2 dni, L — więcej.
 
@@ -87,14 +87,14 @@ Posortowane od najlepszego stosunku wartości do nakładu. Sprawdzone z `ROADMAP
 | F1 ✅ | „Zrób z tego zadanie” przy punktach „Do przećwiczenia” w raporcie meczu | Wnioski z meczu kończą się na czytaniu | Raport trenera, zadania, numery rund | S |
 | F2 ✅ | Karta „Wymaga Twojej uwagi” dla sztabu: zadania do zatwierdzenia, brak odpowiedzi, mecz bez planu i veto | Kapitan musi obchodzić kilka ekranów | „Dzisiaj”, zadania, plan meczu, veto | S |
 | F3 ✅ | Treningi cykliczne (np. wt i czw 20:00 przez 8 tygodni) | Ręczne wpisywanie tego samego co tydzień | Kalendarz i formularz wydarzenia | M |
-| F4 | „Umiem / ćwiczę” przy granacie i podgląd dla trenera, kto co umie | IGL nie wie, czy może wołać taktykę z danym smokiem | Biblioteka granatów, filmy, skład | M |
-| F5 | Punkt taktyki przypisany do gracza lub roli i widok „moje zadania w taktykach na mapę” | Zawodnik nie wie, który punkt jest jego | Taktyki z punktami, role w składzie, powiązanie z granatami | M |
+| F4 ✅ | „Umiem / ćwiczę” przy granacie i podgląd dla trenera, kto co umie | IGL nie wie, czy może wołać taktykę z danym smokiem | Biblioteka granatów, filmy, skład | M |
+| F5 ✅ | Punkt taktyki przypisany do gracza lub roli i widok „moje zadania w taktykach na mapę” | Zawodnik nie wie, który punkt jest jego | Taktyki z punktami, role w składzie, powiązanie z granatami | M |
 | F6 ✅ | „Ściąga na mecz”: jeden ekran na telefon z planem, veto, 3 wnioskami o rywalu i taktykami | Przed meczem informacje są w czterech miejscach | Plan meczu, veto, raport rywala | M |
-| F7 | Przypomnienie na Discordzie o braku odpowiedzi na 24 h przed wydarzeniem, z nickami | Kapitan sam goni ludzi | Webhook, przypomnienia o wydarzeniach, dostępność | S–M |
-| F8 | Cel rozwojowy zawodnika (np. KAST ≥ 70% przez 5 meczów) z paskiem postępu | „Rozwój” pokazuje liczby, ale nie mówi, nad czym pracować | Statystyki per mecz, historia gracza | M |
-| F9 | Agenda treningu: lista punktów (taktyki, granaty, rundy z meczu) w wydarzeniu „Trening”, odhaczana w trakcie | Trening bez planu | Plan meczu (ta sama mechanika), granaty, odtwarzacz | M |
-| F10 | Potwierdzenie „przeczytałem plan / taktykę” z listą, kto jeszcze nie | Trener nie wie, czy drużyna widziała plan | Plan meczu, SignalR, Discord | M |
-| F11 | Komentarz do konkretnej rundy w odtwarzaczu, widoczny dla drużyny, z oznaczeniem gracza | Uwagi po meczu giną na czacie | Odtwarzacz 2D, rundy, zadania | L |
+| F7 ✅ | Przypomnienie na Discordzie o braku odpowiedzi na 24 h przed wydarzeniem, z nickami | Kapitan sam goni ludzi | Webhook, przypomnienia o wydarzeniach, dostępność | S–M |
+| F8 ✅ | Cel rozwojowy zawodnika (np. KAST ≥ 70% przez 5 meczów) z paskiem postępu | „Rozwój” pokazuje liczby, ale nie mówi, nad czym pracować | Statystyki per mecz, historia gracza | M |
+| F9 ✅ | Agenda treningu: lista punktów (taktyki, granaty, rundy z meczu) w wydarzeniu „Trening”, odhaczana w trakcie | Trening bez planu | Plan meczu (ta sama mechanika), granaty, odtwarzacz | M |
+| F10 ✅ | Potwierdzenie „przeczytałem plan / taktykę” z listą, kto jeszcze nie | Trener nie wie, czy drużyna widziała plan | Plan meczu, SignalR, Discord | M |
+| F11 ✅ | Komentarz do konkretnej rundy w odtwarzaczu, widoczny dla drużyny, z oznaczeniem gracza | Uwagi po meczu giną na czacie | Odtwarzacz 2D, rundy, zadania | L |
 | F12 ✅ | Subskrypcja kalendarza (iCal) w telefonie | Zawodnicy zapominają o terminach bez otwierania apki | Wydarzenia | M (nowy publiczny endpoint z tokenem — wymaga przeglądu bezpieczeństwa) |
 
 F3, F4, F5, F8, F10 i F11 prawdopodobnie wymagają migracji bazy.
