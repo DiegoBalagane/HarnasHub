@@ -107,6 +107,37 @@ public class ImportTacticFromDemoHandlerTests
 		Assert.Equal(MapSide.T, dbContext.NadeEntries.Single(n => n.Id == linkedId).Side);
 	}
 
+	[Fact]
+	public async Task Should_store_positions_before_the_grenades_and_use_the_given_texts()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var handler = CreateHandler(dbContext, new TestRealtimeNotifier());
+		var command = Command(addToLibrary: true, Nade(GrenadeType.Smoke, 10f) with { Title = "Jungle", Description = "Throw early" })
+			with
+		{ Positions = [new ImportedPositionInput(0.4f, 0.6f, "Palace")] };
+
+		var result = await handler.Handle(command, CancellationToken.None);
+
+		Assert.Equal(["Palace", "Throw early"], result.Value.Points.Select(p => p.Description));
+		Assert.Equal([0, 1], result.Value.Points.Select(p => p.Order));
+		Assert.Null(result.Value.Points[0].NadeEntryId);
+		var entry = Assert.Single(dbContext.NadeEntries);
+		Assert.Equal(("Jungle", "Throw early"), (entry.Title, entry.Description));
+	}
+
+	[Theory]
+	[InlineData(5, 0.5f, true)]
+	[InlineData(6, 0.5f, false)]
+	[InlineData(1, 1.1f, false)]
+	public void Should_limit_the_positions(int count, float x, bool valid)
+	{
+		var command = Command(addToLibrary: false, Nade(GrenadeType.Smoke, 1f))
+			with
+		{ Positions = [.. Enumerable.Range(0, count).Select(_ => new ImportedPositionInput(x, 0.5f, null))] };
+
+		Assert.Equal(valid, new ImportTacticFromDemoCommandValidator().Validate(command).IsValid);
+	}
+
 	#endregion
 
 	#region Private Methods

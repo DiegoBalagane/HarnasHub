@@ -3,6 +3,7 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
 using HarnasHub.Core.Entities;
+using HarnasHub.Core.Enums;
 using HarnasHub.Infrastructure.Security;
 using HarnasHub.Tests.Common;
 using Microsoft.EntityFrameworkCore;
@@ -45,6 +46,23 @@ public class AnalyzeTrainingDemoHandlerTests
 		Assert.Empty(dbContext.MatchDemoAnalyses);
 		Assert.Empty(dbContext.PlayerMatchStats);
 		Assert.Empty(dbContext.OpponentDemoAnalyses);
+	}
+
+	[Theory]
+	[InlineData(true, AnalyzeTrainingDemoHandler.Incomplete)]
+	[InlineData(false, null)]
+	public async Task Handle_AddsATruncatedDemoWithAWarning(bool incomplete, string? warning)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var timeline = TrainingTimelines.Game() with
+		{
+			Stats = new DemoParseResult(2, MapName.Mirage, [], []) { IsIncomplete = incomplete }
+		};
+
+		var result = await Handle(dbContext, Uploaded("file one"), new TestDemoParser(timeline: timeline));
+
+		Assert.Equal(warning, result.Value.Warning);
+		Assert.Equal(1, await dbContext.TrainingDemos.CountAsync());
 	}
 
 	[Fact]

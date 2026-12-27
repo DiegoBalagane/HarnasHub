@@ -33,7 +33,7 @@ public class ModelEndpointsTests
 		var user = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "test"));
 		var endpoints = Endpoints(app);
 
-		Assert.Equal(6, endpoints.Count);
+		Assert.Equal(7, endpoints.Count);
 		foreach (var endpoint in endpoints)
 		{
 			var policy = await AuthorizationPolicy.CombineAsync(policies, endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>(),

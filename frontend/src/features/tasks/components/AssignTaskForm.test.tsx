@@ -25,6 +25,26 @@ function mockRejectedSave() {
 describe('AssignTaskForm', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it('starts from the given texts and offers no guests', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        const roster = [
+          { id: 'p1', displayName: 'Zenon', inGameNickname: null, role: 'Player' },
+          { id: 'g', displayName: 'Gość', inGameNickname: null, role: 'Guest' },
+        ]
+        return new Response(JSON.stringify(String(input).includes('roster') ? roster : []), { status: 200 })
+      }),
+    )
+
+    renderWithProviders(<AssignTaskForm initialTitle="Force buye" initialDescription="Ćwiczymy." />)
+
+    expect(screen.getByLabelText('Tytuł zadania')).toHaveValue('Force buye')
+    expect(screen.getByDisplayValue('Ćwiczymy.')).toBeInTheDocument()
+    expect(await screen.findByRole('checkbox', { name: 'Zenon' })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Gość' })).not.toBeInTheDocument()
+  })
+
   it('limits the title to what the server accepts', () => {
     mockRejectedSave()
 

@@ -34,6 +34,19 @@ describe('PlaybookPage', () => {
     expect(screen.queryByRole('button', { name: '+ Dodaj materiał' })).not.toBeInTheDocument()
   })
 
+  it('offers the demo generator to the staff only', () => {
+    const first = renderWithProviders(<PlaybookPage />, { route: '/playbook?tab=best' })
+    expect(screen.getByRole('tab', { name: 'Z demek' })).toHaveAttribute('aria-selected', 'true')
+    first.unmount()
+
+    useAuthStore.setState({ role: 'Player' })
+    renderWithProviders(<PlaybookPage />, { route: '/playbook?tab=best' })
+
+    expect(screen.queryByRole('tab', { name: 'Z demek' })).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Pozycje' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('Wybierz mapę, aby zobaczyć pozycje.')).toBeInTheDocument()
+  })
+
   it('opens the new-board editor from the address', async () => {
     renderWithProviders(<PlaybookPage />, { route: '/playbook?tab=boards&board=new&map=Mirage' })
 
