@@ -49,6 +49,21 @@ public class AnalyzeTrainingDemoHandlerTests
 	}
 
 	[Theory]
+	[InlineData(" navi-vs-faze-m1.dem ", "navi-vs-faze-m1.dem")]
+	[InlineData("  ", null)]
+	[InlineData(null, null)]
+	public async Task Handle_KeepsTheNameOfTheUploadedFile(string? fileName, string? expected)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+
+		var result = await Handle(
+			dbContext, Uploaded("file one"), new TestDemoParser(timeline: TrainingTimelines.Game()), fileName: fileName);
+
+		Assert.Equal(expected, result.Value.Demo!.FileName);
+		Assert.Equal(expected, (await dbContext.TrainingDemos.SingleAsync()).FileName);
+	}
+
+	[Theory]
 	[InlineData(true, AnalyzeTrainingDemoHandler.Incomplete)]
 	[InlineData(false, null)]
 	public async Task Handle_AddsATruncatedDemoWithAWarning(bool incomplete, string? warning)
@@ -170,13 +185,14 @@ public class AnalyzeTrainingDemoHandlerTests
 	}
 
 	private static async Task<ErrorOr.ErrorOr<HarnasHub.Application.Features.RoundModel.Shared.TrainingDemoAnalysisDto>> Handle(
-		IApplicationDbContext dbContext, TestFileStorage storage, IDemoParser parser, TestProBenchmarkLock? benchmarkLock = null) =>
+		IApplicationDbContext dbContext, TestFileStorage storage, IDemoParser parser, TestProBenchmarkLock? benchmarkLock = null,
+		string? fileName = null) =>
 		await new AnalyzeTrainingDemoHandler(
 				dbContext, storage, parser, new TestCurrentUserService(Guid.NewGuid(), "Manager"),
 				new StoragePlayerKeyProvider(storage, new TestPlayerKeyLock()), benchmarkLock ?? new TestProBenchmarkLock(),
 				NullLogger<AnalyzeTrainingDemoHandler>.Instance)
 			.Handle(
-				new AnalyzeTrainingDemoCommand(Key, new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), "HLTV"),
+				new AnalyzeTrainingDemoCommand(Key, new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), "HLTV", fileName),
 				CancellationToken.None);
 
 	#endregion

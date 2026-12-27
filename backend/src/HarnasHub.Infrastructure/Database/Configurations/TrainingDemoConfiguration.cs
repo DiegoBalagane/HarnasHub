@@ -22,6 +22,7 @@ public class TrainingDemoConfiguration : IEntityTypeConfiguration<TrainingDemo>
 		builder.Property(d => d.MapName).HasConversion<string>().HasMaxLength(20);
 		builder.Property(d => d.RawMapName).HasMaxLength(64);
 		builder.Property(d => d.Source).IsRequired().HasMaxLength(100);
+		builder.Property(d => d.FileName).HasMaxLength(200);
 		builder.Property(d => d.TimelineObjectKey).IsRequired().HasMaxLength(300);
 		builder.Property(d => d.ContentHash).IsRequired().HasMaxLength(64);
 		builder.Property(d => d.GameSignature).IsRequired().HasMaxLength(64);

@@ -17,6 +17,7 @@ const demo = {
   source: 'HLTV',
   createdAtUtc: '2026-05-02T12:00:00Z',
   hasBenchmarks: false,
+  fileName: null,
 }
 
 const value = {

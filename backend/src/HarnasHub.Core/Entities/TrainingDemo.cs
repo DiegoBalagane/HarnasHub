@@ -30,6 +30,9 @@ public class TrainingDemo
 	/// <summary>Where the demo came from, as entered by the manager.</summary>
 	public string Source { get; set; } = string.Empty;
 
+	/// <summary>Original name of the uploaded file; null for a demo stored before names were kept.</summary>
+	public string? FileName { get; set; }
+
 	/// <summary>Object storage key of the anonymised gzip JSON timeline.</summary>
 	public string TimelineObjectKey { get; set; } = string.Empty;
 
