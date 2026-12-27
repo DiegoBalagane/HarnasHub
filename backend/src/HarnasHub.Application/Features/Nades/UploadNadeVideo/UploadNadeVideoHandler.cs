@@ -63,7 +63,7 @@ public class UploadNadeVideoHandler(
 		// Two uploads at once may overshoot by one film; that is accepted.
 		if (others + size > limit)
 		{
-			return NadeErrors.TeamVideoLimit(limit);
+			return NadeErrors.TeamVideoLimit;
 		}
 
 		return await StoreAsync(entry, request, checkedFiles.Value, size, cancellationToken);

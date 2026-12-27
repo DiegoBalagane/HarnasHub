@@ -11,7 +11,6 @@ import { useNades } from '../hooks/useNades'
 import { NadeFilterBar } from './NadeFilterBar'
 import { NadeLibrary } from './NadeLibrary'
 import { NadeMapView } from './NadeMapView'
-import { NadeVideoUsageBar } from './NadeVideoUsageBar'
 
 const views = [
   { id: 'list', label: 'Lista' },
@@ -50,8 +49,6 @@ export function NadesTab({ mapName, onPickMap }: NadesTabProps) {
             onQuery={setQuery}
             onClear={clear}
           />
-
-          <NadeVideoUsageBar />
 
           {isLoading && <SectionLoading label="Ładowanie granatów…" />}
           {isError && <SectionError message="Nie udało się pobrać granatów." />}
