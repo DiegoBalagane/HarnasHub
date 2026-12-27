@@ -48,8 +48,8 @@ public class GetProDemosHandler(IApplicationDbContext dbContext, IFileStorage fi
 			fileStorage.IsConfigured,
 			demos,
 			jobs.Select(ToDto)
-				// An upload that added its demo is already in the demo list.
-				.Where(j => j.Status != BackgroundJobStatus.Succeeded || j.DuplicateReason is not null)
+				// An upload that added its demo without a warning is already in the demo list.
+				.Where(j => j.Status != BackgroundJobStatus.Succeeded || j.DuplicateReason is not null || j.Warning is not null)
 				.ToList());
 	}
 
@@ -65,7 +65,7 @@ public class GetProDemosHandler(IApplicationDbContext dbContext, IFileStorage fi
 			: null;
 
 		return new ProDemoJobDto(
-			job.Id, fileName, job.Status, job.Progress, job.Stage, job.ErrorMessage, result?.DuplicateReason, job.CreatedAtUtc);
+			job.Id, fileName, job.Status, job.Progress, job.Stage, job.ErrorMessage, result?.DuplicateReason, job.CreatedAtUtc, result?.Warning);
 	}
 
 	#endregion

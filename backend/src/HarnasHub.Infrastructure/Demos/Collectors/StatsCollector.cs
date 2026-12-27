@@ -20,6 +20,7 @@ internal sealed partial class StatsCollector(CsDemoParser demo, DemoRoundClock c
 	private readonly Dictionary<ulong, DemoPlayerAccumulator> _accumulators = [];
 	private readonly List<DemoRoundResult> _rounds = [];
 	private int _roundsPlayed;
+	private readonly List<DemoUtilityHit> _utilityHits = [];
 
 	// Same capped damage as DamageDealt, split by round, so the rounds always add up to the match total.
 	private readonly Dictionary<(int Round, ulong SteamId), int> _roundDamage = [];
@@ -71,6 +72,7 @@ internal sealed partial class StatsCollector(CsDemoParser demo, DemoRoundClock c
 			.ToList();
 
 		builder.Damage.AddRange(_roundDamage.Select(d => new DemoRoundDamage(d.Key.Round, (long)d.Key.SteamId, d.Value)));
+		builder.UtilityHits = [.. _utilityHits];
 		builder.Stats = new DemoParseResult(_roundsPlayed, builder.MapName, players, _rounds)
 		{
 			IsIncomplete = !_matchEnded && demo.GameRules?.GamePhase != MatchEndedPhase
@@ -91,6 +93,7 @@ internal sealed partial class StatsCollector(CsDemoParser demo, DemoRoundClock c
 		_kills.Clear();
 		_matchEnded = false;
 		_roundDamage.Clear();
+		_utilityHits.Clear();
 		_roundsPlayed = 0;
 	}
 

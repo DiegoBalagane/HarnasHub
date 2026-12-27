@@ -24,8 +24,8 @@ public record TrainingDemoDto(
 }
 
 /// <summary>How an analysis ended: <paramref name="Demo"/> is the new row, or null when <paramref name="DuplicateReason"/>
-/// says why nothing was added.</summary>
-public record TrainingDemoAnalysisDto(TrainingDemoDto? Demo, string? DuplicateReason);
+/// says why nothing was added. <paramref name="Warning"/> flags something to check in a demo that was added.</summary>
+public record TrainingDemoAnalysisDto(TrainingDemoDto? Demo, string? DuplicateReason, string? Warning = null);
 
 /// <summary>Uploaded demos on one map.</summary>
 public record MapDemoCountDto(MapName Map, int Demos);

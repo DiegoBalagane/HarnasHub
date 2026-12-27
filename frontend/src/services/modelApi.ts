@@ -30,10 +30,44 @@ export interface TrainingDemos {
   canTrain: boolean
 }
 
+export type ReadinessStage =
+  | 'StorageMissing'
+  | 'CollectingData'
+  | 'ReadyToTrain'
+  | 'Training'
+  | 'GateFailed'
+  | 'ReadyToActivate'
+  | 'Active'
+  | 'ActiveIncompatible'
+
+/** Usable data against the minimum training needs. */
+export interface ReadinessCount {
+  have: number
+  need: number
+  missing: number
+}
+
+/** How far the team is from a working model and what to do next. */
+export interface ModelReadiness {
+  stage: ReadinessStage
+  matches: ReadinessCount
+  rounds: ReadinessCount
+  series: number
+  proDemos: number
+  ownMatches: number
+  ownMatchesUnusable: { count: number; reason: string }[]
+  /** Null when nothing was trained yet. */
+  matchesSinceLastTraining: number | null
+  failedChecks: { check: GateCheck; reason: string; advice: string }[]
+  ownMatchesReadyForKeyMoments: number
+  nextStep: string
+}
+
 /** Result of one analysis job: a new demo, or the reason it was not added. */
 export interface TrainingDemoAnalysis {
   demo: TrainingDemo | null
   duplicateReason: string | null
+  warning: string | null
 }
 
 export type GateCheck =
@@ -98,6 +132,7 @@ export interface ModelVersions {
 
 export const modelApi = {
   getDemos: () => apiClient.get<TrainingDemos>(API_ENDPOINTS.admin.model.demos),
+  getReadiness: () => apiClient.get<ModelReadiness>(API_ENDPOINTS.admin.model.readiness),
   train: () => apiClient.post<JobAccepted>(API_ENDPOINTS.admin.model.train, {}),
   cancelTraining: () => apiClient.post<void>(API_ENDPOINTS.admin.model.cancelTraining, {}),
   getVersions: () => apiClient.get<ModelVersions>(API_ENDPOINTS.admin.model.versions),

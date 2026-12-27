@@ -31,6 +31,12 @@ internal sealed class TrackedGrenade(int id, int roundNumber, DemoGrenadeType ty
 	/// <summary>Seconds into the round when the detonation event arrived; null until then (or when the caller didn't know).</summary>
 	public float? DetonationSecond { get; set; }
 
+	/// <summary>How the thrower stood and aimed; null until their pawn was read.</summary>
+	public DemoThrowLineup? Lineup { get; set; }
+
+	/// <summary>True once the first projectile update had its one chance to read a late lineup.</summary>
+	public bool LineupRetried { get; set; }
+
 	/// <summary>Whether this is a fire grenade (molotov or incendiary).</summary>
 	public bool IsFire => Type is DemoGrenadeType.Molotov or DemoGrenadeType.Incendiary;
 
@@ -66,7 +72,8 @@ internal sealed class TrackedGrenade(int id, int roundNumber, DemoGrenadeType ty
 			builder.ToPosition(ThrowWorld.X, ThrowWorld.Y, ThrowWorld.Z),
 			landing is { } l ? builder.ToPosition(l.X, l.Y, l.Z) : null)
 		{
-			DetonationSecond = DetonationSecond
+			DetonationSecond = DetonationSecond,
+			Lineup = Lineup
 		};
 	}
 

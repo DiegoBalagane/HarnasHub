@@ -40,6 +40,9 @@ internal sealed class DemoTimelineBuilder(string? rawMapName, MapName? mapName)
 	/// <summary>Damage per player and round, filled by the stats collector.</summary>
 	public List<DemoRoundDamage> Damage { get; } = [];
 
+	/// <summary>HE and fire hits, set by the stats collector; null when it did not run.</summary>
+	public List<DemoUtilityHit>? UtilityHits { get; set; }
+
 	#endregion
 
 	#region Public Methods
@@ -64,7 +67,8 @@ internal sealed class DemoTimelineBuilder(string? rawMapName, MapName? mapName)
 		Economy = Economy.OrderBy(e => e.RoundNumber).ToList(),
 		Damage = Damage.OrderBy(d => d.RoundNumber).ThenBy(d => d.SteamId64).ToList(),
 		Blinds = Blinds.OrderBy(b => b.RoundNumber).ThenBy(b => b.SecondsIntoRound).ToList(),
-		Positions = Positions.OrderBy(t => t.RoundNumber).ThenBy(t => t.StartSecond).ThenBy(t => t.SteamId64).ToList()
+		Positions = Positions.OrderBy(t => t.RoundNumber).ThenBy(t => t.StartSecond).ThenBy(t => t.SteamId64).ToList(),
+		UtilityHits = UtilityHits?.OrderBy(h => h.RoundNumber).ThenBy(h => h.SecondsIntoRound).ToList()
 	};
 
 	#endregion

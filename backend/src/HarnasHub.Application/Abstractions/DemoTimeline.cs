@@ -32,6 +32,10 @@ public record DemoTimeline(
 	/// <summary>Damage each player dealt to enemies per round (stats collector); empty for timelines older than parser
 	/// version 5, which means "not collected", not "no damage".</summary>
 	public IReadOnlyList<DemoRoundDamage> Damage { get; init; } = [];
+
+	/// <summary>Every HE and fire hit on a player (stats collector); null for timelines older than parser version 7,
+	/// which means "not collected", not "no hits".</summary>
+	public IReadOnlyList<DemoUtilityHit>? UtilityHits { get; init; }
 }
 
 /// <summary>A world-space position from the demo, plus its radar-relative fraction in [0,1] (same convention as
@@ -114,4 +118,20 @@ public record DemoGrenade(
 	/// <summary>Seconds into the round of the detonation (burn start for fire, effect start for a decoy); null when no
 	/// detonation event was linked to the projectile or the timeline predates parser version 4.</summary>
 	public float? DetonationSecond { get; init; }
+
+	/// <summary>How the thrower stood and aimed at the throw; null when not collected (no pawn seen, or a timeline
+	/// older than parser version 7).</summary>
+	public DemoThrowLineup? Lineup { get; init; }
 }
+
+/// <summary>The thrower's pawn when the projectile appeared: feet position in world units, view angles in degrees,
+/// horizontal speed in units per second, whether they stood on the ground and whether they were ducked.</summary>
+public record DemoThrowLineup(
+	float X,
+	float Y,
+	float Z,
+	float Pitch,
+	float Yaw,
+	float Speed,
+	bool OnGround,
+	bool Crouched);

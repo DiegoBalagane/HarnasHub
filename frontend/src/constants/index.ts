@@ -110,6 +110,7 @@ export const API_ENDPOINTS = {
     },
     model: {
       demos: '/api/admin/model/demos',
+      readiness: '/api/admin/model/readiness',
       train: '/api/admin/model/train',
       cancelTraining: '/api/admin/model/train/cancel',
       versions: '/api/admin/model/versions',
