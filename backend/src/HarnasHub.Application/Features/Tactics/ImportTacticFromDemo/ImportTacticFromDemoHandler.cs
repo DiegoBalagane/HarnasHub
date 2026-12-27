@@ -41,7 +41,18 @@ public class ImportTacticFromDemoHandler(IApplicationDbContext dbContext, ICurre
 				.ToListAsync(cancellationToken)
 			: [];
 
-		var points = new List<TacticPoint>(request.Grenades.Count);
+		var points = (request.Positions ?? [])
+			.Select((position, i) => new TacticPoint
+			{
+				Id = Guid.NewGuid(),
+				TacticId = tactic.Id,
+				Order = i,
+				X = position.X,
+				Y = position.Y,
+				Description = position.Description
+			})
+			.ToList();
+		var firstGrenade = points.Count;
 		foreach (var (grenade, index) in request.Grenades.OrderBy(g => g.SecondsIntoRound).Select((g, i) => (g, i)))
 		{
 			var nadeEntryId = request.AddToNadeLibrary ? LinkOrCreateNade(grenade, request, libraryCandidates, now).Id : (Guid?)null;
@@ -49,10 +60,11 @@ public class ImportTacticFromDemoHandler(IApplicationDbContext dbContext, ICurre
 			{
 				Id = Guid.NewGuid(),
 				TacticId = tactic.Id,
-				Order = index,
+				Order = firstGrenade + index,
 				X = grenade.LandX,
 				Y = grenade.LandY,
-				Description = DemoNadeFormatter.PointDescription(grenade.Type, grenade.ThrowerName, grenade.SecondsIntoRound),
+				Description = Given(grenade.Description) ?? Given(grenade.Title)
+					?? DemoNadeFormatter.PointDescription(grenade.Type, grenade.ThrowerName, grenade.SecondsIntoRound),
 				NadeEntryId = nadeEntryId
 			});
 		}
@@ -82,6 +94,8 @@ public class ImportTacticFromDemoHandler(IApplicationDbContext dbContext, ICurre
 
 	#region Private Methods
 
+	private static string? Given(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
+
 	private NadeEntry LinkOrCreateNade(
 		ImportedNadeInput grenade, ImportTacticFromDemoCommand request, List<NadeEntry> candidates, DateTime now)
 	{
@@ -97,7 +111,8 @@ public class ImportTacticFromDemoHandler(IApplicationDbContext dbContext, ICurre
 			MapName = request.MapName,
 			Type = grenade.Type,
 			Side = request.Side,
-			Title = DemoNadeFormatter.NadeTitle(grenade.Type, grenade.ThrowerName),
+			Title = Given(grenade.Title) ?? DemoNadeFormatter.NadeTitle(grenade.Type, grenade.ThrowerName),
+			Description = Given(grenade.Description),
 			LandingX = grenade.LandX,
 			LandingY = grenade.LandY,
 			ThrowX = grenade.ThrowX,

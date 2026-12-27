@@ -12,4 +12,8 @@ public record AddNadeCommand(
 	string Title,
 	string? Description,
 	string? YoutubeUrl,
-	MapSide? Side = null) : IRequest<ErrorOr<NadeEntryDto>>;
+	MapSide? Side = null,
+	float? LandingX = null,
+	float? LandingY = null,
+	float? ThrowX = null,
+	float? ThrowY = null) : IRequest<ErrorOr<NadeEntryDto>>;

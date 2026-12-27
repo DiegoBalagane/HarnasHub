@@ -32,14 +32,18 @@ public static class RoundStateExtractor
 	/// <summary>Usable rounds in order. A round is skipped when it has no winner or was surrendered, is not 5v5 after
 	/// <see cref="RoundParticipants.Filter"/>, lacks a loadout for any of the ten players, or has no position samples
 	/// (timelines older than parser version 4 cannot give health and must be re-uploaded).</summary>
-	public static IReadOnlyList<ExtractedRound> Extract(DemoTimeline timeline)
+	public static IReadOnlyList<ExtractedRound> Extract(DemoTimeline timeline) =>
+		Rounds(timeline).Select(r => new ExtractedRound(r.Number, r.TerroristsWon, r.Moments())).ToList();
+
+	/// <summary>The same usable rounds, able to give their state at any second.</summary>
+	public static IReadOnlyList<UsableRound> Rounds(DemoTimeline timeline)
 	{
 		timeline = RoundParticipants.Filter(timeline);
 
 		var economy = timeline.Economy.ToLookup(e => e.RoundNumber);
 		var kills = timeline.Kills.ToLookup(k => k.RoundNumber);
 		var tracks = timeline.Positions.ToLookup(t => t.RoundNumber);
-		var rounds = new List<ExtractedRound>();
+		var rounds = new List<UsableRound>();
 
 		foreach (var round in timeline.Rounds.OrderBy(r => r.Number))
 		{
@@ -62,10 +66,115 @@ public static class RoundStateExtractor
 			}
 
 			var context = new RoundContext(timeline.MapName, round, byPlayer, tracks[round.Number].ToLookup(t => t.SteamId64));
-			rounds.Add(new ExtractedRound(round.Number, winner == MapSide.T, Sample(context, kills[round.Number], round.EndTime - origin)));
+			rounds.Add(new UsableRound(context, kills[round.Number], winner == MapSide.T, round.EndTime - origin));
 		}
 
 		return rounds;
+	}
+
+	#endregion
+
+	#region Public Types
+
+	/// <summary>One usable round of a timeline.</summary>
+	public sealed class UsableRound
+	{
+		#region Private Fields
+
+		private readonly RoundContext _context;
+		private readonly List<DemoKill> _kills;
+
+		#endregion
+
+		#region Constructors
+
+		internal UsableRound(RoundContext context, IEnumerable<DemoKill> kills, bool terroristsWon, float duration)
+		{
+			_context = context;
+			TerroristsWon = terroristsWon;
+			Duration = duration;
+
+			// OrderBy is stable, so simultaneous events keep the order the demo recorded them in.
+			_kills = kills.Where(k => k.SecondsIntoRound <= duration + EndTolerance).OrderBy(k => k.SecondsIntoRound).ToList();
+		}
+
+		#endregion
+
+		#region Public Properties
+
+		/// <summary>1-based round number within the match.</summary>
+		public int Number => _context.Round.Number;
+
+		/// <summary>Whether the T side won.</summary>
+		public bool TerroristsWon { get; }
+
+		/// <summary>Seconds from the round's time origin to its end.</summary>
+		public float Duration { get; }
+
+		/// <summary>The timeline round itself.</summary>
+		public DemoTimelineRound Round => _context.Round;
+
+		/// <summary>The bomb plant, when it happened before the round ended.</summary>
+		public DemoBombEvent? Plant =>
+			_context.Round.BombPlant is { } bomb && bomb.SecondsIntoRound <= Duration + EndTolerance ? bomb : null;
+
+		#endregion
+
+		#region Public Methods
+
+		/// <summary>The state right after everything that happened up to <paramref name="second"/>.</summary>
+		public RoundState StateAt(float second)
+		{
+			var alive = Everyone();
+			foreach (var kill in _kills.TakeWhile(k => k.SecondsIntoRound <= second))
+			{
+				alive.Remove(kill.Victim.SteamId64);
+			}
+
+			var planted = Plant is { } plant && plant.SecondsIntoRound <= second ? plant.SecondsIntoRound : (float?)null;
+			return _context.State(alive, second, planted);
+		}
+
+		/// <summary>The sampled moments: the start, every death and the bomb plant.</summary>
+		public IReadOnlyList<RoundMoment> Moments()
+		{
+			var events = _kills
+				.Select(k => (Second: k.SecondsIntoRound, Kind: RoundMomentKind.Kill, Kill: (DemoKill?)k))
+				.ToList();
+			if (Plant is { } plant)
+			{
+				events.Add((plant.SecondsIntoRound, RoundMomentKind.BombPlant, null));
+			}
+
+			var alive = Everyone();
+			var moments = new List<RoundMoment> { new(RoundMomentKind.Start, 0f, _context.State(alive, 0f, null), null) };
+			float? plantedAt = null;
+
+			foreach (var (second, kind, kill) in events.OrderBy(e => e.Second))
+			{
+				if (kind == RoundMomentKind.BombPlant)
+				{
+					plantedAt = second;
+				}
+				else if (!alive.Remove(kill!.Victim.SteamId64))
+				{
+					continue;
+				}
+
+				moments.Add(new RoundMoment(kind, second, _context.State(alive, second, plantedAt), kill));
+			}
+
+			return moments;
+		}
+
+		#endregion
+
+		#region Private Methods
+
+		private HashSet<long> Everyone() =>
+			_context.Round.TerroristSteamIds.Concat(_context.Round.CounterTerroristSteamIds).ToHashSet();
+
+		#endregion
 	}
 
 	#endregion
@@ -75,45 +184,11 @@ public static class RoundStateExtractor
 	// Bots share SteamID 0, so a roster with two of them cannot be told apart and is rejected by the distinct count.
 	private static bool IsFullTeam(IReadOnlyList<long> ids) => ids.Count == TeamSize && ids.Distinct().Count() == TeamSize;
 
-	private static List<RoundMoment> Sample(RoundContext context, IEnumerable<DemoKill> roundKills, float duration)
-	{
-		var plant = context.Round.BombPlant is { } bomb && bomb.SecondsIntoRound <= duration + EndTolerance ? bomb : null;
-		var events = roundKills
-			.Where(k => k.SecondsIntoRound <= duration + EndTolerance)
-			.Select(k => (Second: k.SecondsIntoRound, Kind: RoundMomentKind.Kill, Kill: (DemoKill?)k))
-			.ToList();
-		if (plant is not null)
-		{
-			events.Add((plant.SecondsIntoRound, RoundMomentKind.BombPlant, null));
-		}
-
-		var alive = context.Round.TerroristSteamIds.Concat(context.Round.CounterTerroristSteamIds).ToHashSet();
-		var moments = new List<RoundMoment> { new(RoundMomentKind.Start, 0f, context.State(alive, 0f, null), null) };
-		float? plantedAt = null;
-
-		// OrderBy is stable, so simultaneous events keep the order the demo recorded them in.
-		foreach (var (second, kind, kill) in events.OrderBy(e => e.Second))
-		{
-			if (kind == RoundMomentKind.BombPlant)
-			{
-				plantedAt = second;
-			}
-			else if (!alive.Remove(kill!.Victim.SteamId64))
-			{
-				continue;
-			}
-
-			moments.Add(new RoundMoment(kind, second, context.State(alive, second, plantedAt), kill));
-		}
-
-		return moments;
-	}
-
 	#endregion
 
 	#region Private Types
 
-	private sealed record RoundContext(
+	internal sealed record RoundContext(
 		MapName? Map,
 		DemoTimelineRound Round,
 		IReadOnlyDictionary<long, DemoPlayerEconomy> Loadouts,

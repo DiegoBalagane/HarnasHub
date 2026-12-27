@@ -31,7 +31,8 @@ public record DemoNadeDto(
 	float LandY,
 	float SecondsIntoRound);
 
-/// <summary>One grenade the coach selected in the wizard, as submitted for saving into a tactic.</summary>
+/// <summary>One grenade the coach selected in the wizard, as submitted for saving into a tactic. <paramref name="Title"/> and
+/// <paramref name="Description"/> are optional and replace the texts built from the thrower and time.</summary>
 public record ImportedNadeInput(
 	GrenadeType Type,
 	string ThrowerName,
@@ -39,4 +40,9 @@ public record ImportedNadeInput(
 	float ThrowY,
 	float LandX,
 	float LandY,
-	float SecondsIntoRound);
+	float SecondsIntoRound,
+	string? Title = null,
+	string? Description = null);
+
+/// <summary>A player position saved with an imported tactic.</summary>
+public record ImportedPositionInput(float X, float Y, string? Description);
