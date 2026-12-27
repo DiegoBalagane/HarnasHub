@@ -13,8 +13,9 @@ using Microsoft.Extensions.Logging;
 namespace HarnasHub.Application.Features.RoundModel.DeleteTrainingDemo;
 
 /// <summary>Handles <see cref="DeleteTrainingDemoCommand"/>: the row (with the reference values recalculated) first, then the file.</summary>
-public class DeleteTrainingDemoHandler(IApplicationDbContext dbContext, IFileStorage fileStorage, ILogger<DeleteTrainingDemoHandler> logger)
-	: IRequestHandler<DeleteTrainingDemoCommand, ErrorOr<Deleted>>
+public class DeleteTrainingDemoHandler(
+	IApplicationDbContext dbContext, IFileStorage fileStorage, IProBenchmarkLock benchmarkLock,
+	ILogger<DeleteTrainingDemoHandler> logger) : IRequestHandler<DeleteTrainingDemoCommand, ErrorOr<Deleted>>
 {
 	#region Public Methods
 
@@ -27,11 +28,12 @@ public class DeleteTrainingDemoHandler(IApplicationDbContext dbContext, IFileSto
 			return RoundModelErrors.DemoNotFound();
 		}
 
-		using (await ProBenchmarkStore.LockAsync(cancellationToken))
+		await using (var transaction = await benchmarkLock.AcquireAsync(cancellationToken))
 		{
 			await ProBenchmarkStore.RecalculateAsync(dbContext, cancellationToken, removedDemoId: demo.Id);
 			dbContext.TrainingDemos.Remove(demo);
 			await dbContext.SaveChangesAsync(cancellationToken);
+			await transaction.CommitAsync();
 		}
 
 		if (fileStorage.IsConfigured)

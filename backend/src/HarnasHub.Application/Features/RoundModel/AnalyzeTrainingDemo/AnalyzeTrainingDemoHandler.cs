@@ -27,6 +27,7 @@ public class AnalyzeTrainingDemoHandler(
 	IDemoParser demoParser,
 	ICurrentUserService currentUser,
 	IPlayerKeyProvider playerKeys,
+	IProBenchmarkLock benchmarkLock,
 	ILogger<AnalyzeTrainingDemoHandler> logger) : IRequestHandler<AnalyzeTrainingDemoCommand, ErrorOr<TrainingDemoAnalysisDto>>
 {
 	#region Public Fields
@@ -223,7 +224,7 @@ public class AnalyzeTrainingDemoHandler(
 	// The demo and the values that include it are saved together.
 	private async Task SaveAsync(TrainingDemo demo, CancellationToken cancellationToken)
 	{
-		using var _ = await ProBenchmarkStore.LockAsync(cancellationToken);
+		await using var transaction = await benchmarkLock.AcquireAsync(cancellationToken);
 		if (demo.PlayerMetricsJson is { } json)
 		{
 			MatchPlayerMetrics added = ProMetricsJson.Deserialize(demo.MapName, json);
@@ -233,6 +234,7 @@ public class AnalyzeTrainingDemoHandler(
 		dbContext.TrainingDemos.Add(demo);
 		// Not cancellable: an interrupted commit would leave a row whose file the caller deletes.
 		await dbContext.SaveChangesAsync(CancellationToken.None);
+		await transaction.CommitAsync();
 	}
 
 	// Not tied to the job's token: a cancelled job must still not leave files behind.

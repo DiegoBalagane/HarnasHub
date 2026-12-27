@@ -44,7 +44,8 @@ public class ProBenchmarkRecalculationService(
 		using var scope = scopeFactory.CreateScope();
 		var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
 
-		using var _ = await ProBenchmarkStore.LockAsync(cancellationToken);
+		var benchmarkLock = scope.ServiceProvider.GetRequiredService<IProBenchmarkLock>();
+		await using var transaction = await benchmarkLock.AcquireAsync(cancellationToken);
 		if (!await dbContext.TrainingDemos.AnyAsync(d => d.PlayerMetricsJson != null, cancellationToken))
 		{
 			return;
@@ -52,6 +53,7 @@ public class ProBenchmarkRecalculationService(
 
 		await ProBenchmarkStore.RecalculateAsync(dbContext, cancellationToken);
 		await dbContext.SaveChangesAsync(cancellationToken);
+		await transaction.CommitAsync();
 	}
 
 	#endregion
