@@ -56,6 +56,10 @@ export const REPLAY_SETTINGS = {
   /** Pause on a played-out round before the next one starts. */
   nextRoundDelayMs: 1500,
   labelFontPx: 11,
+  /** Radar width below which nicknames are drawn smaller and cut sooner. */
+  narrowWidthPx: 480,
+  narrowLabelFontPx: 9,
+  narrowLabelChars: 6,
 } as const
 
 export const API_SETTINGS = {
