@@ -14,14 +14,17 @@ import { useUnsavedWork } from '../../../components/useUnsavedWork'
 interface AssignTaskFormProps {
   /** Called after saving, e.g. to close the modal hosting the form. */
   onDone?: () => void
+  /** Text the form starts with, e.g. taken from a match insight. */
+  initialTitle?: string
+  initialDescription?: string
 }
 
 /** Coach/Manager-only form for assigning a task to one or several players at once, optionally attaching a material to review. */
-export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
+export function AssignTaskForm({ onDone, initialTitle = '', initialDescription = '' }: AssignTaskFormProps) {
   const { data: roster } = useRoster()
   const { data: materials } = useMaterials()
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const [title, setTitle] = useState(initialTitle.slice(0, TASK_LIMITS.titleMaxLength))
+  const [description, setDescription] = useState(initialDescription)
   const [assignedToUserIds, setAssignedToUserIds] = useState<string[]>([])
   const [trainingMaterialId, setTrainingMaterialId] = useState('')
   const [dueAtUtc, setDueAtUtc] = useState('')
@@ -29,8 +32,8 @@ export function AssignTaskForm({ onDone }: AssignTaskFormProps) {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const assignTask = useAssignTask()
   useUnsavedWork(
-    title !== '' ||
-      description !== '' ||
+    title !== initialTitle.slice(0, TASK_LIMITS.titleMaxLength) ||
+      description !== initialDescription ||
       assignedToUserIds.length > 0 ||
       trainingMaterialId !== '' ||
       dueAtUtc !== '' ||
