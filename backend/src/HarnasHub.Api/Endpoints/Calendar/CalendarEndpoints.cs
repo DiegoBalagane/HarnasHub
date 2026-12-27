@@ -6,6 +6,7 @@ using HarnasHub.Application.Features.Calendar.GetCalendarFeed;
 using HarnasHub.Application.Features.Calendar.GetCalendarFeedToken;
 using HarnasHub.Application.Features.Calendar.GetEventAvailability;
 using HarnasHub.Application.Features.Calendar.GetUpcomingEvents;
+using HarnasHub.Application.Features.Calendar.RevokeCalendarFeed;
 using HarnasHub.Application.Features.Calendar.SetAvailability;
 using HarnasHub.Application.Features.Calendar.UpdateEvent;
 using HarnasHub.Core.Enums;
@@ -25,6 +26,12 @@ public class CalendarEndpoints : IEndpoint
 		group.MapGet("/feed-token", async (ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new GetCalendarFeedTokenQuery(), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		});
+
+		group.MapPost("/feed-token", async (ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new RevokeCalendarFeedCommand(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
@@ -73,10 +80,11 @@ public class CalendarEndpoints : IEndpoint
 
 		group.MapDelete("/events/{eventId:guid}", async (
 			Guid eventId,
+			bool? includeFollowing,
 			ISender sender,
 			CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new DeleteEventCommand(eventId), cancellationToken);
+			var result = await sender.Send(new DeleteEventCommand(eventId, includeFollowing ?? false), cancellationToken);
 			return result.Match(success => Results.NoContent(), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
 

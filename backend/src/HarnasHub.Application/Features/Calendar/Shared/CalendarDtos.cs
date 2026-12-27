@@ -10,7 +10,8 @@ public record EventDto(
 	string? Location,
 	string? Url,
 	string? Notes,
-	string? Opponent);
+	string? Opponent,
+	bool IsInSeries);
 
 /// <summary>One team member's availability for an event, or "NotSet" if they haven't declared one; <paramref name="InGameNickname"/> is their chosen display nickname, null when they haven't set one (fall back to <paramref name="DisplayName"/>, the Discord name). <paramref name="FromDay"/> marks a status taken from the
 /// member's day declaration or vacation because they haven't answered the event itself.</summary>

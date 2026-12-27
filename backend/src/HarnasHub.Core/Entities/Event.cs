@@ -25,6 +25,8 @@ public class Event
 	public DateTime? BriefingSentAtUtc { get; set; }
 	/// <summary>When the members without an answer were named on Discord, so it happens only once.</summary>
 	public DateTime? AnswerReminderSentAtUtc { get; set; }
+	/// <summary>Shared by the events created together as a weekly series; null for a single event.</summary>
+	public Guid? SeriesId { get; set; }
 
 	#endregion
 }

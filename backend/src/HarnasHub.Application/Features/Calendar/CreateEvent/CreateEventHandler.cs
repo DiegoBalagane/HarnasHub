@@ -21,7 +21,9 @@ public class CreateEventHandler(
 	{
 		var createdAtUtc = DateTime.UtcNow;
 		var duration = request.EndsAtUtc - request.StartsAtUtc;
-		var events = EventRecurrence.Starts(request.StartsAtUtc, request.RepeatOn, request.RepeatWeeks)
+		var starts = EventRecurrence.Starts(request.StartsAtUtc, request.RepeatOn, request.RepeatWeeks).ToList();
+		Guid? seriesId = starts.Count > 1 ? Guid.NewGuid() : null;
+		var events = starts
 			.Select(startsAtUtc => new Event
 			{
 				Id = Guid.NewGuid(),
@@ -34,7 +36,8 @@ public class CreateEventHandler(
 				Notes = request.Notes,
 				Opponent = EventMappings.NormalizeOpponent(request.Opponent),
 				CreatedByUserId = currentUser.UserId,
-				CreatedAtUtc = createdAtUtc
+				CreatedAtUtc = createdAtUtc,
+				SeriesId = seriesId
 			})
 			.ToList();
 		var calendarEvent = events[0];

@@ -56,7 +56,7 @@ Data przejścia: 2026-12-27. Role: Zawodnik, Trener, Manager (kapitan). Widoki: 
 
 ## 2. Problemy
 
-✅ = wdrożone (gałąź `feat/ux-fixes`). F3 dodaje cykl jako osobne wydarzenia — całej serii nie da się usunąć jednym kliknięciem. F10 pokazuje brakujących tylko w aplikacji (bez wiadomości na Discordzie).
+✅ = wdrożone (gałęzie `feat/ux-fixes` i `fix/ux-risks`). Cykl z F3 można usunąć od wybranego terminu w przód; F10 przypomina na Discordzie o nieprzeczytanym planie meczu (o taktykach nie).
 
 Nakład: S — do kilku godzin, M — 1–2 dni, L — więcej.
 

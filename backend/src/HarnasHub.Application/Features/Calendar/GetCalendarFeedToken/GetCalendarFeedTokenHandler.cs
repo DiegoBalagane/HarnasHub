@@ -18,17 +18,17 @@ public class GetCalendarFeedTokenHandler(IApplicationDbContext dbContext, ICurre
 
 	public async Task<ErrorOr<CalendarFeedTokenDto>> Handle(GetCalendarFeedTokenQuery request, CancellationToken cancellationToken)
 	{
-		var version = await dbContext.Users
+		var account = await dbContext.Users
 			.Where(user => user.Id == currentUser.UserId)
-			.Select(user => (int?)user.SessionVersion)
+			.Select(user => new { user.SessionVersion, user.CalendarFeedVersion })
 			.FirstOrDefaultAsync(cancellationToken);
 
-		if (version is null)
+		if (account is null)
 		{
 			return CalendarErrors.FeedNotFound;
 		}
 
-		return new CalendarFeedTokenDto(currentUser.UserId, tokens.Create(currentUser.UserId, version.Value));
+		return new CalendarFeedTokenDto(currentUser.UserId, tokens.Create(currentUser.UserId, account.SessionVersion, account.CalendarFeedVersion));
 	}
 
 	#endregion

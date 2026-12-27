@@ -20,6 +20,7 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
 		builder.Property(e => e.Opponent).HasMaxLength(100);
 
 		builder.HasIndex(e => e.StartsAtUtc);
+		builder.HasIndex(e => e.SeriesId);
 	}
 
 	#endregion

@@ -23,12 +23,20 @@ public class DeleteEventHandler(IApplicationDbContext dbContext, IRealtimeNotifi
 			return CalendarErrors.EventNotFound;
 		}
 
-		await EventRemoval.StageAsync(dbContext, [calendarEvent], cancellationToken);
+		// Earlier events of the series stay: they are the attendance history.
+		var removed = request.IncludeFollowing && calendarEvent.SeriesId is { } seriesId
+			? await dbContext.Events
+				.Where(e => e.SeriesId == seriesId && e.StartsAtUtc >= calendarEvent.StartsAtUtc)
+				.OrderBy(e => e.StartsAtUtc)
+				.ToListAsync(cancellationToken)
+			: [calendarEvent];
+
+		await EventRemoval.StageAsync(dbContext, removed, cancellationToken);
 		await dbContext.SaveChangesAsync(cancellationToken);
 
 		if (calendarEvent.Type == EventType.Match)
 		{
-			await discordNotifier.SendAsync(DiscordChannel.MatchSchedule, MatchEventFormatter.Deleted(calendarEvent), cancellationToken);
+			await discordNotifier.SendAsync(DiscordChannel.MatchSchedule, MatchEventFormatter.Deleted(calendarEvent, removed.Count), cancellationToken);
 		}
 
 		await realtimeNotifier.NotifyAsync("calendar", cancellationToken);
