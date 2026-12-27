@@ -47,6 +47,7 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	public DbSet<NadeSkill> NadeSkills => Set<NadeSkill>();
 	public DbSet<PlayerGoal> PlayerGoals => Set<PlayerGoal>();
 	public DbSet<ReadReceipt> ReadReceipts => Set<ReadReceipt>();
+	public DbSet<RoundComment> RoundComments => Set<RoundComment>();
 	public DbSet<OpponentFaceitLink> OpponentFaceitLinks => Set<OpponentFaceitLink>();
 	public DbSet<FaceitPlayer> FaceitPlayers => Set<FaceitPlayer>();
 	public DbSet<FaceitMatch> FaceitMatches => Set<FaceitMatch>();
