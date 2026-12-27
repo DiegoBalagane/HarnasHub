@@ -54,6 +54,11 @@ const columns: { key: SortKey; label: string; title: string }[] = [
   },
 ]
 
+/** One match has no average to speak of, so its counts are shown whole. */
+function countLabel(value: number, matchesPlayed: number): string {
+  return value.toFixed(matchesPlayed === 1 ? 0 : 1)
+}
+
 function sortValue(entry: PlayerLeaderboardEntry, key: SortKey): number {
   return entry[key] ?? -1
 }
@@ -164,25 +169,31 @@ export function PlayerLeaderboard() {
                   </td>
                   <td className="pr-3 font-medium text-text">{entry.avgRating.toFixed(2)}</td>
                   <td className="pr-3">{entry.matchesPlayed}</td>
-                  <td className="pr-3">{entry.avgKills.toFixed(1)}</td>
-                  <td className="pr-3">{entry.avgDeaths.toFixed(1)}</td>
-                  <td className="pr-3">{entry.avgAssists.toFixed(1)}</td>
+                  <td className="pr-3">{countLabel(entry.avgKills, entry.matchesPlayed)}</td>
+                  <td className="pr-3">{countLabel(entry.avgDeaths, entry.matchesPlayed)}</td>
+                  <td className="pr-3">{countLabel(entry.avgAssists, entry.matchesPlayed)}</td>
                   <td className="pr-3">{entry.avgAdr.toFixed(1)}</td>
                   <td className="pr-3">{entry.avgHeadshotPercentage.toFixed(0)}%</td>
                   <td className="pr-3">
                     {entry.avgKastPercentage !== null ? `${entry.avgKastPercentage.toFixed(0)}%` : '—'}
                   </td>
                   <td className="pr-3">
-                    {entry.avgEntryKills !== null ? entry.avgEntryKills.toFixed(1) : '—'}
+                    {entry.avgEntryKills !== null
+                      ? countLabel(entry.avgEntryKills, entry.matchesPlayed)
+                      : '—'}
                   </td>
                   <td className="pr-3">
-                    {entry.avgEntryDeaths !== null ? entry.avgEntryDeaths.toFixed(1) : '—'}
+                    {entry.avgEntryDeaths !== null
+                      ? countLabel(entry.avgEntryDeaths, entry.matchesPlayed)
+                      : '—'}
                   </td>
                   <td className="pr-3">
                     {entry.avgUtilityDamage !== null ? entry.avgUtilityDamage.toFixed(0) : '—'}
                   </td>
                   <td className="pr-3">
-                    {entry.avgFlashAssists !== null ? entry.avgFlashAssists.toFixed(1) : '—'}
+                    {entry.avgFlashAssists !== null
+                      ? countLabel(entry.avgFlashAssists, entry.matchesPlayed)
+                      : '—'}
                   </td>
                 </tr>
               ))}
