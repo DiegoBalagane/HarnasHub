@@ -1,6 +1,5 @@
 #region Usings
 
-using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.BestPlays.Shared;
 using HarnasHub.Core.Enums;
 using Xunit;
@@ -26,15 +25,48 @@ public class NadeRankerTests
 	}
 
 	[Theory]
-	[InlineData(5, 2, true)]
-	[InlineData(4, 2, false)]
-	[InlineData(5, 1, false)]
-	public void Our_grenades_need_fewer_rounds_but_two_matches(int rounds, int matches, bool listed)
+	[InlineData(6, true)]
+	[InlineData(5, false)]
+	public void Most_throws_have_to_use_the_same_lineup(int same, bool listed)
 	{
-		var nades = Rank(
-			[.. Rounds(rounds, matches, won: true, 0f), .. Rounds(10, 3, won: false, 2000f, 100)], PlaySource.Own);
+		var winners = Enumerable.Range(1, 10).Select(i => Round(i, true, i % 3,
+			[Throw(0f, lineup: i <= same ? Lineup : Lineup with { Yaw = 90f + (i * 15f) })]));
 
-		Assert.Equal(listed ? 1 : 0, nades.Count);
+		Assert.Equal(listed ? 1 : 0, Rank([.. winners, .. Losers()]).Count);
+	}
+
+	[Fact]
+	public void A_grenade_nobody_can_repeat_is_not_listed()
+	{
+		var winners = Enumerable.Range(1, 10).Select(i => Round(i, true, i % 3, [Throw(0f)]));
+
+		Assert.Empty(Rank([.. winners, .. Losers()]));
+	}
+
+	[Theory]
+	[InlineData(GrenadeType.Flash, 0f, 4, 0, true)]
+	[InlineData(GrenadeType.Flash, 0f, 3, 0, false)]
+	[InlineData(GrenadeType.Frag, 0f, 0, 20, true)]
+	[InlineData(GrenadeType.Frag, 0f, 0, 19, false)]
+	[InlineData(GrenadeType.Molotov, 0f, 0, 0, true)]
+	[InlineData(GrenadeType.Molotov, 2500f, 0, 10, true)]
+	[InlineData(GrenadeType.Molotov, 2500f, 0, 9, false)]
+	public void Everything_but_a_smoke_has_to_work(GrenadeType type, float landX, int blindedInTen, int damage, bool listed)
+	{
+		var winners = Enumerable.Range(1, 10).Select(i => Round(i, true, i % 3,
+			[Throw(landX, type: type, lineup: Lineup, damage: damage, enemies: i <= blindedInTen ? 1 : 0)]));
+
+		Assert.Equal(listed ? 1 : 0, Rank([.. winners, .. Losers()]).Count);
+	}
+
+	[Fact]
+	public void The_title_says_from_where_to_where_and_the_purpose_what_for()
+	{
+		var nade = Assert.Single(Rank([.. Rounds(10, 3, won: true, 0f), .. Losers()]));
+
+		Assert.Equal("Dymna: rejon A → rejon A", nade.Title);
+		Assert.Equal("Zasłania rejon A na czas wejścia na A.", nade.Purpose);
+		Assert.NotNull(nade.Lineup);
 	}
 
 	[Fact]
@@ -57,7 +89,9 @@ public class NadeRankerTests
 	public void Nearby_landings_form_one_spot_and_count_once_a_round()
 	{
 		var winners = Enumerable.Range(1, 10).Select(i => Round(i, true, i % 3,
-			[Throw(i % 2 == 0 ? 0f : 100f, id: 1), Throw(i % 2 == 0 ? 0f : 100f, second: 12f, id: 2)]));
+			[
+				Throw(i % 2 == 0 ? 0f : 100f, id: 1, lineup: Lineup), Throw(i % 2 == 0 ? 0f : 100f, second: 12f, id: 2, lineup: Lineup)
+			]));
 
 		var nade = Assert.Single(Rank([.. winners, .. Rounds(10, 3, won: false, 2000f, 100)]));
 
@@ -88,15 +122,15 @@ public class NadeRankerTests
 
 	[Fact]
 	public void Nothing_is_ranked_for_a_zero_count() =>
-		Assert.Empty(NadeRanker.Rank([.. Rounds(10, 3, true, 0f)], EvenOdds, MapName.Mirage, MapSide.T, PlaySource.Pro, 0));
+		Assert.Empty(NadeRanker.Rank([.. Rounds(10, 3, true, 0f)], Layout, EvenOdds, MapSide.T, 0));
 
 	#endregion
 
 	#region Private Methods
 
-	private static List<HarnasHub.Application.Features.BestPlays.Shared.BestNadeDto> Rank(
-		List<SideRound> rounds, PlaySource source = PlaySource.Pro) =>
-		NadeRanker.Rank(rounds, EvenOdds, MapName.Mirage, MapSide.T, source, 20);
+	private static IEnumerable<SideRound> Losers() => Rounds(10, 3, won: false, 2000f, 100);
+
+	private static List<BestNadeDto> Rank(List<SideRound> rounds) => NadeRanker.Rank(rounds, Layout, EvenOdds, MapSide.T, 20);
 
 	#endregion
 }

@@ -31,10 +31,33 @@ public static class ThrowSelection
 		return MathF.Round(sorted.Count % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2f, 1);
 	}
 
-	/// <summary>The lineup of a throw as shown to the user, or null when none was recorded.</summary>
-	public static LineupDto? Lineup(DemoThrowLineup? lineup)
+	/// <summary>The throws made from the same lineup: those within a few degrees of the typical view angles. Empty when no
+	/// lineup was recorded.</summary>
+	public static List<PlayThrow> SameLineup(IReadOnlyList<PlayThrow> throws)
 	{
-		if (lineup is null)
+		var aimed = throws.Where(t => t.Lineup is not null).ToList();
+		if (aimed.Count == 0)
+		{
+			return [];
+		}
+
+		// The middle one of a circle: the yaw with the least turning to all the others.
+		var yaw = aimed
+			.Select(t => t.Lineup!.Yaw)
+			.OrderBy(candidate => aimed.Sum(t => (double)Turn(candidate, t.Lineup!.Yaw)))
+			.ThenBy(candidate => candidate)
+			.First();
+		var pitch = Median(aimed.Select(t => t.Lineup!.Pitch));
+		return aimed
+			.Where(t => Turn(yaw, t.Lineup!.Yaw) <= BestPlaysRules.LineupDegrees
+				&& MathF.Abs(pitch - t.Lineup!.Pitch) <= BestPlaysRules.LineupDegrees)
+			.ToList();
+	}
+
+	/// <summary>The lineup of a throw as shown to the user, or null when none was recorded.</summary>
+	public static LineupDto? Lineup(PlayThrow thrown)
+	{
+		if (thrown.Lineup is not { } lineup)
 		{
 			return null;
 		}
@@ -43,12 +66,15 @@ public static class ThrowSelection
 			: lineup.Speed < BestPlaysRules.StandingSpeed ? ThrowMovement.Standing
 			: lineup.Speed <= BestPlaysRules.WalkingSpeed ? ThrowMovement.Walking
 			: ThrowMovement.Running;
-		return new LineupDto(lineup.X, lineup.Y, lineup.Z, lineup.Pitch, lineup.Yaw, movement, lineup.Crouched);
+		return new LineupDto(lineup.X, lineup.Y, lineup.Z, lineup.Pitch, lineup.Yaw, movement, lineup.Crouched,
+			thrown.Approach?.RadarX, thrown.Approach?.RadarY);
 	}
 
 	#endregion
 
 	#region Private Methods
+
+	private static float Turn(float from, float to) => MathF.Abs(MathF.IEEERemainder(from - to, 360f));
 
 	private static (double X, double Y) Centre(IEnumerable<Spot> spots)
 	{

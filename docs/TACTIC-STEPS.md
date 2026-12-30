@@ -471,6 +471,32 @@ Znikają `TacticNadeDto`, `TacticPositionDto`, `Nades`, `Positions`, `Note`. Rek
 | Demka usunięta między odczytami | weź następną rundę z grupy |
 | Mid nieznany (Nuke) | nie ma fazy `MidControl`, reszta działa |
 
+### 3.15 Decyzje dopisane przy S5
+
+Kod jest źródłem prawdy; wszystkie progi z opisem są w `BestPlaysRules`. Od projektu różni się to:
+
+- **Jeden odczyt zamiast dwóch.** Środki site'ów są znane dopiero po ostatniej demce, więc wszystkie rundy badanej strony zostają w pamięci w spakowanej postaci (`PlayerLine`, 14 bajtów na sekundę gracza). Przypadek „demka usunięta między odczytami” nie występuje.
+- **Site**: promień 650 zamiast 600; środek z podłożeń od 3 zamiast od 5.
+- **Kontrola mida i strefy**: 8 sekund z rzędu zamiast 3 (3 sekundy to samo przejście). Przerwa krótsza niż 3 s nie przerywa pobytu.
+- **Część mapy**: nazwane dojścia (`A Ramp`, `Palace`, `A Main`, `Donut`, `Apartments`, `Cave`, `Top Mid`) mają przypisany site na stałe, bo w linii prostej bywa bliżej drugiego. Punkt dalej niż 2000 od każdego środka nie należy do żadnej części.
+- **`Setup` CT** nie przesuwa się przez wczesne rzuty: CT rzucają, zanim zajmą pozycje. Te rzuty należą do pierwszego momentu.
+- **Lurk** jest oceniany w chwili wejścia grupy na site, a nie przy pierwszym granacie, żeby nie był nim rzucający dymne pod wejście.
+- **`IsRotation`**: dodatkowo gracz zbliża się do celu o co najmniej 500. U T liczy się tylko przejście między A i B albo dojście lurka, i tylko przed podłożeniem; droga mid → site to zwykły atak.
+- **Dymna** odpada, gdy rozwija się po końcu rundy; dla T celem przed wejściem jest też mid, a przy zmyłce także drugi site.
+- **Podobieństwo**: próg 0,55 zamiast 0,45. Przy 0,45 nie powstawał żaden schemat.
+- **Runda wzorcowa**: +0,15, gdy rywale grali eco.
+- **`Example`**: `rounds` = 1, `plantShare` i pozostałe liczby null. Rodzaj rundy, który ma już schemat, nie dostaje przykładu.
+- **Nazwa CT** z fazą mida: „Zajęcie mida → obrona A”.
+- **`share` i `effect`** są w `PlayThrowDto`, `suggestedRole` w `PlayPlayerDto`; numer wersji wyniku to `version`.
+
+**Na czym sprawdzone.** Dziesięć własnych meczów z lokalnych powtórek (8 × Mirage, Anubis, Nuke), **nie demki pro**. Potwierdzone na nich: promień i wysokość site'u (najdalsze podłożenie 365 od środka na Mirage; na Nuke site'y dzieli 370 w pionie), czas kontroli, próg podobieństwa (77% i 66% par poniżej 0,55 to ten sam rodzaj rundy, wobec 29% i 34% wśród wszystkich par) i próg tego samego ustawienia (granaty powtarzane 76–100%, przypadkowe 23–50%). Pozostałe progi oznaczone w kodzie „estimate” czekają na demki pro.
+
+**Diagnostyka** (wypisuje rundy z fazami, rolami i powodem odrzucenia granatów; bez nicków i SteamID; folder na timeline'y musi leżeć poza repozytorium):
+
+```bash
+dotnet run --project backend/tools/HarnasHub.PlayDiagnostics -c Release -- <folder na timeline'y> Mirage T <pliki .dem lub timeline'y> --rounds
+```
+
 ---
 
 ## 4. Jak rzucić
@@ -664,11 +690,11 @@ Czyste funkcje bez bazy i plików: `PhaseDetector`, `RoundSimilarity`, `PatternF
 **Testy**: każda faza na sztucznej rundzie; zmyłka; runda bez podłożenia; Nuke (dwa site'y jeden nad drugim); scalanie momentów; tabela 3.8 wiersz po wierszu, także z `UtilityHits` null; role, remis i brak AWP; wynik niezależny od kolejności; próg schematu i przejście na `Example`; granat o rozrzuconych kątach odpada. `BestPlaysEndpointsTests` zakłada jeden endpoint i wymaga poprawki.
 
 **Gotowe, gdy**
-- [ ] taktyka ma co najmniej 3 momenty, od ustawienia do końca rundy, i pięciu nazwanych graczy;
-- [ ] każdy rzut ma rzucającego, cel i sekundę;
-- [ ] żadna nazwa nie ma postaci „Typ · czas”;
-- [ ] w kodzie i tekstach generatora nie ma „Nasze mecze”;
-- [ ] progi sprawdzone na prawdziwych demkach albo jasno napisane, że nie było na czym.
+- [x] taktyka ma co najmniej 3 momenty, od ustawienia do końca rundy, i pięciu nazwanych graczy;
+- [x] każdy rzut ma rzucającego, cel i sekundę;
+- [x] żadna nazwa nie ma postaci „Typ · czas”;
+- [x] w kodzie i tekstach generatora nie ma „Nasze mecze”;
+- [x] progi sprawdzone na prawdziwych demkach albo jasno napisane, że nie było na czym.
 
 ### S6: edytor i odtwarzacz
 

@@ -36,7 +36,32 @@ public class PlayHelpersTests
 	[InlineData(200f, true, ThrowMovement.Running)]
 	[InlineData(0f, false, ThrowMovement.Jumping)]
 	public void The_lineup_names_the_movement(float speed, bool onGround, ThrowMovement expected) =>
-		Assert.Equal(expected, ThrowSelection.Lineup(new DemoThrowLineup(1, 2, 3, 4, 5, speed, onGround, false))!.Movement);
+		Assert.Equal(expected, ThrowSelection.Lineup(
+			PlayFactory.Throw(0f, lineup: new DemoThrowLineup(1, 2, 3, 4, 5, speed, onGround, false)))!.Movement);
+
+	[Fact]
+	public void The_lineup_says_where_the_thrower_came_from()
+	{
+		var thrown = PlayFactory.Throw(0f, lineup: PlayFactory.Lineup) with { Approach = PlayFactory.Mid };
+
+		var lineup = ThrowSelection.Lineup(thrown)!;
+
+		Assert.Equal((PlayFactory.Mid.RadarX, PlayFactory.Mid.RadarY), (lineup.ApproachX, lineup.ApproachY));
+		Assert.Null(ThrowSelection.Lineup(thrown with { Approach = null })!.ApproachX);
+	}
+
+	[Fact]
+	public void The_same_lineup_is_found_across_the_turn_of_the_circle()
+	{
+		PlayThrow Aimed(int id, float pitch, float yaw) =>
+			PlayFactory.Throw(0f, id: id, lineup: PlayFactory.Lineup with { Pitch = pitch, Yaw = yaw });
+
+		var same = ThrowSelection.SameLineup(
+			[Aimed(1, -10f, 179f), Aimed(2, -10f, -179f), Aimed(3, -10f, 180f), Aimed(4, -10f, 90f), Aimed(5, -20f, 180f), PlayFactory.Throw(0f)]);
+
+		Assert.Equal([1, 2, 3], same.Select(t => t.Id));
+		Assert.Empty(ThrowSelection.SameLineup([PlayFactory.Throw(0f)]));
+	}
 
 	[Fact]
 	public void The_median_and_the_representative_prefer_a_throw_with_a_lineup()
@@ -48,7 +73,7 @@ public class PlayHelpersTests
 
 		Assert.Equal(2, chosen.Id);
 		Assert.Equal(2.5f, ThrowSelection.Median([4f, 1f, 3f, 2f]));
-		Assert.Null(ThrowSelection.Lineup(null));
+		Assert.Null(ThrowSelection.Lineup(PlayFactory.Throw(0f)));
 	}
 
 	[Fact]
