@@ -8,7 +8,7 @@ using HarnasHub.Core.Enums;
 
 namespace HarnasHub.Tests.Application.Features.Tactics.Shared;
 
-/// <summary>Covers the texts generated for imported grenades and the nade-library duplicate detection.</summary>
+/// <summary>Covers the time format and the nade-library duplicate detection.</summary>
 public class DemoNadeFormatterTests
 {
 	#region Public Methods
@@ -21,23 +21,6 @@ public class DemoNadeFormatterTests
 	public void FormatTime_formats_minutes_and_seconds(float seconds, string expected)
 	{
 		Assert.Equal(expected, DemoNadeFormatter.FormatTime(seconds));
-	}
-
-	[Fact]
-	public void PointDescription_combines_type_nick_and_time()
-	{
-		Assert.Equal("Smoke · kacper · 0:14", DemoNadeFormatter.PointDescription(GrenadeType.Smoke, "kacper", 14.2f));
-		Assert.Equal("HE · kacper · 1:00", DemoNadeFormatter.PointDescription(GrenadeType.Frag, "kacper", 60f));
-	}
-
-	[Fact]
-	public void NadeTitle_marks_the_demo_origin_and_fits_the_title_limit()
-	{
-		Assert.Equal("Flash – kacper (z demki)", DemoNadeFormatter.NadeTitle(GrenadeType.Flash, "kacper"));
-
-		var longTitle = DemoNadeFormatter.NadeTitle(GrenadeType.Molotov, new string('x', 200));
-		Assert.Equal(100, longTitle.Length);
-		Assert.EndsWith(" (z demki)", longTitle);
 	}
 
 	[Fact]

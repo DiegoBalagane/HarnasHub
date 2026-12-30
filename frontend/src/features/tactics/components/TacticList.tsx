@@ -87,8 +87,9 @@ export function TacticList({ onSelect, mapName }: TacticListProps) {
               <Badge>{economyLabels[tactic.economy]}</Badge>
             </span>
             <span className="text-sm text-text-muted">
-              {tactic.mapName} · {mapSideLabels[tactic.side]} · {tactic.pointCount}{' '}
-              {plural(tactic.pointCount, 'punkt', 'punkty', 'punktów')}
+              {tactic.mapName} · {mapSideLabels[tactic.side]} · {tactic.stepCount}{' '}
+              {plural(tactic.stepCount, 'moment', 'momenty', 'momentów')} · {tactic.throwCount}{' '}
+              {plural(tactic.throwCount, 'rzut', 'rzuty', 'rzutów')}
             </span>
             {tactic.note && <span className="line-clamp-2 text-sm text-text-subtle">{tactic.note}</span>}
             {effectiveness?.mapCalibrated && (

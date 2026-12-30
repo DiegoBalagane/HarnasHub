@@ -76,7 +76,7 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 
 	#region Private Methods
 
-	/// <summary>Removes his goals, grenade levels and read receipts, and unassigns tactic points and round comments.</summary>
+	/// <summary>Removes his goals, grenade levels and read receipts, and unassigns tactic players, tactic points and round comments.</summary>
 	private async Task RemoveMembershipTracesAsync(Guid userId, CancellationToken cancellationToken)
 	{
 		dbContext.PlayerGoals.RemoveRange(
@@ -85,6 +85,11 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 			await dbContext.NadeSkills.Where(s => s.UserId == userId).ToListAsync(cancellationToken));
 		dbContext.ReadReceipts.RemoveRange(
 			await dbContext.ReadReceipts.Where(r => r.UserId == userId).ToListAsync(cancellationToken));
+
+		foreach (var player in await dbContext.TacticPlayers.Where(p => p.AssignedUserId == userId).ToListAsync(cancellationToken))
+		{
+			player.AssignedUserId = null;
+		}
 
 		foreach (var point in await dbContext.TacticPoints.Where(p => p.AssignedUserId == userId).ToListAsync(cancellationToken))
 		{

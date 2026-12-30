@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import { stubRoutes } from '../../test/stubRoutes'
 import { assigneeValue, parseAssignee } from './assignee'
-import { MyTacticPoints } from './components/MyTacticPoints'
+import { MyTacticTasks } from './components/MyTacticTasks'
 
 describe('point assignee', () => {
   it('round-trips a player, a role and nobody', () => {
@@ -15,8 +15,8 @@ describe('point assignee', () => {
   })
 })
 
-describe('MyTacticPoints', () => {
-  it('lists my points and opens their tactic', async () => {
+describe('MyTacticTasks', () => {
+  it('lists my tasks and opens their tactic', async () => {
     stubRoutes({
       '/api/tactics': [
         {
@@ -24,24 +24,28 @@ describe('MyTacticPoints', () => {
           tacticName: 'B',
           mapName: 'Mirage',
           side: 'T',
-          number: 2,
-          description: 'Smoke',
+          playerLabel: 'Wejście',
+          stepNumber: 2,
+          stepTitle: 'Wejście na A',
+          second: 48,
+          kind: 'Throw',
+          description: 'Odcina pomoc.',
           nadeTitle: null,
         },
       ],
     })
     const onSelect = vi.fn()
-    renderWithProviders(<MyTacticPoints onSelect={onSelect} />)
+    renderWithProviders(<MyTacticTasks onSelect={onSelect} />)
 
-    await userEvent.click(await screen.findByRole('button', { name: /B · punkt 2/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Rzut · moment 2 \(Wejście na A\) · 0:48/ }))
 
     expect(onSelect).toHaveBeenCalledWith('t1')
   })
 
   it('explains an empty list', async () => {
     stubRoutes({})
-    renderWithProviders(<MyTacticPoints onSelect={vi.fn()} />)
+    renderWithProviders(<MyTacticTasks onSelect={vi.fn()} />)
 
-    expect(await screen.findByText('Nie masz jeszcze punktów w taktykach.')).toBeInTheDocument()
+    expect(await screen.findByText('Nie masz jeszcze zadań w taktykach.')).toBeInTheDocument()
   })
 })

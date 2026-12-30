@@ -223,6 +223,19 @@ Kolejność: mapa, nazwa taktyki, `Player` na początku, dalej po numerze moment
 - `Purpose` = podany opis albo null;
 - `Positions` z żądania trafiają jako punkty do pierwszego momentu.
 
+### 2.8 Decyzje dopisane przy S4
+
+Tam, gdzie projekt miał lukę, przyjęto najprostsze rozwiązanie:
+
+- **Pusta `label` gracza** zapisuje się jako „Gracz N”.
+- **`POST /api/tactics`**: `players` i `steps` są niezależnie opcjonalne; brakująca część dostaje wartości domyślne. `POST` i `PUT` zwracają ten sam szczegół co `GET`, razem z `mySlots`.
+- **`addThrowsToNadeLibrary`**: opis wpisu to `Purpose`; rzut bez punktu startu albo z `nadeEntryId` zostaje bez zmian.
+- **Tytuł wpisu w bibliotece przy imporcie**: podany `title`, a bez niego nazwa z typu i stref. Dawne „… (z demki)” znika razem z `DemoNadeFormatter.NadeTitle` i `PointDescription`.
+- **Import**: nowy moment zaczyna się też po 10 rzutach (limit z 2.5); sekundy powyżej 200 są przycinane; opis dłuższy niż 200 znaków jest w `Purpose` skracany, a w bibliotece zostaje cały.
+- **Moje zadania**: `Point` nie ma `PlayerLabel`; `Second` rzutu to jego sekunda w dół, a bez niej sekunda momentu.
+- **Skuteczność**: granat z rzutu ma typ rzutu; przy dwóch momentach w tej samej sekundzie pozycje bierze się z późniejszego.
+- **Frontend**: `MyTacticPoints` jest już zastąpiony przez `MyTacticTasks`; S6 dodaje do niego otwieranie na momencie (`step`) i grupowanie. Do S6 stary edytor pokazuje tylko punkty pierwszego momentu, więc rzutów (także z importu demki i z „Z demek”) jeszcze w nim nie widać.
+
 ---
 
 ## 3. Algorytm z demek pro (S5)

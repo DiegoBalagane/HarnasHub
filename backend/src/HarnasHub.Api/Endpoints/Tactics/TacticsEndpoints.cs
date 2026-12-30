@@ -11,7 +11,7 @@ using HarnasHub.Application.Features.Tactics.GetTacticEffectiveness;
 using HarnasHub.Application.Features.Tactics.Shared;
 using HarnasHub.Application.Features.Tactics.UpdateTactic;
 using HarnasHub.Core.Enums;
-using HarnasHub.Application.Features.Tactics.GetMyTacticPoints;
+using HarnasHub.Application.Features.Tactics.GetMyTacticTasks;
 using MediatR;
 
 namespace HarnasHub.Api.Endpoints.Tactics;
@@ -39,9 +39,9 @@ public class TacticsEndpoints : IEndpoint
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).WithListLimit(ListLimits.Tactics);
 
-		group.MapGet("/my-points", async (MapName? mapName, ISender sender, CancellationToken cancellationToken) =>
+		group.MapGet("/my-tasks", async (MapName? mapName, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new GetMyTacticPointsQuery(mapName), cancellationToken);
+			var result = await sender.Send(new GetMyTacticTasksQuery(mapName), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 
@@ -59,7 +59,9 @@ public class TacticsEndpoints : IEndpoint
 
 		group.MapPost("/", async (CreateTacticRequest request, ISender sender, CancellationToken cancellationToken) =>
 		{
-			var command = new CreateTacticCommand(request.MapName, request.Side, request.Name, request.Economy, request.Note);
+			var command = new CreateTacticCommand(
+				request.MapName, request.Side, request.Name, request.Economy, request.Note, request.Players, request.Steps,
+				request.AddThrowsToNadeLibrary);
 			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager));
@@ -70,7 +72,7 @@ public class TacticsEndpoints : IEndpoint
 			ISender sender,
 			CancellationToken cancellationToken) =>
 		{
-			var command = new UpdateTacticCommand(tacticId, request.Name, request.Economy, request.Note, request.Points);
+			var command = new UpdateTacticCommand(tacticId, request.Name, request.Economy, request.Note, request.Players, request.Steps);
 			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager));
@@ -108,10 +110,19 @@ public class TacticsEndpoints : IEndpoint
 }
 
 /// <summary>Request body for POST /api/tactics.</summary>
-public record CreateTacticRequest(MapName MapName, MapSide Side, string Name, EconomyType Economy, string? Note);
+public record CreateTacticRequest(
+	MapName MapName,
+	MapSide Side,
+	string Name,
+	EconomyType Economy,
+	string? Note,
+	List<TacticPlayerDto>? Players = null,
+	List<TacticStepDto>? Steps = null,
+	bool AddThrowsToNadeLibrary = false);
 
 /// <summary>Request body for PUT /api/tactics/{tacticId}.</summary>
-public record UpdateTacticRequest(string Name, EconomyType Economy, string? Note, List<TacticPointInput> Points);
+public record UpdateTacticRequest(
+	string Name, EconomyType Economy, string? Note, List<TacticPlayerDto> Players, List<TacticStepDto> Steps);
 
 /// <summary>Request body for POST /api/tactics/import-demo/extract.</summary>
 public record ExtractDemoNadesRequest(string ObjectKey);

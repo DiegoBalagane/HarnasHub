@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl'
-import { MyTacticPoints } from './MyTacticPoints'
+import { MyTacticTasks } from './MyTacticTasks'
 import type { MapName } from '../../../services/nadesApi'
 import { TacticEditor } from './TacticEditor'
 import { TacticList } from './TacticList'
@@ -47,7 +47,7 @@ export function TacticsTab({ mapName }: TacticsTabProps) {
         }}
       />
       {isMine ? (
-        <MyTacticPoints onSelect={select} mapName={mapName} />
+        <MyTacticTasks onSelect={select} mapName={mapName} />
       ) : (
         <TacticList onSelect={select} mapName={mapName} />
       )}

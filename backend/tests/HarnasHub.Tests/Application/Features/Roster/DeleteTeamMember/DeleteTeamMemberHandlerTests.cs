@@ -70,7 +70,8 @@ public class DeleteTeamMemberHandlerTests
 		dbContext.PlayerGoals.Add(new PlayerGoal { Id = Guid.NewGuid(), UserId = userId, Metric = GoalMetric.Kast, Target = 70, Matches = 5 });
 		dbContext.NadeSkills.Add(new NadeSkill { Id = Guid.NewGuid(), NadeEntryId = Guid.NewGuid(), UserId = userId });
 		dbContext.ReadReceipts.Add(new ReadReceipt { Id = Guid.NewGuid(), TargetId = Guid.NewGuid(), UserId = userId });
-		dbContext.TacticPoints.Add(new TacticPoint { Id = Guid.NewGuid(), TacticId = Guid.NewGuid(), AssignedUserId = userId });
+		dbContext.TacticPoints.Add(new TacticPoint { Id = Guid.NewGuid(), StepId = Guid.NewGuid(), AssignedUserId = userId });
+		dbContext.TacticPlayers.Add(new TacticPlayer { TacticId = Guid.NewGuid(), Slot = 1, Label = "A", AssignedUserId = userId });
 		dbContext.RoundComments.Add(new RoundComment { Id = Guid.NewGuid(), MatchResultId = Guid.NewGuid(), RoundNumber = 1, Text = "x", AuthorUserId = Guid.NewGuid(), TaggedUserId = userId });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
@@ -82,6 +83,7 @@ public class DeleteTeamMemberHandlerTests
 		Assert.Empty(await dbContext.NadeSkills.ToListAsync());
 		Assert.Empty(await dbContext.ReadReceipts.ToListAsync());
 		Assert.Null((await dbContext.TacticPoints.SingleAsync()).AssignedUserId);
+		Assert.Null((await dbContext.TacticPlayers.SingleAsync()).AssignedUserId);
 		Assert.Null((await dbContext.RoundComments.SingleAsync()).TaggedUserId);
 	}
 

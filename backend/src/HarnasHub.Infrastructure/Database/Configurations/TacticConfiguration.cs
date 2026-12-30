@@ -20,9 +20,14 @@ public class TacticConfiguration : IEntityTypeConfiguration<Tactic>
 		builder.Property(t => t.Name).HasMaxLength(100);
 		builder.Property(t => t.Note).HasMaxLength(500);
 
-		builder.HasMany(t => t.Points)
+		builder.HasMany(t => t.Players)
 			.WithOne()
 			.HasForeignKey(p => p.TacticId)
+			.OnDelete(DeleteBehavior.Cascade);
+
+		builder.HasMany(t => t.Steps)
+			.WithOne()
+			.HasForeignKey(s => s.TacticId)
 			.OnDelete(DeleteBehavior.Cascade);
 	}
 

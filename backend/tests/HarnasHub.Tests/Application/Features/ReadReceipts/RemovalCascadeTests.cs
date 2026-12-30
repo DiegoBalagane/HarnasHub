@@ -67,8 +67,8 @@ public class RemovalCascadeTests
 		var failed = delete
 			? (await new DeleteTacticHandler(_db, new TestRealtimeNotifier())
 				.Handle(new DeleteTacticCommand(tactic.Id), CancellationToken.None)).IsError
-			: (await new UpdateTacticHandler(_db, new TestRealtimeNotifier())
-				.Handle(new UpdateTacticCommand(tactic.Id, "B2", default, null, []), CancellationToken.None)).IsError;
+			: (await new UpdateTacticHandler(_db, new TestCurrentUserService(Guid.NewGuid()), new TestRealtimeNotifier())
+				.Handle(new UpdateTacticCommand(tactic.Id, "B2", default, null, [], []), CancellationToken.None)).IsError;
 
 		Assert.False(failed);
 		Assert.Empty(_db.ReadReceipts);

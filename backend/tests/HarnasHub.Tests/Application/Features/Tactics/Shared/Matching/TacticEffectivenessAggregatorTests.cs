@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Common.Maps;
 using HarnasHub.Application.Features.Tactics.Shared.Matching;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
@@ -45,13 +46,11 @@ public class TacticEffectivenessAggregatorTests
 			MapName = MapName.Mirage,
 			Side = MapSide.T,
 			Name = "A exec",
-			CreatedAtUtc = DateTime.UtcNow,
-			Points =
-			[
-				new TacticPoint { Id = Guid.NewGuid(), Order = 1, X = 0.1f, Y = 0.2f, NadeEntryId = nade.Id },
-				new TacticPoint { Id = Guid.NewGuid(), Order = 2, X = 0.3f, Y = 0.4f }
-			]
+			CreatedAtUtc = DateTime.UtcNow
 		};
+		var step = TacticSeed.AddStep(tactic);
+		step.Points.Add(TacticSeed.Point(1, 0.1f, 0.2f, nade: nade.Id));
+		step.Points.Add(TacticSeed.Point(2, 0.3f, 0.4f));
 		dbContext.NadeEntries.Add(nade);
 		dbContext.Tactics.Add(tactic);
 		dbContext.Tactics.Add(new Tactic { Id = Guid.NewGuid(), MapName = MapName.Ancient, Side = MapSide.T, Name = "Other map", CreatedAtUtc = DateTime.UtcNow });
@@ -64,9 +63,43 @@ public class TacticEffectivenessAggregatorTests
 		Assert.Contains(target.Points, p => !p.IsGrenade && p.GrenadeType is null);
 	}
 
+	[Fact]
+	public async Task Should_load_early_throws_and_one_early_step_without_spawns()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var spawn = Centre(MapZoneKind.TSpawn);
+		var mid = Centre(MapZoneKind.Mid);
+		var tactic = TacticSeed.Add(dbContext, name: "A exec");
+		var setup = TacticSeed.AddStep(tactic, 12);
+		setup.Positions.Add(new TacticStepPosition { Slot = 1, X = 0.9f, Y = 0.9f });
+		var control = TacticSeed.AddStep(tactic, 20);
+		control.Positions.Add(new TacticStepPosition { Slot = 1, X = spawn.X, Y = spawn.Y });
+		control.Positions.Add(new TacticStepPosition { Slot = 2, X = mid.X, Y = mid.Y });
+		control.Throws.Add(TacticSeed.Throw(1, 22f));
+		control.Throws.Add(TacticSeed.Throw(2, 30f, type: GrenadeType.Flash));
+		control.Throws.Add(TacticSeed.Throw(3, 41f));
+		var sparse = TacticSeed.Add(dbContext, name: "Too little");
+		TacticSeed.AddStep(sparse, 15).Throws.Add(TacticSeed.Throw(1, 15f));
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		var targets = await TacticEffectivenessAggregator.LoadTargetsAsync(dbContext, MapName.Mirage, CancellationToken.None);
+
+		var full = targets.Single(t => t.TacticId == tactic.Id);
+		Assert.Equal(2, full.Points.Count(p => p.IsGrenade));
+		var position = Assert.Single(full.Points, p => !p.IsGrenade);
+		Assert.Equal((mid.X, mid.Y), (position.X, position.Y));
+		Assert.Empty(targets.Single(t => t.TacticId == sparse.Id).Points);
+	}
+
 	#endregion
 
 	#region Private Methods
+
+	private static (float X, float Y) Centre(MapZoneKind kind)
+	{
+		var polygon = MapZones.For(MapName.Mirage).First(z => z.Kind == kind).Polygon;
+		return (polygon.Average(p => p.X), polygon.Average(p => p.Y));
+	}
 
 	private static RoundSignature Round(int number, bool won, bool far = false) =>
 		new(number, MapSide.T, won, true, [far ? new SignaturePoint(0.9f, 0.9f) : new SignaturePoint(0.5f, 0.5f)], []);

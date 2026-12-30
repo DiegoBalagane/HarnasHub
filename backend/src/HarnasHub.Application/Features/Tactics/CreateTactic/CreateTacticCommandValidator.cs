@@ -1,4 +1,5 @@
 using FluentValidation;
+using HarnasHub.Application.Features.Tactics.Shared;
 
 namespace HarnasHub.Application.Features.Tactics.CreateTactic;
 
@@ -21,6 +22,10 @@ public class CreateTacticCommandValidator : AbstractValidator<CreateTacticComman
 
 		RuleFor(x => x.Note)
 			.MaximumLength(500).WithMessage("Notatka może mieć maksymalnie 500 znaków.");
+
+		// Left out means a new tactic's defaults.
+		RuleFor(x => x.Players!).SetValidator(new TacticPlayersValidator()).When(x => x.Players is not null);
+		RuleFor(x => x.Steps!).SetValidator(new TacticStepsValidator()).When(x => x.Steps is not null);
 	}
 
 	#endregion

@@ -25,6 +25,10 @@ public interface IApplicationDbContext
 	DbSet<UserSecondaryTeamRole> UserSecondaryTeamRoles { get; }
 	DbSet<Tactic> Tactics { get; }
 	DbSet<TacticPoint> TacticPoints { get; }
+	DbSet<TacticPlayer> TacticPlayers { get; }
+	DbSet<TacticStep> TacticSteps { get; }
+	DbSet<TacticStepPosition> TacticStepPositions { get; }
+	DbSet<TacticThrow> TacticThrows { get; }
 	DbSet<Tournament> Tournaments { get; }
 	DbSet<League> Leagues { get; }
 	DbSet<AnalysisBoard> AnalysisBoards { get; }
