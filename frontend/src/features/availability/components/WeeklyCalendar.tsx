@@ -12,6 +12,7 @@ import { addDaysIso, buildWeekDates, entryFor, toIsoDate } from '../weekDates'
 import { DayAvailabilityEditor } from './DayAvailabilityEditor'
 import { BulkAvailabilityDialog } from './week/BulkAvailabilityDialog'
 import { CellPopover } from './week/CellPopover'
+import { NoteView, WeekNotes } from './week/WeekNotes'
 import { WeekGrid } from './week/WeekGrid'
 import { WeekToolbar, type AvailabilityTab } from './week/WeekToolbar'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
@@ -31,7 +32,7 @@ export function WeeklyCalendar() {
     tab === 'history' ? addDaysIso(currentWeekStart, -7) : currentWeekStart,
   )
   const [dayIndex, setDayIndex] = useState(0)
-  const [cell, setCell] = useState<{ date: string; rect: DOMRect } | null>(null)
+  const [cell, setCell] = useState<{ userId: string; date: string; rect: DOMRect } | null>(null)
   const [isBulkOpen, setIsBulkOpen] = useState(false)
   const { data, isLoading, isError } = useWeekAvailability(weekStart)
   const { data: events } = useUpcomingEvents()
@@ -68,10 +69,17 @@ export function WeeklyCalendar() {
   )
   const myRow = members.find((member) => member.userId === currentUserId)
 
+  const cellMember = cell ? members.find((member) => member.userId === cell.userId) : undefined
+
   const closeCell = useCallback(() => setCell(null), [])
   // Past days live exclusively in the History tab (read-only), matching the backend's not-in-the-past edit rule.
   const canEditDate = useCallback((date: string) => !isHistory && date >= todayIso, [isHistory, todayIso])
-  const openCell = useCallback((date: string, rect: DOMRect) => setCell({ date, rect }), [])
+  const openCell = useCallback(
+    (userId: string, date: string, rect: DOMRect) => setCell({ userId, date, rect }),
+    [],
+  )
+
+  const canEditCell = cell !== null && cell.userId === currentUserId && canEditDate(cell.date)
 
   function goToWeek(next: string, nextDayIndex = 0) {
     setWeekStart(next)
@@ -112,7 +120,7 @@ export function WeeklyCalendar() {
     dates: visibleDates,
     currentUserId,
     canEditDate,
-    activeDate: cell?.date ?? null,
+    activeCell: cell,
     onCellOpen: openCell,
     onBulk: myRow && !isHistory ? () => setIsBulkOpen(true) : undefined,
   }
@@ -158,17 +166,26 @@ export function WeeklyCalendar() {
       {hasData && (
         <>
           <WeekGrid members={members} todayIso={todayIso} eventsByDate={eventsByDate} {...rowProps} />
+          <WeekNotes members={members} dates={weekDates} />
         </>
       )}
 
-      {cell && myRow && (
-        <CellPopover anchor={cell.rect} onClose={closeCell}>
-          <DayAvailabilityEditor
-            key={cell.date}
-            date={cell.date}
-            entry={entryFor(myRow, cell.date)}
-            onClose={closeCell}
-          />
+      {cell && cellMember && (
+        <CellPopover
+          anchor={cell.rect}
+          onClose={closeCell}
+          title={canEditCell ? 'Edycja dostępności' : 'Notatka'}
+        >
+          {canEditCell ? (
+            <DayAvailabilityEditor
+              key={cell.date}
+              date={cell.date}
+              entry={entryFor(cellMember, cell.date)}
+              onClose={closeCell}
+            />
+          ) : (
+            <NoteView member={cellMember} date={cell.date} onClose={closeCell} />
+          )}
         </CellPopover>
       )}
 

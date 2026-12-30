@@ -9,8 +9,9 @@ export interface RowShared {
   dates: string[]
   currentUserId: string | null
   canEditDate: (date: string) => boolean
-  activeDate: string | null
-  onCellOpen: (date: string, rect: DOMRect) => void
+  /** Cell whose popover is open. */
+  activeCell: { userId: string; date: string } | null
+  onCellOpen: (userId: string, date: string, rect: DOMRect) => void
   /** Opens the bulk "set for the week" dialog; the button shows only on the own row and only when given. */
   onBulk?: () => void
 }
@@ -28,7 +29,7 @@ export const MemberRow = React.memo(function MemberRow({
   dates,
   currentUserId,
   canEditDate,
-  activeDate,
+  activeCell,
   onCellOpen,
   onBulk,
 }: MemberRowProps) {
@@ -79,8 +80,8 @@ export const MemberRow = React.memo(function MemberRow({
             name={`${name} ${date}`}
             mine={mine}
             editable={mine && canEditDate(date)}
-            active={mine && activeDate === date}
-            onOpen={(rect) => onCellOpen(date, rect)}
+            active={activeCell?.userId === member.userId && activeCell.date === date}
+            onOpen={(rect) => onCellOpen(member.userId, date, rect)}
           />
         </div>
       ))}

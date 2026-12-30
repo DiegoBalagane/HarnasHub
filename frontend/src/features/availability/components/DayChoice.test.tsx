@@ -80,4 +80,31 @@ describe('DayChoice', () => {
 
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Częściowo' })).toBeChecked())
   })
+
+  it('opens the note field only on request and shows a saved note as text', async () => {
+    useAuthStore.setState({ userId: 'me' })
+    let note: string | null = null
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: unknown, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          note = (JSON.parse(String(init.body)) as { note: string | null }).note
+          return Promise.resolve(json({}))
+        }
+        const day = { ...week.members[0].days[0], note }
+        return Promise.resolve(json({ members: [{ userId: 'me', days: [day] }] }))
+      }),
+    )
+    renderWithProviders(<Harness />)
+
+    const add = await screen.findByRole('button', { name: 'Dodaj notatkę' })
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+
+    await userEvent.click(add)
+    await userEvent.type(screen.getByRole('textbox', { name: 'Notatka' }), 'Będę po 21')
+    await userEvent.click(screen.getByRole('button', { name: 'Zapisz' }))
+
+    expect(await screen.findByText('Będę po 21')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
 })

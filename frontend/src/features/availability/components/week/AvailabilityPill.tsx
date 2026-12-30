@@ -17,13 +17,14 @@ interface AvailabilityPillProps {
   name: string
   /** Own row: slightly stronger look. */
   mine: boolean
-  /** Editable cells render as buttons that report their screen rect to the caller. */
+  /** Editable cells open the editor. */
   editable: boolean
   active: boolean
-  onOpen?: (rect: DOMRect) => void
+  /** Called with the screen rect on click; used by editable cells and by cells that carry a note. */
+  onOpen: (rect: DOMRect) => void
 }
 
-/** Slim status pill for one player on one day: colour by status, hours for partial, dashed outline for no answer. */
+/** Slim status pill for one player on one day: colour by status, hours for partial, dashed outline for no answer, note icon when there is a note to open. */
 export const AvailabilityPill = React.memo(function AvailabilityPill({
   entry,
   name,
@@ -36,23 +37,22 @@ export const AvailabilityPill = React.memo(function AvailabilityPill({
   const className = `relative flex h-full max-h-11 min-h-11 w-full items-center justify-center truncate rounded-full border px-2 text-xs leading-none ${
     kindClass[view.kind]
   } ${mine ? 'font-semibold' : ''} ${active ? 'ring-2 ring-text' : ''}`
-  const title = entry?.note ? `${view.label} — ${entry.note}` : view.label
-  // The note is shown on the pill itself (truncated), the full text in the tooltip — a lone dot was easy to miss.
+  const hasNote = Boolean(entry?.note)
+  const accessibleName = `${name}: ${view.label}${hasNote ? ', jest notatka' : ''}`
   const content = (
-    <span className="min-w-0 truncate">
-      {view.text}
-      {entry?.note && (
-        <span className="opacity-80">
-          {' '}
-          · <Icon name="note" className="inline h-3 w-3" /> {entry.note}
+    <span className="flex min-w-0 items-center gap-1">
+      <span className="min-w-0 truncate">{view.text}</span>
+      {hasNote && (
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-500 text-primary-950">
+          <Icon name="note" className="h-3.5 w-3.5" />
         </span>
       )}
     </span>
   )
 
-  if (!editable) {
+  if (!editable && !hasNote) {
     return (
-      <div role="img" aria-label={`${name}: ${view.label}`} title={title} className={className}>
+      <div role="img" aria-label={accessibleName} title={view.label} className={className}>
         {content}
       </div>
     )
@@ -61,9 +61,9 @@ export const AvailabilityPill = React.memo(function AvailabilityPill({
   return (
     <button
       type="button"
-      aria-label={`${name}: ${view.label}`}
-      title={`${title} — kliknij, aby zmienić`}
-      onClick={(event) => onOpen?.(event.currentTarget.getBoundingClientRect())}
+      aria-label={accessibleName}
+      title={`${view.label} — kliknij, aby ${editable ? 'zmienić' : 'przeczytać notatkę'}`}
+      onClick={(event) => onOpen(event.currentTarget.getBoundingClientRect())}
       className={`${className} cursor-pointer transition hover:brightness-125`}
     >
       {content}

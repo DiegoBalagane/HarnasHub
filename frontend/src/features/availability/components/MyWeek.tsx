@@ -62,9 +62,9 @@ export function MyWeek() {
           Jak w zeszłym tygodniu
         </Button>
       </div>
-      <ul className="grid gap-x-6 gap-y-3 lg:grid-cols-2">
+      <ul className="grid gap-2 lg:grid-cols-2">
         {dates.map((date) => (
-          <li key={date} className="flex flex-col gap-1">
+          <li key={date} className="flex min-w-0 flex-col gap-1 rounded-lg border border-surface-border p-2">
             <p className="text-sm font-medium first-letter:uppercase">
               {date === today ? 'Dzisiaj' : dayFormatter.format(parseIsoDate(date))}
             </p>
