@@ -8,7 +8,8 @@ using HarnasHub.Core.Enums;
 namespace HarnasHub.Application.Features.BestPlays.Shared;
 
 /// <summary>Finds the grenades that are thrown the same way again and again, do something and whose rounds went better
-/// than after an average throw.</summary>
+/// than after an average throw. In pistol, eco and force rounds the most thrown ones are shown, whatever came of
+/// them.</summary>
 public static class NadeRanker
 {
 	#region Public Methods
@@ -16,7 +17,12 @@ public static class NadeRanker
 	/// <summary>The best <paramref name="count"/> groups. <paramref name="rounds"/> must be in an order that depends only
 	/// on the data.</summary>
 	public static List<BestNadeDto> Rank(
-		IReadOnlyList<SideRound> rounds, MapLayout layout, IRoundChance chance, MapSide side, int count)
+		IReadOnlyList<SideRound> rounds,
+		MapLayout layout,
+		IRoundChance chance,
+		MapSide side,
+		int count,
+		RoundKind kind = RoundKind.Any)
 	{
 		if (count == 0)
 		{
@@ -41,10 +47,12 @@ public static class NadeRanker
 			.SelectMany(type => SpotClusterer
 				.Cluster(type.ToList(), s => s.Throw.Land, BestPlaysRules.SpotRadius, BestPlaysRules.SpotHeight)
 				.SelectMany(landing => SpotClusterer.Cluster(landing, s => s.Throw.From, BestPlaysRules.SpotRadius, BestPlaysRules.SpotHeight)))
-			.Select(group => Evaluate(group, phaseMeans, layout, side))
+			.Select(group => Evaluate(group, phaseMeans, layout, side, kind.ByFrequency(), rounds.Count))
 			.OfType<(double Score, BestNadeDto Nade)>()
 			.OrderByDescending(x => x.Score)
 			.ThenByDescending(x => x.Nade.Rounds)
+			.ThenByDescending(x => x.Nade.Series)
+			.ThenByDescending(x => x.Nade.WinRate)
 			.ThenBy(x => x.Nade.Type)
 			.ThenBy(x => x.Nade.LandX)
 			.ThenBy(x => x.Nade.LandY)
@@ -65,7 +73,12 @@ public static class NadeRanker
 	}
 
 	private static (double Score, BestNadeDto Nade)? Evaluate(
-		List<ScoredThrow> group, Dictionary<int, double> phaseMeans, MapLayout layout, MapSide side)
+		List<ScoredThrow> group,
+		Dictionary<int, double> phaseMeans,
+		MapLayout layout,
+		MapSide side,
+		bool byFrequency,
+		int kindRounds)
 	{
 		// A group counts once per round: the first throw.
 		var firsts = group
@@ -75,7 +88,9 @@ public static class NadeRanker
 			.Select(g => g.MinBy(s => (s.Throw.Second, s.Throw.Id))!)
 			.ToList();
 		var series = firsts.Select(s => s.Round.SeriesKey).Distinct().Count();
-		if (firsts.Count < BestPlaysRules.ProNadeRounds || series < BestPlaysRules.ProSeries)
+		if (byFrequency
+			? firsts.Count < BestPlaysRules.FrequentNadeRounds
+			: firsts.Count < BestPlaysRules.ProNadeRounds || series < BestPlaysRules.ProSeries)
 		{
 			return null;
 		}
@@ -85,7 +100,7 @@ public static class NadeRanker
 		var repeated = ThrowSelection.SameLineup(throws);
 		if (repeated.Count == 0
 			|| repeated.Count < throws.Count(t => t.Lineup is not null) * BestPlaysRules.SameLineupShare
-			|| !Works(throws, layout))
+			|| !Works(throws, layout, byFrequency))
 		{
 			return null;
 		}
@@ -93,7 +108,8 @@ public static class NadeRanker
 		var estimate = Uncertainty.Estimate(firsts
 			.Select(s => (s.Round.SeriesKey, s.Change - phaseMeans[TableChance.Phase(s.Throw.Second)]))
 			.ToList());
-		var score = Uncertainty.Shrink(firsts.Count, estimate.Value, BestPlaysRules.NadeShrinkage);
+		// How often it is thrown is the whole score of a cheap round.
+		var score = byFrequency ? firsts.Count : Uncertainty.Shrink(firsts.Count, estimate.Value, BestPlaysRules.NadeShrinkage);
 		if (score <= 0d)
 		{
 			return null;
@@ -122,17 +138,24 @@ public static class NadeRanker
 			firsts.Average(s => (double?)s.Throw.EnemiesBlinded),
 			firsts.Average(s => (double?)s.Throw.TeammatesBlinded),
 			firsts.Average(s => (double?)s.Throw.Damage),
-			Uncertainty.Label(firsts.Count, series, estimate),
+			byFrequency ? Uncertainty.FrequencyLabel(firsts.Count, kindRounds) : Uncertainty.Label(firsts.Count, series, estimate),
 			ThrowSelection.Lineup(thrown),
-			null));
+			null)
+		{
+			Wins = firsts.Count(s => s.Round.Won),
+			TotalRounds = kindRounds
+		});
 	}
 
 	// A smoke works by being there; anything else has to blind, burn or hit somebody.
-	private static bool Works(IReadOnlyList<PlayThrow> throws, MapLayout layout) => throws[0].Type switch
+	private static bool Works(IReadOnlyList<PlayThrow> throws, MapLayout layout, bool cheap) => throws[0].Type switch
 	{
-		GrenadeType.Flash => throws.Average(t => (double?)t.EnemiesBlinded) >= BestPlaysRules.NadeBlinded,
-		GrenadeType.Frag => throws.Average(t => (double?)t.Damage) >= BestPlaysRules.NadeFragDamage,
-		GrenadeType.Molotov => throws.Average(t => (double?)t.Damage) >= BestPlaysRules.NadeFireDamage
+		GrenadeType.Flash => throws.Average(t => (double?)t.EnemiesBlinded)
+			>= (cheap ? BestPlaysRules.FrequentNadeBlinded : BestPlaysRules.NadeBlinded),
+		GrenadeType.Frag => throws.Average(t => (double?)t.Damage)
+			>= (cheap ? BestPlaysRules.FrequentNadeFragDamage : BestPlaysRules.NadeFragDamage),
+		GrenadeType.Molotov => throws.Average(t => (double?)t.Damage)
+				>= (cheap ? BestPlaysRules.FrequentNadeFireDamage : BestPlaysRules.NadeFireDamage)
 			|| layout.OnMid(throws[0].Land)
 			|| layout.NearSite(throws[0].Land, DemoBombSite.A)
 			|| layout.NearSite(throws[0].Land, DemoBombSite.B),

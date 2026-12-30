@@ -43,7 +43,7 @@ public sealed class StepTexts(
 			Lead(step, stepThrows)),
 		PlayPhase.ExecuteA or PlayPhase.ExecuteB => Join(Lead(step, stepThrows), Entry()),
 		PlayPhase.Hold => Join(
-			$"Rywale wchodzą na {phases.Site}.",
+			phases.Reached ? $"Rywale wchodzą na {phases.Site}." : $"Rywale idą na {phases.Site}, ale nie dochodzą na site.",
 			Names("Bronią", step.Second, step.Second, s => layout.NearSite(s, phases.Site))),
 		PlayPhase.Rotation => _play.Side == MapSide.T
 			? $"Drużyna zostawia {(phases.Site == DemoBombSite.A ? DemoBombSite.B : DemoBombSite.A)} i przechodzi pod {phases.Site}."
@@ -52,7 +52,7 @@ public sealed class StepTexts(
 		PlayPhase.PostPlant => Join("Drużyna pilnuje bomby.", Alive(step.Second)),
 		PlayPhase.Retake => Join(
 			Names("Bombę odbijają", step.Second, step.Second, s => s.DistanceTo(Bomb) <= BestPlaysRules.RetakeRadius), Alive(step.Second)),
-		_ => PlayTexts.Ending(_play.EndReason)
+		_ => PlayTexts.Ending(_play.EndReason, round.Won)
 	};
 
 	/// <summary>What the player does in the whole round.</summary>
@@ -77,11 +77,12 @@ public sealed class StepTexts(
 	private string Job(PlayerRole role, int setupSecond)
 	{
 		var site = phases.Site;
+		var goes = phases.Reached ? "Wchodzi" : "Idzie";
 		return role.Role switch
 		{
-			PlayRole.Entry => EntryZone is { } zone ? $"Wchodzi pierwszy na {site} przez {zone}." : $"Wchodzi pierwszy na {site}.",
-			PlayRole.SecondEntry => $"Wchodzi na {site} zaraz za pierwszym.",
-			PlayRole.Support => $"Wspiera wejście na {site}.",
+			PlayRole.Entry => EntryZone is { } zone ? $"{goes} pierwszy na {site} przez {zone}." : $"{goes} pierwszy na {site}.",
+			PlayRole.SecondEntry => $"{goes} na {site} zaraz za pierwszym.",
+			PlayRole.Support => phases.Reached ? $"Wspiera wejście na {site}." : $"Wspiera atak na {site}.",
 			PlayRole.Awp => $"Gra z AWP{Where(role, phases.EntryStart)}.",
 			PlayRole.Lurk => $"Gra daleko od {site}, gdy reszta wchodzi{Where(role, phases.Entry)}.",
 			PlayRole.HoldA => "Broni A.",
@@ -102,9 +103,14 @@ public sealed class StepTexts(
 			return $"Zaczyna rundę{Where(role, setupSecond)}.";
 		}
 
-		return Seconds(phases.EntryStart, player.LastSecond + 1).Any(s => player.At(s) is { } spot && layout.OnSite(spot, phases.Site))
-			? $"Wchodzi z resztą na {phases.Site}."
-			: $"Ubezpiecza wejście na {phases.Site} ({PlayTexts.Place(layout, from)}).";
+		if (Seconds(phases.EntryStart, player.LastSecond + 1).Any(s => player.At(s) is { } spot && layout.OnSite(spot, phases.Site)))
+		{
+			return $"Wchodzi z resztą na {phases.Site}.";
+		}
+
+		return phases.Reached
+			? $"Ubezpiecza wejście na {phases.Site} ({PlayTexts.Place(layout, from)})."
+			: $"Idzie z resztą na {phases.Site} ({PlayTexts.Place(layout, from)}).";
 	}
 
 	private string Where(PlayerRole role, int second) =>
@@ -139,7 +145,10 @@ public sealed class StepTexts(
 		}
 
 		var from = EntryZone is { } zone ? $" przez {zone}" : string.Empty;
-		return $"Na {phases.Site} wchodzi {first.Label}{from}{(second is null ? string.Empty : $", a za nim {second.Label}")}.";
+		var order = $"{first.Label}{from}{(second is null ? string.Empty : $", a za nim {second.Label}")}";
+		return phases.Reached
+			? $"Na {phases.Site} wchodzi {order}."
+			: $"Na {phases.Site} idzie {order}. Drużyna nie dochodzi na site.";
 	}
 
 	private string Plant()

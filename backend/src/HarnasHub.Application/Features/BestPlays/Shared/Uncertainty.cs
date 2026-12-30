@@ -10,7 +10,10 @@ public enum EvidenceLevel
 	Preliminary = 1,
 
 	/// <summary>One real round shown because nothing similar repeats often enough; it proves nothing.</summary>
-	Example = 2
+	Example = 2,
+
+	/// <summary>A pistol, eco or force play seen often enough to call it common; it says nothing about winning.</summary>
+	Frequent = 3
 }
 
 /// <summary>Interval, pull towards zero and label shared by grenades and tactics.</summary>
@@ -61,6 +64,13 @@ public static class Uncertainty
 
 	/// <summary>The ranking score: n × mean / (n + k).</summary>
 	public static double Shrink(int rounds, double mean, int k) => rounds * mean / (rounds + k);
+
+	/// <summary>Label of a result chosen by how often it is played: few rounds of the result or of the whole kind are
+	/// said so.</summary>
+	public static EvidenceLevel FrequencyLabel(int rounds, int kindRounds) =>
+		rounds >= BestPlaysRules.FrequentResultRounds && kindRounds >= BestPlaysRules.FrequentSampleRounds
+			? EvidenceLevel.Frequent
+			: EvidenceLevel.Preliminary;
 
 	/// <summary>Confirmed only with enough rounds and series and an interval wholly above zero.</summary>
 	public static EvidenceLevel Label(int rounds, int series, EstimateDto estimate) =>

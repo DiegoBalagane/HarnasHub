@@ -11,5 +11,6 @@ namespace HarnasHub.Application.Features.BestPlays.GenerateBestPlays;
 
 /// <summary>Finds the best grenades and whole-round tactics of one map and side in pro demos. Runs as a background job;
 /// Coach/Manager only, enforced at the endpoint.</summary>
-public record GenerateBestPlaysCommand(MapName MapName, MapSide Side, int NadeCount, int TacticCount)
+public record GenerateBestPlaysCommand(
+	MapName MapName, MapSide Side, int NadeCount, int TacticCount, RoundKind RoundKind = RoundKind.Any)
 	: IRequest<ErrorOr<BestPlaysDto>>;

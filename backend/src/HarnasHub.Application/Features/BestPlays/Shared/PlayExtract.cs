@@ -47,8 +47,7 @@ public record PlayKill(float Second, long? KillerId, long VictimId);
 /// <summary>The bomb plant. <paramref name="Site"/> is null when neither the demo nor the map zones tell it.</summary>
 public record PlayPlant(float Second, long? PlayerId, DemoBombSite? Site, Spot? At);
 
-/// <summary>Everything a tactic can be built from: one non-pistol round in which the requested side had a force or a
-/// full buy.</summary>
+/// <summary>Everything a tactic can be built from: one round of the asked <see cref="RoundKind"/>.</summary>
 public record RoundPlay(
 	Guid DemoId,
 	DateTime PlayedAtUtc,
@@ -64,6 +63,9 @@ public record RoundPlay(
 	IReadOnlyList<PlayKill> Kills,
 	PlayPlant? Plant)
 {
+	/// <summary>The kind of round that was asked for; it sets the thresholds of phases and grenades.</summary>
+	public RoundKind Kind { get; init; }
+
 	/// <summary>The T side, whichever side was asked for.</summary>
 	public IReadOnlyList<PlayerLine> Terrorists => Side == MapSide.T ? Team : Enemies;
 }

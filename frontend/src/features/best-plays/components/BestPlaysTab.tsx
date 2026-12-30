@@ -16,7 +16,7 @@ import { mapSideLabels } from '../../map-strategy/labels'
 import { useNades } from '../../nades/hooks/useNades'
 import { plural } from '../../opponentReport/demoLabels'
 import { useBestPlays } from '../hooks/useBestPlays'
-import { DISCLAIMER } from '../labels'
+import { DISCLAIMER, roundKindLabels } from '../labels'
 import { GenerateForm } from './GenerateForm'
 import { NadeResult } from './NadeResult'
 import { ResultPager } from './ResultPager'
@@ -80,7 +80,8 @@ function Results({ plays, jobId }: { plays: BestPlays; jobId: string }) {
           />
         )}
         <p className="text-sm text-text-muted">
-          {plays.mapName} · {mapSideLabels[plays.side]} · z {plays.matches}{' '}
+          {plays.mapName} · {mapSideLabels[plays.side]}
+          {plays.roundKind !== 'Any' && ` · ${roundKindLabels[plays.roundKind]}`} · z {plays.matches}{' '}
           {plural(plays.matches, 'meczu', 'meczów', 'meczów')} pro
           {plays.skippedMatches > 0 && ` (nie udało się odczytać: ${plays.skippedMatches})`}
         </p>
@@ -93,7 +94,7 @@ function Results({ plays, jobId }: { plays: BestPlays; jobId: string }) {
       {count === 0 ? (
         <EmptyState
           title={view === 'tactics' ? 'Brak taktyk.' : 'Brak granatów.'}
-          description="Zmień stronę, mapę lub liczbę wyników i kliknij „Generuj”."
+          description="Zmień stronę, rodzaj rundy, mapę lub liczbę wyników i kliknij „Generuj”."
         />
       ) : (
         <>
@@ -150,7 +151,7 @@ export function BestPlaysTab({ mapName }: { mapName: MapName }) {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <GenerateForm isBusy={isBusy} onGenerate={generate} />
+      <GenerateForm isBusy={isBusy} shown={plays} onGenerate={generate} />
 
       <JobProgress job={job} isStarting={isStarting} />
 
@@ -166,7 +167,7 @@ export function BestPlaysTab({ mapName }: { mapName: MapName }) {
       {!jobId && !isStarting && (
         <EmptyState
           title="Nie ma jeszcze wyników."
-          description="Wybierz stronę i kliknij „Generuj”. Taktyki i granaty powstają z demek pro."
+          description="Wybierz stronę i rodzaj rundy, potem kliknij „Generuj”. Taktyki i granaty powstają z demek pro."
         />
       )}
 

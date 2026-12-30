@@ -30,6 +30,7 @@ public static class BestPlaysLoader
 		ILogger logger,
 		MapName map,
 		MapSide side,
+		RoundKind kind,
 		bool forTable,
 		Action<double> progress,
 		CancellationToken cancellationToken)
@@ -75,7 +76,7 @@ public static class BestPlaysLoader
 			}
 
 			var sideRounds = PlayExtractor.SideRounds(
-				timeline, rounds, side, new PlayDemo(demo.Id, demo.PlayedAtUtc, demo.GameSignature, demo.SeriesKey));
+				timeline, rounds, side, new PlayDemo(demo.Id, demo.PlayedAtUtc, demo.GameSignature, demo.SeriesKey), kind);
 			if (sideRounds.Count == 0)
 			{
 				skipped++;
@@ -83,7 +84,7 @@ public static class BestPlaysLoader
 			}
 
 			matches++;
-			data.Rounds.AddRange(sideRounds);
+			data.Rounds.AddRange(sideRounds.OfKind(kind));
 			data.Plants.AddRange(PlayExtractor.Plants(timeline));
 		}
 

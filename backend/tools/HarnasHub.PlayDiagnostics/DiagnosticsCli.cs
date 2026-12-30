@@ -17,7 +17,10 @@ internal static class DiagnosticsCli
 	#region Private Fields
 
 	private const string Usage =
-		"Użycie: HarnasHub.PlayDiagnostics <folder na timeline'y> <mapa> <T|CT> <plik .dem lub timeline> [...] [--rounds]";
+		"Użycie: HarnasHub.PlayDiagnostics <folder na timeline'y> <mapa> <T|CT> <plik .dem lub timeline> [...] [--rounds] "
+		+ "[--kind=Any|Pistol|Eco|Force|Full]";
+
+	private const string KindOption = "--kind=";
 
 	#endregion
 
@@ -27,8 +30,11 @@ internal static class DiagnosticsCli
 	{
 		Console.OutputEncoding = Encoding.UTF8;
 		var showRounds = args.Contains("--rounds");
-		var values = args.Where(a => a != "--rounds").ToList();
+		var values = args.Where(a => a != "--rounds" && !a.StartsWith(KindOption, StringComparison.Ordinal)).ToList();
+		var kind = RoundKind.Any;
+		var option = args.FirstOrDefault(a => a.StartsWith(KindOption, StringComparison.Ordinal));
 		if (values.Count < 4
+			|| (option is not null && !Enum.TryParse(option[KindOption.Length..], ignoreCase: true, out kind))
 			|| !Enum.TryParse<MapName>(values[1], ignoreCase: true, out var map)
 			|| !Enum.TryParse<MapSide>(values[2], ignoreCase: true, out var side))
 		{
@@ -44,9 +50,9 @@ internal static class DiagnosticsCli
 		}
 
 		var timelines = await TimelineCache.ReadAsync(values.Skip(3).ToList(), cacheFolder, CancellationToken.None);
-		var (rounds, plants, table) = Extract(timelines, map, side);
+		var (rounds, plants, table) = Extract(timelines, map, side, kind);
 		var layout = SiteLocator.Locate(map, plants, rounds);
-		var report = new DiagnosticsReport(Console.Out, layout, side);
+		var report = new DiagnosticsReport(Console.Out, layout, side, kind);
 
 		report.Layout(plants);
 		if (showRounds)
@@ -65,7 +71,7 @@ internal static class DiagnosticsCli
 
 	// The same steps as BestPlaysLoader, without the database and the storage.
 	private static (List<SideRound>, List<KnownPlant>, List<TableRound>) Extract(
-		IEnumerable<(string Name, DemoTimeline Timeline)> timelines, MapName map, MapSide side)
+		IEnumerable<(string Name, DemoTimeline Timeline)> timelines, MapName map, MapSide side, RoundKind kind)
 	{
 		var rounds = new List<SideRound>();
 		var plants = new List<KnownPlant>();
@@ -78,7 +84,9 @@ internal static class DiagnosticsCli
 			if (timeline.MapName == map)
 			{
 				plants.AddRange(PlayExtractor.Plants(timeline));
-				rounds.AddRange(PlayExtractor.SideRounds(timeline, usable, side, new PlayDemo(Guid.Empty, DateTime.UnixEpoch, name, name)));
+				rounds.AddRange(PlayExtractor
+					.SideRounds(timeline, usable, side, new PlayDemo(Guid.Empty, DateTime.UnixEpoch, name, name), kind)
+					.OfKind(kind));
 			}
 		}
 

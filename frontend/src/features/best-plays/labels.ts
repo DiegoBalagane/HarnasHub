@@ -1,4 +1,4 @@
-import type { BestNade, BestTactic, Estimate, EvidenceLevel } from '../../services/bestPlaysApi'
+import type { BestNade, BestTactic, Estimate, EvidenceLevel, RoundKind } from '../../services/bestPlaysApi'
 import { plural } from '../opponentReport/demoLabels'
 
 /** What stands around the radar of a result on desktop: page header, generate bar, pager, result heading and the
@@ -12,6 +12,34 @@ export const evidenceLabels: Record<EvidenceLevel, string> = {
   Confirmed: 'Sprawdzone',
   Preliminary: 'Mało rund',
   Example: 'Przykład z jednego meczu',
+  Frequent: 'Często grane',
+}
+
+export const roundKindLabels: Record<RoundKind, string> = {
+  Any: 'Dowolna',
+  Pistol: 'Pistolówka',
+  Eco: 'Eco',
+  Force: 'Force',
+  Full: 'Full buy',
+}
+
+export const roundKinds: RoundKind[] = ['Any', 'Pistol', 'Eco', 'Force', 'Full']
+
+/** Pistol, eco and force plays are chosen by how often they happen, not by what they win. */
+export const isByFrequency = (kind: RoundKind) => kind === 'Pistol' || kind === 'Eco' || kind === 'Force'
+
+const kindNames: Record<Exclude<RoundKind, 'Any' | 'Pistol'>, string> = {
+  Eco: 'eco',
+  Force: 'force',
+  Full: 'full buy',
+}
+
+/** The kind after "z 9 …": "41 pistolówek", "1 rundy eco". `anyRounds` names the rounds of no particular kind. */
+export function countedRounds(kind: RoundKind, count: number, anyRounds = ''): string {
+  if (kind === 'Pistol') return `${count} ${count === 1 ? 'pistolówki' : 'pistolówek'}`
+  const rounds = `${count} ${count === 1 ? 'rundy' : 'rund'}`
+  const name = kind === 'Any' ? anyRounds : kindNames[kind]
+  return name ? `${rounds} ${name}` : rounds
 }
 
 const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
@@ -19,20 +47,27 @@ const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 /** Fraction of one as a whole percentage, e.g. "54%". */
 export const formatPercent = (fraction: number) => `${Math.round(fraction * 100)}%`
 
-const inRounds = (rounds: number) => `w ${rounds} ${rounds === 1 ? 'rundzie' : 'rundach'}`
+export const proMatches = (series: number) =>
+  `${series} ${plural(series, 'spotkaniu', 'spotkaniach', 'spotkaniach')} pro`
 
-const proMatches = (series: number) => `${series} ${plural(series, 'spotkanie', 'spotkania', 'spotkań')} pro`
-
-/** "Zagrano w 14 rundach (5 spotkań pro), wygrano 9."; an example has no numbers to give. */
-export function tacticSummary({ evidence, rounds, series, wins }: BestTactic): string {
-  if (evidence === 'Example') return 'Przykład z jednego meczu, nie powtarzalny schemat.'
-  const sample = `Zagrano ${inRounds(rounds)}${series === null ? '' : ` (${proMatches(series)})`}`
-  return wins === null ? `${sample}.` : `${sample}, wygrano ${wins}.`
+/** "Zagrane w 9 z 41 pistolówek, wygrane 4."; an example has no count to give, only how its round ended. */
+export function tacticSummary(
+  { evidence, rounds, wins, totalRounds, modelWon }: BestTactic,
+  kind: RoundKind,
+): string {
+  if (evidence === 'Example') {
+    return (
+      `Przykład z jednego meczu (runda ${modelWon ? 'wygrana' : 'przegrana'}). Za mało podobnych wśród ` +
+      `${countedRounds(kind, totalRounds, 'z zakupem')}, żeby policzyć, jak często tak się gra.`
+    )
+  }
+  const sample = `Zagrane w ${rounds} z ${countedRounds(kind, totalRounds, 'z zakupem')}`
+  return wins === null ? `${sample}.` : `${sample}, wygrane ${wins}.`
 }
 
-/** "Granat rzucany tak w 12 rundach (4 spotkania pro)." */
-export const nadeSummary = ({ rounds, series }: BestNade) =>
-  `Granat rzucany tak ${inRounds(rounds)} (${proMatches(series)}).`
+/** "Rzucony tak w 9 z 41 pistolówek, wygrane 4." */
+export const nadeSummary = ({ rounds, wins, totalRounds }: BestNade, kind: RoundKind) =>
+  `Rzucony tak w ${rounds} z ${countedRounds(kind, totalRounds)}, wygrane ${wins}.`
 
 export const expectedSentence = (expected: number, actual: number) =>
   `Zwykle przy takim ekwipunku wygrywa się ${formatPercent(expected)} rund, tu ${formatPercent(actual)}.`

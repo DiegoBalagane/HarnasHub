@@ -33,7 +33,7 @@ public static class StepBuilder
 
 		var setup = PhaseDetector.SetupSecond(play, phases, relevant.Count > 0 ? relevant[0].Second : null);
 		var steps = StepSchedule.Arrange(phases, setup, play.Duration);
-		if (steps.Count < BestPlaysRules.MinSteps)
+		if (steps.Count < (play.Kind.ByFrequency() ? BestPlaysRules.FrequentMinSteps : BestPlaysRules.MinSteps))
 		{
 			return null;
 		}
@@ -43,7 +43,11 @@ public static class StepBuilder
 		var texts = new StepTexts(round, phases, layout, roles, throws);
 
 		return new BuiltRound(
-			PlayTexts.TacticName(play.Side, phases, steps),
+			// A cheap play is its kind of round, so a retake merged with the plant still names it.
+			PlayTexts.TacticName(
+				play.Side,
+				phases,
+				play.Kind.ByFrequency() ? [.. steps, .. phases.Starts.Where(s => s.Phase == PlayPhase.Retake)] : steps),
 			texts.EntryZone,
 			roles.Select(r => new PlayPlayerDto(r.Slot, r.Label, texts.Task(r, setup), r.SuggestedRole)).ToList(),
 			steps.Select((step, i) => Step(step, i)).ToList(),
@@ -57,7 +61,7 @@ public static class StepBuilder
 			return new PlayStepDto(
 				step.Phase,
 				step.Second,
-				PlayTexts.StepTitle(step, play.Side, phases.Site),
+				PlayTexts.StepTitle(step, play.Side, phases.Site, phases.Reached),
 				texts.Step(step, next, own),
 				Fraction(bomb?.RadarX),
 				Fraction(bomb?.RadarY),
@@ -84,6 +88,12 @@ public static class StepBuilder
 		var targets = new List<Spot> { bomb ?? layout.Site(phases.Site)! };
 		if (thrown.Second < phases.EntryStart)
 		{
+			// A cheap CT setup has a handful of grenades all over the map; each of them is a part of it.
+			if (play.Side == MapSide.CT && play.Kind.ByFrequency())
+			{
+				targets.AddRange(new[] { layout.A, layout.B, layout.Mid }.OfType<Spot>());
+			}
+
 			// The T side goes through or past mid whatever the target is; the CT side only sometimes takes it.
 			if ((play.Side == MapSide.T || phases.Has(PlayPhase.MidControl)) && layout.Mid is { } mid)
 			{
@@ -104,7 +114,10 @@ public static class StepBuilder
 			play.Duration,
 			targets,
 			bomb,
-			repetitions.GetValueOrDefault(thrown.Id));
+			repetitions.GetValueOrDefault(thrown.Id))
+		{
+			Cheap = play.Kind.ByFrequency()
+		};
 	}
 
 	private static Spot? BombAt(RoundPlay play, MapLayout layout, RoundPhases phases, float second) =>

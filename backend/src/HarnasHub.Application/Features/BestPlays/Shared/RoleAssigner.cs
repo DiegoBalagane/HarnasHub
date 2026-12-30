@@ -133,7 +133,8 @@ public static class RoleAssigner
 	}
 
 	private static int? Arrival(PlayerLine player, RoundPhases phases, MapLayout layout) =>
-		FirstSecond(player, phases.EntryStart, s => layout.OnSite(s, phases.Site));
+		FirstSecond(player, phases.EntryStart,
+			s => phases.Reached ? layout.OnSite(s, phases.Site) : layout.NearSite(s, phases.Site));
 
 	private static int? FirstSecond(PlayerLine player, int from, Func<Spot, bool> where)
 	{

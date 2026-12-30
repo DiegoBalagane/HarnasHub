@@ -17,8 +17,11 @@ public record RoundPattern(
 {
 	#region Public Properties
 
+	/// <summary>Chosen by how often it is played (pistol, eco, force), not by what it won.</summary>
+	public bool ByFrequency { get; init; }
+
 	/// <summary>Whether this is a single round shown because too little repeats.</summary>
-	public bool IsExample => Difference is null;
+	public bool IsExample => Difference is null && !ByFrequency;
 
 	#endregion
 
@@ -35,7 +38,14 @@ public record RoundPattern(
 		var result = new Dictionary<int, ThrowRepetition>();
 		foreach (var cluster in PatternFinder.ThrowClusters(Rounds))
 		{
-			var share = (double)cluster.Select(x => x.Index).Distinct().Count() / Rounds.Count;
+			var thrownIn = cluster.Select(x => x.Index).Distinct().Count();
+			// In a group of two or three, one round alone would already be a large share; it repeats nothing.
+			if (ByFrequency && thrownIn < 2)
+			{
+				continue;
+			}
+
+			var share = (double)thrownIn / Rounds.Count;
 			var repetition = new ThrowRepetition(
 				share, cluster.Average(x => (double?)x.Throw.EnemiesBlinded), cluster.Average(x => (double?)x.Throw.Damage));
 			foreach (var (index, thrown) in cluster)
@@ -90,6 +100,23 @@ public static class PatternFinder
 
 		return found.Concat(examples).ToList();
 	}
+
+	/// <summary>The kinds of rounds played at least twice, the most common first; nothing has to win. Meant for pistol,
+	/// eco and force rounds, which are too few for the similarity threshold of <see cref="Find"/>.</summary>
+	public static List<RoundPattern> Frequent(IReadOnlyList<RoundOutline> outlines, MapSide side) =>
+		outlines
+			.GroupBy(o => Kind(o, side))
+			.Where(k => k.Count() >= BestPlaysRules.FrequentTacticRounds)
+			.OrderByDescending(k => k.Count())
+			.ThenByDescending(k => k.Count(o => o.Round.Won))
+			.ThenBy(k => k.Key, StringComparer.Ordinal)
+			.Select(k => k.ToList())
+			.Select(k => new RoundPattern(
+				k, Models(WithSpots(Newest(k), side), withLost: true), k.Select(o => o.Round.SeriesKey).Distinct().Count(), 0d, null)
+			{
+				ByFrequency = true
+			})
+			.ToList();
 
 	/// <summary>The grenades of all rounds grouped by type and landing, each with the index of its round.</summary>
 	public static List<List<(int Index, PlayThrow Throw)>> ThrowClusters(IReadOnlyList<RoundOutline> rounds) =>
@@ -203,16 +230,17 @@ public static class PatternFinder
 	}
 
 	// The won rounds, the most typical first; one that lost players early, met rivals on an eco or lacks lineups has less
-	// to show.
-	private static List<RoundOutline> Models(List<RoundOutline> rounds)
+	// to show. With lost rounds allowed they come after every won one.
+	private static List<RoundOutline> Models(List<RoundOutline> rounds, bool withLost = false)
 	{
 		var distances = Distances(rounds);
 		return rounds
 			.Select((round, i) => (Round: round, Cost: Cost(round, rounds.Count > 1
 				? Enumerable.Range(0, rounds.Count).Where(j => j != i).Average(j => distances[i, j])
 				: 0d)))
-			.Where(x => x.Round.Round.Won)
-			.OrderBy(x => x.Cost)
+			.Where(x => withLost || x.Round.Round.Won)
+			.OrderByDescending(x => x.Round.Round.Won)
+			.ThenBy(x => x.Cost)
 			.ThenBy(x => x.Round.Round.MatchKey, StringComparer.Ordinal)
 			.ThenBy(x => x.Round.Round.Number)
 			.Select(x => x.Round)

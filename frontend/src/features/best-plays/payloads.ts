@@ -6,7 +6,7 @@ import type { PointAssignee } from '../tactics/assignee'
 import { tacticSummary } from './labels'
 
 /** Where the saved entry belongs. */
-type PlaysContext = Pick<BestPlays, 'mapName' | 'side'>
+type PlaysContext = Pick<BestPlays, 'mapName' | 'side' | 'roundKind'>
 
 /** What the coach may change before a tactic is saved. */
 export interface SaveTacticValues extends Pick<CreateTacticPayload, 'name' | 'economy'> {
@@ -27,7 +27,7 @@ export function defaultAssignees(players: readonly BestPlayer[]): Required<Point
 const toThrow = ({ share: _share, effect: _effect, ...thrown }: BestThrow): TacticThrow => thrown
 
 export function toTacticPayload(
-  { mapName, side }: PlaysContext,
+  { mapName, side, roundKind }: PlaysContext,
   tactic: BestTactic,
   { name, economy, players, addNades }: SaveTacticValues,
 ): CreateTacticPayload {
@@ -36,7 +36,7 @@ export function toTacticPayload(
     side,
     name,
     economy,
-    note: `Z demek pro. ${tacticSummary(tactic)}`,
+    note: `Z demek pro. ${tacticSummary(tactic, roundKind)}`,
     players,
     steps: tactic.steps.map((step) => ({ ...step, throws: step.throws.map(toThrow) })),
     addThrowsToNadeLibrary: addNades,
@@ -44,7 +44,10 @@ export function toTacticPayload(
 }
 
 /** A library entry has no fields for the stance, so the description carries it. */
-export function toNadePayload({ mapName, side }: PlaysContext, nade: BestNade): AddNadePayload {
+export function toNadePayload(
+  { mapName, side }: Pick<PlaysContext, 'mapName' | 'side'>,
+  nade: BestNade,
+): AddNadePayload {
   const { lineup } = nade
   const description = [
     nade.purpose,

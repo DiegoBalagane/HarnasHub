@@ -31,6 +31,9 @@ public record PhaseStart(PlayPhase Phase, int Second, string? Place = null);
 /// grenades matter.</summary>
 public record RoundPhases(DemoBombSite Site, int EntryStart, int Entry, IReadOnlyList<PhaseStart> Starts)
 {
+	/// <summary>False when the attack on the site was stopped before anybody stood on it; only cheap rounds keep those.</summary>
+	public bool Reached { get; init; } = true;
+
 	/// <summary>Whether the round has a phase.</summary>
 	public bool Has(PlayPhase phase) => Starts.Any(s => s.Phase == phase);
 
