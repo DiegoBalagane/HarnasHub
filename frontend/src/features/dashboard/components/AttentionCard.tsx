@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Card } from '../../../components/ui/Card'
 import type { CalendarEvent } from '../../../services/calendarApi'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useEventAvailability } from '../../calendar/hooks/useCalendar'
 import { useGamePlan } from '../../game-plan/hooks/useGamePlan'
+import { useRoster } from '../../roster/hooks/useRoster'
 import { useAllTasks } from '../../tasks/hooks/useTasks'
 import { useEventVeto } from '../../veto/hooks/useVeto'
 
@@ -17,15 +19,20 @@ interface AttentionItem {
   label: string
 }
 
-/** Coach/Manager: what still needs a decision or a nudge — approvals, missing answers, a match without plan or veto. */
+/** Coach/Manager: what still needs a decision or a nudge — approvals, missing answers, a match without plan or veto,
+ * and (Manager only, who can grant it) accounts waiting for a role. */
 export function AttentionCard({ nextEvent, nextMatch }: AttentionCardProps) {
   const { data: tasks } = useAllTasks()
   const { data: answers } = useEventAvailability(nextEvent?.id ?? '', nextEvent !== null)
   const pending = tasks?.filter((task) => task.status === 'PendingReview').length ?? 0
   // A day declaration already tells whether the member plays, so it counts as an answer.
   const unanswered = answers?.filter((member) => member.status === 'NotSet') ?? []
+  const isManager = useAuthStore((state) => state.role === 'Manager')
+  const { data: roster } = useRoster(isManager)
+  const waiting = isManager ? (roster?.filter((member) => member.role === 'Guest').length ?? 0) : 0
 
   const items: AttentionItem[] = []
+  if (waiting > 0) items.push({ to: '/admin', label: `Konta czekają na rolę: ${waiting}` })
   if (pending > 0) items.push({ to: '/tasks?view=team', label: `Zadania do zatwierdzenia: ${pending}` })
   if (nextEvent && unanswered.length > 0) {
     const names = unanswered.map((member) => member.inGameNickname ?? member.displayName).join(', ')

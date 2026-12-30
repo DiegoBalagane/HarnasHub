@@ -93,7 +93,7 @@ const OpponentCard = memo(function OpponentCard({
           opponent.isHidden ? 'opacity-60' : ''
         } ${canManage ? 'pr-14' : ''}`}
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
           <p className="min-w-0 truncate font-medium">
             {opponent.name}
             {opponent.isHidden && <span className="ml-2 text-xs font-normal text-text-subtle">ukryty</span>}

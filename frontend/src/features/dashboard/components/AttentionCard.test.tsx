@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import type { CalendarEvent } from '../../../services/calendarApi'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { renderWithProviders } from '../../../test/renderWithProviders'
 import { stubRoutes } from '../../../test/stubRoutes'
 import { AttentionCard } from './AttentionCard'
@@ -8,6 +9,20 @@ import { AttentionCard } from './AttentionCard'
 const event = { id: 'e1', title: 'Trening', opponent: 'Rywale' } as CalendarEvent
 
 describe('AttentionCard', () => {
+  afterEach(() => useAuthStore.setState({ role: null }))
+
+  it('tells a Manager that accounts are waiting for a role', async () => {
+    useAuthStore.setState({ role: 'Manager' })
+    stubRoutes({ '/api/roster': [{ id: 'g', role: 'Guest' }] })
+
+    renderWithProviders(<AttentionCard nextEvent={null} nextMatch={null} />)
+
+    expect(await screen.findByRole('link', { name: /Konta czekają na rolę: 1/ })).toHaveAttribute(
+      'href',
+      '/admin',
+    )
+  })
+
   it('lists approvals, missing answers and a match without a plan or veto', async () => {
     stubRoutes({
       '/api/tasks': [{ id: 't', status: 'PendingReview' }],

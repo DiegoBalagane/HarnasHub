@@ -7,7 +7,7 @@ import { TacticList } from './TacticList'
 
 const views = [
   { id: 'all', label: 'Wszystkie' },
-  { id: 'mine', label: 'Moje zadania' },
+  { id: 'mine', label: 'Moja rola' },
 ] as const
 
 interface TacticsTabProps {

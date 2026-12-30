@@ -48,6 +48,6 @@ describe('MyTacticTasks', () => {
     stubRoutes({})
     renderWithProviders(<MyTacticTasks onSelect={vi.fn()} />)
 
-    expect(await screen.findByText('Nie masz jeszcze zadań w taktykach.')).toBeInTheDocument()
+    expect(await screen.findByText('Nie masz jeszcze przypisanej roli w taktykach.')).toBeInTheDocument()
   })
 })

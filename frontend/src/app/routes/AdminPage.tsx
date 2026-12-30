@@ -16,9 +16,9 @@ const tabs: readonly TabItem<AdminTab>[] = [
   { id: 'users', label: 'Użytkownicy' },
   { id: 'pins', label: 'Kolory pinezek' },
   { id: 'integrations', label: 'Integracje' },
-  { id: 'model', label: 'Model' },
+  { id: 'model', label: 'Model rund' },
   { id: 'pro-demos', label: 'Demki pro' },
-  { id: 'stats', label: 'Statystyki' },
+  { id: 'stats', label: 'Przeliczanie statystyk' },
 ]
 
 /** Manager-only admin panel (accounts, pin colours, integration status, round model, pro demos, stat recalculation); everyone else is redirected to the dashboard. */

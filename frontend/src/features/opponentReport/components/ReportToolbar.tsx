@@ -33,8 +33,8 @@ export function ReportToolbar({ report, canManage, format, findings }: ReportToo
               ? `Dane z FACEIT: ${dateFormatter.format(new Date(syncedAt))}`
               : 'Dane z FACEIT nie były jeszcze pobrane'}
             {' · '}
-            {report.theirTeamGames} meczów drużynowych rywala, {report.theirSoloGames} solo · nas na FACEIT:{' '}
-            {report.ourLinkedPlayers}
+            {report.theirTeamGames} meczów drużynowych rywala, {report.theirSoloGames} solo · naszych graczy z
+            kontem FACEIT: {report.ourLinkedPlayers}
           </p>
         )}
         {canManage && (

@@ -1,11 +1,24 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useAuthStore } from '../../features/auth/stores/useAuthStore'
 import { mockFetch, renderWithProviders } from '../../test/renderWithProviders'
 import { StatsPage } from './StatsPage'
 
 describe('StatsPage', () => {
+  afterEach(() => useAuthStore.setState({ role: null }))
+
+  it('tells a player who adds demos instead of showing a button', async () => {
+    useAuthStore.setState({ role: 'Player' })
+    mockFetch([])
+    renderWithProviders(<StatsPage />, { route: '/stats' })
+
+    expect(await screen.findByText(/Demki dodaje trener lub manager\./)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Dodaj demkę' })).not.toBeInTheDocument()
+  })
+
   it('shows one empty state with a way to add a demo when there are no matches', async () => {
+    useAuthStore.setState({ role: 'Manager' })
     mockFetch([])
     renderWithProviders(<StatsPage />, { route: '/stats' })
 

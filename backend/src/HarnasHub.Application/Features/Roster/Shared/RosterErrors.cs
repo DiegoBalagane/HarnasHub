@@ -44,7 +44,7 @@ public static class RosterErrors
 
 	public static Error GuestCannotBeCoach => Error.Validation(
 		"Roster.GuestCannotBeCoach",
-		"Najpierw nadaj Gościowi poziom uprawnień (Zawodnik lub Zarządca), zanim oznaczysz go jako Trenera.");
+		"Najpierw nadaj Gościowi poziom uprawnień (Zawodnik lub Manager), zanim oznaczysz go jako Trenera.");
 
 	public static Error CoachAlreadyAssigned(string displayName) => Error.Validation(
 		"Roster.CoachAlreadyAssigned",

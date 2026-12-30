@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { RATING_HINT } from '../../../constants'
 import { Select } from '../../../components/ui/Input'
 import { AddDemoEmptyState } from './AddDemoEmptyState'
+import { StatLegend } from './StatLegend'
 import type { PlayerLeaderboardEntry } from '../../../services/statsApi'
 import { matchCategories, matchCategoryLabels } from '../../results/labels'
 import { usePlayerLeaderboard } from '../hooks/useStats'
@@ -122,7 +123,7 @@ export function PlayerLeaderboard() {
       {entries?.length === 0 && (
         <AddDemoEmptyState
           title="Brak statystyk."
-          description="Zaimportuj demkę przy wyniku, a ranking policzy się sam."
+          description="Ranking policzy się sam po dodaniu demki do wyniku meczu."
         />
       )}
 
@@ -201,6 +202,8 @@ export function PlayerLeaderboard() {
           </table>
         </div>
       )}
+
+      {sorted.length > 0 && <StatLegend items={columns} />}
     </section>
   )
 }

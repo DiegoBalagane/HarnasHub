@@ -11,7 +11,7 @@ export function TeamInfoEmptyState({ canManage }: { canManage: boolean }) {
     <div className="flex flex-col gap-4 rounded-xl bg-surface-card p-6">
       <p className="text-sm text-text-muted">
         Brak wpisów. Tu trafiają stałe informacje techniczne drużyny — adresy serwerów, linki i konfiguracje.
-        {canManage ? ' Użyj „+ Dodaj wpis”, aby dodać pierwszy.' : ' Trener lub menedżer może je dodać.'}
+        {canManage ? ' Użyj „+ Dodaj wpis”, aby dodać pierwszy.' : ' Trener lub manager może je dodać.'}
       </p>
       <ul className="grid gap-2 sm:grid-cols-2" aria-label="Przykładowe wpisy">
         {examples.map((example) => (

@@ -11,7 +11,7 @@ export function VetoSuggestionPanel({ opponentName }: { opponentName: string }) 
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-lg font-medium">Asystent veto</h2>
+      <h2 className="text-lg font-medium">Asystent veto (z naszych danych)</h2>
       <p className="text-xs text-text-subtle">
         Na podstawie puli map, Waszych wyników (ogólnie i z tym rywalem), taktyk w bibliotece i zapisanych
         veto rywala. To podpowiedź, nie wyrocznia — kliknij mapę, żeby zobaczyć dlaczego.
@@ -67,7 +67,7 @@ const SuggestionRow = memo(function SuggestionRow({ map }: { map: MapVetoSuggest
           {map.mapName}
         </span>
         {map.reasons.length === 0 ? (
-          <span className="text-xs text-text-subtle">pewność: brak danych</span>
+          <span className="text-xs text-text-subtle">brak danych</span>
         ) : (
           <span className="tabular-nums text-text-subtle">
             {map.score > 0 ? `+${map.score}` : map.score}{' '}

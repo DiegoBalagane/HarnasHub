@@ -22,7 +22,7 @@ const matchTabs: readonly TabItem<MatchTab>[] = [
   { id: 'overview', label: 'Przegląd' },
   { id: 'rounds', label: 'Rundy' },
   { id: 'players', label: 'Gracze' },
-  { id: 'ai', label: 'Raport' },
+  { id: 'ai', label: 'Raport trenera' },
 ]
 
 interface MatchTabsProps {
@@ -58,7 +58,10 @@ export function MatchTabs({
   const noTimeline = (
     <Card className="flex flex-col items-start gap-3 text-sm text-text-muted">
       <p>{error?.message}</p>
-      <p>Rundy, ekonomia i wnioski pojawią się po dołączeniu demki.</p>
+      <p>
+        Rundy, ekonomia i wnioski pojawią się po dołączeniu demki.
+        {!canManage && ' Dołącza ją trener lub manager.'}
+      </p>
       {canManage && <AttachDemoButton matchResultId={matchResultId} />}
     </Card>
   )

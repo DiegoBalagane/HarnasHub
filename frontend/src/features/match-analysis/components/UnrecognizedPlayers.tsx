@@ -30,7 +30,8 @@ export const UnrecognizedPlayers = memo(function UnrecognizedPlayers({
 
   const linked = new Set(roster.map((member) => member.steamId64))
   const unknown = players.filter((player) => !linked.has(player.steamId64))
-  const free = roster.filter((member) => !member.steamId64)
+  // Whoever is in the demo did play, a coach included; only an account without a role is left out.
+  const free = roster.filter((member) => !member.steamId64 && member.role !== 'Guest')
   const me = roster.find((member) => member.id === userId)
 
   if (unknown.length === 0 || free.length === 0) return null
@@ -40,7 +41,7 @@ export const UnrecognizedPlayers = memo(function UnrecognizedPlayers({
     if (!member) return
     const confirmed = await confirmAction({
       title: 'Przypisać konto Steam?',
-      message: `Konto gracza „${player.name}” z demki zostanie połączone z: ${member.displayName}.`,
+      message: `Konto gracza „${player.name}” z demki zostanie połączone z: ${member.inGameNickname ?? member.displayName}.`,
       confirmLabel: 'Przypisz',
     })
     if (!confirmed) return
@@ -89,7 +90,7 @@ export const UnrecognizedPlayers = memo(function UnrecognizedPlayers({
                 <option value="">To jest…</option>
                 {free.map((member) => (
                   <option key={member.id} value={member.id}>
-                    {member.displayName}
+                    {member.inGameNickname ?? member.displayName}
                   </option>
                 ))}
               </Select>

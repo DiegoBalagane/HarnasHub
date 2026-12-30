@@ -23,7 +23,7 @@ export const VetoPlanSection = memo(function VetoPlanSection({
   return (
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-medium">Rekomendowane veto</h2>
+        <h2 className="text-lg font-medium">Rekomendowane veto (z FACEIT)</h2>
         <SegmentedControl
           label="Format meczu"
           options={formats.map((option) => ({ id: option, label: option.toUpperCase() }))}
