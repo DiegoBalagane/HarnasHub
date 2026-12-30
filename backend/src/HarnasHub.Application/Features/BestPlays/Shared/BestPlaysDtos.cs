@@ -44,7 +44,14 @@ public record BestNadeDto(
 	double? Damage,
 	EvidenceLevel Evidence,
 	LineupDto? Lineup,
-	Guid? ExistingNadeId);
+	Guid? ExistingNadeId)
+{
+	/// <summary>Of <see cref="Rounds"/>, how many the side won.</summary>
+	public int Wins { get; init; }
+
+	/// <summary>All rounds of the asked kind that were searched.</summary>
+	public int TotalRounds { get; init; }
+}
 
 /// <summary>One of the five places in a tactic. The assignment is always empty here; it is part of the shape a saved
 /// tactic has.</summary>
@@ -96,7 +103,8 @@ public record PlayStepDto(
 
 /// <summary>One recommended tactic: a real round (<paramref name="DemoId"/>, <paramref name="RoundNumber"/>) standing for a
 /// pattern of <paramref name="Rounds"/> rounds. For <see cref="EvidenceLevel.Example"/> the round stands for itself only and
-/// every number but <paramref name="Rounds"/> is null. Plant numbers are given for the T side only.</summary>
+/// every number but <paramref name="Rounds"/> is null. Plant numbers are given for the T side only. A play chosen by how
+/// often it happens has no expected win rate and no difference.</summary>
 public record BestTacticDto(
 	int Id,
 	string Name,
@@ -112,7 +120,14 @@ public record BestTacticDto(
 	double? ExpectedWinRate,
 	EstimateDto? WinDifference,
 	string? MainSite,
-	double? PlantShare);
+	double? PlantShare)
+{
+	/// <summary>All rounds of the asked kind that were searched.</summary>
+	public int TotalRounds { get; init; }
+
+	/// <summary>Whether the shown round was won; a cheap play that never won is shown with a lost one.</summary>
+	public bool ModelWon { get; init; } = true;
+}
 
 /// <summary>The result of one generation; a shortage sentence is set when fewer results exist than were asked for.</summary>
 public record BestPlaysDto(
@@ -130,8 +145,11 @@ public record BestPlaysDto(
 	string? TacticsShortage)
 {
 	/// <summary>Results are kept in the database as they were, so a reader can tell the current shape from an older one.</summary>
-	public const int CurrentVersion = 2;
+	public const int CurrentVersion = 3;
 
 	/// <summary>Version of this shape.</summary>
 	public int Version { get; init; } = CurrentVersion;
+
+	/// <summary>The kind of round that was asked for.</summary>
+	public RoundKind RoundKind { get; init; }
 }

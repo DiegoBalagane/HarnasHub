@@ -66,7 +66,7 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 		var result = (await RunAsync()).Value;
 
 		var tactic = Assert.Single(result.Tactics);
-		Assert.Equal(2, result.Version);
+		Assert.Equal((3, RoundKind.Any), (result.Version, result.RoundKind));
 		Assert.Equal("Wbicie na A", tactic.Name);
 		Assert.Equal((12, 12, 4), (tactic.Rounds, tactic.Wins, tactic.Series));
 		Assert.Contains(tactic.DemoId, _db.TrainingDemos.Select(d => d.Id));
@@ -120,6 +120,33 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 		var second = (await Handler(other, _storage).Handle(Command(), CancellationToken.None)).Value;
 
 		Assert.Equal(JsonSerializer.Serialize(first), JsonSerializer.Serialize(second));
+	}
+
+	[Fact]
+	public async Task A_pistol_round_play_is_found_and_saved_as_pistol()
+	{
+		await SeedAsync(4, withPositions: true, numbers: [1, 13]);
+
+		var result = (await RunAsync(RoundKind.Pistol)).Value;
+
+		var tactic = Assert.Single(result.Tactics);
+		Assert.Equal(RoundKind.Pistol, result.RoundKind);
+		Assert.Equal((EconomyType.Pistol, 8, 8, 8), (tactic.Economy, tactic.Rounds, tactic.Wins, tactic.TotalRounds));
+		Assert.Null(tactic.ExpectedWinRate);
+	}
+
+	[Fact]
+	public async Task A_kind_nobody_played_is_said_instead_of_an_empty_result()
+	{
+		await SeedAsync(4, withPositions: true);
+
+		var result = (await RunAsync(RoundKind.Pistol)).Value;
+
+		Assert.Empty(result.Tactics);
+		Assert.Empty(result.Nades);
+		Assert.Equal((4, 0), (result.Matches, result.SkippedMatches));
+		Assert.Contains("ani jednej pistolówki", result.TacticsShortage);
+		Assert.Contains("ani jednej pistolówki", result.NadesShortage);
 	}
 
 	[Fact]
@@ -188,14 +215,15 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 	private static GenerateBestPlaysHandler Handler(TestApplicationDbContext db, TestFileStorage storage) =>
 		new(db, storage, new TestJobProgress(), NullLogger<GenerateBestPlaysHandler>.Instance);
 
-	private Task<ErrorOr.ErrorOr<BestPlaysDto>> RunAsync() => Handler(_db, _storage).Handle(Command(), CancellationToken.None);
+	private Task<ErrorOr.ErrorOr<BestPlaysDto>> RunAsync(RoundKind kind = RoundKind.Any) =>
+		Handler(_db, _storage).Handle(Command() with { RoundKind = kind }, CancellationToken.None);
 
 	// Six rounds a demo: a smoke to one spot wins, a smoke to another spot loses. Thrown late, so the result is what
 	// follows the throw. With positions the won rounds are also the same attack on A.
-	private async Task SeedAsync(int demos, bool withPositions = false)
+	private async Task SeedAsync(int demos, bool withPositions = false, int[]? numbers = null)
 	{
-		var rounds = Enumerable.Range(2, 6)
-			.Select(n => RoundTimelineFactory.Round(n, n < 5 ? MapSide.T : MapSide.CT))
+		var rounds = (numbers ?? [2, 3, 4, 5, 6, 7])
+			.Select(n => RoundTimelineFactory.Round(n, numbers is not null || n < 5 ? MapSide.T : MapSide.CT))
 			.ToList();
 		var grenades = rounds.Select(r =>
 		{
@@ -240,7 +268,8 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 			Grenades = won
 				.Select(n => new DemoGrenade(
 					n, n, DemoGrenadeType.Smoke, 1, "Secret", MapSide.T, 38f,
-					Position(PlayFactory.At(0f, 2000f)), Position(PlayFactory.SiteA)) { Lineup = PlayFactory.Lineup })
+					Position(PlayFactory.At(0f, 2000f)), Position(PlayFactory.SiteA))
+				{ Lineup = PlayFactory.Lineup })
 				.ToList()
 		};
 	}

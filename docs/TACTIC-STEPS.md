@@ -272,7 +272,7 @@ Tam, gdzie projekt miał lukę, przyjęto najprostsze rozwiązanie:
 
 Pokazujemy **prawdziwą rundę, nigdy średnią** z wielu. Średnia pozycja potrafi wypaść w ścianie, a uśrednionego ustawienia nie da się rzucić (tę samą zasadę ma dziś `ThrowSelection.Representative`).
 
-**Rundy brane pod uwagę**: te z `RoundStateExtractor.Rounds`, które nie są pistoletowe, mają `FreezeEndTime`, a badana strona ma kupno `Force` albo `Full`.
+**Rundy brane pod uwagę**: te z `RoundStateExtractor.Rounds`, które nie są pistoletowe, mają `FreezeEndTime`, a badana strona ma kupno `Force` albo `Full`. To wybór „Dowolna”; od S10 można też wybrać jeden rodzaj rundy (3.16).
 
 **Tylko demki pro.** Znikają `PlaySource`, `Source` w komendzie i wyniku, odczyt `MatchDemoAnalyses` oraz progi `Own*`. Tabela częstości (`TableChance`) uczy się z demek pro wszystkich map.
 
@@ -509,6 +509,43 @@ Kod jest źródłem prawdy; wszystkie progi z opisem są w `BestPlaysRules`. Od 
 ```bash
 dotnet run --project backend/tools/HarnasHub.PlayDiagnostics -c Release -- <folder na timeline'y> Mirage T <pliki .dem lub timeline'y> --rounds
 ```
+
+### 3.16 Rodzaj rundy (S10)
+
+W „Z demek” można wybrać, z jakich rund badanej strony powstaje wynik (`RoundKind` w `BestPlays/Shared`):
+
+| Wybór | Kupno badanej strony | Jak wybierane są zagrania | Ekonomia po zapisie |
+|---|---|---|---|
+| „Dowolna” (domyślnie) | `Force` i `Full` | jak w 3.2–3.15, bez zmian | jak dotąd, z rund grupy |
+| „Pistolówka” | `Pistol` | po częstości | `Pistol` (nowa wartość) |
+| „Eco” | `Eco` i `SemiEco` | po częstości | `Eco` |
+| „Force” | `Force` | po częstości | `ForceBuy` |
+| „Full buy” | `Full` | jak „Dowolna” | `FullBuy` |
+
+`EconomyType.Pistol` nie wymagał migracji: ekonomia jest w bazie tekstem (`HasMaxLength(20)`).
+
+**Po częstości** (pistolówka, eco, force). Tych rund jest mało i zwykle są przegrywane, więc:
+
+- **Schemat** to rundy tego samego rodzaju: u T (kontrola mida lub strefy, site, zmyłka), u CT (atakowany site, odbijanie). Wystarczą 2 rundy, z jednego meczu też. Nie ma progu podobieństwa ani wymogu dodatniego wyniku; `ExpectedWinRate` i `WinDifference` są null. Kolejność: liczba rund, potem wygrane. Przykładów z jednej rundy nie dokładamy.
+- **Runda wzorcowa**: najbardziej typowa wygrana. Gdy żadna nie jest wygrana, najbardziej typowa przegrana (`ModelWon = false`), a ekran mówi o tym wprost. Opis końcówki mówi wtedy o przegranej rundzie.
+- **Niedokończone wejście**: gdy T nie weszli na site, celem jest miejsce, do którego szli (2 na sicie, inaczej 2 tuż przed nim, inaczej 2 po tej stronie mapy). Moment wejścia to chwila, w której para była najbliżej site'u, a nazwy mówią „Atak na A” zamiast „Wbicie na A”.
+- **Runda bez granatów** jest poprawną taktyką. Wystarczą 2 momenty zamiast 3, a u CT mid liczy się też bez granatu.
+- **Granaty w taktyce**: dymna i molotov od 25% rund grupy, flasha i HE od 30%, a rzut widziany tylko w jednej rundzie grupy nie jest „powtarzalny”. Każde obrażenia molotova i HE się liczą. U CT celem rzutów przed wejściem są oba site'y i mid.
+- **Granaty osobno** (lista „Granaty”): to samo ustawienie w 2 rundach, kolejność po liczbie rund. Flasha średnio od 0,2 oślepionego, HE od 5 obrażeń, molotov od 1 obrażenia albo pod site'em lub na midzie.
+
+Progi są w `BestPlaysRules` (`Frequent…`) i wszystkie są szacowane.
+
+**Jak często i z jakim skutkiem**: każdy wynik ma zdanie „Zagrane w 9 z 41 pistolówek, wygrane 4.” (`TotalRounds`, `Wins`). Nowy poziom pewności `Frequent` („Często grane”) wymaga co najmniej 5 rund zagrania i 20 rund tego rodzaju, inaczej „Mało rund”.
+
+**Za mało rund**: komunikat podaje, ile rund tego rodzaju przeszukano, w ilu był atak na site i ile potrzeba. Gdy nie ma ani jednej, mówi to wprost.
+
+**Kontrakt**: `Version = 3`, w wyniku `RoundKind`, w `BestNadeDto` `Wins` i `TotalRounds`, w `BestTacticDto` `TotalRounds` i `ModelWon`. Starsze wyniki zadań pokazują „Wynik wygasł”.
+
+**Na czym sprawdzone.** Dziewięć własnych meczów z lokalnych powtórek (7 × Mirage, Anubis, Nuke), **nie demki pro**. Na Mirage wejście dało się wyznaczyć w: T pistolówka 14 z 14 rund, T eco 19 z 20, T force 25 z 26, CT eco 16 z 17, CT force 27 z 32. Jakości progów na demkach pro nie sprawdzono.
+
+**Znane ograniczenie**: u CT rundy są grupowane po tym, gdzie zaatakowali T, a nie po ustawieniu obrony.
+
+W diagnostyce rodzaj rundy wybiera `--kind=Pistol|Eco|Force|Full` (domyślnie `Any`).
 
 ---
 
@@ -758,6 +795,12 @@ Radar z rzutami dostarcza S2. Najpierw go przeczytaj; tego projektu S2 nie znał
 - [ ] nie ma „G”, „p.p.” ani wyboru „Nasze mecze”;
 - [ ] zapisana taktyka otwiera się w Playbooku z tymi samymi momentami, rzutami i drogami;
 - [ ] stary link z `?job=` pokazuje komunikat, a nie błąd.
+
+### 5.4b Decyzje dopisane przy S10
+
+- Obok strony jest lista „Rodzaj rundy” (3.16). Przy wyborze po częstości formularz mówi to jednym zdaniem, a przy „Eco” dodaje, że obejmuje semi-eco.
+- Po odświeżeniu strony formularz bierze stronę i rodzaj rundy z pokazanego wyniku.
+- Zdanie o wyniku to teraz „Zagrane w 14 z 123 rund z zakupem, wygrane 9.”, przy granacie „Rzucony tak w …”. Liczba spotkań pro jest w „Szczegółach”.
 
 ### 5.4a Decyzje dopisane przy S7
 

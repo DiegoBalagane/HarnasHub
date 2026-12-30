@@ -6,7 +6,7 @@ import type { MapSide } from './mapStrategyApi'
 import type { TeamRole } from './rosterApi'
 
 /** Round economy a tactic is designed for, mirrors the backend EconomyType enum. */
-export type EconomyType = 'Eco' | 'ForceBuy' | 'FullBuy' | 'AntiEco'
+export type EconomyType = 'Eco' | 'ForceBuy' | 'FullBuy' | 'AntiEco' | 'Pistol'
 
 export type TacticPhase =
   | 'Setup'

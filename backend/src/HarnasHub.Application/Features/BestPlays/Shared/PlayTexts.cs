@@ -57,24 +57,26 @@ public static class PlayTexts
 			return Shows(PlayPhase.MidControl) ? $"Zajęcie mida → {Lower(defence)}" : defence;
 		}
 
+		var attack = phases.Reached ? "wbicie" : "atak";
 		if (Shows(PlayPhase.Rotation))
 		{
-			return $"Zmyłka na {Other(site)} → wbicie na {site}";
+			return $"Zmyłka na {Other(site)} → {attack} na {site}";
 		}
 
 		if (Shows(PlayPhase.MidControl))
 		{
-			return $"Zajęcie mida → wbicie na {site}";
+			return $"Zajęcie mida → {attack} na {site}";
 		}
 
 		if (steps.FirstOrDefault(s => s is { Phase: PlayPhase.MapControl, Place: not null })?.Place is { } zone)
 		{
-			return $"Kontrola: {zone} → wbicie na {site}";
+			return $"Kontrola: {zone} → {attack} na {site}";
 		}
 
-		return phases.EntryStart <= BestPlaysRules.FastBefore ? $"Szybkie wbicie na {site}"
-			: phases.EntryStart > BestPlaysRules.LateAfter ? $"Późne wbicie na {site}"
-			: $"Wbicie na {site}";
+		var (fast, late) = phases.Reached ? ("Szybkie", "Późne") : ("Szybki", "Późny");
+		return phases.EntryStart <= BestPlaysRules.FastBefore ? $"{fast} {attack} na {site}"
+			: phases.EntryStart > BestPlaysRules.LateAfter ? $"{late} {attack} na {site}"
+			: $"{char.ToUpperInvariant(attack[0])}{attack[1..]} na {site}";
 	}
 
 	/// <summary>Makes equal names differ: by the zone the entry came from, then by a number.</summary>
@@ -93,12 +95,12 @@ public static class PlayTexts
 	}
 
 	/// <summary>Title of a moment.</summary>
-	public static string StepTitle(PhaseStart step, MapSide side, DemoBombSite site) => step.Phase switch
+	public static string StepTitle(PhaseStart step, MapSide side, DemoBombSite site, bool reached = true) => step.Phase switch
 	{
 		PlayPhase.Setup => "Ustawienie",
 		PlayPhase.MidControl => "Zajęcie mida",
 		PlayPhase.MapControl => step.Place is { } zone ? $"Kontrola: {zone}" : "Utrzymanie pozycji",
-		PlayPhase.ExecuteA or PlayPhase.ExecuteB => $"Wejście na {site}",
+		PlayPhase.ExecuteA or PlayPhase.ExecuteB => reached ? $"Wejście na {site}" : $"Atak na {site}",
 		PlayPhase.Plant => side == MapSide.T ? $"Podłożenie na {site}" : $"Bomba na {site}",
 		PlayPhase.PostPlant => "Po podłożeniu",
 		PlayPhase.Rotation => $"Rotacja na {site}",
@@ -120,31 +122,84 @@ public static class PlayTexts
 		_ => null
 	};
 
-	/// <summary>How a won round ended.</summary>
-	public static string Ending(DemoRoundEndReason reason) => reason switch
+	/// <summary>How the shown round ended.</summary>
+	public static string Ending(DemoRoundEndReason reason, bool won = true)
 	{
-		DemoRoundEndReason.BombExploded => "Bomba wybucha i runda jest wygrana.",
-		DemoRoundEndReason.BombDefused => "Bomba rozbrojona, runda wygrana.",
-		DemoRoundEndReason.TimeExpired => "Kończy się czas i runda jest wygrana.",
-		_ => "Rywale wyeliminowani, runda wygrana."
-	};
+		var result = won ? "wygrana" : "przegrana";
+		return reason switch
+		{
+			DemoRoundEndReason.BombExploded => $"Bomba wybucha i runda jest {result}.",
+			DemoRoundEndReason.BombDefused => $"Bomba rozbrojona, runda {result}.",
+			DemoRoundEndReason.TimeExpired => $"Kończy się czas i runda jest {result}.",
+			_ => $"{(won ? "Rywale" : "Nasza strona")} wyeliminowan{(won ? "i" : "a")}, runda {result}."
+		};
+	}
 
-	/// <summary>Why there are fewer grenades than asked for.</summary>
-	public static string NadesShortage(int matches, int found, int wanted) => matches == 0
-		? NoDemos
-		: $"Znaleziono {found} z {wanted}. Granat musi powtórzyć się tak samo w co najmniej {BestPlaysRules.ProNadeRounds} "
-			+ $"rundach z {BestPlaysRules.ProSeries} spotkań i dawać efekt.";
+	/// <summary>Why there are fewer grenades than asked for; <paramref name="rounds"/> is how many of the kind were
+	/// read.</summary>
+	public static string NadesShortage(int matches, int found, int wanted, RoundKind kind, int rounds)
+	{
+		if (matches == 0)
+		{
+			return NoDemos;
+		}
 
-	/// <summary>Why there are fewer tactics than asked for.</summary>
-	public static string TacticsShortage(int matches, int found, int wanted) => matches == 0
-		? NoDemos
-		: $"Znaleziono {found} z {wanted}. Za mało podobnych rund w demkach pro na tej mapie; więcej demek da więcej taktyk.";
+		if (rounds == 0)
+		{
+			return NoRounds(kind);
+		}
+
+		var needed = kind.ByFrequency()
+			? $"{BestPlaysRules.FrequentNadeRounds} rundach"
+			: $"{BestPlaysRules.ProNadeRounds} rundach z {BestPlaysRules.ProSeries} spotkań";
+		return $"Znaleziono {found} z {wanted}. Przeszukano {rounds} {kind.ReadRounds(rounds)}. Granat musi polecieć tak samo "
+			+ $"w co najmniej {needed} i dawać efekt; więcej demek pro da więcej granatów.";
+	}
+
+	/// <summary>Why there are fewer tactics than asked for; <paramref name="attacks"/> of the <paramref name="rounds"/>
+	/// read got as far as going for a site.</summary>
+	public static string TacticsShortage(int matches, int found, int wanted, RoundKind kind, int rounds, int attacks)
+	{
+		if (matches == 0)
+		{
+			return NoDemos;
+		}
+
+		if (rounds == 0)
+		{
+			return NoRounds(kind);
+		}
+
+		var needed = kind.ByFrequency()
+			? $"{BestPlaysRules.FrequentTacticRounds} rundach"
+			: $"{BestPlaysRules.ProTacticRounds} rundach z {BestPlaysRules.ProSeries} spotkań i wygrywać częściej niż zwykle";
+		return $"Znaleziono {found} z {wanted}. Przeszukano {rounds} {kind.ReadRounds(rounds)}, atak na site był w {attacks}. "
+			+ $"Zagranie musi powtórzyć się w co najmniej {needed}; więcej demek pro da więcej taktyk.";
+	}
 
 	#endregion
 
 	#region Private Methods
 
 	private const string NoDemos = "Brak demek pro na tej mapie. Dodaje je manager.";
+
+	// The kind after a count of rounds that were read: "41 pistolówek", "1 rundę eco".
+	private static string ReadRounds(this RoundKind kind, int count)
+	{
+		var rounds = Plural(count, "rundę", "rundy", "rund");
+		return kind switch
+		{
+			RoundKind.Pistol => Plural(count, "pistolówkę", "pistolówki", "pistolówek"),
+			RoundKind.Eco => $"{rounds} eco",
+			RoundKind.Force => $"{rounds} force",
+			RoundKind.Full => $"{rounds} full buy",
+			_ => rounds
+		};
+	}
+
+	private static string NoRounds(RoundKind kind) =>
+		$"W demkach pro na tej mapie nie ma po tej stronie ani jednej {kind.CountedRounds(1)}. "
+		+ "Potrzebne są demki pro z takimi rundami; dodaje je manager.";
 
 	/// <summary>"1 runda", "2 rundy", "5 rund".</summary>
 	private static string Plural(int count, string one, string few, string many) =>

@@ -6,5 +6,6 @@ public enum EconomyType
 	Eco = 0,
 	ForceBuy = 1,
 	FullBuy = 2,
-	AntiEco = 3
+	AntiEco = 3,
+	Pistol = 4
 }

@@ -7,10 +7,11 @@ export const economyLabels: Record<EconomyType, string> = {
   ForceBuy: 'Force buy',
   FullBuy: 'Full buy',
   AntiEco: 'Anti-eco',
+  Pistol: 'Pistolówka',
 }
 
 /** All economy types, in the order they appear in filters/selects. */
-export const economyTypes: EconomyType[] = ['Eco', 'ForceBuy', 'FullBuy', 'AntiEco']
+export const economyTypes: EconomyType[] = ['Pistol', 'Eco', 'ForceBuy', 'FullBuy', 'AntiEco']
 
 export const tacticPhaseLabels: Record<TacticPhase, string> = {
   Setup: 'Ustawienie',

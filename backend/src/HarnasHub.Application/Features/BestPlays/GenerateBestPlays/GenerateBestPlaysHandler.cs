@@ -51,18 +51,19 @@ public class GenerateBestPlaysHandler(
 	{
 		var model = await ActiveRoundModel.LoadAsync(dbContext, cancellationToken);
 		var data = await BestPlaysLoader.LoadAsync(
-			dbContext, fileStorage, logger, request.MapName, request.Side, model is null,
+			dbContext, fileStorage, logger, request.MapName, request.Side, request.RoundKind, model is null,
 			fraction => progress.Report(5 + (int)(fraction * 65), "Czytanie demek"), cancellationToken);
 		IRoundChance chance = model is null ? new TableChance(data.Table) : new ModelChance(model.Model);
 
 		progress.Report(70, "Liczenie granatów");
 		var layout = SiteLocator.Locate(request.MapName, data.Plants, data.Rounds);
-		var nades = NadeRanker.Rank(data.Rounds, layout, chance, request.Side, request.NadeCount);
+		var nades = NadeRanker.Rank(data.Rounds, layout, chance, request.Side, request.NadeCount, request.RoundKind);
 		cancellationToken.ThrowIfCancellationRequested();
 		nades = await MarkExistingAsync(nades, request, cancellationToken);
 
 		progress.Report(80, "Układanie taktyk");
-		var tactics = TacticFinder.Find(data.Rounds, layout, chance, request.Side, request.TacticCount);
+		var tactics = TacticFinder.Find(data.Rounds, layout, chance, request.Side, request.TacticCount, request.RoundKind);
+		var kindRounds = data.Rounds.Count(r => r.Play is not null);
 
 		return new BestPlaysDto(
 			request.MapName,
@@ -75,8 +76,17 @@ public class GenerateBestPlaysHandler(
 			data.Rounds.Count,
 			nades,
 			tactics,
-			nades.Count < request.NadeCount ? PlayTexts.NadesShortage(data.Matches, nades.Count, request.NadeCount) : null,
-			tactics.Count < request.TacticCount ? PlayTexts.TacticsShortage(data.Matches, tactics.Count, request.TacticCount) : null);
+			nades.Count < request.NadeCount
+				? PlayTexts.NadesShortage(data.Matches, nades.Count, request.NadeCount, request.RoundKind, data.Rounds.Count)
+				: null,
+			tactics.Count < request.TacticCount
+				? PlayTexts.TacticsShortage(
+					data.Matches, tactics.Count, request.TacticCount, request.RoundKind, kindRounds,
+					data.Rounds.Count(r => PhaseDetector.Detect(r, layout).Phases is not null))
+				: null)
+		{
+			RoundKind = request.RoundKind
+		};
 	}
 
 	private async Task<List<BestNadeDto>> MarkExistingAsync(

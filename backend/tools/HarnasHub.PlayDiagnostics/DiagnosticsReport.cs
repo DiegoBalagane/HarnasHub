@@ -9,7 +9,7 @@ using HarnasHub.Core.Enums;
 namespace HarnasHub.PlayDiagnostics;
 
 /// <summary>Prints the layout of the map, the phases of the rounds and the finished results.</summary>
-internal sealed class DiagnosticsReport(TextWriter output, MapLayout layout, MapSide side)
+internal sealed class DiagnosticsReport(TextWriter output, MapLayout layout, MapSide side, RoundKind kind)
 {
 	#region Private Fields
 
@@ -22,7 +22,7 @@ internal sealed class DiagnosticsReport(TextWriter output, MapLayout layout, Map
 	/// <summary>The found centres and how far the real plants were from them.</summary>
 	public void Layout(IReadOnlyList<KnownPlant> plants)
 	{
-		output.WriteLine($"== Mapa {layout.Map}, strona {side}");
+		output.WriteLine($"== Mapa {layout.Map}, strona {side}, rodzaj rundy {kind}");
 		output.WriteLine($"A {Point(layout.A)}  B {Point(layout.B)}  mid {Point(layout.Mid)}  spawn CT {Point(layout.CtSpawn)}");
 		foreach (var site in plants.GroupBy(p => p.Site).OrderBy(g => g.Key))
 		{
@@ -79,7 +79,7 @@ internal sealed class DiagnosticsReport(TextWriter output, MapLayout layout, Map
 		var shown = built.OfType<BuiltRound>().ToList();
 
 		output.WriteLine();
-		output.WriteLine($"== Rundy: {rounds.Count}, z zakupem {played.Count}, z fazami {built.Count}, do pokazania {shown.Count}");
+		output.WriteLine($"== Rundy: {rounds.Count}, pasujące {played.Count}, z fazami {built.Count}, do pokazania {shown.Count}");
 		Counts("Odrzucone", detected.Where(x => x.Result.Phases is null).Select(x => x.Result.Reason!));
 		Counts("Nazwy", shown.Select(b => b.Name));
 		Counts("Fazy", shown.SelectMany(b => b.Steps.Select(s => s.Title)));
@@ -111,20 +111,21 @@ internal sealed class DiagnosticsReport(TextWriter output, MapLayout layout, Map
 
 		output.WriteLine();
 		output.WriteLine("== Granaty: wynik");
-		foreach (var nade in NadeRanker.Rank(rounds, layout, chance, side, 20))
+		foreach (var nade in NadeRanker.Rank(rounds, layout, chance, side, 20, kind))
 		{
 			output.WriteLine(
-				$"{nade.Id}. {nade.Title}: {nade.Purpose} typowo {PlayTexts.Time(nade.MedianSecond)}, rundy {nade.Rounds}, serie {nade.Series}, "
+				$"{nade.Id}. {nade.Title}: {nade.Purpose} typowo {PlayTexts.Time(nade.MedianSecond)}, rundy {nade.Rounds} z {nade.TotalRounds}, wygrane {nade.Wins}, serie {nade.Series}, "
 				+ $"zmiana {nade.ChanceChange.Value:0.000}, {nade.Lineup?.Movement}");
 		}
 
 		output.WriteLine();
 		output.WriteLine("== Taktyki");
-		foreach (var tactic in TacticFinder.Find(rounds, layout, chance, side, 10))
+		foreach (var tactic in TacticFinder.Find(rounds, layout, chance, side, 10, kind))
 		{
 			output.WriteLine();
 			output.WriteLine(
-				$"{tactic.Id}. {tactic.Name} [{tactic.Economy}, {tactic.Evidence}] runda {tactic.RoundNumber}, rundy {tactic.Rounds}, "
+				$"{tactic.Id}. {tactic.Name} [{tactic.Economy}, {tactic.Evidence}] runda {tactic.RoundNumber}"
+				+ $"{(tactic.ModelWon ? string.Empty : " (przegrana)")}, rundy {tactic.Rounds} z {tactic.TotalRounds}, "
 				+ $"wygrane {tactic.Wins}, serie {tactic.Series}, oczekiwane {tactic.ExpectedWinRate:0.00}, różnica {tactic.WinDifference?.Value:0.00}");
 			Tactic(tactic.Players, tactic.Steps);
 		}

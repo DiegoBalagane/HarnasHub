@@ -10,7 +10,14 @@ import { ThrowRadar, type RadarThrow } from '../../nades/components/ThrowRadar'
 import { formatRoundTime } from '../../tactics/components/import/demoImport'
 import { radarLayout } from '../../tactics/components/playback/radarLayout'
 import { useSaveBestNade } from '../hooks/useBestPlays'
-import { comparedToAverage, formatPercent, formatPerThrow, nadeSummary, NADE_HEADER_HEIGHT } from '../labels'
+import {
+  comparedToAverage,
+  formatPercent,
+  formatPerThrow,
+  nadeSummary,
+  NADE_HEADER_HEIGHT,
+  proMatches,
+} from '../labels'
 import { toNadePayload } from '../payloads'
 import { useSavedPlaysStore } from '../stores/useSavedPlaysStore'
 import { EvidenceBadge } from './EvidenceBadge'
@@ -18,6 +25,7 @@ import { EvidenceBadge } from './EvidenceBadge'
 /** The numbers behind a grenade, folded away until asked for. */
 function NadeDetails({ nade }: { nade: BestNade }) {
   const rows: [string, string][] = [
+    ['Widziane w', proMatches(nade.series)],
     [
       'Wygrane rundy',
       `${formatPercent(nade.winRate)} (zwykle przy takim ekwipunku ${formatPercent(nade.expectedWinRate)})`,
@@ -52,7 +60,7 @@ function NadeDetails({ nade }: { nade: BestNade }) {
 /** Props of {@link NadeResult}. */
 interface NadeResultProps {
   nade: BestNade
-  plays: Pick<BestPlays, 'mapName' | 'side'>
+  plays: Pick<BestPlays, 'mapName' | 'side' | 'roundKind'>
   savedKey: string
   /** Library entries of the map, to link the entry this grenade already has. */
   library: NadeEntry[] | undefined
@@ -86,7 +94,7 @@ export function NadeResult({ nade, plays, savedKey, library, swipe }: NadeResult
         <p className="text-sm text-text-muted">
           Zwykle rzucany ok. {formatRoundTime(nade.medianSecond)} od startu rundy.
         </p>
-        <p className="text-sm">{nadeSummary(nade)}</p>
+        <p className="text-sm">{nadeSummary(nade, plays.roundKind)}</p>
       </header>
 
       <div {...radarLayout(plays.mapName, NADE_HEADER_HEIGHT)}>
