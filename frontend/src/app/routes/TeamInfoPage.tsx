@@ -19,7 +19,7 @@ export function TeamInfoPage() {
   return (
     <>
       <PageHeader
-        title="Info"
+        title="Serwery i linki"
         actions={canManage && <Button onClick={() => setIsAdding(true)}>+ Dodaj wpis</Button>}
       />
       <TeamInfoBoard

@@ -46,10 +46,10 @@ public static class StorageOwnershipStates
 	/// <summary>Why deleting is on hold, for the server log.</summary>
 	public static string Describe(this StorageOwnershipState state) => state switch
 	{
-		StorageOwnershipState.SharedBucket => "z tego samego bucketa korzysta inna baza (inne środowisko). Ustaw osobny S3__BucketName.",
-		StorageOwnershipState.UnknownFiles => "w buckecie są pliki meczów, których ta baza nie zna.",
+		StorageOwnershipState.SharedBucket => "z tego samego magazynu korzysta inna baza (inne środowisko). Ustaw osobny magazyn (S3__BucketName).",
+		StorageOwnershipState.UnknownFiles => "w magazynie są pliki meczów, których ta baza nie zna.",
 		StorageOwnershipState.RestoredDatabase => "baza wygląda na przywróconą z kopii.",
-		StorageOwnershipState.Unverified => "nie udało się sprawdzić, do kogo należy bucket.",
+		StorageOwnershipState.Unverified => "nie udało się sprawdzić, do kogo należy magazyn.",
 		StorageOwnershipState.NotConfigured => "magazyn plików nie jest skonfigurowany.",
 		_ => "brak przeszkód."
 	};

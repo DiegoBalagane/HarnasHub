@@ -12,7 +12,7 @@ const statFields = [
   { key: 'assists', label: 'A' },
   { key: 'adr', label: 'ADR', step: 'any' },
   { key: 'headshotPercentage', label: 'HS%', step: 'any', max: 100 },
-  { key: 'rating', label: 'Rating', step: '0.01' },
+  { key: 'rating', label: 'Ocena HarnasHub', step: '0.01' },
 ] as const
 
 type Values = Record<(typeof statFields)[number]['key'], string>

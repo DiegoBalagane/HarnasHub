@@ -25,7 +25,7 @@ const items = {
   playbook: { to: '/playbook', label: 'Playbook', icon: 'playbook' },
   roster: { to: '/roster', label: 'Skład', icon: 'roster' },
   attendance: { to: '/attendance', label: 'Frekwencja', icon: 'attendance' },
-  info: { to: '/info', label: 'Info', icon: 'info' },
+  info: { to: '/info', label: 'Serwery i linki', icon: 'info' },
   admin: { to: '/admin', label: 'Panel admina', icon: 'admin' },
 } satisfies Record<string, NavItem>
 

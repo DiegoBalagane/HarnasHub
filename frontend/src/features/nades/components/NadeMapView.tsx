@@ -127,7 +127,9 @@ export function NadeMapView({ mapName, nades }: NadeMapViewProps) {
           ? 'Kliknij na mapie miejsce, w którym spada wybrany granat.'
           : positioned.length === 0
             ? 'Żaden granat na tej mapie nie ma jeszcze pozycji na radarze.'
-            : 'Kliknij pinezkę, aby zobaczyć tor lotu, film i opis. Przeciągnij ją, aby zmienić miejsce (własne wpisy; trener i manager wszystkie).'}
+            : `Kliknij pinezkę, aby zobaczyć tor lotu, film i opis. Przeciągnij ją, aby zmienić miejsce.${
+                isCoachOrManager ? '' : ' Możesz zmieniać swoje wpisy.'
+              }`}
       </p>
 
       {selected && (

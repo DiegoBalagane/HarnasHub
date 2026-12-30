@@ -47,7 +47,7 @@ export function MyStatsHistory() {
               <th className="p-2 font-normal">ADR</th>
               <th className="p-2 font-normal">HS%</th>
               <th className="p-2 font-normal" title={RATING_HINT}>
-                Rating HH
+                Ocena HarnasHub
               </th>
             </tr>
           </thead>

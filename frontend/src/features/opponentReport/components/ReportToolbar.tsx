@@ -16,13 +16,14 @@ interface ReportToolbarProps {
   findings: OpponentFinding[]
 }
 
-/** FACEIT data freshness and "Odśwież dane" for a linked opponent, "Utwórz plan meczu" when a match is scheduled. */
+/** FACEIT data freshness and "Odśwież dane" for a linked opponent, "Utwórz plan meczu" when a match is scheduled (otherwise the staff
+ * reads how to get there). */
 export function ReportToolbar({ report, canManage, format, findings }: ReportToolbarProps) {
   const refresh = useRefreshOpponentReport(report.opponentName)
   const createPlan = useCreateMatchPlan()
   const syncedAt = report.dataSyncedAtUtc
 
-  if (!report.link && !(canManage && report.nextEventId)) return null
+  if (!report.link && !canManage) return null
 
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-xl bg-surface-card p-4 text-sm">
@@ -56,6 +57,15 @@ export function ReportToolbar({ report, canManage, format, findings }: ReportToo
           </div>
         )}
       </div>
+      {canManage && !report.nextEventId && (
+        <p className="text-text-muted">
+          Dodaj mecz z tym rywalem w{' '}
+          <Link to="/calendar" className="underline">
+            Kalendarzu
+          </Link>
+          , żeby utworzyć plan.
+        </p>
+      )}
       {report.link && !report.faceitConfigured && (
         <p className="text-warning-300">
           Integracja z FACEIT nie jest skonfigurowana na serwerze — raport pokazuje tylko wcześniej zapisane

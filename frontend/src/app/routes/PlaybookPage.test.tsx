@@ -29,7 +29,7 @@ describe('PlaybookPage', () => {
     renderWithProviders(<PlaybookPage />, { route: '/playbook?tab=materials' })
 
     expect(screen.getByRole('button', { name: '+ Dodaj materiał' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: 'Tablice' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Tablice taktyczne' }))
     expect(screen.getByRole('button', { name: '+ Nowa tablica' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '+ Dodaj materiał' })).not.toBeInTheDocument()
   })

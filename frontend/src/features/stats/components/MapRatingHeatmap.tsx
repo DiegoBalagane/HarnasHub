@@ -59,7 +59,7 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
         </tbody>
       </table>
       <p className="mt-1 text-xs text-text-subtle">
-        Rating (liczba meczów). Czerwony ≤ 0,70, zielony ≥ 1,30.
+        Ocena HarnasHub (liczba meczów). Czerwony ≤ 0,70, zielony ≥ 1,30.
       </p>
     </div>
   )

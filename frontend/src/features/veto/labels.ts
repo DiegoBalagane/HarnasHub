@@ -11,7 +11,7 @@ export const vetoActorLabels: Record<VetoActor, string> = {
 export const vetoActionLabels: Record<VetoAction, string> = {
   Ban: 'ban',
   Pick: 'pick',
-  Decider: 'decider',
+  Decider: 'mapa decydująca',
 }
 
 export const vetoRecommendationLabels: Record<VetoRecommendation, string> = {

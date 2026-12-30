@@ -63,7 +63,7 @@ const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: Versi
       {evaluation ? (
         <>
           <ul className="flex flex-col gap-1 text-text-muted">
-            <li>Lepszy od prostej tabeli częstości: {beatsTable(evaluation)}</li>
+            <li>Trafniejszy niż prosta tabela z historii rund: {beatsTable(evaluation)}</li>
             {calibration && <li>{calibration}</li>}
             <li>
               Mecze testowe: {evaluation.testMatches} (w tym nasze: {evaluation.testOwnMatches})
@@ -88,19 +88,19 @@ const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: Versi
               <dd>
                 {version.demoCount} / {version.matchCount} / {version.roundCount}
               </dd>
-              <dt>Błąd modelu (log loss)</dt>
+              <dt>Błąd modelu (im mniej, tym lepiej)</dt>
               <dd>{loss(evaluation.modelLogLoss)}</dd>
-              <dt>Błąd tabeli częstości</dt>
+              <dt>Błąd prostej tabeli</dt>
               <dd>{loss(evaluation.baselineLogLoss)}</dd>
-              <dt>Błąd stałej odpowiedzi</dt>
+              <dt>Błąd zgadywania w ciemno</dt>
               <dd>{loss(evaluation.constantLogLoss)}</dd>
               <dt>Błąd włączonej wtedy wersji</dt>
               <dd>{loss(evaluation.activeLogLoss)}</dd>
-              <dt>Średni błąd kalibracji</dt>
+              <dt>Średnia pomyłka w szansach</dt>
               <dd>
                 {evaluation.calibrationError === null
                   ? '—'
-                  : `${(evaluation.calibrationError * 100).toFixed(1)} p.p.`}
+                  : `${(evaluation.calibrationError * 100).toFixed(1)} pkt proc.`}
               </dd>
             </dl>
             <ul className="mt-2 text-xs text-text-muted">

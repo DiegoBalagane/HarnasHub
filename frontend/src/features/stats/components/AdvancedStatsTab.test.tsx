@@ -48,8 +48,8 @@ describe('AdvancedStatsTab', () => {
     )
     expect(screen.getByRole('columnheader', { name: /Zgony pomszczone/ })).toBeInTheDocument()
     expect(screen.getAllByText('4/10 (40%)').length).toBeGreaterThan(0)
-    expect(screen.getByText('Rating na mapach')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Rating w kolejnych meczach' })).toBeInTheDocument()
+    expect(screen.getByText('Ocena HarnasHub na mapach')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Ocena HarnasHub w kolejnych meczach' })).toBeInTheDocument()
   })
 
   it('sorts by a clicked column', async () => {
@@ -63,7 +63,7 @@ describe('AdvancedStatsTab', () => {
         .slice(1)
         .map((row) => row.querySelector('td')?.textContent)
     expect(names()).toEqual(['Alice', 'Bob'])
-    await userEvent.click(screen.getByRole('columnheader', { name: /Rating/ }))
+    await userEvent.click(screen.getByRole('columnheader', { name: /Ocena HarnasHub/ }))
     expect(names()).toEqual(['Bob', 'Alice'])
   })
 

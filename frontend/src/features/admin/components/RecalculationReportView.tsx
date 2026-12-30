@@ -10,10 +10,10 @@ function differences(change: RecalculatedStat): string {
     ['K', change.oldKills, change.newKills],
     ['D', change.oldDeaths, change.newDeaths],
     ['A', change.oldAssists, change.newAssists],
-    ['entry zabójstwa', change.oldEntryKills, change.newEntryKills],
-    ['entry śmierci', change.oldEntryDeaths, change.newEntryDeaths],
+    ['pierwsze zabójstwa', change.oldEntryKills, change.newEntryKills],
+    ['pierwsze śmierci', change.oldEntryDeaths, change.newEntryDeaths],
     ['KAST', change.oldKast, change.newKast],
-    ['Rating HH', change.oldRating, change.newRating],
+    ['Ocena HarnasHub', change.oldRating, change.newRating],
   ]
   return pairs
     .filter(([, before, after]) => format(before) !== format(after))

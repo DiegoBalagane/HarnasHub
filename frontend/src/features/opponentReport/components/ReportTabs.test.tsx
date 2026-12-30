@@ -35,6 +35,7 @@ describe('ReportTabs', () => {
     const heading = await screen.findByRole('heading', { name: 'Najważniejsze' })
     expect(screen.getByText('Atakują A (a)')).toBeInTheDocument()
     expect(screen.queryByText(/Dane z FACEIT/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Kalendarzu' })).toHaveAttribute('href', '/calendar')
     const linkInput = screen.getByRole('textbox')
     expect(heading.compareDocumentPosition(linkInput) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })

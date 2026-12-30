@@ -17,7 +17,7 @@ public static class RoundModelErrors
 
 	/// <summary>The stored model was trained on a different feature list.</summary>
 	public static Error FeatureVersionMismatch() =>
-		Error.Validation("RoundModel.FeatureVersionMismatch", "Model powstał dla innej wersji cech. Wytrenuj go ponownie.");
+		Error.Validation("RoundModel.FeatureVersionMismatch", "Ten model powstał w starszej wersji aplikacji. Wytrenuj go ponownie.");
 
 	/// <summary>No object storage, so demos cannot be uploaded or read.</summary>
 	public static Error StorageNotConfigured() => Error.Failure(

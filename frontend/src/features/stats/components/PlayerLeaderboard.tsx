@@ -25,7 +25,7 @@ type SortKey =
   | 'avgRating'
 
 const columns: { key: SortKey; label: string; title: string }[] = [
-  { key: 'avgRating', label: 'Rating HH', title: `Średnia. ${RATING_HINT}` },
+  { key: 'avgRating', label: 'Ocena HarnasHub', title: `Średnia. ${RATING_HINT}` },
   { key: 'matchesPlayed', label: 'Mecze', title: 'Liczba rozegranych meczów w tym filtrze' },
   { key: 'avgKills', label: 'K', title: 'Średnie zabójstwa na mecz' },
   { key: 'avgDeaths', label: 'D', title: 'Średnie śmierci na mecz' },

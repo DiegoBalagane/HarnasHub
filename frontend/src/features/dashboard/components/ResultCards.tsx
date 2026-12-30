@@ -59,7 +59,7 @@ export function FormCard({ summary, latest }: FormCardProps) {
         <Link to="/stats" className={rowClass}>
           <span className="text-sm text-text-muted">
             {mine.matchesCounted === 1
-              ? 'Twój rating z ostatniego meczu'
+              ? 'Twoja ocena HarnasHub z ostatniego meczu'
               : `Twój rating z ostatnich ${mine.matchesCounted} meczów`}
           </span>
           <span className="font-semibold">{mine.avgRating.toFixed(2)}</span>

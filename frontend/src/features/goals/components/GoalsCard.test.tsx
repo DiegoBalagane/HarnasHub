@@ -1,8 +1,10 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ConfirmHost } from '../../../components/ConfirmHost'
 import { renderWithProviders } from '../../../test/renderWithProviders'
 import { stubRoutes, writes } from '../../../test/stubRoutes'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { GoalsCard } from './GoalsCard'
 
 let isStaff = false
@@ -13,16 +15,24 @@ const goal = { id: 'g1', userId: 'me', metric: 'Kast', target: 70, matches: 5, m
 describe('GoalsCard', () => {
   beforeEach(() => {
     isStaff = false
+    useAuthStore.setState({ userId: 'me', isCoach: false })
   })
 
   it('shows the progress of a goal and removes it', async () => {
     const fetchMock = stubRoutes({ '/api/goals': [goal] })
-    renderWithProviders(<GoalsCard />)
+    renderWithProviders(
+      <>
+        <GoalsCard />
+        <ConfirmHost />
+      </>,
+    )
 
     expect(await screen.findByText(/2 z 5 meczów spełnia cel/)).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Czyje cele' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Usuń cel' }))
+    expect(writes(fetchMock)).toHaveLength(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Usuń' }))
 
     await waitFor(() => expect(writes(fetchMock)[0]).toMatchObject({ method: 'DELETE' }))
   })
@@ -47,5 +57,23 @@ describe('GoalsCard', () => {
     await waitFor(() =>
       expect(writes(fetchMock)[0]?.body).toEqual({ userId: 'p1', metric: 'Kast', target: 75, matches: 5 }),
     )
+  })
+
+  it('starts a coach who does not play on the whole team', async () => {
+    isStaff = true
+    useAuthStore.setState({ userId: 'me', isCoach: true })
+    stubRoutes({
+      '/api/goals': [goal],
+      '/api/roster': [
+        { id: 'me', displayName: 'Trener', inGameNickname: null, role: 'Player', isCoach: true },
+        { id: 'p1', displayName: 'Ann', inGameNickname: null, role: 'Player', isCoach: false },
+      ],
+    })
+    renderWithProviders(<GoalsCard />)
+
+    expect(await screen.findByRole('heading', { name: 'Ann' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Czyje cele' })).toHaveValue('team')
+    expect(screen.queryByRole('option', { name: 'Moje' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ustaw cel' })).not.toBeInTheDocument()
   })
 })
