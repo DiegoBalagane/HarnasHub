@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Modal } from '../../../components/Modal'
 import { Button } from '../../../components/ui/Button'
+import { Icon } from '../../../components/ui/Icon'
 import type { SwipeHandlers } from '../../../components/useSwipe'
 import type { BestPlays, BestTactic } from '../../../services/bestPlaysApi'
 import { mapSideLabels } from '../../map-strategy/labels'
@@ -14,6 +15,7 @@ import { useSaveBestTactic } from '../hooks/useBestPlays'
 import {
   expectedSentence,
   formatPercent,
+  proMatches,
   rangeSentence,
   RESULT_HEADER_HEIGHT,
   tacticSummary,
@@ -25,7 +27,7 @@ import { SaveTacticForm } from './SaveTacticForm'
 
 /** The numbers behind a tactic, folded away until asked for. */
 function TacticDetails({ tactic, side }: { tactic: BestTactic; side: BestPlays['side'] }) {
-  const { evidence, rounds, wins, expectedWinRate, winDifference, plantShare, mainSite } = tactic
+  const { evidence, rounds, series, wins, expectedWinRate, winDifference, plantShare, mainSite } = tactic
   const throws = tactic.steps.flatMap((step) => step.throws)
 
   return (
@@ -42,6 +44,7 @@ function TacticDetails({ tactic, side }: { tactic: BestTactic; side: BestPlays['
             {winDifference && expectedWinRate !== null && (
               <p className="text-text-muted">{rangeSentence(expectedWinRate, winDifference)}</p>
             )}
+            {series !== null && <p>Widziane w {proMatches(series)}.</p>}
           </>
         )}
         {side === 'T' && plantShare !== null && (
@@ -70,7 +73,7 @@ function TacticDetails({ tactic, side }: { tactic: BestTactic; side: BestPlays['
 /** Props of {@link TacticResult}. */
 interface TacticResultProps {
   tactic: BestTactic
-  plays: Pick<BestPlays, 'mapName' | 'side'>
+  plays: Pick<BestPlays, 'mapName' | 'side' | 'roundKind'>
   savedKey: string
   /** Swiping the heading changes the result; inside the player a swipe changes the step. */
   swipe: SwipeHandlers
@@ -103,7 +106,16 @@ export function TacticResult({ tactic, plays, savedKey, swipe }: TacticResultPro
             {mapName} · {mapSideLabels[side]} · {economyLabels[tactic.economy]}
           </p>
         </div>
-        <p className="text-sm">{tacticSummary(tactic)}</p>
+        <p className="text-sm">{tacticSummary(tactic, plays.roundKind)}</p>
+        {!tactic.modelWon && (
+          <p className="flex items-start gap-2 text-sm text-warning-300">
+            <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              Pokazana runda była przegrana.
+              {tactic.wins === 0 && ' Żadna z takich rund nie została wygrana.'}
+            </span>
+          </p>
+        )}
       </header>
 
       <TacticPlayback

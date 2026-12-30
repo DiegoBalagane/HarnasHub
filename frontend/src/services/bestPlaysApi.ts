@@ -9,11 +9,16 @@ import type { EconomyType, TacticPlayer, TacticStep, TacticThrow, TacticThrowLin
 /** How the win chance was computed: the trained round model or the frequency table. */
 export type ChanceSource = 'Model' | 'Table'
 
-/** How much a result can be trusted; an example is one round of one match, not a repeated pattern. */
-export type EvidenceLevel = 'Confirmed' | 'Preliminary' | 'Example'
+/** How much a result can be trusted; an example is one round of one match, not a repeated pattern. `Frequent` is a
+ * pistol, eco or force play seen often, which says nothing about winning. */
+export type EvidenceLevel = 'Confirmed' | 'Preliminary' | 'Example' | 'Frequent'
+
+/** Which rounds of the studied side are searched; `Any` is force and full buys without pistol rounds, `Eco` includes
+ * semi-eco. */
+export type RoundKind = 'Any' | 'Pistol' | 'Eco' | 'Force' | 'Full'
 
 /** Shape of the result this interface reads; older stored results are treated as expired. */
-export const BEST_PLAYS_VERSION = 2
+export const BEST_PLAYS_VERSION = 3
 
 /** A value (fraction of one) with its 95% interval; the bounds are null with too few series. */
 export interface Estimate {
@@ -46,6 +51,9 @@ export interface BestNade {
   evidence: EvidenceLevel
   lineup: TacticThrowLineup | null
   existingNadeId: string | null
+  wins: number
+  /** All rounds of the asked kind that were searched. */
+  totalRounds: number
 }
 
 /** A player of a generated tactic, with the role the demo suggests for them. */
@@ -84,6 +92,10 @@ export interface BestTactic {
   winDifference: Estimate | null
   mainSite: string | null
   plantShare: number | null
+  /** All rounds of the asked kind that were searched. */
+  totalRounds: number
+  /** False when the shown round was lost, which only pistol, eco and force plays allow. */
+  modelWon: boolean
 }
 
 /** The result of one generation; a shortage sentence is set when fewer results exist than were asked for. */
@@ -91,6 +103,7 @@ export interface BestPlays {
   version: number
   mapName: MapName
   side: MapSide
+  roundKind: RoundKind
   chanceSource: ChanceSource
   modelVersion: number | null
   matches: number
@@ -108,6 +121,7 @@ export interface GenerateBestPlaysPayload {
   side: MapSide
   nadeCount: number
   tacticCount: number
+  roundKind: RoundKind
 }
 
 export const bestPlaysApi = {

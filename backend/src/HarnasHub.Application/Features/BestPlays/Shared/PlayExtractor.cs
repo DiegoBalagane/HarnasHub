@@ -57,7 +57,11 @@ public static class PlayExtractor
 
 	/// <summary>The rounds of <paramref name="side"/>, whichever team played it.</summary>
 	public static List<SideRound> SideRounds(
-		DemoTimeline timeline, IReadOnlyList<RoundStateExtractor.UsableRound> rounds, MapSide side, PlayDemo demo)
+		DemoTimeline timeline,
+		IReadOnlyList<RoundStateExtractor.UsableRound> rounds,
+		MapSide side,
+		PlayDemo demo,
+		RoundKind kind = RoundKind.Any)
 	{
 		var effects = new ThrowEffects(timeline);
 		var grenades = timeline.Grenades.ToLookup(g => g.RoundNumber);
@@ -87,7 +91,7 @@ public static class PlayExtractor
 					round.Number,
 					round.TerroristsWon == (side == MapSide.T),
 					throws,
-					ToPlay(timeline, round, side, demo, grenades[round.Number], roundTracks, roundKills,
+					ToPlay(timeline, round, side, demo, kind, grenades[round.Number], roundTracks, roundKills,
 						economy[round.Number].FirstOrDefault()));
 			})
 			.ToList();
@@ -159,6 +163,7 @@ public static class PlayExtractor
 		RoundStateExtractor.UsableRound round,
 		MapSide side,
 		PlayDemo demo,
+		RoundKind kind,
 		IEnumerable<DemoGrenade> grenades,
 		ILookup<long, DemoPlayerTrack> tracks,
 		IReadOnlyList<DemoKill> kills,
@@ -166,9 +171,7 @@ public static class PlayExtractor
 	{
 		var start = round.StateAt(0f);
 		var (buy, enemyBuy) = side == MapSide.T ? (start.TBuy, start.CtBuy) : (start.CtBuy, start.TBuy);
-		if (BuyTypeClassifier.IsPistolRound(round.Number)
-			|| round.Round.FreezeEndTime is null
-			|| buy is not (BuyType.Force or BuyType.Full))
+		if (round.Round.FreezeEndTime is null || !kind.Matches(buy))
 		{
 			return null;
 		}
@@ -201,7 +204,10 @@ public static class PlayExtractor
 			round.Plant is { } plant
 				? new PlayPlant(
 					plant.SecondsIntoRound, plant.PlayerSteamId64, MatchTimelineMapper.ResolveSite(plant, timeline.MapName), ToSpot(plant.Position))
-				: null);
+				: null)
+		{
+			Kind = kind
+		};
 	}
 
 	private static Spot? ToSpot(DemoPosition? position) =>

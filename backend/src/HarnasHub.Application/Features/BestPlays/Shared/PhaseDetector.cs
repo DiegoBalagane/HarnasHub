@@ -18,7 +18,7 @@ public static class PhaseDetector
 	{
 		if (round.Play is not { } play)
 		{
-			return new PhaseResult(null, "pistoletówka, eco albo brak początku rundy");
+			return new PhaseResult(null, "inny rodzaj rundy albo brak początku rundy");
 		}
 
 		if (play.Plant is { Site: null })
@@ -38,9 +38,20 @@ public static class PhaseDetector
 			return new PhaseResult(null, "nieznane położenie site'u");
 		}
 
-		if (Entry(play, layout, site, beforePlant) is not { } entry)
+		var reached = true;
+		if (Entry(play, layout, site, beforePlant, s => layout.OnSite(s, site)) is not { } entry)
 		{
-			return new PhaseResult(null, "brak wejścia na site");
+			// A cheap round often dies on the way; where it was heading is still the play.
+			var near = play.Kind.ByFrequency()
+				? Entry(play, layout, site, beforePlant, s => Outside(layout, s, site))
+					?? Furthest(play, layout, site, beforePlant)
+				: null;
+			if (near is null)
+			{
+				return new PhaseResult(null, "brak wejścia na site");
+			}
+
+			(entry, reached) = (near.Value, false);
 		}
 
 		var entryStart = play.TerroristThrows
@@ -55,7 +66,8 @@ public static class PhaseDetector
 			? Terrorist(play, layout, site, entryStart)
 			: CounterTerrorist(round, play, layout, site, entryStart, beforePlant, end);
 		return new PhaseResult(
-			new RoundPhases(site, entryStart, entry, starts.OrderBy(s => s.Second).ThenBy(s => s.Phase).ToList()), null);
+			new RoundPhases(site, entryStart, entry, starts.OrderBy(s => s.Second).ThenBy(s => s.Phase).ToList()) { Reached = reached },
+			null);
 	}
 
 	/// <summary>When the setup is read: early enough to show all five before the first grenade that matters (T side), the
@@ -160,7 +172,8 @@ public static class PhaseDetector
 		var starts = new List<PhaseStart> { new(PlayPhase.Hold, entryStart) };
 
 		var midUntil = Math.Min(entryStart, BestPlaysRules.CounterTerroristMidBefore);
-		if (round.Throws.Any(t => t.Second < midUntil && layout.OnMid(t.Land))
+		// Cheap rounds take mid without grenades too.
+		if ((play.Kind.ByFrequency() || round.Throws.Any(t => t.Second < midUntil && layout.OnMid(t.Land)))
 			&& Stays(second => Count(play.Team, second, layout.OnMid), 0, midUntil, BestPlaysRules.GroupPlayers)
 				.FirstOrDefault(s => s.Length >= BestPlaysRules.ControlSeconds) is { } mid)
 		{
@@ -193,27 +206,45 @@ public static class PhaseDetector
 			return plant.Site;
 		}
 
-		for (var second = 0; second <= end; second++)
+		var sites = new[] { DemoBombSite.A, DemoBombSite.B };
+		if (!play.Kind.ByFrequency())
 		{
-			foreach (var site in new[] { DemoBombSite.A, DemoBombSite.B })
-			{
-				if (Count(play.Terrorists, second, s => layout.OnSite(s, site)) >= BestPlaysRules.TargetPlayers)
-				{
-					return site;
-				}
-			}
+			return First((s, site) => layout.OnSite(s, site), BestPlaysRules.TargetPlayers);
 		}
 
-		return null;
+		// On the site, else right outside it, else anywhere on the way to it.
+		return First((s, site) => layout.OnSite(s, site), BestPlaysRules.FrequentTargetPlayers)
+			?? First((s, site) => Outside(layout, s, site), BestPlaysRules.GroupPlayers)
+			?? First((s, site) => layout.Area(s) == Area(site), BestPlaysRules.GroupPlayers);
+
+		DemoBombSite? First(Func<Spot, DemoBombSite, bool> where, int count)
+		{
+			for (var second = 0; second <= end; second++)
+			{
+				foreach (var site in sites)
+				{
+					if (Count(play.Terrorists, second, s => where(s, site)) >= count)
+					{
+						return site;
+					}
+				}
+			}
+
+			return null;
+		}
 	}
+
+	// Right outside a site, on its side of the map.
+	private static bool Outside(MapLayout layout, Spot spot, DemoBombSite site) =>
+		layout.NearSite(spot, site) && layout.Area(spot) == Area(site);
 
 	// The last stay of a group before the plant, or the first one without a plant; a lone planter counts when there was
 	// no group.
-	private static int? Entry(RoundPlay play, MapLayout layout, DemoBombSite site, int until)
+	private static int? Entry(RoundPlay play, MapLayout layout, DemoBombSite site, int until, Func<Spot, bool> where)
 	{
 		foreach (var players in new[] { BestPlaysRules.GroupPlayers, 1 })
 		{
-			var stays = Stays(second => Count(play.Terrorists, second, s => layout.OnSite(s, site)), 0, until + 1, players);
+			var stays = Stays(second => Count(play.Terrorists, second, where), 0, until + 1, players);
 			if (stays.Count > 0)
 			{
 				return (play.Plant is null ? stays[0] : stays[^1]).From;
@@ -221,6 +252,26 @@ public static class PhaseDetector
 		}
 
 		return null;
+	}
+
+	// The second a pair on that side of the map got closest to the site. Being on a side starts just outside the spawn,
+	// so the first such second would call every stopped round a rush.
+	private static int? Furthest(RoundPlay play, MapLayout layout, DemoBombSite site, int until)
+	{
+		var centre = layout.Site(site)!;
+		return Enumerable.Range(0, until + 1)
+			.Select(second => (Second: second, Distances: play.Terrorists
+				.Select(p => p.At(second))
+				.OfType<Spot>()
+				.Where(spot => layout.Area(spot) == Area(site))
+				.Select(centre.DistanceTo)
+				.Order()
+				.ToList()))
+			.Where(x => x.Distances.Count >= BestPlaysRules.GroupPlayers)
+			.OrderBy(x => x.Distances[BestPlaysRules.GroupPlayers - 1])
+			.ThenBy(x => x.Second)
+			.Select(x => (int?)x.Second)
+			.FirstOrDefault();
 	}
 
 	// The callout a group held for the longest time, long enough before the entry to be a part of the plan.

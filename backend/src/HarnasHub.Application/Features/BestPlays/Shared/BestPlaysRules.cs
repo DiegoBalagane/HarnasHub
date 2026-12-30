@@ -45,6 +45,49 @@ public static class BestPlaysRules
 
 	#endregion
 
+	#region Pistol, eco and force rounds
+
+	// Chosen by how often they are played, so a much smaller sample is enough and nothing has to win.
+
+	/// <summary>Rounds in which something has to be played to be shown as a repeated play.</summary>
+	public const int FrequentTacticRounds = 2;
+
+	/// <summary>Rounds in which a grenade has to be thrown the same way.</summary>
+	public const int FrequentNadeRounds = 2;
+
+	/// <summary>Rounds of one result below which it says there are few of them.</summary>
+	public const int FrequentResultRounds = 5;
+
+	/// <summary>Rounds of the kind below which every result says so.</summary>
+	public const int FrequentSampleRounds = 20;
+
+	/// <summary>Living T players that make a site the target; cheap rounds rarely bring three.</summary>
+	public const int FrequentTargetPlayers = 2;
+
+	/// <summary>Fewest steps of a shown round: a short rush is a setup and an entry.</summary>
+	public const int FrequentMinSteps = 2;
+
+	/// <summary>Share of rounds from which a smoke or a fire is a repeated one (estimate).</summary>
+	public const double FrequentRepeatedShare = 0.25;
+
+	/// <summary>The same for a flash or an HE, which also have to work (estimate).</summary>
+	public const double FrequentRepeatedEffectShare = 0.3;
+
+	/// <summary>Damage from which a fire or an HE of a cheap round matters: any at all, against players without a full
+	/// buy it decides duels (estimate).</summary>
+	public const int FrequentDamage = 1;
+
+	/// <summary>Average blinded rivals of a flash worth learning (estimate).</summary>
+	public const double FrequentNadeBlinded = 0.2;
+
+	/// <summary>Average damage of an HE worth learning (estimate).</summary>
+	public const double FrequentNadeFragDamage = 5;
+
+	/// <summary>Average damage of a fire worth learning wherever it lands (estimate).</summary>
+	public const double FrequentNadeFireDamage = 1;
+
+	#endregion
+
 	#region Map
 
 	/// <summary>Plants of one site from which its centre is their median (checked: a plant is at most 365 away from it).</summary>

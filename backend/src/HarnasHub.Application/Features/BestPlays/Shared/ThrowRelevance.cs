@@ -8,7 +8,23 @@ namespace HarnasHub.Application.Features.BestPlays.Shared;
 
 /// <summary>What a grenade is judged against: when the round ends, the places its phase is about, the bomb when it was
 /// down and how often the grenade repeats (null when that is unknown).</summary>
-public record ThrowContext(float RoundEnd, IReadOnlyList<Spot> Targets, Spot? Bomb, ThrowRepetition? Repetition);
+public record ThrowContext(float RoundEnd, IReadOnlyList<Spot> Targets, Spot? Bomb, ThrowRepetition? Repetition)
+{
+	/// <summary>A pistol, eco or force round: few grenades and weak armour, so smaller effects count.</summary>
+	public bool Cheap { get; init; }
+
+	/// <summary>Share of rounds from which a smoke or a fire is a repeated one.</summary>
+	public double RepeatedShare => Cheap ? BestPlaysRules.FrequentRepeatedShare : BestPlaysRules.RepeatedShare;
+
+	/// <summary>The same for a flash or an HE.</summary>
+	public double RepeatedEffectShare => Cheap ? BestPlaysRules.FrequentRepeatedEffectShare : BestPlaysRules.RepeatedEffectShare;
+
+	/// <summary>Damage of a fire that matters by itself.</summary>
+	public int FireDamage => Cheap ? BestPlaysRules.FrequentDamage : BestPlaysRules.FireDamage;
+
+	/// <summary>Damage of an HE that matters by itself.</summary>
+	public int FragDamage => Cheap ? BestPlaysRules.FrequentDamage : BestPlaysRules.FragDamage;
+}
 
 /// <summary>Whether a grenade is shown and why; the reason is read in the diagnostics.</summary>
 public record ThrowVerdict(bool Keep, string Reason);
@@ -47,7 +63,7 @@ public static class ThrowRelevance
 
 	private static ThrowVerdict Smoke(PlayThrow thrown, ThrowContext context, double share)
 	{
-		if (share >= BestPlaysRules.RepeatedShare)
+		if (share >= context.RepeatedShare)
 		{
 			return Keep("powtarzalna");
 		}
@@ -74,7 +90,7 @@ public static class ThrowRelevance
 			return Keep("oślepiła rywala");
 		}
 
-		if (share >= BestPlaysRules.RepeatedEffectShare
+		if (share >= context.RepeatedEffectShare
 			&& (thrown.EnemiesBlinded is null || context.Repetition!.Blinded >= BestPlaysRules.RepeatedBlinded))
 		{
 			return Keep("powtarzalna");
@@ -85,12 +101,12 @@ public static class ThrowRelevance
 
 	private static ThrowVerdict Fire(PlayThrow thrown, ThrowContext context, double share)
 	{
-		if (thrown.Damage >= BestPlaysRules.FireDamage)
+		if (thrown.Damage >= context.FireDamage)
 		{
 			return Keep("zadał obrażenia");
 		}
 
-		if (share >= BestPlaysRules.RepeatedShare)
+		if (share >= context.RepeatedShare)
 		{
 			return Keep("powtarzalny");
 		}
@@ -102,12 +118,12 @@ public static class ThrowRelevance
 
 	private static ThrowVerdict Frag(PlayThrow thrown, ThrowContext context, double share)
 	{
-		if (thrown.Damage >= BestPlaysRules.FragDamage)
+		if (thrown.Damage >= context.FragDamage)
 		{
 			return Keep("zadał obrażenia");
 		}
 
-		return share >= BestPlaysRules.RepeatedEffectShare
+		return share >= context.RepeatedEffectShare
 			&& (thrown.Damage is null || context.Repetition!.Damage >= BestPlaysRules.RepeatedFragDamage)
 				? Keep("powtarzalny")
 				: Drop("za mało obrażeń");
