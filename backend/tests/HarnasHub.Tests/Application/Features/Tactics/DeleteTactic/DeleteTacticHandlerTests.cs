@@ -26,7 +26,10 @@ public class DeleteTacticHandlerTests
 			CreatedByUserId = Guid.NewGuid(),
 			CreatedAtUtc = DateTime.UtcNow
 		};
-		tactic.Points.Add(new TacticPoint { Id = Guid.NewGuid(), TacticId = tacticId, Order = 0, X = 0.1f, Y = 0.1f });
+		var step = TacticSeed.AddStep(tactic);
+		step.Points.Add(TacticSeed.Point(0));
+		step.Throws.Add(TacticSeed.Throw(1, 5f));
+		tactic.Players.Add(new TacticPlayer { TacticId = tacticId, Slot = 1, Label = "A" });
 		dbContext.Tactics.Add(tactic);
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
@@ -38,6 +41,8 @@ public class DeleteTacticHandlerTests
 		Assert.False(result.IsError);
 		Assert.Empty(await dbContext.Tactics.ToListAsync());
 		Assert.Empty(await dbContext.TacticPoints.ToListAsync());
+		Assert.Empty(await dbContext.TacticThrows.ToListAsync());
+		Assert.Empty(await dbContext.TacticPlayers.ToListAsync());
 		Assert.Equal(["tactics"], notifier.Topics);
 	}
 

@@ -16,12 +16,15 @@ import { TacticPin } from './TacticPin'
 import { TacticPointEditor } from './TacticPointEditor'
 import { useUnsavedWork } from '../../../components/useUnsavedWork'
 import type { TeamRole } from '../../../services/rosterApi'
+import type { TacticDetail } from '../../../services/tacticsApi'
+import { toUpdatePayload } from '../tacticPayload'
 
 interface TacticEditorProps {
   tacticId: string
   onClose: () => void
 }
 
+/** A point of the first step with a key local to this editor. */
 interface WorkingPoint {
   id: string
   x: number
@@ -30,6 +33,11 @@ interface WorkingPoint {
   nadeEntryId: string | null
   assignedUserId?: string | null
   assignedRole?: TeamRole | null
+}
+
+/** This editor works on the points of the first step only; the other steps are sent back as they are. */
+function editablePoints(tactic: TacticDetail) {
+  return tactic.steps[0]?.points ?? []
 }
 
 /** The saved part of a tactic in one comparable form. */
@@ -50,7 +58,7 @@ function editableContent(
   return JSON.stringify([name, economy, note ?? '', pins])
 }
 
-/** Radar view of one tactic; Coach/Manager drag pins, attach notes and nade lineups, and save once.
+/** Radar view of a tactic's first step; Coach/Manager drag pins, attach notes and nade lineups, and save once.
  * Small screens start in preview so that scrolling does not move pins by accident. */
 export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
   const { data: tactic, isLoading, isError } = useTacticDetail(tacticId)
@@ -71,13 +79,18 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
   if (tactic && tactic !== loadedTactic) {
     setLoadedTactic(tactic)
     setDetails({ name: tactic.name, economy: tactic.economy, note: tactic.note ?? '' })
-    setPoints(tactic.points.map((point) => ({ ...point })))
+    setPoints(editablePoints(tactic).map((point) => ({ ...point, id: crypto.randomUUID() })))
   }
 
   useUnsavedWork(
     loadedTactic !== undefined &&
       editableContent(details.name, details.economy, details.note, points) !==
-        editableContent(loadedTactic.name, loadedTactic.economy, loadedTactic.note, loadedTactic.points),
+        editableContent(
+          loadedTactic.name,
+          loadedTactic.economy,
+          loadedTactic.note,
+          editablePoints(loadedTactic),
+        ),
   )
 
   const drag = useRadarPinDrag(containerRef, {
@@ -105,25 +118,29 @@ export function TacticEditor({ tacticId, onClose }: TacticEditorProps) {
   }
 
   function handleSave() {
+    if (!tactic) return
+    const payload = toUpdatePayload(tactic)
+    const saved = points.map(({ x, y, description, nadeEntryId, assignedUserId, assignedRole }) => ({
+      x,
+      y,
+      description,
+      nadeEntryId,
+      assignedUserId,
+      assignedRole,
+    }))
     updateTactic.mutate({
+      ...payload,
       name: details.name,
       economy: details.economy,
       note: details.note || null,
-      points: points.map(({ x, y, description, nadeEntryId, assignedUserId, assignedRole }) => ({
-        x,
-        y,
-        description,
-        nadeEntryId,
-        assignedUserId,
-        assignedRole,
-      })),
+      steps: payload.steps.map((step, index) => (index === 0 ? { ...step, points: saved } : step)),
     })
   }
 
   async function handleDelete() {
     const confirmed = await confirmAction({
       title: 'Usunąć taktykę?',
-      message: `„${details.name}” zniknie na stałe razem z punktami.`,
+      message: `„${details.name}” zniknie na stałe razem z momentami i punktami.`,
     })
     if (confirmed) deleteTactic.mutate(tacticId, { onSuccess: onClose })
   }

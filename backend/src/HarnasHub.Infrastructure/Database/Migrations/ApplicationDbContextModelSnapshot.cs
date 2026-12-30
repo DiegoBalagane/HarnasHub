@@ -1569,6 +1569,35 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("Tactics", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticPlayer", b =>
+                {
+                    b.Property<Guid>("TacticId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AssignedRole")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid?>("AssignedUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Task")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("TacticId", "Slot");
+
+                    b.ToTable("TacticPlayers", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.TacticPoint", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1592,7 +1621,7 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.Property<int>("Order")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("TacticId")
+                    b.Property<Guid>("StepId")
                         .HasColumnType("uuid");
 
                     b.Property<float>("X")
@@ -1603,9 +1632,130 @@ namespace HarnasHub.Infrastructure.Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TacticId");
+                    b.HasIndex("StepId");
 
                     b.ToTable("TacticPoints", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<float?>("BombX")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("BombY")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int?>("Second")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TacticId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TacticId");
+
+                    b.ToTable("TacticSteps", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticStepPosition", b =>
+                {
+                    b.Property<Guid>("StepId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsRotation")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.PrimitiveCollection<List<float>>("Path")
+                        .IsRequired()
+                        .HasColumnType("real[]");
+
+                    b.Property<float>("X")
+                        .HasColumnType("real");
+
+                    b.Property<float>("Y")
+                        .HasColumnType("real");
+
+                    b.HasKey("StepId", "Slot");
+
+                    b.ToTable("TacticStepPositions", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticThrow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<float>("LandX")
+                        .HasColumnType("real");
+
+                    b.Property<float>("LandY")
+                        .HasColumnType("real");
+
+                    b.Property<Guid?>("NadeEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Purpose")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<float?>("Second")
+                        .HasColumnType("real");
+
+                    b.Property<int?>("Slot")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StepId")
+                        .HasColumnType("uuid");
+
+                    b.Property<float?>("ThrowX")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("ThrowY")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StepId");
+
+                    b.ToTable("TacticThrows", (string)null);
                 });
 
             modelBuilder.Entity("HarnasHub.Core.Entities.TaskItem", b =>
@@ -2026,18 +2176,109 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("HarnasHub.Core.Entities.TacticPoint", b =>
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticPlayer", b =>
                 {
                     b.HasOne("HarnasHub.Core.Entities.Tactic", null)
-                        .WithMany("Points")
+                        .WithMany("Players")
                         .HasForeignKey("TacticId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticPoint", b =>
+                {
+                    b.HasOne("HarnasHub.Core.Entities.TacticStep", null)
+                        .WithMany("Points")
+                        .HasForeignKey("StepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticStep", b =>
+                {
+                    b.HasOne("HarnasHub.Core.Entities.Tactic", null)
+                        .WithMany("Steps")
+                        .HasForeignKey("TacticId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticStepPosition", b =>
+                {
+                    b.HasOne("HarnasHub.Core.Entities.TacticStep", null)
+                        .WithMany("Positions")
+                        .HasForeignKey("StepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticThrow", b =>
+                {
+                    b.HasOne("HarnasHub.Core.Entities.TacticStep", null)
+                        .WithMany("Throws")
+                        .HasForeignKey("StepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("HarnasHub.Core.Entities.TacticThrowLineup", "Lineup", b1 =>
+                        {
+                            b1.Property<Guid>("TacticThrowId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<float?>("ApproachX")
+                                .HasColumnType("real");
+
+                            b1.Property<float?>("ApproachY")
+                                .HasColumnType("real");
+
+                            b1.Property<bool>("Crouched")
+                                .HasColumnType("boolean");
+
+                            b1.Property<string>("Movement")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<float>("Pitch")
+                                .HasColumnType("real");
+
+                            b1.Property<float>("X")
+                                .HasColumnType("real");
+
+                            b1.Property<float>("Y")
+                                .HasColumnType("real");
+
+                            b1.Property<float>("Yaw")
+                                .HasColumnType("real");
+
+                            b1.Property<float>("Z")
+                                .HasColumnType("real");
+
+                            b1.HasKey("TacticThrowId");
+
+                            b1.ToTable("TacticThrows");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TacticThrowId");
+                        });
+
+                    b.Navigation("Lineup");
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.Tactic", b =>
                 {
+                    b.Navigation("Players");
+
+                    b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.TacticStep", b =>
+                {
                     b.Navigation("Points");
+
+                    b.Navigation("Positions");
+
+                    b.Navigation("Throws");
                 });
 #pragma warning restore 612, 618
         }

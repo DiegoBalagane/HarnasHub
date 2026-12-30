@@ -36,7 +36,8 @@ public class GetTacticsHandler(IApplicationDbContext dbContext)
 			.OrderBy(t => t.MapName).ThenBy(t => t.Side).ThenBy(t => t.Name)
 			.Page(request.Limit, request.Offset, ListLimits.Tactics)
 			.Select(t => new TacticDto(
-				t.Id, t.MapName, t.Side, t.Name, t.Economy.ToString(), t.Note, t.CreatedByUserId, t.Points.Count))
+				t.Id, t.MapName, t.Side, t.Name, t.Economy.ToString(), t.Note, t.CreatedByUserId,
+				t.Steps.Count, t.Steps.SelectMany(s => s.Throws).Count()))
 			.ToListAsync(cancellationToken);
 	}
 

@@ -12,43 +12,42 @@ public class UpdateTacticHandlerTests
 	#region Public Methods
 
 	[Fact]
-	public async Task Should_replace_metadata_and_the_whole_point_layout()
+	public async Task Should_replace_the_steps_and_update_the_players_in_place()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
-		var tacticId = Guid.NewGuid();
-		var tactic = new Tactic
-		{
-			Id = tacticId,
-			MapName = MapName.Mirage,
-			Side = MapSide.T,
-			Name = "Old name",
-			Economy = EconomyType.FullBuy,
-			CreatedByUserId = Guid.NewGuid(),
-			CreatedAtUtc = DateTime.UtcNow
-		};
-		tactic.Points.Add(new TacticPoint { Id = Guid.NewGuid(), TacticId = tacticId, Order = 0, X = 0.1f, Y = 0.1f });
-		dbContext.Tactics.Add(tactic);
+		var tactic = TacticSeed.Add(dbContext, name: "Old name");
+		tactic.Players.Add(new TacticPlayer { TacticId = tactic.Id, Slot = 1, Label = "Stary" });
+		var oldStep = TacticSeed.AddStep(tactic);
+		oldStep.Points.Add(TacticSeed.Point(0));
+		oldStep.Throws.Add(TacticSeed.Throw(1, 10f));
+		oldStep.Positions.Add(new TacticStepPosition { Slot = 1, X = 0.1f, Y = 0.1f });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
 		var notifier = new TestRealtimeNotifier();
-		var handler = new UpdateTacticHandler(dbContext, notifier);
+		var handler = new UpdateTacticHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Coach"), notifier);
 
-		var newPoints = new List<TacticPointInput>
+		var players = TacticContentFactory.DefaultPlayers();
+		players[0] = players[0] with { Label = "Wejście" };
+		var steps = new List<TacticStepDto>
 		{
-			new(0.2f, 0.3f, "Smoke z Palace", null),
-			new(0.4f, 0.5f, "Flasha na window", null)
+			new(TacticPhase.Setup, 0, "Ustawienie", null, null, null, [], [], [new(0.2f, 0.3f, "Smoke z Palace")]),
+			new(TacticPhase.ExecuteA, 40, "Wejście na A", null, null, null, [], [], [])
 		};
-		var command = new UpdateTacticCommand(tacticId, "Eco rush B", EconomyType.Eco, "Nowa notatka", newPoints);
+		var command = new UpdateTacticCommand(tactic.Id, "Eco rush B", EconomyType.Eco, "Nowa notatka", players, steps);
 
 		var result = await handler.Handle(command, CancellationToken.None);
 
 		Assert.False(result.IsError);
 		Assert.Equal("Eco rush B", result.Value.Name);
 		Assert.Equal("Eco", result.Value.Economy);
-		Assert.Equal(2, result.Value.Points.Count);
-		Assert.Equal([0, 1], result.Value.Points.Select(p => p.Order));
+		Assert.Equal(["Ustawienie", "Wejście na A"], result.Value.Steps.Select(s => s.Title));
+		Assert.Equal("Wejście", result.Value.Players[0].Label);
+		Assert.Equal(5, dbContext.TacticPlayers.Count());
+		Assert.Equal(2, dbContext.TacticSteps.Count());
+		Assert.Equal("Smoke z Palace", Assert.Single(dbContext.TacticPoints).Description);
+		Assert.Empty(dbContext.TacticThrows);
+		Assert.Empty(dbContext.TacticStepPositions);
 		Assert.Equal(["tactics"], notifier.Topics);
-		Assert.Equal(2, dbContext.TacticPoints.Count());
 	}
 
 	[Fact]
@@ -56,9 +55,9 @@ public class UpdateTacticHandlerTests
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var notifier = new TestRealtimeNotifier();
-		var handler = new UpdateTacticHandler(dbContext, notifier);
+		var handler = new UpdateTacticHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Coach"), notifier);
 
-		var command = new UpdateTacticCommand(Guid.NewGuid(), "Name", EconomyType.Eco, null, []);
+		var command = new UpdateTacticCommand(Guid.NewGuid(), "Name", EconomyType.Eco, null, [], []);
 		var result = await handler.Handle(command, CancellationToken.None);
 
 		Assert.True(result.IsError);

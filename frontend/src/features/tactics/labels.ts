@@ -1,4 +1,4 @@
-import type { EconomyType } from '../../services/tacticsApi'
+import type { EconomyType, TacticPhase } from '../../services/tacticsApi'
 import type { TacticEffectiveness } from '../../services/tacticMatchingApi'
 import { plural } from '../opponentReport/demoLabels'
 
@@ -11,6 +11,20 @@ export const economyLabels: Record<EconomyType, string> = {
 
 /** All economy types, in the order they appear in filters/selects. */
 export const economyTypes: EconomyType[] = ['Eco', 'ForceBuy', 'FullBuy', 'AntiEco']
+
+export const tacticPhaseLabels: Record<TacticPhase, string> = {
+  Setup: 'Ustawienie',
+  MidControl: 'Zajęcie mida',
+  MapControl: 'Kontrola mapy',
+  ExecuteA: 'Wejście na A',
+  ExecuteB: 'Wejście na B',
+  Plant: 'Podłożenie bomby',
+  PostPlant: 'Po podłożeniu',
+  Rotation: 'Rotacja',
+  Hold: 'Obrona',
+  Retake: 'Odbijanie',
+  Other: 'Inny moment',
+}
 
 /** "Skuteczność: 5/8 rund (63%)" — rounds won out of rounds automatically matched to a tactic. */
 export function formatEffectiveness(effectiveness: TacticEffectiveness | undefined): string {
