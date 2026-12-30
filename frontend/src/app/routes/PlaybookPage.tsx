@@ -28,7 +28,7 @@ const playbookTabs = [
   { id: 'boards', label: 'Tablice' },
   { id: 'materials', label: 'Materiały' },
   { id: 'pool', label: 'Pula map' },
-  { id: 'stats', label: 'Statystyki' },
+  { id: 'stats', label: 'Statystyki map' },
 ] as const
 
 type PlaybookTabId = (typeof playbookTabs)[number]['id']

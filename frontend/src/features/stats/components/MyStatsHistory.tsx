@@ -21,7 +21,7 @@ export function MyStatsHistory() {
     return (
       <AddDemoEmptyState
         title="Nie masz jeszcze statystyk w żadnym meczu."
-        description="Pojawią się po zaimportowaniu demki przy wyniku."
+        description="Pojawią się po dodaniu demki do wyniku meczu."
       />
     )
   }

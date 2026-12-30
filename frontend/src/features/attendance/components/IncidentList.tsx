@@ -33,7 +33,11 @@ export function IncidentList() {
     return (
       <EmptyState
         title="Brak wpisów."
-        description="Trener lub manager dodaje tu spóźnienia i nieobecności."
+        description={
+          canManage
+            ? 'Dodaj spóźnienie lub nieobecność przyciskiem „+ Dodaj wpis”.'
+            : 'Trener lub manager dodaje tu spóźnienia i nieobecności.'
+        }
       />
     )
   }

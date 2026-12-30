@@ -79,7 +79,7 @@ export function AdvancedStatsTab() {
       {data && data.players.length === 0 && data.matchesAnalyzed === 0 && (
         <AddDemoEmptyState
           title="Brak meczów z demką w tym filtrze."
-          description="Zmień filtry albo dołącz demkę do wyniku."
+          description="Zmień filtry. Nowe mecze pojawią się po dodaniu demki do wyniku."
         />
       )}
 

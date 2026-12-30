@@ -21,18 +21,18 @@ function taskHeading(task: MyTacticTask): string {
   return `${kindLabels[task.kind]} · moment ${task.stepNumber} (${task.stepTitle})${time}`
 }
 
-/** "Moje zadania w taktykach": everything that is yours or your role's, grouped by tactic; each row opens the tactic at
+/** "Moja rola" in tactics: everything that is yours or your role's, grouped by tactic; each row opens the tactic at
  * its moment. */
 export function MyTacticTasks({ mapName, onSelect }: MyTacticTasksProps) {
   const { data: tasks, isPending, isError } = useMyTacticTasks(mapName)
 
-  if (isPending) return <SectionLoading label="Ładowanie Twoich zadań…" />
-  if (isError) return <SectionError message="Nie udało się pobrać Twoich zadań." />
+  if (isPending) return <SectionLoading label="Ładowanie Twojej roli…" />
+  if (isError) return <SectionError message="Nie udało się pobrać Twojej roli." />
   if (tasks.length === 0) {
     return (
       <EmptyState
-        title="Nie masz jeszcze zadań w taktykach."
-        description="Trener przypisuje je w edytorze taktyki."
+        title="Nie masz jeszcze przypisanej roli w taktykach."
+        description="Role przypisuje trener lub manager w edytorze taktyki."
       />
     )
   }

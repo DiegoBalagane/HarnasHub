@@ -4,7 +4,7 @@ import type { AccessLevel, PinColor, RosterSlot, TeamMember, TeamRole } from '..
 export const accessLevelLabels: Record<AccessLevel, string> = {
   Guest: 'Gość',
   Player: 'Zawodnik',
-  Manager: 'Zarządca',
+  Manager: 'Manager',
 }
 
 /** Polish label for the independent "is this member the team's Coach" toggle. */
@@ -19,7 +19,7 @@ export const accessLevelDescriptions: Record<AccessLevel, string> = {
 
 /** Tooltip text for the Coach toggle, shown regardless of the member's access level. */
 export const isCoachDescription =
-  'Układa skład, role w grze i taktykę — niezależnie od poziomu uprawnień (Zawodnik lub Zarządca może być Trenerem).'
+  'Układa skład, role w grze i taktykę — niezależnie od poziomu uprawnień (Zawodnik lub Manager może być Trenerem).'
 
 /** Polish labels for the in-game role a player fills in the team's setup. */
 export const teamRoleLabels: Record<TeamRole, string> = {
@@ -37,6 +37,11 @@ export const rosterSlotLabels: Record<RosterSlot, string> = {
   Main: 'Główny skład',
   Bench: 'Ławka',
   StandIn: 'Ławka',
+}
+
+/** Whether the member plays matches: not a Guest, and not a coach outside the main five. */
+export function playsMatches(member: Pick<TeamMember, 'role' | 'rosterSlot' | 'isCoach'>): boolean {
+  return member.role !== 'Guest' && (!member.isCoach || member.rosterSlot === 'Main')
 }
 
 /** Roster badge text: anyone outside the main five sits on the bench; Guests and a coach outside the five get none. */

@@ -5,10 +5,12 @@ import { SectionLoading, SectionError } from '../../../components/ui/SectionStat
 import { useShowMore } from '../../../components/useShowMore'
 import { useMaterials } from '../hooks/useMaterials'
 import { materialCategoryLabels } from '../labels'
+import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 
 /** Lists training materials as clickable links, grouped visually by category. */
 export function MaterialList() {
   const { data: materials, isLoading, isError } = useMaterials()
+  const canManage = useIsCoachOrManager()
   const { visible, hasMore, showMore } = useShowMore(materials, 20)
 
   if (isLoading) {
@@ -22,7 +24,12 @@ export function MaterialList() {
   if (materials?.length === 0) {
     return (
       <div className="w-full">
-        <EmptyState title="Brak materiałów treningowych." description="Dodaje je trener lub manager." />
+        <EmptyState
+          title="Brak materiałów treningowych."
+          description={
+            canManage ? 'Dodaj pierwszy przyciskiem „+ Dodaj materiał”.' : 'Dodaje je trener lub manager.'
+          }
+        />
       </div>
     )
   }

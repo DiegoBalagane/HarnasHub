@@ -4,6 +4,7 @@ import { SectionError, SectionLoading } from '../../../components/ui/SectionStat
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { UnrecognizedPlayers } from '../../match-analysis/components/UnrecognizedPlayers'
 import { useRoster } from '../../roster/hooks/useRoster'
+import { playsMatches } from '../../roster/labels'
 import { useMatchStats } from '../hooks/useStats'
 import { DeathMapView } from './DeathMapView'
 import { ManualStatForm } from './ManualStatForm'
@@ -31,7 +32,9 @@ export function MatchStatsPanel({
 
   const lines = stats.data ?? []
   const tracked = new Set(lines.map((stat) => stat.userId))
-  const available = roster?.filter((member) => !tracked.has(member.id)) ?? []
+  const available = (roster ?? [])
+    .filter((member) => playsMatches(member) && !tracked.has(member.id))
+    .map((member) => ({ id: member.id, displayName: member.inGameNickname ?? member.displayName }))
   const unconnected = lines.flatMap((stat) =>
     stat.userId === null && stat.steamId64 ? [{ steamId64: stat.steamId64, name: stat.displayName }] : [],
   )
@@ -43,7 +46,11 @@ export function MatchStatsPanel({
       ) : stats.isLoadingError ? (
         <SectionError message="Nie udało się pobrać statystyk." compact />
       ) : lines.length === 0 ? (
-        <p className="text-sm text-text-muted">Brak statystyk. Pojawią się po zaimportowaniu demki.</p>
+        <p className="text-sm text-text-muted">
+          {canAddStats
+            ? 'Brak statystyk. Pojawią się po dołączeniu demki na zakładce „Rundy”.'
+            : 'Brak statystyk. Pojawią się, gdy trener lub manager dołączy demkę.'}
+        </p>
       ) : (
         <MatchStatsTable matchResultId={matchResultId} stats={lines} selectedPlayer={selectedPlayer} />
       )}

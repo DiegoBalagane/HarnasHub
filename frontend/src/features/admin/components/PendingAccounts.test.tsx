@@ -53,7 +53,7 @@ describe('PendingAccounts', () => {
     const fetchMock = stubFetch()
     renderWithProviders(<PendingAccounts />)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Nadaj: Zarządca' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Nadaj: Manager' }))
 
     await waitFor(() => {
       const patch = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH')

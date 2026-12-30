@@ -5,6 +5,7 @@ import { parseIsoDate } from '../../../availability/weekDates'
 import { groupEventsByDate } from '../../calendarGrid'
 import { eventTypeColors, eventTypeLabels } from '../../labels'
 import { EventChip } from './EventChip'
+import { useIsCoachOrManager } from '../../../auth/hooks/useIsCoachOrManager'
 
 const dayFormatter = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -22,6 +23,7 @@ export const AgendaView = memo(function AgendaView({
   events,
   onSelectEvent,
 }: AgendaViewProps) {
+  const canManage = useIsCoachOrManager()
   const days = useMemo(() => {
     const month = anchorIso.slice(0, 7)
     const hidePast = todayIso.startsWith(month)
@@ -36,7 +38,11 @@ export const AgendaView = memo(function AgendaView({
       <EmptyState
         icon="calendar"
         title="Brak wydarzeń w tym okresie."
-        description="Treningi i mecze dodaje trener lub manager."
+        description={
+          canManage
+            ? 'Dodaj trening lub mecz przyciskiem „+ Dodaj wydarzenie”.'
+            : 'Treningi i mecze dodaje trener lub manager.'
+        }
       />
     )
   }

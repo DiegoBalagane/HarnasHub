@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import type { MapPoolMap } from '../../../services/mapPoolApi'
+import { RecordBadge } from '../../opponents/components/RecordBadge'
 import { formDotClasses, mapPoolStatusClasses, mapPoolStatusLabels } from '../labels'
 import { Icon } from '../../../components/ui/Icon'
 
@@ -49,13 +50,7 @@ export const MapPoolCard = memo(function MapPoolCard({ map, canManage, onEdit }:
         ) : (
           <>
             <div className="flex items-baseline justify-between text-sm">
-              <span className="tabular-nums">
-                <span className="text-success-400">{map.wins}W</span>
-                <span className="text-text-subtle"> · </span>
-                <span className="text-danger-400">{map.losses}P</span>
-                <span className="text-text-subtle"> · </span>
-                <span className="text-text-muted">{map.draws}R</span>
-              </span>
+              <RecordBadge wins={map.wins} losses={map.losses} draws={map.draws} />
               <span className="font-medium tabular-nums">{map.winRatePercentage}%</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-surface-raised" aria-hidden>
