@@ -15,9 +15,15 @@ const movementLabels: Record<LineupStance['movement'], string> = {
   Jumping: 'z wyskoku',
 }
 
-/** "z wyskoku, w kucki". */
-export const formatMovement = ({ movement, crouched }: Pick<LineupStance, 'movement' | 'crouched'>) =>
-  `${movementLabels[movement]}${crouched ? ', w kucki' : ''}`
+/** "z wyskoku, w kucki"; a crouched throw from standing is just "w kucki". */
+export const formatMovement = ({ movement, crouched }: Pick<LineupStance, 'movement' | 'crouched'>) => {
+  if (!crouched) return movementLabels[movement]
+  return movement === 'Standing' ? 'w kucki' : `${movementLabels[movement]}, w kucki`
+}
+
+/** Where the run or jump towards the throw spot started; null for a throw from standing. */
+export const approachOf = ({ approachX, approachY }: LineupStance): RadarPoint | null =>
+  approachX != null && approachY != null ? { x: approachX, y: approachY } : null
 
 /** Console commands putting a player at the lineup spot (approximate height). */
 export const setposCommand = ({

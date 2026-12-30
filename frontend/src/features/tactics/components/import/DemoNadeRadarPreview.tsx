@@ -8,8 +8,6 @@ interface DemoNadeRadarPreviewProps {
   mapName: MapName
   grenades: DemoNade[]
   selectedIds: ReadonlySet<number>
-  /** Optional layer of player positions. */
-  positions?: readonly { x: number; y: number }[]
 }
 
 /** Radar with a throw → landing line and a type marker per grenade; deselected grenades are dimmed. */
@@ -17,7 +15,6 @@ export const DemoNadeRadarPreview = memo(function DemoNadeRadarPreview({
   mapName,
   grenades,
   selectedIds,
-  positions,
 }: DemoNadeRadarPreviewProps) {
   return (
     <div className="flex w-full flex-col gap-2">
@@ -66,17 +63,6 @@ export const DemoNadeRadarPreview = memo(function DemoNadeRadarPreview({
             style={{ left: `${grenade.landX * 100}%`, top: `${grenade.landY * 100}%` }}
           >
             {grenadeTypeMarks[grenade.type]}
-          </div>
-        ))}
-
-        {positions?.map((position, index) => (
-          <div
-            key={index}
-            title={`Pozycja ${index + 1}`}
-            className="absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-sm border-2 border-primary-400 bg-surface-page/80 text-xs font-bold text-text"
-            style={{ left: `${position.x * 100}%`, top: `${position.y * 100}%` }}
-          >
-            {index + 1}
           </div>
         ))}
       </div>

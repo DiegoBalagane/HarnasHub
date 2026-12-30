@@ -43,6 +43,3 @@ public record ImportedNadeInput(
 	float SecondsIntoRound,
 	string? Title = null,
 	string? Description = null);
-
-/// <summary>A player position saved with an imported tactic.</summary>
-public record ImportedPositionInput(float X, float Y, string? Description);

@@ -127,34 +127,19 @@ public class ImportTacticFromDemoHandlerTests
 	}
 
 	[Fact]
-	public async Task Should_put_positions_in_the_first_step_and_use_the_given_texts()
+	public async Task Should_use_the_given_texts()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var handler = CreateHandler(dbContext, new TestRealtimeNotifier());
-		var command = Command(addToLibrary: true, Nade(GrenadeType.Smoke, 10f) with { Title = "Jungle", Description = new string('x', 250) })
-			with
-		{ Positions = [new ImportedPositionInput(0.4f, 0.6f, "Palace")] };
+		var command = Command(addToLibrary: true, Nade(GrenadeType.Smoke, 10f) with { Title = "Jungle", Description = new string('x', 250) });
 
 		var result = await handler.Handle(command, CancellationToken.None);
 
 		var step = result.Value.Steps.Single();
-		Assert.Equal("Palace", step.Points.Single().Description);
+		Assert.Empty(step.Points);
 		Assert.Equal(200, step.Throws.Single().Purpose!.Length);
 		var entry = Assert.Single(dbContext.NadeEntries);
 		Assert.Equal(("Jungle", 250), (entry.Title, entry.Description!.Length));
-	}
-
-	[Theory]
-	[InlineData(5, 0.5f, true)]
-	[InlineData(6, 0.5f, false)]
-	[InlineData(1, 1.1f, false)]
-	public void Should_limit_the_positions(int count, float x, bool valid)
-	{
-		var command = Command(addToLibrary: false, Nade(GrenadeType.Smoke, 1f))
-			with
-		{ Positions = [.. Enumerable.Range(0, count).Select(_ => new ImportedPositionInput(x, 0.5f, null))] };
-
-		Assert.Equal(valid, new ImportTacticFromDemoCommandValidator().Validate(command).IsValid);
 	}
 
 	#endregion

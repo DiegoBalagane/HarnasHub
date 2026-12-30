@@ -187,6 +187,8 @@ export const API_ENDPOINTS = {
   leagues: '/api/leagues',
   leagueById: (leagueId: string) => `/api/leagues/${leagueId}`,
   bestPlaysGenerate: '/api/best-plays/generate',
+  bestPlaysReplay: (demoId: string, roundNumber: number, side: string) =>
+    `/api/best-plays/demos/${demoId}/rounds/${roundNumber}/replay?side=${side}`,
   nades: '/api/nades',
   nadeById: (nadeId: string) => `/api/nades/${nadeId}`,
   nadePosition: (nadeId: string) => `/api/nades/${nadeId}/position`,

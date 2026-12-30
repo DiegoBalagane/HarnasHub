@@ -221,7 +221,7 @@ Kolejność: mapa, nazwa taktyki, `Player` na początku, dalej po numerze moment
 - rzucający w kolejności pierwszego rzutu dostają sloty 1–5, a `Label` to nick ucięty do 40 znaków; szósty i dalszy mają `Slot` null;
 - pozycja rzucającego = punkt jego pierwszego rzutu w momencie; więcej import nie wie;
 - `Purpose` = podany opis albo null;
-- `Positions` z żądania trafiają jako punkty do pierwszego momentu.
+- import nie tworzy punktów (pole `positions` usunięte w S7).
 
 ### 2.8 Decyzje dopisane przy S4
 
@@ -758,6 +758,15 @@ Radar z rzutami dostarcza S2. Najpierw go przeczytaj; tego projektu S2 nie znał
 - [ ] nie ma „G”, „p.p.” ani wyboru „Nasze mecze”;
 - [ ] zapisana taktyka otwiera się w Playbooku z tymi samymi momentami, rzutami i drogami;
 - [ ] stary link z `?job=` pokazuje komunikat, a nie błąd.
+
+### 5.4a Decyzje dopisane przy S7
+
+- Liczby wyników (`nadeCount`, `tacticCount`) są schowane pod „Zmień”; strona widoczna od razu.
+- Widok i numer wyniku w adresie: `view=tactics|nades`, `item` od 1. Nowe generowanie zaczyna od pierwszego.
+- Moment taktyki z „Z demek” nie jest w adresie (jest tylko dla zapisanych taktyk).
+- Lot i kierunek celowania są na jednym radarze granatu (`AimArrow`, wspólny z `HowToThrow`).
+- Zakres niepewności taktyki to przedział różnicy dodany do zwykłego procentu wygranych, przycięty do 0–100%.
+- `POST /api/tactics/import-demo` nie przyjmuje już `positions`.
 
 ---
 
