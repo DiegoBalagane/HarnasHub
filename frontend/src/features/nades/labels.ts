@@ -9,15 +9,15 @@ export const grenadeTypeLabels: Record<GrenadeType, string> = {
   Smoke: 'Dymna',
   Flash: 'Flasha',
   Molotov: 'Molotov',
-  Frag: 'Granat odłamkowy',
+  Frag: 'Odłamkowy (HE)',
 }
 
-/** Single-letter marker shown on a nade's radar pin — first letter of the Polish label, chosen to avoid collisions. */
+/** Short marker shown on a nade's radar pin; the HE grenade goes by the name players use for it. */
 export const grenadeTypeMarks: Record<GrenadeType, string> = {
   Smoke: 'D',
   Flash: 'F',
   Molotov: 'M',
-  Frag: 'G',
+  Frag: 'HE',
 }
 
 /** Tailwind background class per grenade type, used for both the radar pin and the type-filter chip. */
@@ -26,6 +26,14 @@ export const grenadeTypeColors: Record<GrenadeType, string> = {
   Flash: 'bg-yellow-400',
   Molotov: 'bg-orange-600',
   Frag: 'bg-red-700',
+}
+
+/** SVG colour per grenade type (hex, since Tailwind background classes can't colour SVG lines). */
+export const grenadeStrokeColors: Record<GrenadeType, string> = {
+  Smoke: '#cbd5e1',
+  Flash: '#facc15',
+  Molotov: '#f97316',
+  Frag: '#ef4444',
 }
 
 /** Active 2026 map pool, kept in sync with the backend MapName enum. */

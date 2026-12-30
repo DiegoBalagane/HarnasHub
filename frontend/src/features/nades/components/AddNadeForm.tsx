@@ -7,11 +7,19 @@ import { useAddNade } from '../hooks/useNades'
 import { useNadeVideoUpload } from '../hooks/useNadeVideoUpload'
 import { mapNames } from '../labels'
 import type { NadeFormValues } from '../nadeForm'
+import { noThrowPoints } from '../throwPoints'
 import { NadeFields } from './NadeFields'
 import { NadeVideoPicker } from './NadeVideoPicker'
 import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
-const emptyValues: NadeFormValues = { type: 'Smoke', side: '', title: '', description: '', youtubeUrl: '' }
+const emptyValues: NadeFormValues = {
+  type: 'Smoke',
+  side: '',
+  title: '',
+  description: '',
+  youtubeUrl: '',
+  points: noThrowPoints,
+}
 
 interface AddNadeFormProps {
   /** Called after saving, e.g. to close the modal hosting the form. */
@@ -25,6 +33,7 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
   const [mapName, setMapName] = useState<MapName>(defaultMapName ?? mapNames[0])
   const [values, setValues] = useState(emptyValues)
   const [isSideMissing, setIsSideMissing] = useState(false)
+  const [isPointMissing, setIsPointMissing] = useState(false)
   // Set once the entry exists, so that sending the film again does not add a second one.
   const [createdId, setCreatedId] = useState<string | null>(null)
   const addNade = useAddNade()
@@ -35,9 +44,15 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
-    const { type, side, title, description, youtubeUrl } = values
+    const { type, side, title, description, youtubeUrl, points } = values
+    const { from, to } = points
     if (!side) {
       setIsSideMissing(true)
+      return
+    }
+    // The server takes both spots or neither.
+    if (!from !== !to) {
+      setIsPointMissing(true)
       return
     }
 
@@ -52,9 +67,10 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
           mapName,
           type,
           side,
-          title,
+          title: title.trim() || undefined,
           description: description || undefined,
           youtubeUrl: youtubeUrl || undefined,
+          ...(from && to && { throwX: from.x, throwY: from.y, landingX: to.x, landingY: to.y }),
         })
         nadeId = created.id
       } catch {
@@ -78,7 +94,11 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
         <Select
           aria-label="Mapa"
           value={mapName}
-          onChange={(event) => setMapName(event.target.value as MapName)}
+          onChange={(event) => {
+            setMapName(event.target.value as MapName)
+            // Spots marked on one radar mean nothing on another.
+            setValues({ ...values, points: noThrowPoints })
+          }}
         >
           {mapNames.map((map) => (
             <option key={map} value={map}>
@@ -87,7 +107,12 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
           ))}
         </Select>
 
-        <NadeFields values={values} onChange={(changes) => setValues({ ...values, ...changes })} />
+        <NadeFields
+          mapName={mapName}
+          values={values}
+          onChange={(changes) => setValues({ ...values, ...changes })}
+          disabled={createdId !== null || isWorking}
+        />
       </fieldset>
 
       <NadeVideoPicker video={video} />
@@ -95,6 +120,11 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
       {isSideMissing && !values.side && (
         <p role="alert" className="text-sm text-danger-400">
           Wybierz stronę.
+        </p>
+      )}
+      {isPointMissing && !values.points.from !== !values.points.to && (
+        <p role="alert" className="text-sm text-danger-400">
+          Zaznacz oba punkty (skąd i dokąd) albo wyczyść mapę.
         </p>
       )}
       {addNade.isError && <p className="text-sm text-danger-400">Nie udało się dodać granatu.</p>}

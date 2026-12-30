@@ -12,10 +12,9 @@ public static class NadeRules
 {
 	#region Public Methods
 
-	/// <summary>Title of a lineup: required, up to 100 characters.</summary>
-	public static void NadeTitle<T>(this IRuleBuilderInitial<T, string> rule) => rule
-		.NotEmpty().WithMessage("Tytuł pozycji jest wymagany.")
-		.MaximumLength(100).WithMessage("Tytuł może mieć maksymalnie 100 znaków.");
+	/// <summary>Own name of a lineup: optional (see <see cref="NadeNaming"/>), up to 100 characters.</summary>
+	public static void NadeTitle<T>(this IRuleBuilderInitial<T, string?> rule) => rule
+		.MaximumLength(100).WithMessage("Nazwa może mieć maksymalnie 100 znaków.");
 
 	/// <summary>Optional http(s) video link, up to 500 characters.</summary>
 	public static void NadeVideoLink<T>(this IRuleBuilderInitial<T, string?> rule) => rule

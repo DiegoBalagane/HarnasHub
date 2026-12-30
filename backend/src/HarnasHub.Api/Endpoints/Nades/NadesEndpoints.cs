@@ -82,7 +82,8 @@ public class NadesEndpoints : IEndpoint
 			ISender sender,
 			CancellationToken cancellationToken) =>
 		{
-			var result = await sender.Send(new UpdateNadePositionCommand(nadeId, request.X, request.Y), cancellationToken);
+			var result = await sender.Send(new UpdateNadePositionCommand(
+				nadeId, request.X, request.Y, request.ThrowX, request.ThrowY), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 	}
@@ -94,7 +95,7 @@ public class NadesEndpoints : IEndpoint
 public record AddNadeRequest(
 	MapName MapName,
 	GrenadeType Type,
-	string Title,
+	string? Title,
 	string? Description,
 	string? YoutubeUrl,
 	MapSide? Side,
@@ -104,10 +105,11 @@ public record AddNadeRequest(
 	float? ThrowY = null);
 
 /// <summary>Request body for PATCH /api/nades/{nadeId}: every editable field.</summary>
-public record UpdateNadeRequest(GrenadeType Type, string Title, MapSide? Side, string? Description, string? YoutubeUrl);
+public record UpdateNadeRequest(GrenadeType Type, string? Title, MapSide? Side, string? Description, string? YoutubeUrl);
 
-/// <summary>Request body for PATCH /api/nades/{nadeId}/position. Both fields null clears the pin.</summary>
-public record UpdateNadePositionRequest(float? X, float? Y);
+/// <summary>Request body for PATCH /api/nades/{nadeId}/position: X/Y is the landing spot (both null clears the pin and the
+/// throw spot), ThrowX/ThrowY the throw spot (both omitted keeps it).</summary>
+public record UpdateNadePositionRequest(float? X, float? Y, float? ThrowX = null, float? ThrowY = null);
 
 /// <summary>Request body for PUT /api/nades/{nadeId}/skill; a null level withdraws the statement.</summary>
 public record SetNadeSkillRequest(HarnasHub.Core.Enums.NadeSkillLevel? Level);

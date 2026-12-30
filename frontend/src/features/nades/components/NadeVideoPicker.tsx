@@ -1,6 +1,6 @@
+import { useRef } from 'react'
 import { Button } from '../../../components/ui/Button'
 import { Field } from '../../../components/ui/Field'
-import { Input } from '../../../components/ui/Input'
 import type { NadeVideoUpload } from '../hooks/useNadeVideoUpload'
 import { formatSize } from '../video/videoRules'
 import { TrimPicker } from './TrimPicker'
@@ -10,6 +10,7 @@ const stageLabels = { compressing: 'Kompresowanie', uploading: 'Wysyłanie' }
 /** Choosing a recording and watching it being compressed and sent. */
 export function NadeVideoPicker({ video }: { video: NadeVideoUpload }) {
   const { file, stage, progress, prepared, error } = video
+  const inputRef = useRef<HTMLInputElement>(null)
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -18,13 +19,35 @@ export function NadeVideoPicker({ video }: { video: NadeVideoUpload }) {
         hint="Nagranie zostanie przycięte i zmniejszone na tym urządzeniu, bez dźwięku."
       >
         {(control) => (
-          <Input
-            {...control}
-            type="file"
-            accept="video/*,.mkv"
-            disabled={stage !== 'idle'}
-            onChange={(event) => video.setFile(event.target.files?.[0] ?? null)}
-          />
+          // The browser's own file control can't be styled or translated, so a button opens it.
+          <>
+            <input
+              {...control}
+              ref={inputRef}
+              type="file"
+              accept="video/*,.mkv"
+              tabIndex={-1}
+              className="sr-only"
+              disabled={stage !== 'idle'}
+              onChange={(event) => {
+                video.setFile(event.target.files?.[0] ?? null)
+                // Lets the same file be chosen again.
+                event.target.value = ''
+              }}
+            />
+            <Button
+              variant="secondary"
+              className="w-full"
+              aria-describedby={control['aria-describedby']}
+              disabled={stage !== 'idle'}
+              onClick={() => inputRef.current?.click()}
+            >
+              {file ? 'Zmień film' : 'Wybierz film z urządzenia'}
+            </Button>
+            <p className="text-center text-sm break-all text-text-muted">
+              {file ? file.name : 'Nie wybrano filmu.'}
+            </p>
+          </>
         )}
       </Field>
 

@@ -20,7 +20,9 @@ public class AddNadeHandler(IApplicationDbContext dbContext, ICurrentUserService
 			MapName = request.MapName,
 			Type = request.Type,
 			Side = request.Side,
-			Title = request.Title,
+			Title = NadeNaming.Resolve(
+				request.Title, request.MapName, request.Type,
+				request.ThrowX, request.ThrowY, request.LandingX, request.LandingY),
 			Description = request.Description,
 			YoutubeUrl = request.YoutubeUrl,
 			LandingX = request.LandingX,
