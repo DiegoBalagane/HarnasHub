@@ -88,6 +88,21 @@ describe('WeeklyCalendar', () => {
     expect(within(dialog).getByRole('radio', { name: 'Nie gram' })).toBeInTheDocument()
   })
 
+  it('opens the full note of someone else and lists the notes of the week', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const note = 'Wrócę z pracy dopiero po 22:40, mogę wejść na drugą mapę'
+    state.members = [
+      makeMember('me', 'Ja'),
+      makeMember('p2', 'Anna', { overrides: { [testToday]: { status: 'Available', note } } }),
+    ]
+    renderWithProviders(<WeeklyCalendar />)
+
+    expect(screen.getByRole('region', { name: 'Notatki w tym tygodniu' })).toHaveTextContent(note)
+    await user.click(screen.getByRole('button', { name: `Anna ${testToday}: Dostępny, jest notatka` }))
+
+    expect(screen.getByRole('dialog', { name: 'Notatka' })).toHaveTextContent(note)
+  })
+
   it('shows a single day with arrows on phones', async () => {
     state.isDesktop = false
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })

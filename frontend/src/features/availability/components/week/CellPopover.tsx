@@ -6,27 +6,28 @@ import { useDialog } from '../../../../components/useDialog'
 const popoverWidth = 320
 const margin = 8
 const desktopWidth = 1024
-const title = 'Edycja dostępności'
 
 interface CellPopoverProps {
   /** Screen rect of the clicked cell. */
   anchor: DOMRect
   onClose: () => void
+  /** Accessible name of the dialog, and the heading of the phone sheet. */
+  title: string
   children: React.ReactNode
 }
 
-/** Editor of one grid cell: a bottom sheet on phones, a popover next to the cell on desktop. */
+/** Content of one grid cell (editor or note): a bottom sheet on phones, a popover next to the cell on desktop. */
 export function CellPopover(props: CellPopoverProps) {
   if (window.innerWidth >= desktopWidth) return <AnchoredPopover {...props} />
 
   return (
-    <Sheet title={title} onClose={props.onClose}>
+    <Sheet title={props.title} onClose={props.onClose}>
       {props.children}
     </Sheet>
   )
 }
 
-function AnchoredPopover({ anchor, onClose, children }: CellPopoverProps) {
+function AnchoredPopover({ anchor, onClose, title, children }: CellPopoverProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   useDialog(dialogRef, onClose)
 

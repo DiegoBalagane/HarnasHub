@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import { TimeRangePicker } from '../../../components/ui/DateTimePicker'
 import { Icon } from '../../../components/ui/Icon'
-import { Input } from '../../../components/ui/Input'
+import { Textarea } from '../../../components/ui/Input'
 import { StatusChoice, type ChoiceValue } from '../../../components/ui/StatusChoice'
 import type { DayEntry } from '../../../services/availabilityApi'
 import { choiceOf, statusOfChoice } from '../choice'
@@ -19,12 +19,12 @@ interface DayChoiceProps {
   /** Accessible name of the three buttons, e.g. "Dostępność na dziś". */
   label: string
   size?: 'sm' | 'md'
-  /** Keeps the note field open for any declared status (the cell editor of the team grid). */
-  alwaysShowNote?: boolean
+  /** Shows the hour pickers right away for "Częściowo" (the cell editor of the team grid). */
+  alwaysShowHours?: boolean
 }
 
-/** One-tap availability for one day; "Częściowo" opens the hours and a note underneath. */
-export function DayChoice({ date, entry, label, size, alwaysShowNote = false }: DayChoiceProps) {
+/** One-tap availability for one day; "Częściowo" opens the hours, the note field opens only on request. */
+export function DayChoice({ date, entry, label, size, alwaysShowHours = false }: DayChoiceProps) {
   const setDay = useSetDayAvailability()
   const [isExpanded, setIsExpanded] = useState(false)
   const [draftNote, setDraftNote] = useState<string | null>(null)
@@ -43,13 +43,14 @@ export function DayChoice({ date, entry, label, size, alwaysShowNote = false }: 
   const isPartial = value === 'Maybe'
   const from = toShortTime(entry?.from ?? null) ?? defaultRange.from
   const to = toShortTime(entry?.to ?? null) ?? defaultRange.to
-  const note = draftNote ?? entry?.note ?? ''
+  const savedNote = entry?.note ?? ''
+  const note = draftNote ?? savedNote
 
   function save(choice: ChoiceValue, range = { from, to }, nextNote = note) {
     const partial = choice === 'Maybe'
     if (partial && range.from >= range.to) {
       setError('Godzina od musi być wcześniejsza niż godzina do.')
-      return
+      return false
     }
     setError(null)
     setDay.mutate({
@@ -59,10 +60,10 @@ export function DayChoice({ date, entry, label, size, alwaysShowNote = false }: 
       availableToLocal: partial ? range.to : null,
       note: nextNote.trim() === '' ? null : nextNote.trim(),
     })
+    return true
   }
 
-  const showHours = isPartial && (isExpanded || alwaysShowNote)
-  const showNote = value !== null && (alwaysShowNote || showHours)
+  const showHours = isPartial && (isExpanded || alwaysShowHours)
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -76,37 +77,67 @@ export function DayChoice({ date, entry, label, size, alwaysShowNote = false }: 
         }}
       />
 
-      {isPartial && !showHours && (
-        <button
-          type="button"
-          onClick={() => setIsExpanded(true)}
-          className="min-h-11 self-start text-sm text-text-muted underline"
-        >
-          {from}–{to} · zmień godziny i notatkę
-        </button>
-      )}
-
       {showHours && <TimeRangePicker from={from} to={to} onChange={(range) => save('Maybe', range)} />}
 
-      {showNote && (
+      {value !== null && (
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4">
+          {isPartial && !showHours && (
+            <button
+              type="button"
+              onClick={() => setIsExpanded(true)}
+              className="min-h-11 text-sm text-text-muted underline"
+            >
+              {from}–{to} · zmień godziny
+            </button>
+          )}
+          {draftNote === null && savedNote === '' && (
+            <button
+              type="button"
+              onClick={() => setDraftNote('')}
+              className="flex min-h-11 items-center gap-1.5 text-sm text-text-muted hover:text-primary-300"
+            >
+              <Icon name="note" className="h-4 w-4" /> Dodaj notatkę
+            </button>
+          )}
+          {draftNote === null && savedNote !== '' && (
+            <button
+              type="button"
+              onClick={() => setDraftNote(savedNote)}
+              title="Zmień notatkę"
+              className="flex min-h-11 w-full min-w-0 items-start gap-1.5 py-2 text-left text-sm hover:text-primary-300"
+            >
+              <Icon name="note" className="mt-0.5 h-4 w-4 shrink-0 text-primary-300" />
+              <span className="min-w-0 break-words whitespace-pre-wrap">{savedNote}</span>
+              <Icon name="edit" className="mt-0.5 ml-auto h-4 w-4 shrink-0 text-text-muted" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {value !== null && draftNote !== null && (
         <form
-          className="flex gap-2"
+          className="flex flex-col gap-2"
           onSubmit={(event) => {
             event.preventDefault()
-            save(value, undefined, note)
-            setDraftNote(null)
+            if (note === savedNote || save(value, undefined, note)) setDraftNote(null)
           }}
         >
-          <Input
+          <Textarea
             aria-label="Notatka"
+            autoFocus
             maxLength={300}
-            placeholder="Notatka (opcjonalnie)"
+            placeholder="Np. będę po 21:00"
             value={note}
             onChange={(event) => setDraftNote(event.target.value)}
           />
-          <Button type="submit" variant="secondary" disabled={note === (entry?.note ?? '')}>
-            Zapisz
-          </Button>
+          <div className="flex gap-2">
+            <Button type="submit" variant="secondary">
+              Zapisz
+            </Button>
+            <Button variant="ghost" onClick={() => setDraftNote(null)}>
+              Anuluj
+            </Button>
+          </div>
         </form>
       )}
 
