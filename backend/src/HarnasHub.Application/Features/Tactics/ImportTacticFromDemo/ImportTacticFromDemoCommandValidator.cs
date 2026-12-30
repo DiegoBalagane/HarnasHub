@@ -14,9 +14,6 @@ public class ImportTacticFromDemoCommandValidator : AbstractValidator<ImportTact
 	/// <summary>Upper bound on grenades in one imported tactic — a round never has more than five players' worth.</summary>
 	public const int MaxGrenades = 40;
 
-	/// <summary>Upper bound on player positions saved with a tactic.</summary>
-	public const int MaxPositions = 5;
-
 	#endregion
 
 	#region Constructors
@@ -55,16 +52,6 @@ public class ImportTacticFromDemoCommandValidator : AbstractValidator<ImportTact
 				.InclusiveBetween(0f, 600f).WithMessage("Czas rzutu musi mieścić się w czasie rundy.");
 			grenade.RuleFor(g => g.Title).MaximumLength(100).WithMessage("Tytuł może mieć maksymalnie 100 znaków.");
 			grenade.RuleFor(g => g.Description).MaximumLength(300).WithMessage("Opis granatu może mieć maksymalnie 300 znaków.");
-		});
-
-		RuleFor(x => x.Positions)
-			.Must(p => p is null || p.Count <= MaxPositions).WithMessage($"Można zapisać maksymalnie {MaxPositions} pozycji.");
-
-		RuleForEach(x => x.Positions).ChildRules(position =>
-		{
-			position.RuleFor(p => p.X).InclusiveBetween(0f, 1f).WithMessage("Pozycja X musi mieścić się w zakresie mapy.");
-			position.RuleFor(p => p.Y).InclusiveBetween(0f, 1f).WithMessage("Pozycja Y musi mieścić się w zakresie mapy.");
-			position.RuleFor(p => p.Description).MaximumLength(300).WithMessage("Opis punktu może mieć maksymalnie 300 znaków.");
 		});
 	}
 

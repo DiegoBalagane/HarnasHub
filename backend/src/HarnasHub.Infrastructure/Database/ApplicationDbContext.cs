@@ -29,6 +29,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 	public DbSet<UserSecondaryTeamRole> UserSecondaryTeamRoles => Set<UserSecondaryTeamRole>();
 	public DbSet<Tactic> Tactics => Set<Tactic>();
 	public DbSet<TacticPoint> TacticPoints => Set<TacticPoint>();
+	public DbSet<TacticPlayer> TacticPlayers => Set<TacticPlayer>();
+	public DbSet<TacticStep> TacticSteps => Set<TacticStep>();
+	public DbSet<TacticStepPosition> TacticStepPositions => Set<TacticStepPosition>();
+	public DbSet<TacticThrow> TacticThrows => Set<TacticThrow>();
 	public DbSet<Tournament> Tournaments => Set<Tournament>();
 	public DbSet<League> Leagues => Set<League>();
 	public DbSet<AnalysisBoard> AnalysisBoards => Set<AnalysisBoard>();

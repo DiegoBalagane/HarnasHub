@@ -27,7 +27,7 @@ export function calibrationSentence(evaluation: ModelEvaluation): string | null 
 /** The one status badge of a version. */
 export function versionStatus(version: ModelVersion) {
   if (version.isActive) return { tone: 'success', text: 'Włączona' } as const
-  if (!version.compatible) return { tone: 'neutral', text: 'Stare cechy' } as const
+  if (!version.compatible) return { tone: 'neutral', text: 'Wymaga nowego treningu' } as const
   if (version.passed) return { tone: 'info', text: 'Można włączyć' } as const
   return { tone: 'warning', text: 'Nie spełnia warunków' } as const
 }

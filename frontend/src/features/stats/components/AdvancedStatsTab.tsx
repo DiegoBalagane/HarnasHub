@@ -79,7 +79,7 @@ export function AdvancedStatsTab() {
       {data && data.players.length === 0 && data.matchesAnalyzed === 0 && (
         <AddDemoEmptyState
           title="Brak meczów z demką w tym filtrze."
-          description="Zmień filtry albo dołącz demkę do wyniku."
+          description="Zmień filtry. Nowe mecze pojawią się po dodaniu demki do wyniku."
         />
       )}
 
@@ -94,7 +94,7 @@ export function AdvancedStatsTab() {
             <AdvancedStatsTable players={data.players} />
           </div>
           <div className="flex flex-col gap-2">
-            <h2 className="font-medium">Rating na mapach</h2>
+            <h2 className="font-medium">Ocena HarnasHub na mapach</h2>
             <MapRatingHeatmap players={data.players} cells={data.mapCells} />
           </div>
           <div className="flex flex-col gap-2">

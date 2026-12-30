@@ -102,7 +102,7 @@ export function GamePlanEditor({ plan, onDone }: GamePlanEditorProps) {
       </fieldset>
 
       <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium">Tablice analiz ({boardIds.length})</legend>
+        <legend className="mb-1 text-sm font-medium">Tablice taktyczne ({boardIds.length})</legend>
         {visibleBoards?.length === 0 && <p className="text-xs text-text-subtle">Brak tablic dla tej mapy.</p>}
         <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
           {visibleBoards?.map((board) => (

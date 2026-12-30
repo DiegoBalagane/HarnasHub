@@ -1,19 +1,24 @@
+import { Field } from '../../../components/ui/Field'
 import { Input, Select, Textarea } from '../../../components/ui/Input'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl'
-import type { GrenadeType } from '../../../services/nadesApi'
+import type { GrenadeType, MapName } from '../../../services/nadesApi'
 import { mapSideLabels, mapSides } from '../../map-strategy/labels'
 import type { NadeFormValues } from '../nadeForm'
 import { grenadeTypeLabels, grenadeTypes } from '../labels'
+import { ThrowPicker } from './ThrowPicker'
 
 const sideOptions = mapSides.map((side) => ({ id: side, label: mapSideLabels[side] }))
 
 interface NadeFieldsProps {
+  /** Map whose radar the throw is marked on. */
+  mapName: MapName
   values: NadeFormValues
   onChange: (changes: Partial<NadeFormValues>) => void
+  disabled?: boolean
 }
 
 /** Fields shared by adding and editing a nade entry. */
-export function NadeFields({ values, onChange }: NadeFieldsProps) {
+export function NadeFields({ mapName, values, onChange, disabled }: NadeFieldsProps) {
   return (
     <>
       <SegmentedControl<NadeFormValues['side']>
@@ -24,28 +29,50 @@ export function NadeFields({ values, onChange }: NadeFieldsProps) {
         className="self-start"
       />
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Select
-          aria-label="Typ granatu"
-          value={values.type}
-          onChange={(event) => onChange({ type: event.target.value as GrenadeType })}
-        >
-          {grenadeTypes.map((type) => (
-            <option key={type} value={type}>
-              {grenadeTypeLabels[type]}
-            </option>
-          ))}
-        </Select>
+      <Select
+        aria-label="Typ granatu"
+        value={values.type}
+        onChange={(event) => onChange({ type: event.target.value as GrenadeType })}
+      >
+        {grenadeTypes.map((type) => (
+          <option key={type} value={type}>
+            {grenadeTypeLabels[type]}
+          </option>
+        ))}
+      </Select>
 
-        <Input
-          aria-label="Nazwa pozycji (np. Mid smoke z T spawn)"
-          required
-          maxLength={100}
-          placeholder="Nazwa pozycji (np. Mid smoke z T spawn)"
-          value={values.title}
-          onChange={(event) => onChange({ title: event.target.value })}
+      <section
+        aria-label="Pozycja na mapie"
+        className="flex flex-col gap-2 rounded-lg border border-surface-border p-3"
+      >
+        <div>
+          <h3 className="text-sm font-medium text-text">Pozycja na mapie (opcjonalnie)</h3>
+          <p className="text-xs text-text-muted">
+            Zaznacz, skąd i dokąd leci: drużyna zobaczy tor lotu, a nazwa powstanie sama.
+          </p>
+        </div>
+        <ThrowPicker
+          mapName={mapName}
+          type={values.type}
+          value={values.points}
+          onChange={(points) => onChange({ points })}
+          disabled={disabled}
         />
-      </div>
+      </section>
+
+      <Field
+        label="Własna nazwa (opcjonalnie)"
+        hint="Puste pole: nazwa powstanie z typu i miejsc na mapie, np. „Dymna: T Spawn → Mid”."
+      >
+        {(control) => (
+          <Input
+            {...control}
+            maxLength={100}
+            value={values.title}
+            onChange={(event) => onChange({ title: event.target.value })}
+          />
+        )}
+      </Field>
 
       <Input
         aria-label="Link do YouTube (opcjonalnie)"

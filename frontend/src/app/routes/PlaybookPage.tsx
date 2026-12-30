@@ -25,10 +25,10 @@ const playbookTabs = [
   { id: 'nades', label: 'Granaty' },
   { id: 'tactics', label: 'Taktyki' },
   { id: 'best', label: 'Z demek' },
-  { id: 'boards', label: 'Tablice' },
+  { id: 'boards', label: 'Tablice taktyczne' },
   { id: 'materials', label: 'Materiały' },
   { id: 'pool', label: 'Pula map' },
-  { id: 'stats', label: 'Statystyki' },
+  { id: 'stats', label: 'Statystyki map' },
 ] as const
 
 type PlaybookTabId = (typeof playbookTabs)[number]['id']
@@ -50,6 +50,10 @@ export function PlaybookPage() {
     else next.delete('map')
     // A generated result belongs to one map.
     next.delete('job')
+    // On the grenade tab `view` is list or map, and the map is often picked from the map view itself.
+    if (tab !== 'nades') next.delete('view')
+    next.delete('item')
+    next.delete('step')
     setSearchParams(next, { replace: true })
     setIsPickingMap(false)
   }
@@ -58,6 +62,9 @@ export function PlaybookPage() {
     const next = new URLSearchParams(searchParams)
     next.set('tab', id)
     next.delete('tactic')
+    next.delete('step')
+    next.delete('view')
+    next.delete('item')
     next.delete('board')
     for (const param of nadeFilterParams) next.delete(param)
     setSearchParams(next)

@@ -47,7 +47,12 @@ export function BoardGallery({ mapFilter, onEdit }: BoardGalleryProps) {
   if (boards?.length === 0) {
     return (
       <div className="w-full">
-        <EmptyState title="Brak zapisanych tablic." description="Tworzy je trener lub manager." />
+        <EmptyState
+          title="Brak zapisanych tablic."
+          description={`Tablica to radar mapy, na którym rysuje się ustawienia i ruchy. ${
+            canManage ? 'Dodaj pierwszą przyciskiem „+ Nowa tablica”.' : 'Tworzy je trener lub manager.'
+          }`}
+        />
       </div>
     )
   }

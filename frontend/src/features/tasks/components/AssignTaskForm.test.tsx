@@ -45,6 +45,38 @@ describe('AssignTaskForm', () => {
     expect(screen.queryByRole('checkbox', { name: 'Gość' })).not.toBeInTheDocument()
   })
 
+  it('offers a coach only when they play in the main five', async () => {
+    const roster = [
+      {
+        id: 'c',
+        displayName: 'Trener',
+        inGameNickname: null,
+        role: 'Player',
+        isCoach: true,
+        rosterSlot: null,
+      },
+      {
+        id: 'g',
+        displayName: 'Grający',
+        inGameNickname: null,
+        role: 'Player',
+        isCoach: true,
+        rosterSlot: 'Main',
+      },
+    ]
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string | URL | Request) => {
+        return new Response(JSON.stringify(String(input).includes('roster') ? roster : []), { status: 200 })
+      }),
+    )
+
+    renderWithProviders(<AssignTaskForm />)
+
+    expect(await screen.findByRole('checkbox', { name: 'Grający' })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Trener' })).not.toBeInTheDocument()
+  })
+
   it('limits the title to what the server accepts', () => {
     mockRejectedSave()
 

@@ -9,6 +9,11 @@ public static class TacticErrors
 		"Tactics.NotFound",
 		"Nie znaleziono taktyki.");
 
+	/// <summary>A coach outside the main five was picked for a player slot or a radar note.</summary>
+	public static Error CoachDoesNotPlay(string name) => Error.Validation(
+		"Tactics.CoachDoesNotPlay",
+		$"{name} jest trenerem i nie gra — wybierz innego gracza.");
+
 	/// <summary>The demo's map is outside the pool or has no radar calibration, so grenade positions can't be placed on the radar.</summary>
 	public static Error DemoMapNotSupported => Error.Validation(
 		"Tactics.DemoMapNotSupported",

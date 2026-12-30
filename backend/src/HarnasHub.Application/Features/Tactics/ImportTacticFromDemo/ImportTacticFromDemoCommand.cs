@@ -9,7 +9,7 @@ using MediatR;
 
 namespace HarnasHub.Application.Features.Tactics.ImportTacticFromDemo;
 
-/// <summary>Saves grenades picked from a demo round as a new tactic (one point per landing spot, ordered by throw time),
+/// <summary>Saves grenades picked from a demo round as a new tactic (steps split by throw time),
 /// optionally also adding them to the nade library. Coach/Manager only, enforced at the endpoint.</summary>
 public record ImportTacticFromDemoCommand(
 	MapName MapName,
@@ -18,5 +18,4 @@ public record ImportTacticFromDemoCommand(
 	EconomyType Economy,
 	string? Note,
 	IReadOnlyList<ImportedNadeInput> Grenades,
-	bool AddToNadeLibrary,
-	IReadOnlyList<ImportedPositionInput>? Positions = null) : IRequest<ErrorOr<TacticDetailDto>>;
+	bool AddToNadeLibrary) : IRequest<ErrorOr<TacticDetailDto>>;

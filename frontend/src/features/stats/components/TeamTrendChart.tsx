@@ -43,7 +43,7 @@ export function TeamTrendChart() {
     return (
       <AddDemoEmptyState
         title="Brak danych o trendzie."
-        description="Dodaj pierwszy wynik, żeby zobaczyć, jak zmienia się skuteczność drużyny."
+        description="Po pierwszym wyniku zobaczysz tu, jak zmienia się skuteczność drużyny."
       />
     )
   }

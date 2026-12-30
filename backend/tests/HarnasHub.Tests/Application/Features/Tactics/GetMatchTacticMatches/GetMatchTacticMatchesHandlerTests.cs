@@ -78,9 +78,9 @@ public class GetMatchTacticMatchesHandlerTests
 			MapName = map,
 			Side = side,
 			Name = $"{side} tactic",
-			CreatedAtUtc = DateTime.UtcNow,
-			Points = [new TacticPoint { Id = Guid.NewGuid(), Order = 1, X = point.X, Y = point.Y }]
+			CreatedAtUtc = DateTime.UtcNow
 		};
+		TacticSeed.AddStep(tactic).Points.Add(TacticSeed.Point(1, point.X, point.Y));
 		dbContext.Tactics.Add(tactic);
 		return tactic;
 	}

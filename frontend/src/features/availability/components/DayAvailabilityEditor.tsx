@@ -21,7 +21,7 @@ export function DayAvailabilityEditor({ date, entry, onClose }: DayAvailabilityE
         <h3 className="text-sm font-medium">{dateFormatter.format(parseIsoDate(date))}</h3>
         <IconButton icon="close" label="Zamknij edycję" onClick={onClose} />
       </div>
-      <DayChoice date={date} entry={entry} label="Dostępność" size="sm" alwaysShowNote />
+      <DayChoice date={date} entry={entry} label="Dostępność" size="sm" alwaysShowHours />
     </div>
   )
 }

@@ -16,7 +16,7 @@ public class AddPlayerStatCommandValidator : AbstractValidator<AddPlayerStatComm
 		RuleFor(x => x.Assists).GreaterThanOrEqualTo(0).WithMessage("Liczba asyst nie może być ujemna.");
 		RuleFor(x => x.Adr).GreaterThanOrEqualTo(0).WithMessage("ADR nie może być ujemne.");
 		RuleFor(x => x.HeadshotPercentage).InclusiveBetween(0, 100).WithMessage("HS% musi być między 0 a 100.");
-		RuleFor(x => x.Rating).GreaterThanOrEqualTo(0).WithMessage("Rating nie może być ujemny.");
+		RuleFor(x => x.Rating).GreaterThanOrEqualTo(0).WithMessage("Ocena nie może być ujemna.");
 
 		RuleFor(x => x.EntryKills).GreaterThanOrEqualTo(0).When(x => x.EntryKills.HasValue, ApplyConditionTo.CurrentValidator)
 			.WithMessage("Liczba entry killi nie może być ujemna.");

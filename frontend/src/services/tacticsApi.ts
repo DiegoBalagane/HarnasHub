@@ -8,9 +8,72 @@ import type { TeamRole } from './rosterApi'
 /** Round economy a tactic is designed for, mirrors the backend EconomyType enum. */
 export type EconomyType = 'Eco' | 'ForceBuy' | 'FullBuy' | 'AntiEco'
 
+export type TacticPhase =
+  | 'Setup'
+  | 'MidControl'
+  | 'MapControl'
+  | 'ExecuteA'
+  | 'ExecuteB'
+  | 'Plant'
+  | 'PostPlant'
+  | 'Rotation'
+  | 'Hold'
+  | 'Retake'
+  | 'Other'
+
+export type ThrowStyle = 'Standing' | 'Walking' | 'Running' | 'Jumping'
+
+/** One of the five places of a tactic. */
+export interface TacticPlayer {
+  /** 1 to 5. */
+  slot: number
+  label: string
+  task: string | null
+  assignedUserId?: string | null
+  assignedRole?: TeamRole | null
+}
+
+/** A player's spot at the start of a step. Coordinates are radar fractions in [0,1]. */
+export interface TacticStepPosition {
+  slot: number
+  x: number
+  y: number
+  /** Waypoints towards the next step as x, y pairs; empty means a straight line. */
+  path: number[]
+  isRotation: boolean
+  note: string | null
+}
+
+/** How the grenade was thrown, known when it came from a demo; x, y, z are world coordinates. */
+export interface TacticThrowLineup {
+  x: number
+  y: number
+  z: number
+  pitch: number
+  yaw: number
+  movement: ThrowStyle
+  crouched: boolean
+  approachX: number | null
+  approachY: number | null
+}
+
+/** A grenade thrown during a step. */
+export interface TacticThrow {
+  /** Who throws it; null when nobody is assigned. */
+  slot: number | null
+  type: GrenadeType
+  throwX: number | null
+  throwY: number | null
+  landX: number
+  landY: number
+  second: number | null
+  purpose: string | null
+  nadeEntryId: string | null
+  lineup: TacticThrowLineup | null
+}
+
+/** A radar note of a step. */
 export interface TacticPoint {
-  id: string
-  order: number
   /** Radar-relative fraction in [0,1], measured from the left edge. */
   x: number
   /** Radar-relative fraction in [0,1], measured from the top edge. */
@@ -21,13 +84,39 @@ export interface TacticPoint {
   assignedRole?: TeamRole | null
 }
 
-/** A tactic point assigned to the signed-in member or one of their roles. */
-export interface MyTacticPoint {
+/** A stretch of the round from its own second to the start of the next step. */
+export interface TacticStep {
+  phase: TacticPhase
+  /** Seconds since the end of freeze time; null when unknown. */
+  second: number | null
+  title: string
+  description: string | null
+  bombX: number | null
+  bombY: number | null
+  positions: TacticStepPosition[]
+  throws: TacticThrow[]
+  points: TacticPoint[]
+}
+
+/** The content of a tactic, the same shape when read and saved. Array order is the order of the items. */
+export interface TacticContent {
+  players: TacticPlayer[]
+  steps: TacticStep[]
+}
+
+export type MyTacticTaskKind = 'Player' | 'Throw' | 'Position' | 'Point'
+
+/** Something a saved tactic asks of the signed-in member. The step fields are null for the `Player` kind. */
+export interface MyTacticTask {
   tacticId: string
   tacticName: string
   mapName: MapName
   side: MapSide
-  number: number
+  playerLabel: string | null
+  stepNumber: number | null
+  stepTitle: string | null
+  second: number | null
+  kind: MyTacticTaskKind
   description: string | null
   nadeTitle: string | null
 }
@@ -40,10 +129,11 @@ export interface Tactic {
   economy: EconomyType
   note: string | null
   createdByUserId: string
-  pointCount: number
+  stepCount: number
+  throwCount: number
 }
 
-export interface TacticDetail {
+export interface TacticDetail extends TacticContent {
   id: string
   mapName: MapName
   side: MapSide
@@ -51,31 +141,25 @@ export interface TacticDetail {
   economy: EconomyType
   note: string | null
   createdByUserId: string
-  points: TacticPoint[]
+  /** The player slots of the signed-in member. */
+  mySlots: number[]
 }
 
-export interface TacticPointInput {
-  x: number
-  y: number
-  description?: string | null
-  nadeEntryId?: string | null
-  assignedUserId?: string | null
-  assignedRole?: TeamRole | null
-}
-
-export interface CreateTacticPayload {
+export interface CreateTacticPayload extends Partial<TacticContent> {
   mapName: MapName
   side: MapSide
   name: string
   economy: EconomyType
   note?: string | null
+  /** Creates a library entry for every throw with a start and no entry yet. */
+  addThrowsToNadeLibrary?: boolean
 }
 
-export interface UpdateTacticPayload {
+/** Replaces the whole tactic. */
+export interface UpdateTacticPayload extends TacticContent {
   name: string
   economy: EconomyType
   note?: string | null
-  points: TacticPointInput[]
 }
 
 /** One grenade thrown in a demo round; positions are radar fractions in [0,1]. */
@@ -123,13 +207,6 @@ export interface ImportedNadeInput {
   description?: string
 }
 
-/** A player position saved as a tactic point before the grenades. */
-export interface ImportedPositionInput {
-  x: number
-  y: number
-  description?: string
-}
-
 export interface ImportTacticFromDemoPayload {
   mapName: MapName
   side: MapSide
@@ -138,12 +215,10 @@ export interface ImportTacticFromDemoPayload {
   note?: string | null
   grenades: ImportedNadeInput[]
   addToNadeLibrary: boolean
-  /** At most five. */
-  positions?: ImportedPositionInput[]
 }
 
 export const tacticsApi = {
-  getMyPoints: (mapName?: MapName) => apiClient.get<MyTacticPoint[]>(API_ENDPOINTS.tactics.myPoints(mapName)),
+  getMyTasks: (mapName?: MapName) => apiClient.get<MyTacticTask[]>(API_ENDPOINTS.tactics.myTasks(mapName)),
   /** Parses a demo already uploaded through the presigned demo upload; the server deletes the object afterwards. */
   /** Starts a background job (result: DemoNades) parsing a presigned-uploaded demo. */
   extractDemoNades: (objectKey: string) =>

@@ -31,8 +31,13 @@ public class UpdateNadeHandler(IApplicationDbContext dbContext, ICurrentUserServ
 			return NadeErrors.NotYourEntry;
 		}
 
+		// An untouched automatic name follows the new type.
+		var keepsAutomaticName = request.Title == entry.Title && NadeNaming.IsAutomatic(entry);
+
 		entry.Type = request.Type;
-		entry.Title = request.Title;
+		entry.Title = NadeNaming.Resolve(
+			keepsAutomaticName ? null : request.Title,
+			entry.MapName, entry.Type, entry.ThrowX, entry.ThrowY, entry.LandingX, entry.LandingY);
 		entry.Side = request.Side;
 		entry.Description = request.Description;
 		entry.YoutubeUrl = request.YoutubeUrl;

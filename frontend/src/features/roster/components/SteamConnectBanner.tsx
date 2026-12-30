@@ -3,15 +3,16 @@ import { Button } from '../../../components/ui/Button'
 import { STEAM_BANNER_SNOOZE_MS, STORAGE_KEYS } from '../../../constants'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useRoster } from '../hooks/useRoster'
+import { playsMatches } from '../labels'
 import { useSteamConnect } from '../hooks/useSteamLink'
 
-/** Dashboard reminder for a member with no Steam account connected; nothing shows until the roster has loaded. */
+/** Dashboard reminder for a player with no Steam account connected; nothing shows until the roster has loaded. */
 export function SteamConnectBanner() {
   const userId = useAuthStore((state) => state.userId)
   const { data: roster } = useRoster()
   const me = roster?.find((member) => member.id === userId)
 
-  if (!me || me.steamId64) {
+  if (!me || me.steamId64 || !playsMatches(me)) {
     return null
   }
 

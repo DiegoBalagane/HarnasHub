@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { REPLAY_SETTINGS } from '../../../constants'
-import type { ReplaySource, RoundReplay as RoundReplayData } from '../../../services/replayApi'
+import type { MapSide } from '../../../services/mapStrategyApi'
+import type { BoardSource, ReplaySource, RoundReplay as RoundReplayData } from '../../../services/replayApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useCreateBoardFromRound, useRoundReplay } from '../hooks/useRoundReplay'
 import { useReplayPlayback } from '../hooks/useReplayPlayback'
@@ -14,9 +15,11 @@ import { SectionError, SectionLoading } from '../../../components/ui/SectionStat
 
 interface RoundReplayProps {
   source: ReplaySource
-  /** Match result id or opponent demo id, depending on `source`. */
+  /** Match result id, opponent demo id or pro demo id, depending on `source`. */
   sourceId: string
   roundNumber: number
+  /** The side a pro demo round is studied from. */
+  side?: MapSide
   /** When given, previous/next round buttons are shown. */
   onRoundChange?: (roundNumber: number) => void
   /** Offers to play the following round by itself once one has played out. */
@@ -38,8 +41,15 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 /** Loads one round and renders its player; round navigation lives outside the player so playback state resets per round. */
-export function RoundReplay({ source, sourceId, roundNumber, onRoundChange, autoAdvance }: RoundReplayProps) {
-  const { data, isLoading, error } = useRoundReplay(source, sourceId, roundNumber)
+export function RoundReplay({
+  source,
+  sourceId,
+  roundNumber,
+  side,
+  onRoundChange,
+  autoAdvance,
+}: RoundReplayProps) {
+  const { data, isLoading, error } = useRoundReplay(source, sourceId, roundNumber, side)
   // Held here, above the per-round player, so the chosen speed survives a round change.
   const [speed, setSpeed] = useState(1)
   const [playNext, setPlayNext] = useState(true)
@@ -130,7 +140,8 @@ const ReplayPlayer = memo(function ReplayPlayer({
   const playback = useReplayPlayback(replay.durationSeconds, speed, autoPlay)
   const { second, ended, togglePlay, seek, timeRef } = playback
   const canManage = useIsCoachOrManager()
-  const createBoard = useCreateBoardFromRound(source, sourceId, replay.roundNumber)
+  // A pro round has no team of ours: the outlined side is the one being studied.
+  const isPro = source === 'ProDemo'
   const hasPositions = replay.positionsStatus === 'Available' && replay.mapName !== null
 
   useEffect(() => {
@@ -165,8 +176,9 @@ const ReplayPlayer = memo(function ReplayPlayer({
     <div className="flex flex-col gap-3">
       <p className="text-xs text-text-subtle">
         {replay.mapName ?? 'nieznana mapa'} · wygrana {replay.winnerSide ?? '?'} (
-        {endReasonLabels[replay.endReason]}){replay.ourSide ? ` · my: ${replay.ourSide}` : ''} · skróty:
-        spacja, ←/→ (Shift = 5 s)
+        {endReasonLabels[replay.endReason]})
+        {replay.ourSide ? ` · ${isPro ? 'badana strona' : 'my'}: ${replay.ourSide}` : ''}
+        <span className="hidden lg:inline"> · skróty: spacja, ←/→ (Shift = 5 s)</span>
       </p>
       {replay.positionsStatus !== 'Available' && (
         <p className="rounded-xl bg-warning-500/10 p-3 text-sm text-warning-300">
@@ -187,33 +199,59 @@ const ReplayPlayer = memo(function ReplayPlayer({
           // The radar is square, so capping its width keeps the whole map on a laptop screen.
           <div className="mx-auto w-full max-w-[max(20rem,calc(100dvh-18rem))]">
             <ReplayCanvas replay={replay} mapName={replay.mapName as string} subscribe={playback.subscribe} />
-            <p className="mt-1 text-xs text-text-subtle">Koło — T, kwadrat — CT, biała obwódka — my.</p>
+            <p className="mt-1 text-xs text-text-subtle">
+              Koło — T, kwadrat — CT, biała obwódka — {isPro ? 'badana strona' : 'my'}.
+            </p>
           </div>
         ) : (
           <div className="hidden md:block" />
         )}
         <ReplayKillFeed replay={replay} second={second} onSeek={seek} />
       </div>
-      {canManage && hasPositions && (
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <Button
-            variant="secondary"
-            isLoading={createBoard.isPending}
-            onClick={() => createBoard.mutate(Math.floor(timeRef.current))}
-          >
-            Utwórz tablicę analizy z tej rundy
-          </Button>
-          {createBoard.isSuccess && (
-            <Link
-              to={`/playbook?map=${createBoard.data.mapName}&tab=boards`}
-              className="text-success-400 hover:underline"
-            >
-              Zapisano „{createBoard.data.title}” — otwórz tablice
-            </Link>
-          )}
-          {createBoard.isError && <span className="text-danger-400">{createBoard.error.message}</span>}
-        </div>
+      {canManage && hasPositions && source !== 'ProDemo' && (
+        <BoardFromRound
+          source={source}
+          sourceId={sourceId}
+          roundNumber={replay.roundNumber}
+          timeRef={timeRef}
+        />
       )}
     </div>
   )
 })
+
+/** "Board from this round": saves the moment on screen as an analysis board. */
+function BoardFromRound({
+  source,
+  sourceId,
+  roundNumber,
+  timeRef,
+}: {
+  source: BoardSource
+  sourceId: string
+  roundNumber: number
+  timeRef: { readonly current: number }
+}) {
+  const createBoard = useCreateBoardFromRound(source, sourceId, roundNumber)
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <Button
+        variant="secondary"
+        isLoading={createBoard.isPending}
+        onClick={() => createBoard.mutate(Math.floor(timeRef.current))}
+      >
+        Utwórz tablicę analizy z tej rundy
+      </Button>
+      {createBoard.isSuccess && (
+        <Link
+          to={`/playbook?map=${createBoard.data.mapName}&tab=boards`}
+          className="text-success-400 hover:underline"
+        >
+          Zapisano „{createBoard.data.title}” — otwórz tablice
+        </Link>
+      )}
+      {createBoard.isError && <span className="text-danger-400">{createBoard.error.message}</span>}
+    </div>
+  )
+}

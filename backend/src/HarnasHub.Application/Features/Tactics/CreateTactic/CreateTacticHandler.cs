@@ -6,7 +6,7 @@ using MediatR;
 
 namespace HarnasHub.Application.Features.Tactics.CreateTactic;
 
-/// <summary>Handles <see cref="CreateTacticCommand"/> by persisting a new, empty tactic.</summary>
+/// <summary>Handles <see cref="CreateTacticCommand"/>; a tactic without content gets five players and one empty step.</summary>
 public class CreateTacticHandler(IApplicationDbContext dbContext, ICurrentUserService currentUser, IRealtimeNotifier realtimeNotifier)
 	: IRequestHandler<CreateTacticCommand, ErrorOr<TacticDetailDto>>
 {
@@ -14,6 +14,14 @@ public class CreateTacticHandler(IApplicationDbContext dbContext, ICurrentUserSe
 
 	public async Task<ErrorOr<TacticDetailDto>> Handle(CreateTacticCommand request, CancellationToken cancellationToken)
 	{
+		var assigned = (request.Players?.Select(p => p.AssignedUserId) ?? [])
+			.Concat(request.Steps?.SelectMany(s => s.Points).Select(p => p.AssignedUserId) ?? []);
+
+		if (await TacticAssigneeRules.CheckNewAsync(dbContext, assigned, cancellationToken) is { } refused)
+		{
+			return refused;
+		}
+
 		var tactic = new Tactic
 		{
 			Id = Guid.NewGuid(),
@@ -26,12 +34,46 @@ public class CreateTacticHandler(IApplicationDbContext dbContext, ICurrentUserSe
 			CreatedAtUtc = DateTime.UtcNow
 		};
 
-		dbContext.Tactics.Add(tactic);
-		await dbContext.SaveChangesAsync(cancellationToken);
-		await realtimeNotifier.NotifyAsync("tactics", cancellationToken);
+		var players = (request.Players ?? TacticContentFactory.DefaultPlayers())
+			.Select(p => TacticContentFactory.ToPlayer(tactic.Id, p));
+		var steps = TacticContentFactory.ToSteps(tactic.Id, request.Steps ?? TacticContentFactory.DefaultSteps());
 
-		return new TacticDetailDto(
-			tactic.Id, tactic.MapName, tactic.Side, tactic.Name, tactic.Economy.ToString(), tactic.Note, tactic.CreatedByUserId, []);
+		if (request.AddThrowsToNadeLibrary)
+		{
+			await LinkThrowsAsync(tactic, steps, cancellationToken);
+		}
+
+		dbContext.Tactics.Add(tactic);
+		dbContext.TacticPlayers.AddRange(players);
+		dbContext.TacticSteps.AddRange(steps);
+		await dbContext.SaveChangesAsync(cancellationToken);
+
+		await realtimeNotifier.NotifyAsync("tactics", cancellationToken);
+		if (request.AddThrowsToNadeLibrary)
+		{
+			await realtimeNotifier.NotifyAsync("nades", cancellationToken);
+		}
+
+		return await TacticContentReader.ReadAsync(dbContext, tactic, currentUser.UserId, cancellationToken);
+	}
+
+	#endregion
+
+	#region Private Methods
+
+	/// <summary>Gives every throw with a known start and no library entry one.</summary>
+	private async Task LinkThrowsAsync(Tactic tactic, List<TacticStep> steps, CancellationToken cancellationToken)
+	{
+		var linker = await NadeLibraryLinker.LoadAsync(dbContext, tactic.MapName, tactic.Side, currentUser.UserId, cancellationToken);
+
+		foreach (var grenade in steps.SelectMany(s => s.Throws))
+		{
+			if (grenade.NadeEntryId is null && grenade.ThrowX is not null && grenade.ThrowY is not null)
+			{
+				grenade.NadeEntryId = linker.LinkOrCreate(
+					grenade.Type, grenade.ThrowX, grenade.ThrowY, grenade.LandX, grenade.LandY, null, grenade.Purpose);
+			}
+		}
 	}
 
 	#endregion

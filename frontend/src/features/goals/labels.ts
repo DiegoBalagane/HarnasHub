@@ -1,7 +1,7 @@
 import type { GoalMetric } from '../../services/goalsApi'
 
 export const goalMetricLabels: Record<GoalMetric, string> = {
-  Rating: 'Rating HH',
+  Rating: 'Ocena HarnasHub',
   Kast: 'KAST %',
   Adr: 'ADR',
   Headshot: 'HS %',

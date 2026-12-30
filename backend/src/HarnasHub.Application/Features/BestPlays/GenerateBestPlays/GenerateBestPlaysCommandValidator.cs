@@ -32,8 +32,6 @@ public class GenerateBestPlaysCommandValidator : AbstractValidator<GenerateBestP
 
 		RuleFor(x => x.Side).IsInEnum().WithMessage("Nieprawidłowa strona.");
 
-		RuleFor(x => x.Source).IsInEnum().WithMessage("Nieprawidłowe źródło demek.");
-
 		RuleFor(x => x.NadeCount)
 			.InclusiveBetween(0, MaxNades).WithMessage($"Liczba granatów musi być z zakresu 0–{MaxNades}.");
 

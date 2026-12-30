@@ -38,6 +38,25 @@ public class UpdateNadePositionHandlerTests
 	}
 
 	[Fact]
+	public async Task Should_keep_the_throw_spot_when_only_the_landing_moves_and_clear_both_with_the_pin()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var nadeId = await SeedNadeAsync(dbContext);
+		var handler = new UpdateNadePositionHandler(dbContext, new TestCurrentUserService(_authorId), new TestRealtimeNotifier());
+
+		await handler.Handle(new UpdateNadePositionCommand(nadeId, 0.5f, 0.5f, 0.1f, 0.2f), CancellationToken.None);
+		var moved = await handler.Handle(new UpdateNadePositionCommand(nadeId, 0.6f, 0.6f), CancellationToken.None);
+
+		Assert.Equal(0.1f, moved.Value.ThrowX);
+		Assert.Equal(0.2f, moved.Value.ThrowY);
+
+		var cleared = await handler.Handle(new UpdateNadePositionCommand(nadeId, null, null), CancellationToken.None);
+
+		Assert.Null(cleared.Value.ThrowX);
+		Assert.Null(cleared.Value.ThrowY);
+	}
+
+	[Fact]
 	public async Task Should_allow_a_manager_to_move_someone_elses_pin()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();

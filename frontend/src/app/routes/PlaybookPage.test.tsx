@@ -25,11 +25,19 @@ describe('PlaybookPage', () => {
     expect(screen.getByRole('button', { name: 'Mapa: Inferno' })).toBeInTheDocument()
   })
 
+  it('stays in the grenade map view after a map is picked there', async () => {
+    renderWithProviders(<PlaybookPage />, { route: '/playbook?tab=nades&view=map' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Inferno' }))
+
+    expect(screen.getByRole('radio', { name: 'Mapa' })).toBeChecked()
+  })
+
   it('offers the add button of the current tab in the header', async () => {
     renderWithProviders(<PlaybookPage />, { route: '/playbook?tab=materials' })
 
     expect(screen.getByRole('button', { name: '+ Dodaj materiał' })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('tab', { name: 'Tablice' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Tablice taktyczne' }))
     expect(screen.getByRole('button', { name: '+ Nowa tablica' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '+ Dodaj materiał' })).not.toBeInTheDocument()
   })

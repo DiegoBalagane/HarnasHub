@@ -2,7 +2,7 @@ using HarnasHub.Core.Enums;
 
 namespace HarnasHub.Application.Features.Tactics.Shared;
 
-/// <summary>One saved tactic, without its radar points — used for the browsable list.</summary>
+/// <summary>One saved tactic without its steps — used for the browsable list.</summary>
 public record TacticDto(
 	Guid Id,
 	MapName MapName,
@@ -11,20 +11,10 @@ public record TacticDto(
 	string Economy,
 	string? Note,
 	Guid CreatedByUserId,
-	int PointCount);
+	int StepCount,
+	int ThrowCount);
 
-/// <summary>One numbered radar point belonging to a tactic.</summary>
-public record TacticPointDto(
-	Guid Id,
-	int Order,
-	float X,
-	float Y,
-	string? Description,
-	Guid? NadeEntryId,
-	Guid? AssignedUserId = null,
-	string? AssignedRole = null);
-
-/// <summary>A tactic together with its full radar layout, used by the editor.</summary>
+/// <summary>A tactic with its players and steps; <paramref name="MySlots"/> are the slots of the signed-in member.</summary>
 public record TacticDetailDto(
 	Guid Id,
 	MapName MapName,
@@ -33,7 +23,6 @@ public record TacticDetailDto(
 	string Economy,
 	string? Note,
 	Guid CreatedByUserId,
-	List<TacticPointDto> Points);
-
-/// <summary>One radar point as submitted by the editor when saving a tactic's layout.</summary>
-public record TacticPointInput(float X, float Y, string? Description, Guid? NadeEntryId, Guid? AssignedUserId = null, TeamRole? AssignedRole = null);
+	List<TacticPlayerDto> Players,
+	List<TacticStepDto> Steps,
+	List<int> MySlots);

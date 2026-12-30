@@ -19,5 +19,9 @@ public static class BestPlaysErrors
 	public static Error GenerationFailed() => Error.Failure(
 		"BestPlays.GenerationFailed", "Nie udało się wygenerować propozycji. Spróbuj ponownie.");
 
+	/// <summary>The demo of a shown round was deleted after the result was made.</summary>
+	public static Error DemoNotFound() => Error.NotFound(
+		"BestPlays.DemoNotFound", "Tej demki pro nie ma już w bibliotece. Wygeneruj wynik jeszcze raz.");
+
 	#endregion
 }

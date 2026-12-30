@@ -1,51 +1,73 @@
-import type { Estimate, Lineup, TacticPosition } from '../../services/bestPlaysApi'
+import type { BestNade, BestTactic, Estimate, EvidenceLevel } from '../../services/bestPlaysApi'
 import { plural } from '../opponentReport/demoLabels'
 
-/** Fixed sentence shown above every result. */
+/** What stands around the radar of a result on desktop: page header, generate bar, pager, result heading and the
+ * playback controls. */
+export const RESULT_HEADER_HEIGHT = '27rem'
+
+/** Fixed sentence shown under every result. */
 export const DISCLAIMER = 'To zależności z rozegranych rund, nie dowód, że granat lub taktyka wygrywa rundę.'
+
+export const evidenceLabels: Record<EvidenceLevel, string> = {
+  Confirmed: 'Sprawdzone',
+  Preliminary: 'Mało rund',
+  Example: 'Przykład z jednego meczu',
+}
 
 const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 
 /** Fraction of one as a whole percentage, e.g. "54%". */
 export const formatPercent = (fraction: number) => `${Math.round(fraction * 100)}%`
 
-/** Signed percentage points of a fraction, e.g. "+4" or "−1,5". */
-export function formatPoints(fraction: number): string {
-  const points = Math.round(fraction * 1000) / 10
-  const sign = points > 0 ? '+' : points < 0 ? '−' : ''
-  return `${sign}${decimal.format(Math.abs(points))}`
+const inRounds = (rounds: number) => `w ${rounds} ${rounds === 1 ? 'rundzie' : 'rundach'}`
+
+const proMatches = (series: number) => `${series} ${plural(series, 'spotkanie', 'spotkania', 'spotkań')} pro`
+
+/** "Zagrano w 14 rundach (5 spotkań pro), wygrano 9."; an example has no numbers to give. */
+export function tacticSummary({ evidence, rounds, series, wins }: BestTactic): string {
+  if (evidence === 'Example') return 'Przykład z jednego meczu, nie powtarzalny schemat.'
+  const sample = `Zagrano ${inRounds(rounds)}${series === null ? '' : ` (${proMatches(series)})`}`
+  return wins === null ? `${sample}.` : `${sample}, wygrano ${wins}.`
 }
 
-/** "od −1 do +9 p.p.", or why there is no interval. */
-export function formatInterval({ low, high }: Estimate): string {
-  return low === null || high === null
-    ? 'za mało serii, by podać przedział'
-    : `od ${formatPoints(low)} do ${formatPoints(high)} p.p.`
+/** "Granat rzucany tak w 12 rundach (4 spotkania pro)." */
+export const nadeSummary = ({ rounds, series }: BestNade) =>
+  `Granat rzucany tak ${inRounds(rounds)} (${proMatches(series)}).`
+
+export const expectedSentence = (expected: number, actual: number) =>
+  `Zwykle przy takim ekwipunku wygrywa się ${formatPercent(expected)} rund, tu ${formatPercent(actual)}.`
+
+/** The uncertainty of a tactic's win share: the 95% interval of its difference, put around the usual share. */
+export function rangeSentence(expected: number, { low, high }: Estimate): string {
+  if (low === null || high === null) return 'Za mało spotkań, żeby ocenić, na ile pewna jest ta liczba.'
+  const clamp = (value: number) => Math.min(1, Math.max(0, value))
+  return (
+    `Przy tylu meczach prawdziwy wynik może być gdzieś od ${formatPercent(clamp(expected + low))} ` +
+    `do ${formatPercent(clamp(expected + high))}.`
+  )
 }
 
-/** "34 rundy · 12 serii". */
-export const formatSample = (rounds: number, series: number) =>
-  `${rounds} ${plural(rounds, 'runda', 'rundy', 'rund')} · ${series} ${plural(series, 'seria', 'serie', 'serii')}`
+const more = (count: number) => (count > 0 ? 'więcej' : 'mniej')
+
+/** How a grenade's rounds went next to those of an average throw, counted in rounds out of 100. */
+export function comparedToAverage({ value, low, high }: Estimate): string {
+  const wins = Math.round(value * 100)
+  const count = Math.abs(wins)
+  const main =
+    wins === 0
+      ? 'Wygranych rund tyle samo co po przeciętnym rzucie.'
+      : `Na 100 rund ok. ${count} ${plural(count, 'wygrana', 'wygrane', 'wygranych')} ${more(wins)} niż po przeciętnym rzucie.`
+  if (low === null || high === null) return main
+  const bound = (fraction: number) => {
+    const rounds = Math.round(fraction * 100)
+    return rounds === 0 ? '0' : `${Math.abs(rounds)} ${more(rounds)}`
+  }
+  return `${main} Przy tylu meczach: od ${bound(low)} do ${bound(high)}.`
+}
 
 /** Per-throw number, "brak danych" when it was not collected. */
 export const formatPerThrow = (value: number | null) =>
-  value === null ? 'brak danych' : `${decimal.format(value)} na rzut`
+  value === null ? 'brak danych' : decimal.format(value)
 
-const movementLabels: Record<Lineup['movement'], string> = {
-  Standing: 'stojąc',
-  Walking: 'w marszu',
-  Running: 'w biegu',
-  Jumping: 'z wyskoku',
-}
-
-/** "z wyskoku, w kucki". */
-export const formatMovement = ({ movement, crouched }: Lineup) =>
-  `${movementLabels[movement]}${crouched ? ', w kucki' : ''}`
-
-/** Console commands putting a player at the lineup spot (approximate height). */
-export const setposCommand = ({ x, y, z, pitch, yaw }: Lineup) =>
-  `setpos ${x.toFixed(0)} ${y.toFixed(0)} ${z.toFixed(0)}; setang ${pitch.toFixed(1)} ${yaw.toFixed(1)} 0`
-
-/** Zone and share of rounds of a position, used on the card and as the saved point's description. */
-export const positionLabel = ({ zone, share }: TacticPosition) =>
-  `${zone ?? 'Pozycja'} (${formatPercent(share)} rund)`
+/** The grenade view has the play button and the legend under the radar, so it leaves more room. */
+export const NADE_HEADER_HEIGHT = '30rem'

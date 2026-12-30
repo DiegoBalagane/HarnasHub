@@ -21,4 +21,16 @@ describe('Tabs', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Druga' }))
     expect(onChange).toHaveBeenCalledWith('b')
   })
+
+  it('scrolls the bar to an active tab that does not fit', () => {
+    const offsetLeft = vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.textContent === 'Druga' ? 300 : 0
+    })
+    const { rerender } = render(<Tabs tabs={tabs} value="a" onChange={vi.fn()} />)
+    rerender(<Tabs tabs={tabs} value="b" onChange={vi.fn()} />)
+    expect(screen.getByRole('tablist').scrollLeft).toBe(300)
+    offsetLeft.mockRestore()
+  })
 })

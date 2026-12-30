@@ -16,7 +16,7 @@ export function useTactics(filters: { mapName?: MapName; side?: MapSide; economy
   })
 }
 
-/** Fetches one tactic's full radar layout for the editor. */
+/** Fetches one tactic with its players and steps. */
 export function useTacticDetail(tacticId: string | null) {
   return useQuery({
     queryKey: ['tactics', 'detail', tacticId],
@@ -25,7 +25,7 @@ export function useTacticDetail(tacticId: string | null) {
   })
 }
 
-/** Creates a new, empty tactic and refreshes the list. */
+/** Creates a tactic and refreshes the list. */
 export function useCreateTactic() {
   const queryClient = useQueryClient()
 
@@ -37,13 +37,15 @@ export function useCreateTactic() {
   })
 }
 
-/** Saves a tactic's metadata and its whole radar layout in one call. */
+/** Saves a tactic's metadata, players and steps in one call. */
 export function useUpdateTactic(tacticId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (payload: UpdateTacticPayload) => tacticsApi.updateTactic(tacticId, payload),
-    onSuccess: () => {
+    onSuccess: (saved) => {
+      // At once, so the editor never falls back to the copy from before the save.
+      queryClient.setQueryData(['tactics', 'detail', tacticId], saved)
       queryClient.invalidateQueries({ queryKey: ['tactics'] })
     },
   })
@@ -61,11 +63,11 @@ export function useDeleteTactic() {
   })
 }
 
-/** The points of tactics assigned to the signed-in member or their roles. */
-export function useMyTacticPoints(mapName?: MapName) {
+/** What saved tactics ask of the signed-in member. */
+export function useMyTacticTasks(mapName?: MapName) {
   return useQuery({
     // Under 'tactics', so a saved tactic refreshes it.
     queryKey: ['tactics', 'mine', mapName ?? null],
-    queryFn: () => tacticsApi.getMyPoints(mapName),
+    queryFn: () => tacticsApi.getMyTasks(mapName),
   })
 }

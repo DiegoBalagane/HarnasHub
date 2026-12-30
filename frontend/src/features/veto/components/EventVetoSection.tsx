@@ -29,7 +29,7 @@ export function EventVetoSection({ eventId, opponent }: EventVetoSectionProps) {
             to={`${opponentReportPath(opponent)}&tab=maps`}
             className="inline-flex min-h-11 items-center text-primary-400 hover:underline"
           >
-            Sugestia asystenta →
+            Asystent veto →
           </Link>
           {canManage && steps && (
             <button

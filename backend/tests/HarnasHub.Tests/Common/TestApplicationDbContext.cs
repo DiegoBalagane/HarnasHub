@@ -1,5 +1,6 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Core.Entities;
+using HarnasHub.Infrastructure.Database.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace HarnasHub.Tests.Common;
@@ -35,6 +36,10 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	public DbSet<UserSecondaryTeamRole> UserSecondaryTeamRoles => Set<UserSecondaryTeamRole>();
 	public DbSet<Tactic> Tactics => Set<Tactic>();
 	public DbSet<TacticPoint> TacticPoints => Set<TacticPoint>();
+	public DbSet<TacticPlayer> TacticPlayers => Set<TacticPlayer>();
+	public DbSet<TacticStep> TacticSteps => Set<TacticStep>();
+	public DbSet<TacticStepPosition> TacticStepPositions => Set<TacticStepPosition>();
+	public DbSet<TacticThrow> TacticThrows => Set<TacticThrow>();
 	public DbSet<Tournament> Tournaments => Set<Tournament>();
 	public DbSet<League> Leagues => Set<League>();
 	public DbSet<AnalysisBoard> AnalysisBoards => Set<AnalysisBoard>();
@@ -77,6 +82,20 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 			.Options;
 
 		return new TestApplicationDbContext(options);
+	}
+
+	#endregion
+
+	#region Protected Methods
+
+	/// <summary>The tactic tables have composite and custom foreign keys that conventions cannot work out.</summary>
+	protected override void OnModelCreating(ModelBuilder modelBuilder)
+	{
+		modelBuilder.ApplyConfiguration(new TacticConfiguration());
+		modelBuilder.ApplyConfiguration(new TacticPlayerConfiguration());
+		modelBuilder.ApplyConfiguration(new TacticStepConfiguration());
+		modelBuilder.ApplyConfiguration(new TacticStepPositionConfiguration());
+		modelBuilder.ApplyConfiguration(new TacticThrowConfiguration());
 	}
 
 	#endregion

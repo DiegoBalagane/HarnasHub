@@ -74,7 +74,7 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
 
       <ol className="flex flex-col gap-2">
         {steps.map((step, index) => (
-          <li key={index} className="grid grid-cols-[1.25rem_1fr_1fr_auto] items-center gap-2">
+          <li key={index} className="grid grid-cols-[1.25rem_2fr_3fr_auto] items-center gap-2">
             <span className="w-5 text-right text-sm tabular-nums text-text-subtle">{index + 1}.</span>
             <Select
               aria-label="Kto"
@@ -126,7 +126,7 @@ export function EventVetoEditor({ eventId, initialSteps, onDone }: EventVetoEdit
       )}
 
       {hasDeciderBeforeEnd && (
-        <p className="text-sm text-warning-400">Decider może być tylko ostatnim krokiem.</p>
+        <p className="text-sm text-warning-400">Mapa decydująca może być tylko ostatnim krokiem.</p>
       )}
       {setEventVeto.isError && <p className="text-sm text-danger-400">Nie udało się zapisać veto.</p>}
 

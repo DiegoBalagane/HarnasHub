@@ -16,10 +16,24 @@ internal static class MapZoneData
 {
 	#region Public Properties
 
+	/// <summary>Pixel size of each radar image the polygons are written on. Declared before <see cref="Zones"/>, which
+	/// reads it while initializing.</summary>
+	public static IReadOnlyDictionary<MapName, (float Width, float Height)> ImageSizes { get; } =
+		new Dictionary<MapName, (float Width, float Height)>
+		{
+			[MapName.Mirage] = (1374, 1196),
+			[MapName.Ancient] = (1290, 1467),
+			[MapName.Anubis] = (2000, 2000),
+			[MapName.Cache] = (1024, 1024),
+			[MapName.Dust2] = (1516, 1619),
+			[MapName.Inferno] = (1500, 1491),
+			[MapName.Nuke] = (1558, 848),
+		};
+
 	/// <summary>All zones per map, ordered bombsites → mid → spawns → callouts so the most specific kind wins a lookup.</summary>
 	public static IReadOnlyDictionary<MapName, IReadOnlyList<MapZone>> Zones { get; } = new Dictionary<MapName, IReadOnlyList<MapZone>>
 	{
-		[MapName.Mirage] = Map(1374, 1196,
+		[MapName.Mirage] = Map(MapName.Mirage,
 			Rect("A", MapZoneKind.BombsiteA, 600, 840, 850, 1110),
 			Rect("B", MapZoneKind.BombsiteB, 20, 115, 390, 410),
 			Rect("Mid", MapZoneKind.Mid, 530, 430, 1050, 630),
@@ -30,7 +44,7 @@ internal static class MapZoneData
 			Rect("A Ramp", MapZoneKind.Callout, 1060, 640, 1290, 880),
 			Poly("Apartments", MapZoneKind.Callout, (105, 30), (1105, 30), (1105, 100), (840, 100), (840, 215), (490, 215), (490, 120), (105, 120))),
 
-		[MapName.Ancient] = Map(1290, 1467,
+		[MapName.Ancient] = Map(MapName.Ancient,
 			Rect("A", MapZoneKind.BombsiteA, 95, 210, 460, 450),
 			Rect("B", MapZoneKind.BombsiteB, 895, 515, 1220, 730),
 			Poly("Mid", MapZoneKind.Mid, (580, 440), (670, 440), (670, 650), (760, 650), (760, 900), (460, 900), (460, 650), (580, 650)),
@@ -40,7 +54,7 @@ internal static class MapZoneData
 			Rect("A Main", MapZoneKind.Callout, 100, 850, 300, 960),
 			Rect("Cave", MapZoneKind.Callout, 1085, 900, 1195, 1105)),
 
-		[MapName.Anubis] = Map(2000, 2000,
+		[MapName.Anubis] = Map(MapName.Anubis,
 			Rect("A", MapZoneKind.BombsiteA, 1290, 340, 1690, 700),
 			Rect("B", MapZoneKind.BombsiteB, 400, 880, 800, 1130),
 			Rect("Mid", MapZoneKind.Mid, 920, 860, 1160, 1250),
@@ -48,7 +62,7 @@ internal static class MapZoneData
 			Rect("CT Spawn", MapZoneKind.CTSpawn, 640, 300, 960, 515),
 			Rect("Water", MapZoneKind.Callout, 1280, 860, 1480, 1180)),
 
-		[MapName.Cache] = Map(1024, 1024,
+		[MapName.Cache] = Map(MapName.Cache,
 			Rect("A", MapZoneKind.BombsiteA, 165, 165, 460, 360),
 			Rect("B", MapZoneKind.BombsiteB, 285, 650, 445, 860),
 			Rect("Mid", MapZoneKind.Mid, 450, 405, 690, 615),
@@ -56,7 +70,7 @@ internal static class MapZoneData
 			Rect("CT Spawn", MapZoneKind.CTSpawn, 30, 385, 165, 640),
 			Rect("A Main", MapZoneKind.Callout, 515, 215, 605, 405)),
 
-		[MapName.Dust2] = Map(1516, 1619,
+		[MapName.Dust2] = Map(MapName.Dust2,
 			Poly("A", MapZoneKind.BombsiteA, (930, 145), (1300, 145), (1300, 420), (1015, 420), (1015, 230), (930, 230)),
 			Rect("B", MapZoneKind.BombsiteB, 30, 15, 355, 500),
 			Rect("Mid", MapZoneKind.Mid, 630, 560, 790, 1000),
@@ -65,7 +79,7 @@ internal static class MapZoneData
 			Rect("Long A", MapZoneKind.Callout, 1270, 420, 1490, 1100),
 			Rect("Upper Tunnels", MapZoneKind.Callout, 35, 600, 470, 800)),
 
-		[MapName.Inferno] = Map(1500, 1491,
+		[MapName.Inferno] = Map(MapName.Inferno,
 			Rect("A", MapZoneKind.BombsiteA, 1090, 890, 1310, 1160),
 			Rect("B", MapZoneKind.BombsiteB, 595, 145, 815, 425),
 			Rect("Mid", MapZoneKind.Mid, 700, 970, 1030, 1210),
@@ -73,7 +87,7 @@ internal static class MapZoneData
 			Rect("CT Spawn", MapZoneKind.CTSpawn, 1330, 400, 1440, 640),
 			Rect("Banana", MapZoneKind.Callout, 570, 480, 760, 900)),
 
-		[MapName.Nuke] = Map(1558, 848,
+		[MapName.Nuke] = Map(MapName.Nuke,
 			Rect("T Spawn", MapZoneKind.TSpawn, 35, 370, 345, 560),
 			Rect("CT Spawn", MapZoneKind.CTSpawn, 1100, 305, 1525, 490),
 			Rect("Outside", MapZoneKind.Callout, 550, 600, 1010, 810),
@@ -95,8 +109,12 @@ internal static class MapZoneData
 
 	#region Private Methods
 
-	private static IReadOnlyList<MapZone> Map(float width, float height, params Func<float, float, MapZone>[] zones) =>
-		zones.Select(build => build(width, height)).OrderBy(z => z.Kind).ToList();
+	private static IReadOnlyList<MapZone> Map(MapName map, params Func<float, float, MapZone>[] zones)
+	{
+		var (width, height) = ImageSizes[map];
+
+		return zones.Select(build => build(width, height)).OrderBy(z => z.Kind).ToList();
+	}
 
 	private static Func<float, float, MapZone> Rect(string name, MapZoneKind kind, float left, float top, float right, float bottom) =>
 		Poly(name, kind, (left, top), (right, top), (right, bottom), (left, bottom));

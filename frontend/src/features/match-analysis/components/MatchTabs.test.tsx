@@ -74,7 +74,7 @@ describe('MatchTabs', () => {
 
     render('ai')
 
-    expect(screen.queryByRole('tab', { name: 'Raport' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Raport trenera' })).toBeNull()
     expect(screen.queryByText('podsumowanie')).toBeNull()
     expect(screen.getByText('analiza')).toBeInTheDocument()
   })

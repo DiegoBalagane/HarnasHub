@@ -2,7 +2,7 @@ using HarnasHub.Core.Enums;
 
 namespace HarnasHub.Core.Entities;
 
-/// <summary>A named, saved team playbook entry for one map and side, made up of any number of radar points.</summary>
+/// <summary>A named, saved team playbook entry for one map and side: five players followed through the steps of a round.</summary>
 public class Tactic
 {
 	#region Public Properties
@@ -15,7 +15,8 @@ public class Tactic
 	public string? Note { get; set; }
 	public Guid CreatedByUserId { get; set; }
 	public DateTime CreatedAtUtc { get; set; }
-	public List<TacticPoint> Points { get; set; } = [];
+	public List<TacticPlayer> Players { get; set; } = [];
+	public List<TacticStep> Steps { get; set; } = [];
 
 	#endregion
 }

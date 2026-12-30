@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { SectionError, SectionLoading } from '../../components/ui/SectionStates'
@@ -17,7 +17,19 @@ export function MatchSheetPage() {
       <PageHeader title="Ściąga na mecz" />
       {isPending && <SectionLoading label="Ładowanie ściągi…" />}
       {isError && <SectionError message="Nie udało się pobrać wydarzenia." />}
-      {events && !event && <EmptyState title="Nie ma takiego wydarzenia." />}
+      {events && !event && (
+        <EmptyState
+          title="Nie ma takiego wydarzenia."
+          action={
+            <Link
+              to="/calendar"
+              className="inline-flex min-h-11 items-center text-sm text-primary-400 underline"
+            >
+              Przejdź do Kalendarza
+            </Link>
+          }
+        />
+      )}
       {event && <MatchSheet event={event} />}
     </>
   )

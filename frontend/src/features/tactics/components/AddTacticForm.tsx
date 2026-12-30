@@ -17,7 +17,7 @@ interface AddTacticFormProps {
   defaultMapName?: MapName
 }
 
-/** Coach/Manager form for starting a new, empty tactic — points are added afterwards in the editor. */
+/** Coach/Manager form for starting a new tactic with five players and one empty moment, filled in the editor. */
 export function AddTacticForm({ onCreated, defaultMapName }: AddTacticFormProps) {
   const [mapName, setMapName] = useState<MapName>(defaultMapName ?? mapNames[0])
   const [side, setSide] = useState<MapSide>(mapSides[0])

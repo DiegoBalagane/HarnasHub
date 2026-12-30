@@ -1,16 +1,17 @@
 import { memo } from 'react'
 import { Badge } from '../../../components/ui/Badge'
 import type { EvidenceLevel } from '../../../services/bestPlaysApi'
+import { evidenceLabels } from '../labels'
 
-/** "Potwierdzone" or "Wstępne", with an icon so colour is not the only signal. */
+/** How far a result can be trusted, with an icon so colour is not the only signal. */
 export const EvidenceBadge = memo(function EvidenceBadge({ evidence }: { evidence: EvidenceLevel }) {
   return evidence === 'Confirmed' ? (
     <Badge tone="success" icon="check">
-      Potwierdzone
+      {evidenceLabels[evidence]}
     </Badge>
   ) : (
     <Badge tone="warning" icon="alert">
-      Wstępne
+      {evidenceLabels[evidence]}
     </Badge>
   )
 })

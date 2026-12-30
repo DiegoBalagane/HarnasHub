@@ -67,7 +67,7 @@ export function NextEventCard({ event, isLaterMatch = false }: NextEventCardProp
             Ściąga na mecz
           </Link>
           <Link to={opponentProfilePath(event.opponent)} className={`${linkClass} max-w-full min-w-0`}>
-            <span className="truncate">Rywal: {event.opponent}</span>
+            <span className="truncate">Profil rywala ({event.opponent})</span>
           </Link>
           <Link to={opponentReportPath(event.opponent)} className={linkClass}>
             Raport rywala

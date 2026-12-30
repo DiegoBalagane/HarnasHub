@@ -21,6 +21,8 @@ export function PlaybookActions({ tab, mapName }: PlaybookActionsProps) {
   function open(key: 'tactic' | 'board', id: string) {
     const next = new URLSearchParams(searchParams)
     next.set(key, id)
+    // A newly opened tactic starts at its first moment.
+    next.delete('step')
     setSearchParams(next)
   }
 

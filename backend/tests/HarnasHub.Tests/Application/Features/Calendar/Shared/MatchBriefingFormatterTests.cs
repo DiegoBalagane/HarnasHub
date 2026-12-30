@@ -25,7 +25,7 @@ public class MatchBriefingFormatterTests
 		Assert.Contains("i3", text);
 		Assert.Contains("i2", text);
 		Assert.DoesNotContain("i4", text);
-		Assert.Contains("my ban Nuke → oni ban Mirage → decider Inferno", text);
+		Assert.Contains("my ban Nuke → oni ban Mirage → mapa decydująca Inferno", text);
 		Assert.Contains("B (K/D 1.50, ADR 80), C (K/D 1.20, ADR 80), A (K/D 1.10, ADR 80)", text);
 		Assert.EndsWith("https://hub.test/opponents/report?name=Team%20X", text);
 	}

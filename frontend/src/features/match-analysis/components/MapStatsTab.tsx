@@ -1,6 +1,8 @@
 import { memo } from 'react'
+import { Link } from 'react-router-dom'
 import type { MapAnalytics, SiteStat, WinRate } from '../../../services/matchAnalysisApi'
 import type { MapName } from '../../../services/nadesApi'
+import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useMapAnalytics } from '../hooks/useMatchAnalysis'
 import { buyTypeLabels, insightToneLabels, insightToneStyles } from '../labels'
 import { TacticEffectivenessSection } from '../../tactics/components/TacticEffectivenessSection'
@@ -36,7 +38,7 @@ function SiteList({ title, sites, unit }: { title: string; sites: SiteStat[]; un
           {sites.map((site) => (
             <li key={site.site ?? 'unknown'} className="flex justify-between">
               <span>
-                {site.site ? `Site ${site.site}` : 'Nieznany site'} · {site.total} {unit} (
+                {site.site ? `Strefa ${site.site}` : 'Nieznana strefa'} · {unit}: {site.total} (
                 {percent(site.total, total)})
               </span>
               <span>wygrane {percent(site.won, site.total)}</span>
@@ -72,14 +74,14 @@ function Content({ data }: { data: MapAnalytics }) {
       )}
 
       <div className="grid gap-2 sm:grid-cols-3">
-        <RateCard label="Win rate T" rate={data.tSide} />
-        <RateCard label="Win rate CT" rate={data.ctSide} />
-        <RateCard label="Pistolówki" rate={data.pistol} />
+        <RateCard label="Wygrane rundy w ataku (T)" rate={data.tSide} />
+        <RateCard label="Wygrane rundy w obronie (CT)" rate={data.ctSide} />
+        <RateCard label="Wygrane rundy pistoletowe" rate={data.pistol} />
       </div>
 
       <div className="grid gap-2 md:grid-cols-2">
-        <SiteList title="Wejścia na bombsite (T)" sites={data.tSites} unit="plantów" />
-        <SiteList title="Retake na CT" sites={data.ctRetakes} unit="plantów rywala" />
+        <SiteList title="Ataki na strefy bomby (T)" sites={data.tSites} unit="podłożenia" />
+        <SiteList title="Odbijanie stref (CT)" sites={data.ctRetakes} unit="podłożenia rywala" />
       </div>
 
       <div className="grid gap-2 md:grid-cols-2">
@@ -97,7 +99,7 @@ function Content({ data }: { data: MapAnalytics }) {
           </ul>
         </div>
         <div className="rounded-xl bg-surface-card p-3">
-          <h3 className="text-sm font-medium">Trade’y i clutche</h3>
+          <h3 className="text-sm font-medium">Pomszczenia i clutche</h3>
           <p className="mt-1 text-sm text-text-muted">
             Zgony pomszczone przez kolegę (≤ 5 s): {data.trades.ourTradedDeaths}/{data.trades.ourDeaths} (
             {percent(data.trades.ourTradedDeaths, data.trades.ourDeaths)})
@@ -133,7 +135,7 @@ function Content({ data }: { data: MapAnalytics }) {
   )
 }
 
-/** Playbook "Statystyki" tab: multi-match aggregates and insights for the selected map. */
+/** Playbook "Statystyki map" tab: multi-match aggregates and insights for the selected map. */
 export const MapStatsTab = memo(function MapStatsTab({ mapName }: MapStatsTabProps) {
   return (
     <div className="flex flex-col gap-4">
@@ -146,6 +148,7 @@ export const MapStatsTab = memo(function MapStatsTab({ mapName }: MapStatsTabPro
 /** Multi-match aggregates of the selected map, or why there are none. */
 function MapAnalyticsBody({ mapName }: { mapName: MapName }) {
   const { data, isLoading, error } = useMapAnalytics(mapName)
+  const canAddDemo = useIsCoachOrManager()
 
   if (isLoading) {
     return <SectionLoading label="Ładowanie statystyk…" compact />
@@ -158,7 +161,14 @@ function MapAnalyticsBody({ mapName }: { mapName: MapName }) {
   if (!data || data.matchesAnalyzed === 0) {
     return (
       <p className="text-sm text-text-muted">
-        Brak przeanalizowanych demek na tej mapie — dołącz demkę do wyniku meczu.
+        Brak przeanalizowanych demek na tej mapie.{' '}
+        {canAddDemo ? (
+          <Link to="/results" className="text-primary-400 hover:underline">
+            Dołącz demkę do wyniku meczu
+          </Link>
+        ) : (
+          'Demki dodaje trener lub manager.'
+        )}
       </p>
     )
   }

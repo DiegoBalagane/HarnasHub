@@ -9,7 +9,7 @@ using MediatR;
 
 namespace HarnasHub.Application.Features.BestPlays.GenerateBestPlays;
 
-/// <summary>Finds the best grenades and tactics of one map and side in pro demos or our matches. Runs as a background
-/// job; Coach/Manager only, enforced at the endpoint.</summary>
-public record GenerateBestPlaysCommand(MapName MapName, MapSide Side, PlaySource Source, int NadeCount, int TacticCount)
+/// <summary>Finds the best grenades and whole-round tactics of one map and side in pro demos. Runs as a background job;
+/// Coach/Manager only, enforced at the endpoint.</summary>
+public record GenerateBestPlaysCommand(MapName MapName, MapSide Side, int NadeCount, int TacticCount)
 	: IRequest<ErrorOr<BestPlaysDto>>;

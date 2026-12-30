@@ -3,16 +3,17 @@ import { apiClient } from './apiClient'
 import type { JobAccepted } from './jobsApi'
 import type { MapSide } from './mapStrategyApi'
 import type { GrenadeType, MapName } from './nadesApi'
-import type { EconomyType } from './tacticsApi'
-
-/** Whose demos are read, mirrors the backend PlaySource enum. */
-export type PlaySource = 'Pro' | 'Own'
+import type { TeamRole } from './rosterApi'
+import type { EconomyType, TacticPlayer, TacticStep, TacticThrow, TacticThrowLineup } from './tacticsApi'
 
 /** How the win chance was computed: the trained round model or the frequency table. */
 export type ChanceSource = 'Model' | 'Table'
 
-/** How much a result can be trusted. */
-export type EvidenceLevel = 'Confirmed' | 'Preliminary'
+/** How much a result can be trusted; an example is one round of one match, not a repeated pattern. */
+export type EvidenceLevel = 'Confirmed' | 'Preliminary' | 'Example'
+
+/** Shape of the result this interface reads; older stored results are treated as expired. */
+export const BEST_PLAYS_VERSION = 2
 
 /** A value (fraction of one) with its 95% interval; the bounds are null with too few series. */
 export interface Estimate {
@@ -21,23 +22,12 @@ export interface Estimate {
   high: number | null
 }
 
-/** Where to stand and aim: feet position in world units and view angles in degrees. */
-export interface Lineup {
-  x: number
-  y: number
-  z: number
-  pitch: number
-  yaw: number
-  movement: 'Standing' | 'Walking' | 'Running' | 'Jumping'
-  crouched: boolean
-}
-
 /** One recommended grenade; positions are radar fractions, effect numbers are per throw and null when not collected. */
 export interface BestNade {
   id: number
   type: GrenadeType
   title: string
-  description: string
+  purpose: string
   throwX: number
   throwY: number
   landX: number
@@ -54,53 +44,53 @@ export interface BestNade {
   teammatesBlinded: number | null
   damage: number | null
   evidence: EvidenceLevel
-  lineup: Lineup | null
+  lineup: TacticThrowLineup | null
   existingNadeId: string | null
 }
 
-/** One grenade of a recommended tactic. */
-export interface TacticNade {
-  type: GrenadeType
-  title: string
-  description: string
-  throwX: number
-  throwY: number
-  landX: number
-  landY: number
-  second: number
+/** A player of a generated tactic, with the role the demo suggests for them. */
+export interface BestPlayer extends TacticPlayer {
+  suggestedRole: TeamRole
 }
 
-/** A place players stood in, with the share of the tactic's rounds it was occupied in. */
-export interface TacticPosition {
-  x: number
-  y: number
-  zone: string | null
-  share: number
+/** A throw of a generated tactic. */
+export interface BestThrow extends TacticThrow {
+  /** Part of the pattern's rounds it was thrown in; null for an example. */
+  share: number | null
+  /** What it measurably did in the shown round. */
+  effect: string | null
 }
 
-/** One recommended tactic; `plantShare` and `mainSite` are given for the T side only. */
+export interface BestStep extends Omit<TacticStep, 'throws'> {
+  throws: BestThrow[]
+}
+
+/** One recommended tactic: a real round standing for a pattern of `rounds` rounds. An example has no other numbers;
+ * `plantShare` and `mainSite` are given for the T side only. */
 export interface BestTactic {
   id: number
   name: string
   economy: EconomyType
-  note: string
-  nades: TacticNade[]
-  positions: TacticPosition[]
-  rounds: number
-  series: number
-  winRate: number
-  expectedWinRate: number
-  winDifference: Estimate
-  plantShare: number | null
-  mainSite: string | null
   evidence: EvidenceLevel
+  players: BestPlayer[]
+  steps: BestStep[]
+  /** The pro demo and round the steps are taken from. */
+  demoId: string
+  roundNumber: number
+  rounds: number
+  wins: number | null
+  series: number | null
+  expectedWinRate: number | null
+  winDifference: Estimate | null
+  mainSite: string | null
+  plantShare: number | null
 }
 
 /** The result of one generation; a shortage sentence is set when fewer results exist than were asked for. */
 export interface BestPlays {
+  version: number
   mapName: MapName
   side: MapSide
-  source: PlaySource
   chanceSource: ChanceSource
   modelVersion: number | null
   matches: number
@@ -116,7 +106,6 @@ export interface BestPlays {
 export interface GenerateBestPlaysPayload {
   mapName: MapName
   side: MapSide
-  source: PlaySource
   nadeCount: number
   tacticCount: number
 }

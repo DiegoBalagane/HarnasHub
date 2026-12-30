@@ -59,6 +59,27 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 	}
 
 	[Fact]
+	public async Task A_repeated_round_is_told_from_the_setup_to_the_end_without_naming_anybody()
+	{
+		await SeedAsync(4, withPositions: true);
+
+		var result = (await RunAsync()).Value;
+
+		var tactic = Assert.Single(result.Tactics);
+		Assert.Equal(2, result.Version);
+		Assert.Equal("Wbicie na A", tactic.Name);
+		Assert.Equal((12, 12, 4), (tactic.Rounds, tactic.Wins, tactic.Series));
+		Assert.Contains(tactic.DemoId, _db.TrainingDemos.Select(d => d.Id));
+		Assert.InRange(tactic.RoundNumber, 2, 4);
+		Assert.Equal(
+			[PlayPhase.Setup, PlayPhase.ExecuteA, PlayPhase.Plant, PlayPhase.PostPlant, PlayPhase.Other],
+			tactic.Steps.Select(s => s.Phase));
+		Assert.All(tactic.Steps.Take(4), s => Assert.Equal(5, s.Positions.Count));
+		Assert.Single(tactic.Steps.SelectMany(s => s.Throws));
+		Assert.DoesNotContain("Secret", JsonSerializer.Serialize(result));
+	}
+
+	[Fact]
 	public async Task The_active_model_rates_the_throws_when_there_is_one()
 	{
 		await SeedAsync(4);
@@ -145,7 +166,7 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 	[InlineData(MapName.Mirage, 5, 11, false)]
 	public void Validator_limits_map_and_counts(MapName map, int nades, int tactics, bool valid) =>
 		Assert.Equal(valid, new GenerateBestPlaysCommandValidator()
-			.Validate(new GenerateBestPlaysCommand(map, MapSide.T, PlaySource.Pro, nades, tactics)).IsValid);
+			.Validate(new GenerateBestPlaysCommand(map, MapSide.T, nades, tactics)).IsValid);
 
 	#endregion
 
@@ -162,7 +183,7 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 		SeriesKey = demo.SeriesKey
 	};
 
-	private static GenerateBestPlaysCommand Command() => new(MapName.Mirage, MapSide.T, PlaySource.Pro, 5, 3);
+	private static GenerateBestPlaysCommand Command() => new(MapName.Mirage, MapSide.T, 5, 3);
 
 	private static GenerateBestPlaysHandler Handler(TestApplicationDbContext db, TestFileStorage storage) =>
 		new(db, storage, new TestJobProgress(), NullLogger<GenerateBestPlaysHandler>.Instance);
@@ -170,8 +191,8 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 	private Task<ErrorOr.ErrorOr<BestPlaysDto>> RunAsync() => Handler(_db, _storage).Handle(Command(), CancellationToken.None);
 
 	// Six rounds a demo: a smoke to one spot wins, a smoke to another spot loses. Thrown late, so the result is what
-	// follows the throw.
-	private async Task SeedAsync(int demos)
+	// follows the throw. With positions the won rounds are also the same attack on A.
+	private async Task SeedAsync(int demos, bool withPositions = false)
 	{
 		var rounds = Enumerable.Range(2, 6)
 			.Select(n => RoundTimelineFactory.Round(n, n < 5 ? MapSide.T : MapSide.CT))
@@ -181,10 +202,13 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 			var land = r.Number < 5 ? 0.2f : 0.8f;
 			return new DemoGrenade(
 				r.Number, r.Number, DemoGrenadeType.Smoke, 1, "Secret", MapSide.T, 90f,
-				new DemoPosition(land * 5000f, 0, 0, land, 0.5f), new DemoPosition(land * 5000f, 2000f, 0, land, land));
+				new DemoPosition(land * 5000f, 0, 0, land, 0.5f), new DemoPosition(land * 5000f, 2000f, 0, land, land))
+			{
+				Lineup = PlayFactory.Lineup
+			};
 		}).ToList();
 
-		var timeline = RoundTimelineFactory.Timeline(rounds) with { Grenades = grenades };
+		var timeline = withPositions ? Attack(rounds) : RoundTimelineFactory.Timeline(rounds) with { Grenades = grenades };
 		for (var i = 0; i < demos; i++)
 		{
 			var demo = TrainingTimelines.Demo(i, rounds: 6);
@@ -193,6 +217,32 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 		}
 
 		await _db.SaveChangesAsync();
+	}
+
+	private static DemoTimeline Attack(IReadOnlyList<DemoTimelineRound> rounds)
+	{
+		static DemoPosition Position(Spot spot) => new(spot.X, spot.Y, spot.Z, spot.RadarX, spot.RadarY);
+
+		var won = rounds.Where(r => r.WinnerSide == MapSide.T).Select(r => r.Number).ToHashSet();
+		return RoundTimelineFactory.Timeline(
+			rounds
+				.Select(r => won.Contains(r.Number)
+					? r with { BombPlant = new DemoBombEvent(50f, 2, "Secret", 7, Position(PlayFactory.SiteA)) { Site = DemoBombSite.A } }
+					: r)
+				.ToList(),
+			tracks: rounds.SelectMany(r => won.Contains(r.Number)
+				? RoundTimelineFactory.TeamA
+					.Select(id => PlayFactory.Track(r.Number, id, 100, (0, PlayFactory.TSpawn), (40, PlayFactory.SiteA)))
+					.Concat(RoundTimelineFactory.TeamB.Select(id => PlayFactory.Track(r.Number, id, 100, (0, PlayFactory.At(0f, 3000f)))))
+				: RoundTimelineFactory.TeamA.Concat(RoundTimelineFactory.TeamB)
+					.Select(id => RoundTimelineFactory.Track(id, 0, [100], r.Number))).ToList()) with
+		{
+			Grenades = won
+				.Select(n => new DemoGrenade(
+					n, n, DemoGrenadeType.Smoke, 1, "Secret", MapSide.T, 38f,
+					Position(PlayFactory.At(0f, 2000f)), Position(PlayFactory.SiteA)) { Lineup = PlayFactory.Lineup })
+				.ToList()
+		};
 	}
 
 	#endregion

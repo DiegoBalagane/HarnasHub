@@ -11,6 +11,7 @@ import type { MapSide } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
 import type { EconomyType } from '../../../services/tacticsApi'
 import { mapSideLabels, mapSides } from '../../map-strategy/labels'
+import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { plural } from '../../opponentReport/demoLabels'
 import { useTacticEffectiveness } from '../hooks/useTacticMatching'
 import { useTactics } from '../hooks/useTactics'
@@ -31,6 +32,7 @@ const sideOptions = [
 export function TacticList({ onSelect, mapName }: TacticListProps) {
   const [side, setSide] = useState<MapSide | ''>('')
   const [economy, setEconomy] = useState<EconomyType | ''>('')
+  const canManage = useIsCoachOrManager()
   const {
     data: tactics,
     isLoading,
@@ -68,7 +70,22 @@ export function TacticList({ onSelect, mapName }: TacticListProps) {
       {isLoading && <SectionLoading label="Ładowanie taktyk…" />}
       {isError && <SectionError message="Nie udało się pobrać taktyk." />}
       {tactics?.length === 0 && (
-        <EmptyState title="Brak taktyk spełniających filtry." description="Dodaje je trener lub manager." />
+        <EmptyState
+          title={
+            side || economy
+              ? 'Brak taktyk spełniających filtry.'
+              : mapName
+                ? 'Brak taktyk na tej mapie.'
+                : 'Nie ma jeszcze taktyk.'
+          }
+          description={
+            side || economy
+              ? 'Zmień stronę albo ekonomię.'
+              : canManage
+                ? 'Dodaj taktykę przyciskiem „+ Nowa taktyka” albo zapisz ją z zakładki „Z demek”.'
+                : 'Dodaje je trener lub manager.'
+          }
+        />
       )}
       {effectiveness && !effectiveness.mapCalibrated && (
         <p className="text-xs text-warning-300">{UNCALIBRATED_MAP_MESSAGE}</p>
@@ -87,8 +104,9 @@ export function TacticList({ onSelect, mapName }: TacticListProps) {
               <Badge>{economyLabels[tactic.economy]}</Badge>
             </span>
             <span className="text-sm text-text-muted">
-              {tactic.mapName} · {mapSideLabels[tactic.side]} · {tactic.pointCount}{' '}
-              {plural(tactic.pointCount, 'punkt', 'punkty', 'punktów')}
+              {tactic.mapName} · {mapSideLabels[tactic.side]} · {tactic.stepCount}{' '}
+              {plural(tactic.stepCount, 'moment', 'momenty', 'momentów')} · {tactic.throwCount}{' '}
+              {plural(tactic.throwCount, 'rzut', 'rzuty', 'rzutów')}
             </span>
             {tactic.note && <span className="line-clamp-2 text-sm text-text-subtle">{tactic.note}</span>}
             {effectiveness?.mapCalibrated && (

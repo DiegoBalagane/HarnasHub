@@ -47,6 +47,10 @@ export function DemoImportSaveForm({
       <p className="text-sm text-text-muted">
         {mapName} · {side} · runda {roundNumber} · {grenades.length} granatów
       </p>
+      <p className="text-sm text-text-muted">
+        Powstanie taktyka z momentami według czasu rzutów. Rzucający zostaną graczami taktyki, resztę
+        dopiszesz w edytorze.
+      </p>
 
       <div className="flex flex-wrap gap-3">
         <Input
@@ -57,7 +61,11 @@ export function DemoImportSaveForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <Select value={economy} onChange={(event) => setEconomy(event.target.value as EconomyType)}>
+        <Select
+          aria-label="Ekonomia"
+          value={economy}
+          onChange={(event) => setEconomy(event.target.value as EconomyType)}
+        >
           {economyTypes.map((type) => (
             <option key={type} value={type}>
               {economyLabels[type]}

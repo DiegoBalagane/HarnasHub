@@ -26,9 +26,9 @@ export const MODEL_PANEL = { minOwnTestMatches: 10 } as const
 /** Server-side cap on an event game plan's notes (SetEventGamePlanCommandValidator). */
 export const GAME_PLAN_NOTES_MAX_LENGTH = 4000
 
-/** Explains the "Rating HH" columns: the value is this app's own formula, not FACEIT's or HLTV's. */
+/** Explains the "Ocena HarnasHub" columns: the value is this app's own formula, not FACEIT's or HLTV's. */
 export const RATING_HINT =
-  'Własne przybliżenie HLTV Rating (różni się od ratingu FACEIT): im wyżej, tym lepiej; 1.00 to poziom przeciętny'
+  'Własna ocena gry liczona przez HarnasHub, podobna do HLTV Rating (różni się od ratingu FACEIT): im wyżej, tym lepiej; 1.00 to poziom przeciętny'
 
 /** Mirrors the server's task validation limits. */
 export const TASK_LIMITS = { titleMaxLength: 150 } as const
@@ -187,6 +187,8 @@ export const API_ENDPOINTS = {
   leagues: '/api/leagues',
   leagueById: (leagueId: string) => `/api/leagues/${leagueId}`,
   bestPlaysGenerate: '/api/best-plays/generate',
+  bestPlaysReplay: (demoId: string, roundNumber: number, side: string) =>
+    `/api/best-plays/demos/${demoId}/rounds/${roundNumber}/replay?side=${side}`,
   nades: '/api/nades',
   nadeById: (nadeId: string) => `/api/nades/${nadeId}`,
   nadePosition: (nadeId: string) => `/api/nades/${nadeId}/position`,
@@ -206,8 +208,8 @@ export const API_ENDPOINTS = {
     importDemoExtract: '/api/tactics/import-demo/extract',
     importDemo: '/api/tactics/import-demo',
     effectiveness: (mapName: string) => `/api/tactics/effectiveness?mapName=${mapName}`,
-    myPoints: (mapName?: string) =>
-      mapName ? `/api/tactics/my-points?mapName=${mapName}` : '/api/tactics/my-points',
+    myTasks: (mapName?: string) =>
+      mapName ? `/api/tactics/my-tasks?mapName=${mapName}` : '/api/tactics/my-tasks',
   },
   analysisBoards: {
     list: (mapName?: string) =>

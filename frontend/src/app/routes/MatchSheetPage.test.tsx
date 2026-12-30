@@ -12,6 +12,7 @@ describe('MatchSheetPage', () => {
     renderWithProviders(<MatchSheetPage />, { route: '/match-sheet?event=other' })
 
     expect(await screen.findByText('Nie ma takiego wydarzenia.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Przejdź do Kalendarza' })).toHaveAttribute('href', '/calendar')
   })
 
   it('leaves out the opponent parts for an event without one', async () => {

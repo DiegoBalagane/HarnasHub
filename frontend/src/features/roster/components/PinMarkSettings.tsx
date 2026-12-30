@@ -46,7 +46,8 @@ export function PinMarkSettings() {
       <div>
         <h2 className="font-semibold">Znak na pinezce</h2>
         <p className="text-sm text-text-muted">
-          Jeden znak (cyfra, litera lub emoji) na Twojej pinezce zamiast inicjałów.
+          Jeden znak (cyfra, litera lub emoji) na Twojej pinezce zamiast inicjałów. Pinezkę widać w Playbook →
+          Pozycje.
         </p>
       </div>
 

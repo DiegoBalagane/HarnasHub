@@ -8,7 +8,7 @@ import { DemoNadeRadarPreview } from './DemoNadeRadarPreview'
 import { DemoNadeSelectionList } from './DemoNadeSelectionList'
 import { DemoRoundPicker } from './DemoRoundPicker'
 import { DemoUploadStep } from './DemoUploadStep'
-import { grenadesForSide, toImportInputs } from './demoImport'
+import { grenadesForSide, MAX_IMPORTED_GRENADES, toImportInputs } from './demoImport'
 
 interface DemoImportWizardProps {
   /** Called with the new tactic's id once it has been saved. */
@@ -93,7 +93,17 @@ export function DemoImportWizard({ onImported }: DemoImportWizardProps) {
         <DemoNadeSelectionList grenades={grenades} selectedIds={selectedIds} onToggle={toggle} />
       </div>
 
-      <Button type="button" disabled={selectedCount === 0} onClick={() => setIsSaving(true)}>
+      {selectedCount > MAX_IMPORTED_GRENADES && (
+        <p role="alert" className="text-sm text-warning-300">
+          Taktyka mieści najwyżej {MAX_IMPORTED_GRENADES} rzutów. Odznacz część granatów.
+        </p>
+      )}
+
+      <Button
+        type="button"
+        disabled={selectedCount === 0 || selectedCount > MAX_IMPORTED_GRENADES}
+        onClick={() => setIsSaving(true)}
+      >
         Dalej ({selectedCount})
       </Button>
     </div>

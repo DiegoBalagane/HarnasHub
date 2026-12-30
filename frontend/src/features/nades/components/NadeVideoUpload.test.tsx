@@ -21,7 +21,7 @@ async function chooseRecording(user: ReturnType<typeof userEvent.setup>) {
 
 async function fillEntry(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('radio', { name: /\(T\)/ }))
-  await user.type(screen.getByRole('textbox', { name: /Nazwa pozycji/ }), 'Smoke na okno')
+  await user.type(screen.getByRole('textbox', { name: /Własna nazwa/ }), 'Smoke na okno')
 }
 
 describe('adding a grenade with a film', () => {

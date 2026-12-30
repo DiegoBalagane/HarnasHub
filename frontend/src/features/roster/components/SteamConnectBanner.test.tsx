@@ -23,6 +23,14 @@ describe('SteamConnectBanner', () => {
     expect(screen.queryByRole('button', connect)).not.toBeInTheDocument()
   })
 
+  it('does not ask a coach who does not play', async () => {
+    const fetchMock = mockFetch([{ id: 'u1', steamId64: null, isCoach: true, rosterSlot: 'Bench' }])
+    renderWithProviders(<SteamConnectBanner />)
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(screen.queryByRole('button', connect)).not.toBeInTheDocument()
+  })
+
   it('hides for a week after "Później"', async () => {
     mockFetch([{ id: 'u1', steamId64: null }])
     renderWithProviders(<SteamConnectBanner />)
