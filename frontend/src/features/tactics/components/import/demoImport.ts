@@ -1,4 +1,3 @@
-import type { GrenadeType } from '../../../../services/nadesApi'
 import type { DemoNade, DemoNadeRound, ImportedNadeInput } from '../../../../services/tacticsApi'
 import type { MapSide } from '../../../../services/mapStrategyApi'
 
@@ -8,14 +7,6 @@ export interface ThrowerGroup {
   key: string
   throwerName: string
   grenades: DemoNade[]
-}
-
-/** SVG stroke colour per grenade type (hex, since Tailwind background classes can't colour SVG lines). */
-export const grenadeStrokeColors: Record<GrenadeType, string> = {
-  Smoke: '#a3a3a3',
-  Flash: '#facc15',
-  Molotov: '#ea580c',
-  Frag: '#b91c1c',
 }
 
 /** Seconds as "m:ss", e.g. 14.7 → "0:14" — same format the backend uses in point descriptions. */

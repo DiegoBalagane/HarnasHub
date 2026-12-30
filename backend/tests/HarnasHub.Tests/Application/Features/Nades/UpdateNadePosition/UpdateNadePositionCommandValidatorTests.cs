@@ -45,6 +45,18 @@ public class UpdateNadePositionCommandValidatorTests
 	}
 
 	[Theory]
+	[InlineData(0.5f, 0.5f, 0.1f, 0.2f, true)]
+	[InlineData(0.5f, 0.5f, 0.1f, null, false)]
+	[InlineData(0.5f, 0.5f, 1.2f, 0.2f, false)]
+	[InlineData(null, null, 0.1f, 0.2f, false)]
+	public void Should_take_a_whole_throw_spot_only_with_a_landing_spot(float? x, float? y, float? throwX, float? throwY, bool valid)
+	{
+		var result = _validator.Validate(new UpdateNadePositionCommand(Guid.NewGuid(), x, y, throwX, throwY));
+
+		Assert.Equal(valid, result.IsValid);
+	}
+
+	[Theory]
 	[InlineData(0.5f, null)]
 	[InlineData(null, 0.5f)]
 	public void Should_reject_only_one_coordinate_set(float? x, float? y)

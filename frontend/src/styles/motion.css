@@ -47,7 +47,71 @@
   }
 }
 
+/* A grenade's flight across a radar: the layer is as big as the radar, so translate percentages are radar fractions. */
+@keyframes throw-flight {
+  from {
+    transform: translate(var(--from-x), var(--from-y));
+  }
+  to {
+    transform: translate(var(--to-x), var(--to-y));
+  }
+}
+
+/* Grows mid-air to suggest height, then disappears where it lands. */
+@keyframes throw-lob {
+  50% {
+    transform: scale(1.8);
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes throw-burst {
+  from {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
 @layer components {
+  .throw-flight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: throw-flight 1.2s var(--ease-in-out) both;
+  }
+
+  .throw-ball {
+    position: absolute;
+    top: -0.4rem;
+    left: -0.4rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid white;
+    border-radius: 9999px;
+    animation: throw-lob 1.2s linear both;
+  }
+
+  .throw-burst {
+    position: absolute;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -1.25rem 0 0 -1.25rem;
+    border: 3px solid;
+    border-radius: 9999px;
+    opacity: 0;
+    pointer-events: none;
+    animation: throw-burst 600ms var(--ease-out) 1.2s;
+  }
+
   .anim-sheet {
     animation: sheet-up 280ms var(--ease-drawer);
   }
@@ -101,6 +165,10 @@
   .anim-check,
   .anim-bar {
     animation: fade-in 120ms linear !important;
+  }
+
+  .throw-auto {
+    display: none;
   }
 
   .anim-skeleton,

@@ -62,6 +62,13 @@ public static class MapZones
 	public static MapZone? Find(MapName map, float radarX, float radarY) =>
 		For(map).FirstOrDefault(zone => zone.Contains(radarX, radarY));
 
+	/// <summary>The zone under a point picked by hand on the shipped radar image, or null. The polygons are drawn on those
+	/// images, so this works on every map, including the ones whose demo positions don't line up with the image.</summary>
+	public static MapZone? FindOnImage(MapName map, float? radarX, float? radarY) =>
+		radarX is { } x && radarY is { } y && MapZoneData.Zones.TryGetValue(map, out var zones)
+			? zones.FirstOrDefault(zone => zone.Contains(x, y))
+			: null;
+
 	/// <summary>Same as <see cref="Find(MapName, float, float)"/>, tolerating a missing map or position.</summary>
 	public static MapZone? Find(MapName? map, float? radarX, float? radarY) =>
 		map is { } m && radarX is { } x && radarY is { } y ? Find(m, x, y) : null;

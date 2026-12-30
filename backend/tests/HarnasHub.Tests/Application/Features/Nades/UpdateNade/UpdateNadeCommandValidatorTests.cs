@@ -38,9 +38,9 @@ public class UpdateNadeCommandValidatorTests
 	[Theory]
 	[InlineData("")]
 	[InlineData(null)]
-	public void Should_require_a_title(string? title)
+	public void Should_accept_an_empty_title(string? title)
 	{
-		Assert.False(_validator.Validate(Command() with { Title = title! }).IsValid);
+		Assert.True(_validator.Validate(Command() with { Title = title! }).IsValid);
 	}
 
 	[Fact]

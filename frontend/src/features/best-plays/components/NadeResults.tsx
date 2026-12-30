@@ -37,7 +37,7 @@ export function NadeResults({ plays, jobId }: { plays: BestPlays; jobId: string 
       mapName={plays.mapName}
       grenades={grenades}
       highlighted={highlighted}
-      legend="Kropka = skąd rzut, znacznik z literą = dokąd (D dymna, F flasha, M molotov, G odłamkowy)."
+      legend="Kropka = skąd rzut, znacznik = dokąd."
       shortage={plays.nadesShortage}
     >
       {(reveal) =>

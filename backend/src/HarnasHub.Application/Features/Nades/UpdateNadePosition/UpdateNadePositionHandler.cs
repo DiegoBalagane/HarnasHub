@@ -26,8 +26,27 @@ public class UpdateNadePositionHandler(IApplicationDbContext dbContext, ICurrent
 			return NadeErrors.NotYourEntry;
 		}
 
+		var hasAutomaticName = NadeNaming.IsAutomatic(entry);
+
 		entry.LandingX = request.X;
 		entry.LandingY = request.Y;
+
+		if (request.X is null)
+		{
+			entry.ThrowX = null;
+			entry.ThrowY = null;
+		}
+		else if (request.ThrowX is not null)
+		{
+			entry.ThrowX = request.ThrowX;
+			entry.ThrowY = request.ThrowY;
+		}
+
+		if (hasAutomaticName)
+		{
+			entry.Title = NadeNaming.Resolve(
+				null, entry.MapName, entry.Type, entry.ThrowX, entry.ThrowY, entry.LandingX, entry.LandingY);
+		}
 
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await realtimeNotifier.NotifyAsync("nades", cancellationToken);

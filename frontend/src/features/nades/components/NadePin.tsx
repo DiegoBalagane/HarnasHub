@@ -13,6 +13,8 @@ interface NadePinProps {
   onDragStart: (event: PointerEvent<HTMLButtonElement>, nadeId: string) => void
   /** Opens or closes the details. */
   onOpen: (nadeId: string) => void
+  /** The pointer or keyboard focus entered the pin (null: left it). */
+  onHover: (nadeId: string | null) => void
 }
 
 /** A single grenade's landing spot on the radar; draggable by its author or Coach/Manager, always clickable to open its details. */
@@ -25,11 +27,16 @@ export const NadePin = memo(function NadePin({
   isDragging,
   onDragStart,
   onOpen,
+  onHover,
 }: NadePinProps) {
   return (
     <div
       className="absolute -translate-x-1/2 -translate-y-1/2"
       style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+      onPointerEnter={() => onHover(nade.id)}
+      onPointerLeave={() => onHover(null)}
+      onFocus={() => onHover(nade.id)}
+      onBlur={() => onHover(null)}
     >
       <button
         type="button"

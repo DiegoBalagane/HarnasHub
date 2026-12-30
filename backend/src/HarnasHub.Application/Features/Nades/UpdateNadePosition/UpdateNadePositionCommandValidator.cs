@@ -20,6 +20,22 @@ public class UpdateNadePositionCommandValidator : AbstractValidator<UpdateNadePo
 		RuleFor(x => x)
 			.Must(x => x.X.HasValue == x.Y.HasValue)
 			.WithMessage("Obie współrzędne muszą być ustawione albo obie puste.");
+
+		RuleFor(x => x.ThrowX)
+			.InclusiveBetween(0f, 1f).When(x => x.ThrowX.HasValue)
+			.WithMessage("Pozycja rzutu musi mieścić się w zakresie mapy.");
+
+		RuleFor(x => x.ThrowY)
+			.InclusiveBetween(0f, 1f).When(x => x.ThrowY.HasValue)
+			.WithMessage("Pozycja rzutu musi mieścić się w zakresie mapy.");
+
+		RuleFor(x => x)
+			.Must(x => x.ThrowX.HasValue == x.ThrowY.HasValue)
+			.WithMessage("Podaj obie współrzędne rzutu albo żadnej.");
+
+		RuleFor(x => x)
+			.Must(x => x.X.HasValue || !x.ThrowX.HasValue)
+			.WithMessage("Zaznacz też miejsce, w którym granat spada.");
 	}
 
 	#endregion

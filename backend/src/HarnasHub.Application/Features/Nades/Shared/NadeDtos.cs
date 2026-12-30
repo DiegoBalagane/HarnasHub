@@ -2,7 +2,7 @@ using HarnasHub.Core.Enums;
 
 namespace HarnasHub.Application.Features.Nades.Shared;
 
-/// <summary>One nade lineup entry; <c>ThrowX</c>/<c>ThrowY</c> is the radar spot it is thrown from, set only for entries imported from a demo.</summary>
+/// <summary>One nade lineup entry; <c>ThrowX</c>/<c>ThrowY</c> is the radar spot it is thrown from, null when not marked.</summary>
 public record NadeEntryDto(
 	Guid Id,
 	MapName MapName,

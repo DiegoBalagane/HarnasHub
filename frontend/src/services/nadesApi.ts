@@ -24,7 +24,7 @@ export interface NadeEntry {
   /** Identifies the own video; null when there is none. */
   videoId: string | null
   videoDurationMs: number | null
-  /** Radar-relative throw spot; set only for entries imported from a demo. */
+  /** Radar-relative throw spot; null when not marked. */
   throwX?: number | null
   throwY?: number | null
 }
@@ -32,7 +32,8 @@ export interface NadeEntry {
 export interface AddNadePayload {
   mapName: MapName
   type: GrenadeType
-  title: string
+  /** Left out, the server names the entry from its type and map zones. */
+  title?: string
   description?: string
   youtubeUrl?: string
   side?: MapSide
@@ -55,9 +56,12 @@ export interface UpdateNadePayload {
 
 export interface UpdateNadePositionPayload {
   nadeId: string
-  /** Both null clears the pin. */
+  /** Landing spot; both null clears the pin and the throw spot. */
   x: number | null
   y: number | null
+  /** Throw spot; left out, the stored one stays. */
+  throwX?: number
+  throwY?: number
 }
 
 /** A temporary address the film can be streamed from. */
@@ -88,6 +92,6 @@ export const nadesApi = {
   updateNade: ({ nadeId, ...body }: UpdateNadePayload) =>
     apiClient.patch<NadeEntry>(API_ENDPOINTS.nadeById(nadeId), body),
   deleteNade: (nadeId: string) => apiClient.delete<void>(API_ENDPOINTS.nadeById(nadeId)),
-  updateNadePosition: ({ nadeId, x, y }: UpdateNadePositionPayload) =>
-    apiClient.patch<NadeEntry>(API_ENDPOINTS.nadePosition(nadeId), { x, y }),
+  updateNadePosition: ({ nadeId, ...body }: UpdateNadePositionPayload) =>
+    apiClient.patch<NadeEntry>(API_ENDPOINTS.nadePosition(nadeId), body),
 }
