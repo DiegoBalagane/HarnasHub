@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 
 namespace HarnasHub.Application.Features.BestPlays.GenerateBestPlays;
 
-/// <summary>Handles <see cref="GenerateBestPlaysCommand"/>: loads the demos, then lets the pure rankers decide.</summary>
+/// <summary>Handles <see cref="GenerateBestPlaysCommand"/>: loads the pro demos, then lets the pure finders decide.</summary>
 public class GenerateBestPlaysHandler(
 	IApplicationDbContext dbContext,
 	IFileStorage fileStorage,
@@ -51,23 +51,22 @@ public class GenerateBestPlaysHandler(
 	{
 		var model = await ActiveRoundModel.LoadAsync(dbContext, cancellationToken);
 		var data = await BestPlaysLoader.LoadAsync(
-			dbContext, fileStorage, logger, request.MapName, request.Side, request.Source, model is null,
-			fraction => progress.Report(5 + (int)(fraction * 75), "Czytanie demek"), cancellationToken);
+			dbContext, fileStorage, logger, request.MapName, request.Side, model is null,
+			fraction => progress.Report(5 + (int)(fraction * 65), "Czytanie demek"), cancellationToken);
 		IRoundChance chance = model is null ? new TableChance(data.Table) : new ModelChance(model.Model);
 
-		progress.Report(80, "Liczenie granatów");
-		var nades = NadeRanker.Rank(data.Rounds, chance, request.MapName, request.Side, request.Source, request.NadeCount);
+		progress.Report(70, "Liczenie granatów");
+		var layout = SiteLocator.Locate(request.MapName, data.Plants, data.Rounds);
+		var nades = NadeRanker.Rank(data.Rounds, layout, chance, request.Side, request.NadeCount);
 		cancellationToken.ThrowIfCancellationRequested();
 		nades = await MarkExistingAsync(nades, request, cancellationToken);
 
-		progress.Report(90, "Liczenie taktyk");
-		var tactics = TacticRanker.Rank(data.Rounds, chance, request.MapName, request.Side, request.Source, request.TacticCount);
+		progress.Report(80, "Układanie taktyk");
+		var tactics = TacticFinder.Find(data.Rounds, layout, chance, request.Side, request.TacticCount);
 
-		var pro = request.Source == PlaySource.Pro;
 		return new BestPlaysDto(
 			request.MapName,
 			request.Side,
-			request.Source,
 			chance.Source,
 			model?.Number,
 			data.Matches,
@@ -76,14 +75,8 @@ public class GenerateBestPlaysHandler(
 			data.Rounds.Count,
 			nades,
 			tactics,
-			nades.Count < request.NadeCount
-				? PlayTexts.Shortage(request.Source, data.Matches, nades.Count, request.NadeCount,
-					pro ? BestPlaysRules.ProNadeRounds : BestPlaysRules.OwnNadeRounds, "rzutów")
-				: null,
-			tactics.Count < request.TacticCount
-				? PlayTexts.Shortage(request.Source, data.Matches, tactics.Count, request.TacticCount,
-					pro ? BestPlaysRules.ProTacticRounds : BestPlaysRules.OwnTacticRounds, "zestawów granatów")
-				: null);
+			nades.Count < request.NadeCount ? PlayTexts.NadesShortage(data.Matches, nades.Count, request.NadeCount) : null,
+			tactics.Count < request.TacticCount ? PlayTexts.TacticsShortage(data.Matches, tactics.Count, request.TacticCount) : null);
 	}
 
 	private async Task<List<BestNadeDto>> MarkExistingAsync(

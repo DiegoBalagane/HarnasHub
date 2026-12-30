@@ -7,7 +7,10 @@ public record EstimateDto(double Value, double? Low, double? High);
 public enum EvidenceLevel
 {
 	Confirmed = 0,
-	Preliminary = 1
+	Preliminary = 1,
+
+	/// <summary>One real round shown because nothing similar repeats often enough; it proves nothing.</summary>
+	Example = 2
 }
 
 /// <summary>Interval, pull towards zero and label shared by grenades and tactics.</summary>

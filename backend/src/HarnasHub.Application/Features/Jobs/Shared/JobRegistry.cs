@@ -57,7 +57,7 @@ public static class JobRegistry
 		new JobDefinition<TrainRoundModelCommand, TrainRoundModelResultDto>(
 			JobKinds.TrainRoundModel, JobLane.Demo, "Przygotowanie treningu", DemoTimeout, exclusive: true),
 		new JobDefinition<GenerateBestPlaysCommand, BestPlaysDto>(
-			JobKinds.GenerateBestPlays, JobLane.Demo, "Czytanie demek", TimeSpan.FromMinutes(5))
+			JobKinds.GenerateBestPlays, JobLane.Demo, "Czytanie demek", TimeSpan.FromMinutes(10))
 	];
 
 	private static readonly Dictionary<string, IJobDefinition> ByKindMap = Definitions.ToDictionary(d => d.Kind);
