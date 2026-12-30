@@ -34,7 +34,7 @@ export function pillView(entry: DayStatusView | undefined): PillView {
       return { kind: 'partial', text, label: dayStatusLabels.PartiallyAvailable }
     }
     case 'Off':
-      return { kind: 'off', text: 'Off', label: dayStatusLabels.Off }
+      return { kind: 'off', text: dayStatusLabels.Off, label: dayStatusLabels.Off }
     default:
       return { kind: 'none', text: '—', label: dayStatusLabels.NotSet }
   }

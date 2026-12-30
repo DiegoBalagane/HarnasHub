@@ -137,6 +137,7 @@ export function TacticRadar({
               key={player.slot}
               type="button"
               data-slot={player.slot}
+              data-compact
               aria-label={`${player.label}${isMine ? ' (Ty)' : ''}`}
               aria-pressed={selectedSlot === player.slot}
               title={player.label}

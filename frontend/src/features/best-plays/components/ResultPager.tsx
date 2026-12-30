@@ -35,7 +35,7 @@ export function ResultPager({ label, index, count, onChange, swipe }: ResultPage
   }, [index])
 
   return (
-    <div className="flex w-full items-center justify-center gap-3" {...swipe}>
+    <div className="flex w-full items-center justify-center gap-3 sm:w-auto" {...swipe}>
       <IconButton
         icon="chevronLeft"
         label="Poprzedni wynik"

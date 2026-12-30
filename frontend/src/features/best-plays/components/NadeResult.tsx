@@ -10,7 +10,7 @@ import { ThrowRadar, type RadarThrow } from '../../nades/components/ThrowRadar'
 import { formatRoundTime } from '../../tactics/components/import/demoImport'
 import { radarLayout } from '../../tactics/components/playback/radarLayout'
 import { useSaveBestNade } from '../hooks/useBestPlays'
-import { comparedToAverage, formatPercent, formatPerThrow, nadeSummary } from '../labels'
+import { comparedToAverage, formatPercent, formatPerThrow, nadeSummary, NADE_HEADER_HEIGHT } from '../labels'
 import { toNadePayload } from '../payloads'
 import { useSavedPlaysStore } from '../stores/useSavedPlaysStore'
 import { EvidenceBadge } from './EvidenceBadge'
@@ -89,7 +89,7 @@ export function NadeResult({ nade, plays, savedKey, library, swipe }: NadeResult
         <p className="text-sm">{nadeSummary(nade)}</p>
       </header>
 
-      <div {...radarLayout(plays.mapName, '20rem')}>
+      <div {...radarLayout(plays.mapName, NADE_HEADER_HEIGHT)}>
         <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-1">
           <ThrowRadar mapName={plays.mapName} throws={throws}>
             {nade.lineup && <AimArrow mapName={plays.mapName} from={from} lineup={nade.lineup} />}
@@ -100,7 +100,10 @@ export function NadeResult({ nade, plays, savedKey, library, swipe }: NadeResult
           </p>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3" {...swipe}>
+        <div
+          className="flex min-w-0 flex-col gap-3 lg:max-h-[calc(var(--radar-h)+1.5rem)] lg:overflow-y-auto"
+          {...swipe}
+        >
           {nade.purpose && (
             <p className="text-sm break-words">
               <strong>Po co:</strong> {nade.purpose}

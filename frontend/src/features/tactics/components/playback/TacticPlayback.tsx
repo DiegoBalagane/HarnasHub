@@ -32,6 +32,8 @@ interface TacticPlaybackProps {
   pointDetail?: (point: TacticPoint) => string | null
   /** Shown under the step's details. */
   children?: ReactNode
+  /** Height of everything on the screen besides the radar, which on desktop gets the rest. */
+  taken?: string
 }
 
 const noSlots: readonly number[] = []
@@ -52,6 +54,7 @@ export function TacticPlayback({
   playerNames,
   pointDetail,
   children,
+  taken = '20rem',
 }: TacticPlaybackProps) {
   const { mapName, side, players, steps } = content
   const timeline = useMemo(() => buildTimeline(steps), [steps])
@@ -124,7 +127,7 @@ export function TacticPlayback({
   const clockSecond = roundSecond(steps, index, progressAt(timeline, index, second))
 
   return (
-    <div {...radarLayout(mapName, '20rem')}>
+    <div {...radarLayout(mapName, taken)}>
       <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-2">
         <TacticRadar
           mapName={mapName}

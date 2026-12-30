@@ -40,7 +40,7 @@ export function TacticDetailsForm({
       />
       <Select
         aria-label="Ekonomia"
-        className="w-auto"
+        className="!w-auto"
         value={value.economy}
         onChange={(event) => onChange({ economy: event.target.value as EconomyType })}
       >

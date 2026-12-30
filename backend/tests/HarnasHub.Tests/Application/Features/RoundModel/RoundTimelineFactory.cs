@@ -33,7 +33,7 @@ public static class RoundTimelineFactory
 		"ak47", false, false, false, false, false, false, false, false);
 
 	public static DemoPlayerTrack Track(long steamId, int startSecond, IReadOnlyList<int> health, int round = 2) =>
-		new(round, steamId, MapSide.T, startSecond, [], null, health, []);
+		new(round, steamId, MapSide.T, startSecond, new int[health.Count * 3], null, health, []);
 
 	public static DemoTimeline Timeline(
 		IReadOnlyList<DemoTimelineRound>? rounds = null,

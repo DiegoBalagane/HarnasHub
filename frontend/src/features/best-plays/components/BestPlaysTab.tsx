@@ -59,21 +59,32 @@ function Results({ plays, jobId }: { plays: BestPlays; jobId: string }) {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
-      <p className="text-sm text-text-muted">
-        {plays.mapName} · {mapSideLabels[plays.side]} · z {plays.matches}{' '}
-        {plural(plays.matches, 'meczu', 'meczów', 'meczów')} pro
-        {plays.skippedMatches > 0 && ` (nie udało się odczytać: ${plays.skippedMatches})`}
-      </p>
-      <SegmentedControl
-        label="Co pokazać"
-        options={[
-          { id: 'tactics', label: `Taktyki ${plays.tactics.length}` },
-          { id: 'nades', label: `Granaty ${plays.nades.length}` },
-        ]}
-        value={view}
-        onChange={(next: View) => go(next, 0)}
-        className="self-start"
-      />
+      {/* One bar, so that the radar below still fits on a laptop screen. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <SegmentedControl
+          label="Co pokazać"
+          options={[
+            { id: 'tactics', label: `Taktyki ${plays.tactics.length}` },
+            { id: 'nades', label: `Granaty ${plays.nades.length}` },
+          ]}
+          value={view}
+          onChange={(next: View) => go(next, 0)}
+        />
+        {count > 0 && (
+          <ResultPager
+            label={view === 'tactics' ? 'Taktyka' : 'Granat'}
+            index={index}
+            count={count}
+            onChange={show}
+            swipe={swipe}
+          />
+        )}
+        <p className="text-sm text-text-muted">
+          {plays.mapName} · {mapSideLabels[plays.side]} · z {plays.matches}{' '}
+          {plural(plays.matches, 'meczu', 'meczów', 'meczów')} pro
+          {plays.skippedMatches > 0 && ` (nie udało się odczytać: ${plays.skippedMatches})`}
+        </p>
+      </div>
       {shortage && (
         <p role="status" className="rounded-lg bg-warning-500/15 px-3 py-2 text-sm text-warning-300">
           {shortage}
@@ -86,13 +97,6 @@ function Results({ plays, jobId }: { plays: BestPlays; jobId: string }) {
         />
       ) : (
         <>
-          <ResultPager
-            label={view === 'tactics' ? 'Taktyka' : 'Granat'}
-            index={index}
-            count={count}
-            onChange={show}
-            swipe={swipe}
-          />
           {tactic && (
             <TacticResult
               key={`${jobId}:${tactic.id}`}

@@ -50,7 +50,8 @@ export function PlaybookPage() {
     else next.delete('map')
     // A generated result belongs to one map.
     next.delete('job')
-    next.delete('view')
+    // On the grenade tab `view` is list or map, and the map is often picked from the map view itself.
+    if (tab !== 'nades') next.delete('view')
     next.delete('item')
     next.delete('step')
     setSearchParams(next, { replace: true })

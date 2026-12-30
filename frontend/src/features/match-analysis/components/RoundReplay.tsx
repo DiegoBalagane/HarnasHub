@@ -177,8 +177,8 @@ const ReplayPlayer = memo(function ReplayPlayer({
       <p className="text-xs text-text-subtle">
         {replay.mapName ?? 'nieznana mapa'} · wygrana {replay.winnerSide ?? '?'} (
         {endReasonLabels[replay.endReason]})
-        {replay.ourSide ? ` · ${isPro ? 'badana strona' : 'my'}: ${replay.ourSide}` : ''} · skróty: spacja,
-        ←/→ (Shift = 5 s)
+        {replay.ourSide ? ` · ${isPro ? 'badana strona' : 'my'}: ${replay.ourSide}` : ''}
+        <span className="hidden lg:inline"> · skróty: spacja, ←/→ (Shift = 5 s)</span>
       </p>
       {replay.positionsStatus !== 'Available' && (
         <p className="rounded-xl bg-warning-500/10 p-3 text-sm text-warning-300">
