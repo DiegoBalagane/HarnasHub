@@ -17,7 +17,7 @@ export const Sidebar = memo(function Sidebar({ collapsed, onLogout, onToggleColl
   return (
     <div className="flex h-full flex-col">
       <div
-        className={`flex h-14 shrink-0 items-center [@media(max-height:639px)]:h-10 border-b border-surface-border px-4 ${collapsed ? 'justify-center' : ''}`}
+        className={`flex h-14 shrink-0 items-center shorter:h-10 border-b border-surface-border px-4 ${collapsed ? 'justify-center' : ''}`}
       >
         <Logo className="text-xl" compact={collapsed} />
       </div>
@@ -31,7 +31,7 @@ export const Sidebar = memo(function Sidebar({ collapsed, onLogout, onToggleColl
         onClick={onToggleCollapsed}
         title={toggleLabel}
         aria-label={toggleLabel}
-        className={`mx-2 mb-1 flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 text-sm text-text-subtle transition-colors hover:bg-surface-raised hover:text-text [@media(max-height:759px)]:min-h-9 [@media(max-height:639px)]:mb-0 ${collapsed ? 'justify-center' : ''}`}
+        className={`mx-2 mb-1 flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 text-sm text-text-subtle transition-colors hover:bg-surface-raised hover:text-text short:min-h-9 shorter:mb-0 ${collapsed ? 'justify-center' : ''}`}
       >
         <NavIcon name={collapsed ? 'chevronRight' : 'chevronLeft'} />
         {!collapsed && <span>Zwiń</span>}

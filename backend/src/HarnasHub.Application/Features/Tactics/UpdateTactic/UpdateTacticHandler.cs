@@ -23,6 +23,11 @@ public class UpdateTacticHandler(IApplicationDbContext dbContext, ICurrentUserSe
 			return TacticErrors.NotFound;
 		}
 
+		if (await CheckNewAssigneesAsync(request, cancellationToken) is { } refused)
+		{
+			return refused;
+		}
+
 		tactic.Name = request.Name;
 		tactic.Economy = request.Economy;
 		tactic.Note = request.Note;
@@ -45,6 +50,26 @@ public class UpdateTacticHandler(IApplicationDbContext dbContext, ICurrentUserSe
 	#endregion
 
 	#region Private Methods
+
+	/// <summary>A slot keeps whoever it already had and notes keep whoever any note was for; the rest is new.</summary>
+	private async Task<Error?> CheckNewAssigneesAsync(UpdateTacticCommand request, CancellationToken cancellationToken)
+	{
+		var slots = await dbContext.TacticPlayers.AsNoTracking()
+			.Where(p => p.TacticId == request.TacticId)
+			.ToDictionaryAsync(p => p.Slot, p => p.AssignedUserId, cancellationToken);
+		var notes = await dbContext.TacticSteps.AsNoTracking()
+			.Where(s => s.TacticId == request.TacticId)
+			.SelectMany(s => s.Points)
+			.Select(p => p.AssignedUserId)
+			.ToListAsync(cancellationToken);
+
+		var added = request.Players
+			.Where(p => slots.GetValueOrDefault(p.Slot) != p.AssignedUserId)
+			.Select(p => p.AssignedUserId)
+			.Concat(request.Steps.SelectMany(s => s.Points).Select(p => p.AssignedUserId).Except(notes));
+
+		return await TacticAssigneeRules.CheckNewAsync(dbContext, added, cancellationToken);
+	}
 
 	private async Task UpdatePlayersAsync(Guid tacticId, List<TacticPlayerDto> players, CancellationToken cancellationToken)
 	{

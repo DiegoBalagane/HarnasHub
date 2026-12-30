@@ -1,5 +1,6 @@
 using HarnasHub.Application.Features.Tactics.CreateTactic;
 using HarnasHub.Application.Features.Tactics.Shared;
+using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Common;
 using Xunit;
@@ -70,6 +71,35 @@ public class CreateTacticHandlerTests
 		// Without a start there is nothing to add to the library.
 		Assert.Null(stored.Throws[1].NadeEntryId);
 		Assert.Equal(["tactics", "nades"], notifier.Topics);
+	}
+
+	[Theory]
+	[InlineData(RosterSlot.Bench, true)]
+	[InlineData(null, true)]
+	[InlineData(RosterSlot.Main, false)]
+	public async Task Should_accept_a_coach_only_when_in_the_main_five(RosterSlot? slot, bool refused)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var coach = new User
+		{
+			Id = Guid.NewGuid(),
+			DisplayName = "Trener",
+			AccessLevel = AccessLevel.Player,
+			IsCoach = true,
+			RosterSlot = slot
+		};
+		dbContext.Users.Add(coach);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var handler = new CreateTacticHandler(
+			dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier());
+		var players = TacticContentFactory.DefaultPlayers();
+		players[0] = players[0] with { AssignedUserId = coach.Id };
+
+		var result = await handler.Handle(
+			new CreateTacticCommand(MapName.Mirage, MapSide.T, "A", EconomyType.Eco, null, players),
+			CancellationToken.None);
+
+		Assert.Equal(refused, result.IsError);
 	}
 
 	#endregion

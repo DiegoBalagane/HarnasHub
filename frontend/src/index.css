@@ -3,6 +3,10 @@
 @import './styles/base.css';
 @import './styles/motion.css';
 
+/* Low screens, for the desktop sidebar. The order matters: where both match, the later `shorter` wins. */
+@custom-variant short (@media (max-height: 799px));
+@custom-variant shorter (@media (max-height: 639px));
+
 /*
  * Semantic colour tokens. Use these instead of raw palette names:
  *  primary = actions, active tabs/nav, focus rings (warm gold, matches the "Harnaś" brand; text on it is primary-950)

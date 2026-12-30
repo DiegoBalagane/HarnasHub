@@ -14,6 +14,14 @@ public class CreateTacticHandler(IApplicationDbContext dbContext, ICurrentUserSe
 
 	public async Task<ErrorOr<TacticDetailDto>> Handle(CreateTacticCommand request, CancellationToken cancellationToken)
 	{
+		var assigned = (request.Players?.Select(p => p.AssignedUserId) ?? [])
+			.Concat(request.Steps?.SelectMany(s => s.Points).Select(p => p.AssignedUserId) ?? []);
+
+		if (await TacticAssigneeRules.CheckNewAsync(dbContext, assigned, cancellationToken) is { } refused)
+		{
+			return refused;
+		}
+
 		var tactic = new Tactic
 		{
 			Id = Guid.NewGuid(),
