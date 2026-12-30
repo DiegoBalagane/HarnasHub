@@ -51,6 +51,61 @@ public class UpdateTacticHandlerTests
 	}
 
 	[Fact]
+	public async Task Should_refuse_to_newly_assign_a_coach_who_does_not_play()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var coach = AddCoach(dbContext);
+		var tactic = TacticSeed.Add(dbContext, name: "Stara");
+		TacticSeed.AddStep(tactic);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var notifier = new TestRealtimeNotifier();
+		var handler = new UpdateTacticHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), notifier);
+
+		var players = TacticContentFactory.DefaultPlayers();
+		players[0] = players[0] with { AssignedUserId = coach.Id };
+		var inSlot = await handler.Handle(
+			new UpdateTacticCommand(tactic.Id, "Nowa", EconomyType.Eco, null, players, TacticContentFactory.DefaultSteps()),
+			CancellationToken.None);
+		var onNote = await handler.Handle(
+			new UpdateTacticCommand(
+				tactic.Id, "Nowa", EconomyType.Eco, null, TacticContentFactory.DefaultPlayers(),
+				[new TacticStepDto(TacticPhase.Setup, 0, "Ustawienie", null, null, null, [], [], [new(0.2f, 0.3f, "x", null, coach.Id)])]),
+			CancellationToken.None);
+
+		Assert.Equal("Tactics.CoachDoesNotPlay", inSlot.FirstError.Code);
+		Assert.Equal("Tactics.CoachDoesNotPlay", onNote.FirstError.Code);
+		Assert.Equal("Stara", dbContext.Tactics.Single().Name);
+		Assert.Empty(notifier.Topics);
+	}
+
+	[Fact]
+	public async Task Should_keep_a_coach_assigned_earlier()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var coach = AddCoach(dbContext);
+		var tactic = TacticSeed.Add(dbContext);
+		tactic.Players.Add(new TacticPlayer { TacticId = tactic.Id, Slot = 1, AssignedUserId = coach.Id });
+		TacticSeed.AddStep(tactic).Points.Add(TacticSeed.Point(0, user: coach.Id));
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var handler = new UpdateTacticHandler(
+			dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier());
+
+		var players = TacticContentFactory.DefaultPlayers();
+		players[0] = players[0] with { AssignedUserId = coach.Id };
+		var steps = new List<TacticStepDto>
+		{
+			new(TacticPhase.Setup, 0, "Ustawienie", null, null, null, [], [], [new(0.2f, 0.3f, "x", null, coach.Id)])
+		};
+
+		var result = await handler.Handle(
+			new UpdateTacticCommand(tactic.Id, "Nowa", EconomyType.Eco, null, players, steps), CancellationToken.None);
+
+		Assert.False(result.IsError);
+		Assert.Equal(coach.Id, result.Value.Players[0].AssignedUserId);
+		Assert.Equal(coach.Id, result.Value.Steps[0].Points[0].AssignedUserId);
+	}
+
+	[Fact]
 	public async Task Should_return_not_found_for_an_unknown_tactic()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
@@ -63,6 +118,18 @@ public class UpdateTacticHandlerTests
 		Assert.True(result.IsError);
 		Assert.Equal("Tactics.NotFound", result.FirstError.Code);
 		Assert.Empty(notifier.Topics);
+	}
+
+	#endregion
+
+	#region Private Methods
+
+	private static User AddCoach(TestApplicationDbContext dbContext)
+	{
+		var coach = new User { Id = Guid.NewGuid(), DisplayName = "Trener", AccessLevel = AccessLevel.Player, IsCoach = true };
+		dbContext.Users.Add(coach);
+
+		return coach;
 	}
 
 	#endregion

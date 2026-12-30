@@ -1,6 +1,6 @@
 import { Select } from '../../../../components/ui/Input'
 import { useRoster } from '../../../roster/hooks/useRoster'
-import { teamRoleLabels } from '../../../roster/labels'
+import { playsMatches, teamRoleLabels } from '../../../roster/labels'
 import { assigneeValue, parseAssignee, type PointAssignee } from '../../assignee'
 
 interface AssigneeSelectProps {
@@ -9,9 +9,15 @@ interface AssigneeSelectProps {
   onChange: (assignee: Required<PointAssignee>) => void
 }
 
-/** One player, one role or nobody in particular. */
+/** One player, one role or nobody in particular. Only those who play are offered; someone assigned earlier who no
+ * longer does stays selected and marked, until the editor picks somebody else. */
 export function AssigneeSelect({ label, value, onChange }: AssigneeSelectProps) {
   const { data: roster } = useRoster()
+  const players = roster?.filter(playsMatches) ?? []
+  const { assignedUserId } = value
+  const isOutsider = !!assignedUserId && !players.some((member) => member.id === assignedUserId)
+  const outsider = isOutsider ? roster?.find((member) => member.id === assignedUserId) : undefined
+  const outsiderName = outsider?.inGameNickname ?? outsider?.displayName ?? 'Przypisana osoba'
 
   return (
     <Select
@@ -28,13 +34,16 @@ export function AssigneeSelect({ label, value, onChange }: AssigneeSelectProps) 
         ))}
       </optgroup>
       <optgroup label="Gracze">
-        {roster
-          ?.filter((member) => member.role !== 'Guest')
-          .map((member) => (
-            <option key={member.id} value={`user:${member.id}`}>
-              {member.inGameNickname ?? member.displayName}
-            </option>
-          ))}
+        {players.map((member) => (
+          <option key={member.id} value={`user:${member.id}`}>
+            {member.inGameNickname ?? member.displayName}
+          </option>
+        ))}
+        {isOutsider && (
+          <option value={`user:${assignedUserId}`}>
+            {roster ? `${outsiderName} (${outsider?.isCoach ? 'trener, ' : ''}nie gra)` : outsiderName}
+          </option>
+        )}
       </optgroup>
     </Select>
   )
