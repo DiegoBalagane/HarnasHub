@@ -85,7 +85,7 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
           className="block w-full"
           onMouseLeave={() => setHover(null)}
           role="img"
-          aria-label="Rating w kolejnych meczach"
+          aria-label="Ocena HarnasHub w kolejnych meczach"
         >
           {ticks.map((tick) => (
             <g key={tick}>

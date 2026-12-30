@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { mockFetch, renderWithProviders } from '../../../test/renderWithProviders'
 import { RosterBoard } from './RosterBoard'
@@ -33,5 +34,20 @@ describe('RosterBoard', () => {
     expect(bench).toHaveTextContent('Stary')
     expect(screen.queryByText('Pozostali')).not.toBeInTheDocument()
     expect(screen.queryByText(/stand-in/i)).not.toBeInTheDocument()
+  })
+
+  it('keeps a coach who does not play off the bench but still lets them join the five', async () => {
+    mockFetch([member, { ...member, id: 'u2', displayName: 'Kuba', isCoach: true }])
+    renderWithProviders(<RosterBoard />)
+
+    const coaches = (await screen.findByRole('heading', { name: 'Trener (nie gra w meczach)' }))
+      .parentElement!
+    expect(coaches).toHaveTextContent('Kuba')
+    expect(screen.getByRole('heading', { name: 'Ławka' }).parentElement).not.toHaveTextContent('Kuba')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Przenieś: Kuba' }))
+
+    expect(screen.getByRole('menuitem', { name: 'Przenieś do głównego składu' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Przenieś na ławkę' })).not.toBeInTheDocument()
   })
 })

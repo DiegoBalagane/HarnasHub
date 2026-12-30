@@ -8,7 +8,7 @@ import { useAdminStatus } from '../hooks/useAdminStatus'
 
 const reasons: Record<Exclude<StorageOwnership, 'NotConfigured' | 'Owned'>, string> = {
   SharedBucket:
-    'Z tego samego magazynu korzysta inna baza, czyli inne środowisko. Każde środowisko musi mieć własny S3__BucketName.',
+    'Z tego samego magazynu korzysta inna baza, czyli inne środowisko. Każde środowisko musi mieć własny magazyn (ustawienie S3__BucketName na serwerze).',
   UnknownFiles: 'W magazynie są pliki meczów, których ta baza nie zna. Mogą należeć do innego środowiska.',
   RestoredDatabase:
     'Baza wygląda na przywróconą z kopii. Pliki dodane po zrobieniu kopii wyglądają dla niej na niepotrzebne.',
@@ -51,7 +51,7 @@ export function StorageOwnershipWarning() {
       {confirming && (
         <ConfirmDialog
           title="Przypisać magazyn do tego środowiska?"
-          message="Potwierdź dopiero po sprawdzeniu, że żadne inne środowisko nie używa tego bucketa. Pliki, których ta baza nie zna, zostaną skasowane przy najbliższym sprzątaniu i nie da się ich odzyskać."
+          message="Potwierdź dopiero po sprawdzeniu, że żadne inne środowisko nie używa tego magazynu. Pliki, których ta baza nie zna, zostaną skasowane przy najbliższym sprzątaniu i nie da się ich odzyskać."
           confirmLabel="Przypisz"
           confirmingLabel="Zapisywanie…"
           isConfirming={claim.isPending}

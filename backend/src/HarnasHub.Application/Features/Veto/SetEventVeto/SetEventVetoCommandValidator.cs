@@ -19,7 +19,7 @@ public class SetEventVetoCommandValidator : AbstractValidator<SetEventVetoComman
 			.Must(steps => steps.Select(s => s.MapName).Distinct().Count() == steps.Count)
 			.WithMessage("Każda mapa może wystąpić w veto tylko raz.")
 			.Must(steps => steps.SkipLast(1).All(s => s.Action != VetoAction.Decider))
-			.WithMessage("Decider może być tylko ostatnim krokiem veto.");
+			.WithMessage("Mapa decydująca może być tylko ostatnim krokiem veto.");
 
 		RuleForEach(x => x.Steps).ChildRules(step =>
 		{

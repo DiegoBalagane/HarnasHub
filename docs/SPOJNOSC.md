@@ -37,16 +37,23 @@ Nie powtarzam rzeczy naprawionych po [UX-AUDYT.md](UX-AUDYT.md).
 
 | Nr | Rola | Ekran | Problem | Propozycja | Status |
 |---|---|---|---|---|---|
-| P1 | Wszyscy | Menu | „Info” nie mówi, co tam jest. | „Zasady i informacje” albo nazwy sekcji. | 💡 |
-| P2 | Gracz | Ustawienia | Kolor i znak pinezki bez informacji, gdzie ta pinezka się pojawia. | Dopisać „widać ją w Playbook → Pozycje”. | 💡 |
-| P3 | Wszyscy | Playbook → Granaty | „(własne wpisy; trener i manager wszystkie)” jest nieczytelne. | „Możesz zmieniać swoje wpisy.” dla zawodnika, nic dla kadry. | 💡 |
-| P4 | Wszyscy | Arkusz meczu | „Nie ma takiego wydarzenia” bez drogi powrotnej. | Link do Kalendarza. | 💡 |
-| P5 | Trener | Skład, formularz zadania | Niegrający trener jest wśród kolumn do przeciągania i wśród adresatów zadań. | Zdecydować, czy trener dostaje zadania; jeśli nie, ukryć. | 💡 |
-| P6 | Trener | Dzisiaj → cele | Kadra widzi domyślnie „Moje”, co dla trenera jest puste. | Domyślnie „Drużyna” dla trenera. | 💡 |
-| P7 | Wszyscy | Cele | Usunięcie celu bez potwierdzenia. | Dodać potwierdzenie. | 💡 |
-| P8 | Wszyscy | Rozwój | „Rating HH” nic nie mówi. | „Ocena HarnasHub”. | 💡 |
-| P9 | Trener | Edytor veto | „Decider” to żargon. | „Mapa decydująca”. | 💡 |
-| P10 | Manager | Panel admina → model i przeliczanie | „Stare cechy”, „bucket”. | Przepisać prostym językiem. | 💡 |
-| P11 | Trener, Manager | Rywal → raport | Gdy nie ma nadchodzącego meczu, nie ma przycisku planu i nie wiadomo dlaczego. | Dopisać „Dodaj mecz z tym rywalem w Kalendarzu, żeby utworzyć plan”. | 💡 |
-| P12 | Wszyscy | Skuteczność taktyk | Przypis „pozycje z pierwszych 25 s, granaty z 40 s” jest techniczny. | „Porównujemy początek rundy.” | 💡 |
-| P13 | Wszyscy | Playbook | Nazwa „Tablice” nie mówi, że chodzi o rysowanie na radarze. | „Tablice taktyczne” (jeśli zmieści się na telefonie). | 💡 |
+| P1 | Wszyscy | Menu | „Info” nie mówi, co tam jest. | „Zasady i informacje” albo nazwy sekcji. | ✅ |
+| P2 | Gracz | Ustawienia | Kolor i znak pinezki bez informacji, gdzie ta pinezka się pojawia. | Dopisać „widać ją w Playbook → Pozycje”. | ✅ |
+| P3 | Wszyscy | Playbook → Granaty | „(własne wpisy; trener i manager wszystkie)” jest nieczytelne. | „Możesz zmieniać swoje wpisy.” dla zawodnika, nic dla kadry. | ✅ |
+| P4 | Wszyscy | Arkusz meczu | „Nie ma takiego wydarzenia” bez drogi powrotnej. | Link do Kalendarza. | ✅ |
+| P5 | Trener | Skład, formularz zadania | Niegrający trener jest wśród kolumn do przeciągania i wśród adresatów zadań. | Zdecydować, czy trener dostaje zadania; jeśli nie, ukryć. | ✅ |
+| P6 | Trener | Dzisiaj → cele | Kadra widzi domyślnie „Moje”, co dla trenera jest puste. | Domyślnie „Drużyna” dla trenera. | ✅ |
+| P7 | Wszyscy | Cele | Usunięcie celu bez potwierdzenia. | Dodać potwierdzenie. | ✅ |
+| P8 | Wszyscy | Rozwój | „Rating HH” nic nie mówi. | „Ocena HarnasHub”. | ✅ |
+| P9 | Trener | Edytor veto | „Decider” to żargon. | „Mapa decydująca”. | ✅ |
+| P10 | Manager | Panel admina → model i przeliczanie | „Stare cechy”, „bucket”. | Przepisać prostym językiem. | ✅ |
+| P11 | Trener, Manager | Rywal → raport | Gdy nie ma nadchodzącego meczu, nie ma przycisku planu i nie wiadomo dlaczego. | Dopisać „Dodaj mecz z tym rywalem w Kalendarzu, żeby utworzyć plan”. | ✅ |
+| P12 | Wszyscy | Skuteczność taktyk | Przypis „pozycje z pierwszych 25 s, granaty z 40 s” jest techniczny. | „Porównujemy początek rundy.” | ✅ |
+| P13 | Wszyscy | Playbook | Nazwa „Tablice” nie mówi, że chodzi o rysowanie na radarze. | „Tablice taktyczne” (jeśli zmieści się na telefonie). | ✅ |
+
+Rozstrzygnięcia przy naprawie:
+
+- P1: „Serwery i linki” (na tej stronie są adresy serwerów, linki i konfiguracje, zasad tam nie ma).
+- P5: trener spoza głównej piątki nie jest adresatem zadań; w Składzie ma osobny blok pod kolumnami z opcją przeniesienia do głównego składu. Backend nadal przyjmie zadanie dla trenera.
+- P6: karta celów jest w Rozwoju (nie na Dzisiaj). Kadra ma w niej widok „Drużyna”; niegrający trener zaczyna od niego.
+- P13: „Tablice taktyczne” — zakładki na telefonie przewijają się w bok, więc się mieszczą.

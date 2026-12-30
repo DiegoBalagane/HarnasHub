@@ -22,7 +22,7 @@ public static partial class ModelEvaluator
 		Better(GateCheck.BeatsConstant, result.AgainstConstant, series, "zgadywania jednej stałej szansy"),
 		result.CalibrationError is { } error
 			? Criterion(GateCheck.Calibration, error <= Limits.MaximumCalibrationError,
-				$"Średni błąd kalibracji: {Points(error)} p.p. (limit {Points(Limits.MaximumCalibrationError)} p.p.).")
+				$"Szanse podawane przez model mylą się średnio o {Points(error)} pkt proc. (dopuszczalnie {Points(Limits.MaximumCalibrationError)}).")
 			: NoData(GateCheck.Calibration),
 		OwnMatches(result),
 		NotWorseThanActive(result, hasActive)
@@ -67,7 +67,7 @@ public static partial class ModelEvaluator
 		if (result.ActiveLogLoss is not { } active || result.ModelLogLoss is not { } model)
 		{
 			return new GateCriterion(GateCheck.NotWorseThanActive, GateStatus.NotApplicable,
-				hasActive ? "Włączonej wersji nie da się porównać (inne cechy lub brak danych)." : "Żadna wersja nie jest włączona.");
+				hasActive ? "Włączonej wersji nie da się porównać (powstała w starszej wersji aplikacji albo brakuje danych)." : "Żadna wersja nie jest włączona.");
 		}
 
 		return Criterion(GateCheck.NotWorseThanActive, model <= active,

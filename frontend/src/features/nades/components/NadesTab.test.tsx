@@ -75,6 +75,7 @@ describe('NadesTab', () => {
     const pin = await screen.findByRole('button', { name: 'Smoke na CT' })
     expect(screen.queryByRole('button', { name: 'Edytuj' })).not.toBeInTheDocument()
 
+    expect(screen.getByText(/Możesz zmieniać swoje wpisy\./)).toBeInTheDocument()
     await user.click(pin)
     expect(screen.getByRole('button', { name: 'Zamknij' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Usuń pozycję z mapy' })).not.toBeInTheDocument()

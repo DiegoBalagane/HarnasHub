@@ -94,7 +94,7 @@ export function AdvancedStatsTab() {
             <AdvancedStatsTable players={data.players} />
           </div>
           <div className="flex flex-col gap-2">
-            <h2 className="font-medium">Rating na mapach</h2>
+            <h2 className="font-medium">Ocena HarnasHub na mapach</h2>
             <MapRatingHeatmap players={data.players} cells={data.mapCells} />
           </div>
           <div className="flex flex-col gap-2">

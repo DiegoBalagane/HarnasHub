@@ -25,8 +25,8 @@ export function StatsRecalculationTab() {
   return (
     <div className="flex max-w-3xl flex-col items-start gap-3">
       <p className="text-sm text-text-muted">
-        Liczy na nowo KAST, entry, K/D/A i Rating HH z zapisanych demek, według obecnych zasad. Samo nic się
-        nie zmienia: najpierw zobaczysz podgląd.
+        Liczy od nowa statystyki zawodników (K/D/A, KAST, pierwsze zabójstwa rundy i Ocenę HarnasHub) z
+        zapisanych demek, według obecnych zasad. Samo nic się nie zmienia: najpierw zobaczysz podgląd.
       </p>
       <Button
         variant="secondary"
@@ -45,8 +45,8 @@ export function StatsRecalculationTab() {
         <>
           <p role="status" className="text-sm text-text">
             {report.applied ? 'Zapisano. ' : 'Podgląd, nic nie zapisano. '}
-            Sprawdzone mecze: {report.matchesChecked}. Zmienione wiersze: {report.changes.length}. Pominięte:{' '}
-            {report.skipped.length}.
+            Sprawdzone mecze: {report.matchesChecked}. Zmienione wyniki zawodników: {report.changes.length}.
+            Pominięte: {report.skipped.length}.
           </p>
           <div className="w-full">
             <RecalculationReportView report={report} />
@@ -77,7 +77,7 @@ export function StatsRecalculationTab() {
       {confirming && report && (
         <ConfirmDialog
           title="Zapisać przeliczone statystyki?"
-          message={`Zmienionych wierszy: ${report.changes.length}. Stare wartości zostaną nadpisane.`}
+          message={`Zmienione wyniki zawodników: ${report.changes.length}. Stare wartości zostaną nadpisane.`}
           confirmLabel="Zapisz"
           confirmingLabel="Zapisywanie…"
           isConfirming={run.isPending}

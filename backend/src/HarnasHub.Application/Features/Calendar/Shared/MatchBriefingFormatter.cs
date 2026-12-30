@@ -55,7 +55,7 @@ public static class MatchBriefingFormatter
 		return DiscordMessage.WithFooter(sb.ToString(), link);
 	}
 
-	/// <summary>One line from the BO1 plan, e.g. "my ban Nuke → oni ban Mirage → decider Inferno"; null without a BO1 plan.</summary>
+	/// <summary>One line from the BO1 plan, e.g. "my ban Nuke → oni ban Mirage → mapa decydująca Inferno"; null without a BO1 plan.</summary>
 	public static string? VetoLine(OpponentReportDto report)
 	{
 		var plan = report.VetoPlans.FirstOrDefault(p => string.Equals(p.Format, "Bo1", StringComparison.OrdinalIgnoreCase));
@@ -95,7 +95,7 @@ public static class MatchBriefingFormatter
 	{
 		var who = string.Equals(step.Actor, "Us", StringComparison.OrdinalIgnoreCase) ? "my" : "oni";
 		return string.Equals(step.Action, "Decider", StringComparison.OrdinalIgnoreCase)
-			? $"decider {step.MapName}"
+			? $"mapa decydująca {step.MapName}"
 			: $"{who} {step.Action.ToLowerInvariant()} {step.MapName}";
 	}
 

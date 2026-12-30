@@ -46,9 +46,9 @@ function AdvancedStatsTableInner({ players }: AdvancedStatsTableProps) {
                     event.preventDefault()
                     handleSort(column.key)
                   }}
-                  className={`h-11 cursor-pointer select-none whitespace-nowrap pr-3 font-normal hover:text-text-muted ${
-                    sortKey === column.key ? 'text-text' : ''
-                  }`}
+                  className={`h-11 cursor-pointer select-none pr-3 font-normal hover:text-text-muted ${
+                    column.key === 'rating' ? '' : 'whitespace-nowrap'
+                  } ${sortKey === column.key ? 'text-text' : ''}`}
                 >
                   {column.label}
                   {sortKey === column.key && (

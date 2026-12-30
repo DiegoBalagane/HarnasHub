@@ -28,8 +28,8 @@ export const TacticEffectivenessSection = memo(function TacticEffectivenessSecti
         <>
           <p className="mt-1 text-xs text-text-subtle">
             {data.matchesAnalyzed} meczów, {data.roundsMatched}/{data.roundsAnalyzed} rund dopasowanych
-            {data.matchesSkipped > 0 ? ` · pominięto ${data.matchesSkipped}` : ''} · pozycje z pierwszych 25
-            s, granaty z 40 s
+            {data.matchesSkipped > 0 ? ` · pominięto ${data.matchesSkipped}` : ''}. Porównujemy początek
+            rundy.
           </p>
           {data.tactics.length === 0 ? (
             <p className="mt-1 text-sm text-text-subtle">Brak taktyk na tej mapie.</p>

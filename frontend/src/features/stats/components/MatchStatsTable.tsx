@@ -10,7 +10,7 @@ const columns: readonly { label: string; title?: string; value: (stat: PlayerMat
   { label: 'ADR', title: 'Średnie obrażenia na rundę', value: (s) => s.adr.toFixed(0) },
   { label: 'HS%', title: 'Procent zabójstw w głowę', value: (s) => s.headshotPercentage.toFixed(0) },
   {
-    label: 'Rating HH',
+    label: 'Ocena HarnasHub',
     title: RATING_HINT,
     value: (s) => s.rating.toFixed(2),
   },
@@ -57,7 +57,11 @@ export const MatchStatsTable = memo(function MatchStatsTable({
           <tr>
             <th className="sticky left-0 bg-surface-card py-2 font-normal">Gracz</th>
             {columns.map((column) => (
-              <th key={column.label} className="py-2 font-normal" title={column.title}>
+              <th
+                key={column.label}
+                className={`py-2 font-normal ${column.title === RATING_HINT ? 'whitespace-normal' : ''}`}
+                title={column.title}
+              >
                 {column.label}
               </th>
             ))}

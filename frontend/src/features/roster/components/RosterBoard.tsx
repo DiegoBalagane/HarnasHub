@@ -4,6 +4,7 @@ import { Menu } from '../../../components/ui/Menu'
 import type { TeamMember } from '../../../services/rosterApi'
 import { useRoster } from '../hooks/useRoster'
 import { useUpdateRosterSlot } from '../hooks/useRosterOptimistic'
+import { playsMatches } from '../labels'
 
 type ColumnId = 'Main' | 'Bench'
 const maxMainRosterSize = 5
@@ -51,7 +52,8 @@ function MemberCard({
         items={columns
           .filter((column) => column.id !== columnFor(member))
           .map((column) => ({
-            label: column.moveLabel,
+            // A coach leaving the five does not go to the bench but back to the coach block.
+            label: member.isCoach && column.id === 'Bench' ? 'Usuń z głównego składu' : column.moveLabel,
             disabled: column.id === 'Main' && isMainFull,
             onSelect: () => onMove(column.id),
           }))}
@@ -91,13 +93,16 @@ function Column({
   )
 }
 
-/** Coach/Manager board picking the main five (everyone else is bench), by dragging or from each card's menu. */
+/** Coach/Manager board picking the main five (every other player is bench), by dragging or from each card's menu.
+ * A coach outside the five is listed below the columns, so they can still be moved in. */
 export function RosterBoard() {
   const { data: roster } = useRoster()
   const updateRosterSlot = useUpdateRosterSlot()
 
   const members = (roster ?? []).filter((member) => member.role !== 'Guest')
   const isMainFull = members.filter((member) => member.rosterSlot === 'Main').length >= maxMainRosterSize
+  const players = members.filter(playsMatches)
+  const coaches = members.filter((member) => !playsMatches(member))
 
   function move(userId: string, column: ColumnId) {
     const member = members.find((candidate) => candidate.id === userId)
@@ -110,6 +115,15 @@ export function RosterBoard() {
     if (over) move(String(active.id), over.id as ColumnId)
   }
 
+  const renderCard = (member: TeamMember) => (
+    <MemberCard
+      key={member.id}
+      member={member}
+      isMainFull={isMainFull}
+      onMove={(target) => move(member.id, target)}
+    />
+  )
+
   return (
     <Card>
       <DndContext onDragEnd={handleDragEnd}>
@@ -121,19 +135,16 @@ export function RosterBoard() {
               title={column.title}
               isFull={column.id === 'Main' && isMainFull}
             >
-              {members
-                .filter((member) => columnFor(member) === column.id)
-                .map((member) => (
-                  <MemberCard
-                    key={member.id}
-                    member={member}
-                    isMainFull={isMainFull}
-                    onMove={(target) => move(member.id, target)}
-                  />
-                ))}
+              {players.filter((member) => columnFor(member) === column.id).map(renderCard)}
             </Column>
           ))}
         </div>
+        {coaches.length > 0 && (
+          <div className="mt-3 flex flex-col gap-2">
+            <h3 className="text-sm font-medium text-text-muted">Trener (nie gra w meczach)</h3>
+            {coaches.map(renderCard)}
+          </div>
+        )}
       </DndContext>
     </Card>
   )

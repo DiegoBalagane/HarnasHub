@@ -30,7 +30,7 @@ const cards: IntegrationCard[] = [
   {
     key: 's3Configured',
     title: 'Storage S3',
-    enables: 'Wgrywanie dużych plików: demek i teł tablic analizy.',
+    enables: 'Wgrywanie dużych plików: demek i teł tablic taktycznych.',
     setup: 'Ustaw S3__Endpoint, S3__AccessKey, S3__SecretKey i S3__BucketName.',
   },
   {

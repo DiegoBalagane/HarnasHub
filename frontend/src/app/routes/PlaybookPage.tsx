@@ -25,7 +25,7 @@ const playbookTabs = [
   { id: 'nades', label: 'Granaty' },
   { id: 'tactics', label: 'Taktyki' },
   { id: 'best', label: 'Z demek' },
-  { id: 'boards', label: 'Tablice' },
+  { id: 'boards', label: 'Tablice taktyczne' },
   { id: 'materials', label: 'Materiały' },
   { id: 'pool', label: 'Pula map' },
   { id: 'stats', label: 'Statystyki map' },

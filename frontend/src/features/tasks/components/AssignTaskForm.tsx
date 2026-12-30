@@ -8,6 +8,7 @@ import { TASK_LIMITS } from '../../../constants'
 import { ApiError } from '../../../services/apiClient'
 import { useMaterials } from '../../materials/hooks/useMaterials'
 import { useRoster } from '../../roster/hooks/useRoster'
+import { playsMatches } from '../../roster/labels'
 import { useAssignTask } from '../hooks/useTasks'
 import { useUnsavedWork } from '../../../components/useUnsavedWork'
 
@@ -93,16 +94,14 @@ export function AssignTaskForm({ onDone, initialTitle = '', initialDescription =
       <fieldset>
         <legend className="text-sm font-medium">Zawodnicy (można zaznaczyć kilku)</legend>
         <div className="max-h-48 overflow-y-auto rounded-lg bg-surface-raised px-2">
-          {roster
-            ?.filter((member) => member.role !== 'Guest')
-            .map((member) => (
-              <Checkbox
-                key={member.id}
-                label={member.inGameNickname ?? member.displayName}
-                checked={assignedToUserIds.includes(member.id)}
-                onChange={() => toggleAssignee(member.id)}
-              />
-            ))}
+          {roster?.filter(playsMatches).map((member) => (
+            <Checkbox
+              key={member.id}
+              label={member.inGameNickname ?? member.displayName}
+              checked={assignedToUserIds.includes(member.id)}
+              onChange={() => toggleAssignee(member.id)}
+            />
+          ))}
         </div>
       </fieldset>
 
