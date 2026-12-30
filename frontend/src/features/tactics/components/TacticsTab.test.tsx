@@ -76,6 +76,14 @@ describe('TacticsTab', () => {
   it('lets a manager add a moment and save the whole tactic', async () => {
     useAuthStore.setState({ role: 'Manager' })
     const fetchMock = stubTactic()
+    // Like the server, keeps what was saved and answers with it from then on.
+    const answer = fetchMock.getMockImplementation()!
+    let stored = tactic
+    fetchMock.mockImplementation(async (input, init) => {
+      if (!String(input).includes('/api/tactics/t1')) return answer(input, init)
+      if (init?.method === 'PUT') stored = { ...stored, ...JSON.parse(String(init.body)) }
+      return new Response(JSON.stringify(stored), { status: 200 })
+    })
     renderWithProviders(<TacticsTab />, { route: '/playbook?tactic=t1' })
 
     await userEvent.click(await screen.findByRole('radio', { name: 'Edycja' }))

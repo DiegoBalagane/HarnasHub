@@ -34,7 +34,7 @@ public static class TrainingTimelines
 					id, $"{namePrefix}{id}", teamA.Contains(id) ? MapSide.T : MapSide.CT, 4000, 0, 0, 100, true, false, null)).ToList()))
 				.ToList(),
 			Positions = rounds.SelectMany(r => teamA.Concat(teamB)
-				.Select(id => new DemoPlayerTrack(r.Number, id, MapSide.T, 0, [], null, [100], []))).ToList(),
+				.Select(id => new DemoPlayerTrack(r.Number, id, MapSide.T, 0, [0, 0, 0], null, [100], []))).ToList(),
 			Damage = [new DemoRoundDamage(2, teamA[0], 100)]
 		};
 	}

@@ -23,7 +23,7 @@ public class ImportTacticFromDemoHandlerTests
 		var handler = CreateHandler(dbContext, notifier);
 
 		var command = Command(addToLibrary: false,
-			Nade(GrenadeType.Flash, 30f, landX: 0.7f, thrower: "ola"),
+			Nade(GrenadeType.Flash, 30.5f, landX: 0.7f, thrower: "ola"),
 			Nade(GrenadeType.Smoke, 14.2f, landX: 0.3f),
 			Nade(GrenadeType.Molotov, 20f));
 		var result = await handler.Handle(command, CancellationToken.None);

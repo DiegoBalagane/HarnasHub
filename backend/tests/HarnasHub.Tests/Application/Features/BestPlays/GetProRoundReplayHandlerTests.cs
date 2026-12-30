@@ -46,9 +46,14 @@ public class GetProRoundReplayHandlerTests
 		var id = await SeedAsync();
 
 		Assert.Equal("BestPlays.DemoNotFound", (await Handle(Guid.NewGuid(), 2, MapSide.T)).FirstError.Code);
-		Assert.Equal(MatchAnalysisErrors.RoundNotFound, (await Handle(id, 99, MapSide.T)).FirstError);
+
+		// The missing file comes first: a timeline once read stays cached and would hide it.
+		var stored = _storage.Objects.ToList();
 		_storage.Objects.Clear();
 		Assert.Equal(MatchAnalysisErrors.TimelineUnavailable, (await Handle(id, 2, MapSide.T)).FirstError);
+
+		stored.ForEach(o => _storage.Objects.Add(o.Key, o.Value));
+		Assert.Equal(MatchAnalysisErrors.RoundNotFound, (await Handle(id, 99, MapSide.T)).FirstError);
 	}
 
 	#endregion
