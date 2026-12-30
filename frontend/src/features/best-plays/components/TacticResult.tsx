@@ -11,7 +11,13 @@ import { formatRoundTime } from '../../tactics/components/import/demoImport'
 import { TacticPlayback, type PlaybackContent } from '../../tactics/components/playback/TacticPlayback'
 import { economyLabels } from '../../tactics/labels'
 import { useSaveBestTactic } from '../hooks/useBestPlays'
-import { expectedSentence, formatPercent, rangeSentence, tacticSummary } from '../labels'
+import {
+  expectedSentence,
+  formatPercent,
+  rangeSentence,
+  RESULT_HEADER_HEIGHT,
+  tacticSummary,
+} from '../labels'
 import { toTacticPayload, type SaveTacticValues } from '../payloads'
 import { useSavedPlaysStore } from '../stores/useSavedPlaysStore'
 import { EvidenceBadge } from './EvidenceBadge'
@@ -90,37 +96,42 @@ export function TacticResult({ tactic, plays, savedKey, swipe }: TacticResultPro
   return (
     <article className="flex w-full min-w-0 flex-col gap-3">
       <header className="flex flex-col gap-1" {...swipe}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="min-w-0 text-lg font-semibold break-words">{tactic.name}</h2>
           <EvidenceBadge evidence={tactic.evidence} />
+          <p className="text-sm text-text-muted">
+            {mapName} · {mapSideLabels[side]} · {economyLabels[tactic.economy]}
+          </p>
         </div>
-        <p className="text-sm text-text-muted">
-          {mapName} · {mapSideLabels[side]} · {economyLabels[tactic.economy]}
-        </p>
         <p className="text-sm">{tacticSummary(tactic)}</p>
       </header>
 
-      <TacticPlayback content={content} stepIndex={stepIndex} onStepChange={setStepIndex} />
-
-      <div className="flex flex-wrap items-center gap-2">
-        {savedId ? (
-          <Link
-            to={`/playbook?${new URLSearchParams({ tab: 'tactics', map: mapName, tactic: savedId })}`}
-            className="flex min-h-11 items-center text-sm text-primary-400 underline"
-          >
-            Zapisano — otwórz taktykę
-          </Link>
-        ) : (
-          <Button aria-haspopup="dialog" disabled={save.isPending} onClick={() => setIsSaving(true)}>
-            Zapisz do Playbooka
+      <TacticPlayback
+        content={content}
+        stepIndex={stepIndex}
+        onStepChange={setStepIndex}
+        taken={RESULT_HEADER_HEIGHT}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {savedId ? (
+            <Link
+              to={`/playbook?${new URLSearchParams({ tab: 'tactics', map: mapName, tactic: savedId })}`}
+              className="flex min-h-11 items-center text-sm text-primary-400 underline"
+            >
+              Zapisano — otwórz taktykę
+            </Link>
+          ) : (
+            <Button aria-haspopup="dialog" disabled={save.isPending} onClick={() => setIsSaving(true)}>
+              Zapisz do Playbooka
+            </Button>
+          )}
+          <Button variant="secondary" aria-haspopup="dialog" onClick={() => setIsReplaying(true)}>
+            Zobacz całą rundę
           </Button>
-        )}
-        <Button variant="secondary" aria-haspopup="dialog" onClick={() => setIsReplaying(true)}>
-          Zobacz całą rundę
-        </Button>
-      </div>
+        </div>
 
-      <TacticDetails tactic={tactic} side={side} />
+        <TacticDetails tactic={tactic} side={side} />
+      </TacticPlayback>
 
       {isSaving && (
         <Modal title="Zapisz taktykę" onClose={() => setIsSaving(false)}>

@@ -144,6 +144,7 @@ export function EditorRadar({
     <button
       key={id}
       type="button"
+      data-compact
       aria-label={`${label} – przeciągnij lub przesuń strzałkami`}
       onPointerDown={(event) => drag.start(event, { id, ...spot })}
       onKeyDown={(event) => handleKey(event, id, spot)}
@@ -231,7 +232,7 @@ export function EditorRadar({
                 if (event.detail === 0)
                   onChange(setPosition(draft, stepIndex, player.slot, { x: 0.5, y: 0.5 }))
               }}
-              className={`flex h-9 w-9 cursor-grab touch-none items-center justify-center rounded-full text-sm font-bold text-surface-page opacity-80 ${sideStyles[side].badge}`}
+              className={`flex h-11 w-11 cursor-grab touch-none items-center justify-center rounded-full text-sm font-bold text-surface-page opacity-80 ${sideStyles[side].badge}`}
             >
               {player.slot}
             </button>

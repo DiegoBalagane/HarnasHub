@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { moveFocusByKey } from './rovingKeys'
 
 /** One tab definition. */
@@ -18,8 +18,22 @@ interface TabsProps<T extends string> {
 
 /** Underlined tab bar: scrolls sideways on phones, arrow keys move between tabs. */
 function TabsInner<T extends string>({ tabs, value, onChange, className = '', idBase }: TabsProps<T>) {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  // Scrolls the bar itself, so a tab opened from a link is not left off screen on a phone.
+  useEffect(() => {
+    const list = listRef.current
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!list || !tab) return
+    const offset = tab.offsetLeft - list.offsetLeft
+    if (offset < list.scrollLeft || offset + tab.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = offset
+    }
+  }, [value])
+
   return (
     <div
+      ref={listRef}
       className={`flex max-w-full gap-1 overflow-x-auto border-b border-surface-border sm:flex-wrap ${className}`}
       role="tablist"
       onKeyDown={(event) => {

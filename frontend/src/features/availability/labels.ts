@@ -3,7 +3,7 @@ import type { DayStatus } from '../../services/availabilityApi'
 export const dayStatusLabels: Record<DayStatus, string> = {
   Available: 'Dostępny',
   PartiallyAvailable: 'Częściowo dostępny',
-  Off: 'Off',
+  Off: 'Nie gra',
   NotSet: 'Brak odpowiedzi',
 }
 

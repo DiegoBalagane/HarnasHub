@@ -40,6 +40,8 @@ export const NadePin = memo(function NadePin({
     >
       <button
         type="button"
+        // Stays round on the radar; the pseudo-element keeps the touch target large.
+        data-compact
         title={nade.title}
         aria-label={nade.title}
         aria-pressed={isSelected}
@@ -48,7 +50,7 @@ export const NadePin = memo(function NadePin({
         onClick={(event) => {
           if (!canEdit || event.detail === 0) onOpen(nade.id)
         }}
-        className={`flex h-7 w-7 items-center justify-center rounded-full border border-black/40 text-xs font-bold text-surface-page shadow-md ${grenadeTypeColors[nade.type]} ${
+        className={`relative flex h-7 w-7 items-center justify-center rounded-full border border-black/40 text-xs font-bold text-surface-page shadow-md after:absolute after:-inset-2 ${grenadeTypeColors[nade.type]} ${
           canEdit ? 'cursor-grab touch-none active:cursor-grabbing' : 'cursor-pointer'
         } ${isDragging ? 'ring-2 ring-white' : ''} ${isSelected ? 'ring-2 ring-primary-300' : ''}`}
       >

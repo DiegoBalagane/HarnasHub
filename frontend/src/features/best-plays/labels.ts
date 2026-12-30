@@ -1,6 +1,10 @@
 import type { BestNade, BestTactic, Estimate, EvidenceLevel } from '../../services/bestPlaysApi'
 import { plural } from '../opponentReport/demoLabels'
 
+/** What stands around the radar of a result on desktop: page header, generate bar, pager, result heading and the
+ * playback controls. */
+export const RESULT_HEADER_HEIGHT = '27rem'
+
 /** Fixed sentence shown under every result. */
 export const DISCLAIMER = 'To zależności z rozegranych rund, nie dowód, że granat lub taktyka wygrywa rundę.'
 
@@ -64,3 +68,6 @@ export function comparedToAverage({ value, low, high }: Estimate): string {
 /** Per-throw number, "brak danych" when it was not collected. */
 export const formatPerThrow = (value: number | null) =>
   value === null ? 'brak danych' : decimal.format(value)
+
+/** The grenade view has the play button and the legend under the radar, so it leaves more room. */
+export const NADE_HEADER_HEIGHT = '30rem'
