@@ -5,15 +5,20 @@ import { SectionLoading } from '../../../components/ui/SectionStates'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useRoster } from '../../roster/hooks/useRoster'
-import { playsMatches } from '../../roster/labels'
+import type { TeamMember } from '../../../services/rosterApi'
 import { PlayerGoals } from './PlayerGoals'
 import { TeamGoals } from './TeamGoals'
 
 const mine = 'mine'
 const team = 'team'
 
+/** The server takes goals for the squad only: no Guests and no coach, one in the main five included. */
+function canHaveGoals(member: Pick<TeamMember, 'role' | 'isCoach'>): boolean {
+  return member.role !== 'Guest' && !member.isCoach
+}
+
 /** "Nad czym pracuję": goals with progress over the latest matches; the staff can pick any player or the whole
- * team. A coach who does not play has no goals of their own, so they start on the team. */
+ * team. A coach has no goals of their own, so they start on the team. */
 export function GoalsCard() {
   const canManage = useIsCoachOrManager()
   const ownId = useAuthStore((state) => state.userId)
@@ -22,12 +27,12 @@ export function GoalsCard() {
   const { data: roster, isPending: isRosterPending } = useRoster()
 
   const me = roster?.find((member) => member.id === ownId)
-  const hasOwnGoals = !me || playsMatches(me)
+  const hasOwnGoals = !me || canHaveGoals(me)
   const view = canManage ? (picked ?? (hasOwnGoals ? mine : team)) : mine
   // Only a coach's starting view depends on the roster, so nobody else waits for it.
   const isChoosingView = canManage && isCoach && picked === null && isRosterPending
   const players = (roster ?? [])
-    .filter(playsMatches)
+    .filter(canHaveGoals)
     .map((member) => ({ id: member.id, name: member.inGameNickname ?? member.displayName }))
 
   return (

@@ -59,21 +59,32 @@ describe('GoalsCard', () => {
     )
   })
 
-  it('starts a coach who does not play on the whole team', async () => {
-    isStaff = true
-    useAuthStore.setState({ userId: 'me', isCoach: true })
-    stubRoutes({
-      '/api/goals': [goal],
-      '/api/roster': [
-        { id: 'me', displayName: 'Trener', inGameNickname: null, role: 'Player', isCoach: true },
-        { id: 'p1', displayName: 'Ann', inGameNickname: null, role: 'Player', isCoach: false },
-      ],
-    })
-    renderWithProviders(<GoalsCard />)
+  it.each(['Bench', 'Main'])(
+    'starts a coach (%s) on the whole team, with no goals of their own',
+    async (slot) => {
+      isStaff = true
+      useAuthStore.setState({ userId: 'me', isCoach: true })
+      stubRoutes({
+        '/api/goals': [goal],
+        '/api/roster': [
+          {
+            id: 'me',
+            displayName: 'Trener',
+            inGameNickname: null,
+            role: 'Player',
+            isCoach: true,
+            rosterSlot: slot,
+          },
+          { id: 'p1', displayName: 'Ann', inGameNickname: null, role: 'Player', isCoach: false },
+        ],
+      })
+      renderWithProviders(<GoalsCard />)
 
-    expect(await screen.findByRole('heading', { name: 'Ann' })).toBeInTheDocument()
-    expect(screen.getByRole('combobox', { name: 'Czyje cele' })).toHaveValue('team')
-    expect(screen.queryByRole('option', { name: 'Moje' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Ustaw cel' })).not.toBeInTheDocument()
-  })
+      expect(await screen.findByRole('heading', { name: 'Ann' })).toBeInTheDocument()
+      expect(screen.getByRole('combobox', { name: 'Czyje cele' })).toHaveValue('team')
+      expect(screen.queryByRole('option', { name: 'Moje' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('option', { name: 'Trener' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Ustaw cel' })).not.toBeInTheDocument()
+    },
+  )
 })
