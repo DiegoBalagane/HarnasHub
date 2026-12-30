@@ -1,5 +1,7 @@
 import {
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type HTMLAttributes,
@@ -20,6 +22,16 @@ export interface RadarThrow {
   to: RadarPoint | null
   /** Shown when hovering a marker. */
   label?: string
+  /** Faded, so that other throws stand out. */
+  dimmed?: boolean
+}
+
+/** A playback clock owned by the caller, which then decides what of each throw is shown at any moment. */
+export interface RadarClock {
+  /** Calls the listener at once and on every change of the time; returns the way to stop. */
+  subscribe: (listener: (t: number) => void) => () => void
+  /** How far a throw's flight is at time `t`: null before it is thrown, 1 once it has landed. */
+  flightAt: (id: string, t: number) => number | null
 }
 
 interface ThrowRadarProps {
@@ -29,6 +41,10 @@ interface ThrowRadarProps {
   markers?: 'both' | 'origin' | 'none'
   /** Off while a point is being dragged, so the flight does not restart on every move. */
   isAnimated?: boolean
+  /** Drives the flights from outside instead of the built-in animation and its button. */
+  clock?: RadarClock
+  /** Off to leave the "replay" button out. */
+  hasReplay?: boolean
   /** Extra layers on the radar (pins, drag handles), positioned in percentages. */
   children?: ReactNode
   /** The box those percentages refer to. */
@@ -54,6 +70,8 @@ export function ThrowRadar({
   throws,
   markers = 'both',
   isAnimated = true,
+  clock,
+  hasReplay = true,
   children,
   surfaceRef,
   surfaceProps,
@@ -63,12 +81,34 @@ export function ThrowRadar({
 }: ThrowRadarProps) {
   const arrowId = useId()
   const [run, setRun] = useState(0)
+  const rootRef = useRef<HTMLDivElement>(null)
   const paths = throws.filter(hasPath)
+
+  // Written straight to the elements, so a playing clock does not render React every frame.
+  useLayoutEffect(() => {
+    if (!clock) return
+    return clock.subscribe((t) => {
+      const elements = rootRef.current?.querySelectorAll<HTMLElement | SVGElement>('[data-throw]') ?? []
+      for (const element of elements) {
+        const item = throws.find((candidate) => candidate.id === element.dataset.throw)
+        if (!item) continue
+        const progress = clock.flightAt(item.id, t)
+        const { part } = element.dataset
+        const isShown =
+          progress !== null && (part === 'to' ? progress >= 1 : part === 'ball' ? progress < 1 : true)
+        element.style.display = isShown ? '' : 'none'
+        if (part === 'ball' && isShown && hasPath(item)) {
+          element.style.left = percent(item.from.x + (item.to.x - item.from.x) * progress)
+          element.style.top = percent(item.from.y + (item.to.y - item.from.y) * progress)
+        }
+      }
+    })
+  })
   // Flights that start on their own are skipped for people who asked for less motion; "replay" always plays.
   const auto = run === 0
 
   return (
-    <div className={`flex w-full flex-col gap-2 ${className}`}>
+    <div ref={rootRef} className={`flex w-full flex-col gap-2 ${className}`}>
       <div
         ref={surfaceRef}
         {...surfaceProps}
@@ -110,7 +150,7 @@ export function ThrowRadar({
               y2: percent(item.to.y),
             }
             return (
-              <g key={item.id}>
+              <g key={item.id} data-throw={item.id} data-part="line" opacity={item.dimmed ? 0.25 : 1}>
                 <line {...line} stroke="#000" strokeOpacity={0.7} strokeWidth={5} strokeLinecap="round" />
                 <line
                   {...line}
@@ -128,16 +168,20 @@ export function ThrowRadar({
             <div key={item.id} className="contents">
               {item.from && (
                 <span
+                  data-throw={item.id}
+                  data-part="from"
                   title={item.label}
                   style={position(item.from)}
-                  className={`pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ${grenadeTypeColors[item.type]}`}
+                  className={`${item.dimmed ? 'opacity-25' : ''} pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ${grenadeTypeColors[item.type]}`}
                 />
               )}
               {markers === 'both' && item.to && (
                 <span
+                  data-throw={item.id}
+                  data-part="to"
                   title={item.label}
                   style={position(item.to)}
-                  className={`pointer-events-none absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/40 text-[10px] font-bold text-surface-page shadow ${grenadeTypeColors[item.type]}`}
+                  className={`${item.dimmed ? 'opacity-25' : ''} pointer-events-none absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/40 text-[10px] font-bold text-surface-page shadow ${grenadeTypeColors[item.type]}`}
                 >
                   {grenadeTypeMarks[item.type]}
                 </span>
@@ -147,7 +191,20 @@ export function ThrowRadar({
 
         {children}
 
-        {isAnimated &&
+        {clock &&
+          paths.map((item) => (
+            <span
+              key={item.id}
+              data-throw={item.id}
+              data-part="ball"
+              aria-hidden="true"
+              style={{ display: 'none' }}
+              className={`pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white ${grenadeTypeColors[item.type]}`}
+            />
+          ))}
+
+        {!clock &&
+          isAnimated &&
           paths.map((item) => (
             // A new key restarts the animation: after "replay" and when an end moves.
             <div
@@ -176,7 +233,7 @@ export function ThrowRadar({
           ))}
       </div>
 
-      {paths.length > 0 && (
+      {!clock && hasReplay && paths.length > 0 && (
         <Button variant="secondary" size="sm" className="self-start" onClick={() => setRun(run + 1)}>
           ▶ Odtwórz lot
         </Button>

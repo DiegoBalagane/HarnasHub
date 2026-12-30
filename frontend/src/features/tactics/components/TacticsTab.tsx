@@ -15,20 +15,37 @@ interface TacticsTabProps {
   mapName?: MapName
 }
 
-/** Playbook "Taktyki" tab: the list, or the tactic named by the `tactic` query parameter. */
+/** Playbook "Taktyki" tab: the list, or the tactic named by the `tactic` query parameter, at the moment in `step`
+ * (counted from 1). */
 export function TacticsTab({ mapName }: TacticsTabProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('tactic')
 
-  function select(tacticId: string | null) {
+  function select(tacticId: string | null, step?: number | null) {
     const next = new URLSearchParams(searchParams)
     if (tacticId) next.set('tactic', tacticId)
     else next.delete('tactic')
+    if (step) next.set('step', String(step))
+    else next.delete('step')
     setSearchParams(next, { replace: tacticId === null })
   }
 
+  function showStep(index: number) {
+    const next = new URLSearchParams(searchParams)
+    next.set('step', String(index + 1))
+    setSearchParams(next, { replace: true })
+  }
+
   if (selectedId) {
-    return <TacticEditor key={selectedId} tacticId={selectedId} onClose={() => select(null)} />
+    return (
+      <TacticEditor
+        key={selectedId}
+        tacticId={selectedId}
+        stepIndex={(Number(searchParams.get('step')) || 1) - 1}
+        onStepChange={showStep}
+        onClose={() => select(null)}
+      />
+    )
   }
 
   const isMine = searchParams.get('mine') === '1'

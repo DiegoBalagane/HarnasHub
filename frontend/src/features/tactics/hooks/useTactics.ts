@@ -43,7 +43,9 @@ export function useUpdateTactic(tacticId: string) {
 
   return useMutation({
     mutationFn: (payload: UpdateTacticPayload) => tacticsApi.updateTactic(tacticId, payload),
-    onSuccess: () => {
+    onSuccess: (saved) => {
+      // At once, so the editor never falls back to the copy from before the save.
+      queryClient.setQueryData(['tactics', 'detail', tacticId], saved)
       queryClient.invalidateQueries({ queryKey: ['tactics'] })
     },
   })

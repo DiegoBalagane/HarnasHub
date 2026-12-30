@@ -1,4 +1,4 @@
-import type { Estimate, Lineup, TacticPosition } from '../../services/bestPlaysApi'
+import type { Estimate, TacticPosition } from '../../services/bestPlaysApi'
 import { plural } from '../opponentReport/demoLabels'
 
 /** Fixed sentence shown above every result. */
@@ -30,21 +30,6 @@ export const formatSample = (rounds: number, series: number) =>
 /** Per-throw number, "brak danych" when it was not collected. */
 export const formatPerThrow = (value: number | null) =>
   value === null ? 'brak danych' : `${decimal.format(value)} na rzut`
-
-const movementLabels: Record<Lineup['movement'], string> = {
-  Standing: 'stojąc',
-  Walking: 'w marszu',
-  Running: 'w biegu',
-  Jumping: 'z wyskoku',
-}
-
-/** "z wyskoku, w kucki". */
-export const formatMovement = ({ movement, crouched }: Lineup) =>
-  `${movementLabels[movement]}${crouched ? ', w kucki' : ''}`
-
-/** Console commands putting a player at the lineup spot (approximate height). */
-export const setposCommand = ({ x, y, z, pitch, yaw }: Lineup) =>
-  `setpos ${x.toFixed(0)} ${y.toFixed(0)} ${z.toFixed(0)}; setang ${pitch.toFixed(1)} ${yaw.toFixed(1)} 0`
 
 /** Zone and share of rounds of a position, used on the card and as the saved point's description. */
 export const positionLabel = ({ zone, share }: TacticPosition) =>
