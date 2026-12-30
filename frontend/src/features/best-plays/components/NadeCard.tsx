@@ -5,17 +5,10 @@ import { Card } from '../../../components/ui/Card'
 import type { BestNade, BestPlays } from '../../../services/bestPlaysApi'
 import type { NadeEntry } from '../../../services/nadesApi'
 import { grenadeTypeLabels } from '../../nades/labels'
+import { formatMovement, setposCommand } from '../../nades/lineup'
 import { formatRoundTime } from '../../tactics/components/import/demoImport'
 import { useSaveBestNade } from '../hooks/useBestPlays'
-import {
-  formatInterval,
-  formatMovement,
-  formatPercent,
-  formatPerThrow,
-  formatPoints,
-  formatSample,
-  setposCommand,
-} from '../labels'
+import { formatInterval, formatPercent, formatPerThrow, formatPoints, formatSample } from '../labels'
 import { useSavedPlaysStore } from '../stores/useSavedPlaysStore'
 import { EvidenceBadge } from './EvidenceBadge'
 

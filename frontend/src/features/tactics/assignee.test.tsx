@@ -37,9 +37,11 @@ describe('MyTacticTasks', () => {
     const onSelect = vi.fn()
     renderWithProviders(<MyTacticTasks onSelect={onSelect} />)
 
-    await userEvent.click(await screen.findByRole('button', { name: /Rzut · moment 2 \(Wejście na A\) · 0:48/ }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Rzut · moment 2 \(Wejście na A\) · 0:48/ }),
+    )
 
-    expect(onSelect).toHaveBeenCalledWith('t1')
+    expect(onSelect).toHaveBeenCalledWith('t1', 2)
   })
 
   it('explains an empty list', async () => {

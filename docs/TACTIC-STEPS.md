@@ -608,6 +608,14 @@ Zasady wspólne: teksty proste, bez skrótów; granaty oznaczone tak, jak ustali
 - Usunięcie momentu pyta o zgodę, gdy moment ma treść. Zapis, `useUnsavedWork` i domyślny podgląd na telefonie jak dziś.
 - Uwaga z dawnej zasady: kliknięcie pustego radaru **nie** dodaje już punktu. Robi to tylko wybrane narzędzie.
 
+### 5.2a Decyzje dopisane przy S6 (dla S7)
+
+- `TacticPlayback` (`features/tactics/components/playback/`): `content = { mapName, side, players, steps }`, `stepIndex`, `onStepChange`, opcjonalnie `mySlots`, `playerNames` (slot → osoba lub rola), `pointDetail` i `children` (pod opisem). Nazwę, ekonomię i przyciski pokazuje wywołujący. Przy zmianie wyniku nadaj mu nowy `key`.
+- `HowToThrow` (`features/nades/components/`): `mapName`, `type`, `lineup`, `from`, opcjonalnie `second`, `zone`, `showRadar={false}`, gdy radar stoi obok. `lineup = null` pokazuje „Brak danych”.
+- `setposCommand` i `formatMovement` są w `features/nades/lineup.ts`. `Lineup` w `bestPlaysApi` nie ma jeszcze `approachX/Y`; `HowToThrow` przyjmuje je jako opcjonalne.
+- `ThrowRadar` dostał parametr `clock` (czas z zewnątrz) i `dimmed` na rzucie.
+- Na telefonie palcem przewija się opis momentu. ←/→ i spacja należą do odtwarzacza, Shift + ←/→ zostaje dla wywołującego.
+
 ### 5.3 Lista taktyk i „Moje zadania”
 
 - Karta: „6 momentów · 9 rzutów” zamiast liczby punktów.

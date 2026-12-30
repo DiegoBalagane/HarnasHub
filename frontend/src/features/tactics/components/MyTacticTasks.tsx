@@ -8,18 +8,21 @@ import { formatRoundTime } from './import/demoImport'
 
 interface MyTacticTasksProps {
   mapName?: MapName
-  onSelect: (tacticId: string) => void
+  /** `step` counts from 1; null for the tactic as a whole. */
+  onSelect: (tacticId: string, step: number | null) => void
 }
+
+const kindLabels = { Throw: 'Rzut', Position: 'Ustawienie', Point: 'Notatka' }
 
 /** "Grasz: Wejście", "Rzut · moment 3 (Wejście na A) · 0:48". */
 function taskHeading(task: MyTacticTask): string {
   if (task.kind === 'Player') return `Grasz: ${task.playerLabel}`
-  const kind = { Throw: 'Rzut', Position: 'Ustawienie', Point: 'Notatka' }[task.kind]
   const time = task.second === null ? '' : ` · ${formatRoundTime(task.second)}`
-  return `${kind} · moment ${task.stepNumber} (${task.stepTitle})${time}`
+  return `${kindLabels[task.kind]} · moment ${task.stepNumber} (${task.stepTitle})${time}`
 }
 
-/** "Moje zadania w taktykach": everything that is yours or your role's, with its tactic one tap away. */
+/** "Moje zadania w taktykach": everything that is yours or your role's, grouped by tactic; each row opens the tactic at
+ * its moment. */
 export function MyTacticTasks({ mapName, onSelect }: MyTacticTasksProps) {
   const { data: tasks, isPending, isError } = useMyTacticTasks(mapName)
 
@@ -34,24 +37,40 @@ export function MyTacticTasks({ mapName, onSelect }: MyTacticTasksProps) {
     )
   }
 
+  // The server sends them in order: by tactic, the role first, then by moment.
+  const tactics = new Map<string, MyTacticTask[]>()
+  for (const task of tasks) tactics.set(task.tacticId, [...(tactics.get(task.tacticId) ?? []), task])
+
   return (
-    <ul className="flex w-full max-w-2xl flex-col gap-2">
-      {tasks.map((task, index) => (
-        // The list is read-only and replaced as a whole, and two tasks can look the same.
-        <li key={`${task.tacticId}-${index}`}>
-          <button
-            type="button"
-            onClick={() => onSelect(task.tacticId)}
-            className="flex w-full flex-col rounded-xl bg-surface-card p-3 text-left hover:bg-surface-raised"
-          >
-            <span className="font-medium break-words">{task.tacticName}</span>
-            <span className="text-xs text-text-muted">
-              {task.mapName} · {mapSideLabels[task.side]}
-            </span>
-            <span className="text-sm break-words">{taskHeading(task)}</span>
-            {task.description && <span className="text-sm break-words">{task.description}</span>}
-            {task.nadeTitle && <span className="text-xs text-text-muted">Granat: {task.nadeTitle}</span>}
-          </button>
+    <ul className="flex w-full max-w-2xl flex-col gap-3">
+      {[...tactics].map(([tacticId, rows]) => (
+        <li key={tacticId} className="rounded-xl bg-surface-card p-3">
+          <h3 className="font-medium break-words">{rows[0].tacticName}</h3>
+          <p className="text-xs text-text-muted">
+            {rows[0].mapName} · {mapSideLabels[rows[0].side]}
+          </p>
+          <ul className="mt-1 flex flex-col">
+            {rows.map((task, index) => (
+              // The list is read-only and replaced as a whole, and two tasks can look the same.
+              <li key={index}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(tacticId, task.stepNumber)}
+                  className="flex min-h-11 w-full flex-col justify-center rounded-lg px-2 py-1 text-left hover:bg-surface-raised"
+                >
+                  <span className={`text-sm break-words ${task.kind === 'Player' ? 'font-medium' : ''}`}>
+                    {taskHeading(task)}
+                  </span>
+                  {task.description && (
+                    <span className="text-sm break-words text-text-muted">{task.description}</span>
+                  )}
+                  {task.nadeTitle && (
+                    <span className="text-xs text-text-subtle">Granat: {task.nadeTitle}</span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ul>

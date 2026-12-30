@@ -9,10 +9,23 @@ export interface ThrowerGroup {
   grenades: DemoNade[]
 }
 
+/** The most throws one tactic holds. */
+export const MAX_IMPORTED_GRENADES = 40
+
 /** Seconds as "m:ss", e.g. 14.7 → "0:14" — same format the backend uses in point descriptions. */
 export function formatRoundTime(seconds: number): string {
   const whole = Math.max(0, Math.floor(seconds))
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
+const MAX_ROUND_SECOND = 200
+
+/** The other way round: "1:05" or "65" as seconds, up to the longest round; null for anything else. */
+export function parseRoundTime(text: string): number | null {
+  const match = /^\s*(?:(\d{1,2}):)?(\d{1,3})\s*$/.exec(text)
+  if (!match) return null
+  const seconds = Number(match[1] ?? 0) * 60 + Number(match[2])
+  return seconds <= MAX_ROUND_SECOND ? seconds : null
 }
 
 /** Grenades thrown by the given side in a round, in throw order. */

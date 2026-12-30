@@ -39,5 +39,16 @@ export const grenadeStrokeColors: Record<GrenadeType, string> = {
 /** Active 2026 map pool, kept in sync with the backend MapName enum. */
 export const mapNames: MapName[] = ['Ancient', 'Anubis', 'Cache', 'Dust2', 'Inferno', 'Mirage', 'Nuke']
 
+/** Width over height of each map's radar image, to size a radar before it loads and to keep directions true. */
+export const mapAspectRatios: Record<MapName, number> = {
+  Ancient: 1290 / 1467,
+  Anubis: 1,
+  Cache: 1,
+  Dust2: 1516 / 1619,
+  Inferno: 1500 / 1491,
+  Mirage: 1374 / 1196,
+  Nuke: 1558 / 848,
+}
+
 /** Grenade types in the order filters list them. */
 export const grenadeTypes: GrenadeType[] = ['Smoke', 'Flash', 'Molotov', 'Frag']
