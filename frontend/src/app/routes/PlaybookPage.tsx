@@ -50,6 +50,8 @@ export function PlaybookPage() {
     else next.delete('map')
     // A generated result belongs to one map.
     next.delete('job')
+    next.delete('view')
+    next.delete('item')
     next.delete('step')
     setSearchParams(next, { replace: true })
     setIsPickingMap(false)
@@ -60,6 +62,8 @@ export function PlaybookPage() {
     next.set('tab', id)
     next.delete('tactic')
     next.delete('step')
+    next.delete('view')
+    next.delete('item')
     next.delete('board')
     for (const param of nadeFilterParams) next.delete(param)
     setSearchParams(next)

@@ -207,13 +207,6 @@ export interface ImportedNadeInput {
   description?: string
 }
 
-/** A player position saved as a point of the first step. */
-export interface ImportedPositionInput {
-  x: number
-  y: number
-  description?: string
-}
-
 export interface ImportTacticFromDemoPayload {
   mapName: MapName
   side: MapSide
@@ -222,8 +215,6 @@ export interface ImportTacticFromDemoPayload {
   note?: string | null
   grenades: ImportedNadeInput[]
   addToNadeLibrary: boolean
-  /** At most five. */
-  positions?: ImportedPositionInput[]
 }
 
 export const tacticsApi = {

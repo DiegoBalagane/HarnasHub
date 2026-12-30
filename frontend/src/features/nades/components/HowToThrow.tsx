@@ -1,10 +1,10 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import type { GrenadeType, MapName } from '../../../services/nadesApi'
 import { formatRoundTime } from '../../tactics/components/import/demoImport'
-import { mapAspectRatios } from '../labels'
-import { aimPoint, formatMovement, formatPitch, setposCommand, type LineupStance } from '../lineup'
+import { approachOf, formatMovement, formatPitch, setposCommand, type LineupStance } from '../lineup'
 import type { RadarPoint } from '../throwPoints'
+import { AimArrow } from './AimArrow'
 import { ThrowRadar } from './ThrowRadar'
 
 interface HowToThrowProps {
@@ -21,9 +21,6 @@ interface HowToThrowProps {
   showRadar?: boolean
 }
 
-const AIM_ARROW_LENGTH = 0.12
-const percent = (fraction: number) => `${fraction * 100}%`
-
 /** Where to stand, which way to aim and how to move for a throw taken from a demo, with the console command for a
  * practice server. */
 export function HowToThrow({
@@ -35,15 +32,12 @@ export function HowToThrow({
   zone = null,
   showRadar = true,
 }: HowToThrowProps) {
-  const arrowId = useId()
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   if (!lineup) return <p className="text-sm text-text-muted">Brak danych o tym, jak rzucić.</p>
 
   const command = setposCommand(lineup)
-  const approach =
-    lineup.approachX != null && lineup.approachY != null ? { x: lineup.approachX, y: lineup.approachY } : null
-  const aim = from && aimPoint(from, lineup.yaw, AIM_ARROW_LENGTH, mapAspectRatios[mapName])
+  const approach = approachOf(lineup)
 
   async function handleCopy() {
     try {
@@ -56,54 +50,19 @@ export function HowToThrow({
 
   return (
     <div className="flex flex-col gap-2 text-sm">
-      {showRadar && from && aim && (
+      {showRadar && from && (
         <ThrowRadar
           mapName={mapName}
           throws={[{ id: 'stance', type, from, to: null }]}
           markers="origin"
           className="max-w-xs"
         >
-          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
-            <defs>
-              <marker
-                id={arrowId}
-                viewBox="0 0 10 10"
-                refX={9}
-                refY={5}
-                markerWidth={10}
-                markerHeight={10}
-                markerUnits="userSpaceOnUse"
-                orient="auto"
-              >
-                <path d="M0 0L10 5L0 10z" fill="#fff" />
-              </marker>
-            </defs>
-            {approach && (
-              <line
-                x1={percent(approach.x)}
-                y1={percent(approach.y)}
-                x2={percent(from.x)}
-                y2={percent(from.y)}
-                stroke="#fff"
-                strokeWidth={2}
-                strokeDasharray="4 3"
-              />
-            )}
-            <line
-              x1={percent(from.x)}
-              y1={percent(from.y)}
-              x2={percent(aim.x)}
-              y2={percent(aim.y)}
-              stroke="#fff"
-              strokeWidth={2.5}
-              markerEnd={`url(#${arrowId})`}
-            />
-          </svg>
+          <AimArrow mapName={mapName} from={from} lineup={lineup} />
         </ThrowRadar>
       )}
 
       <ol className="list-decimal pl-5">
-        <li>Stań: {zone ?? 'w miejscu zaznaczonym na radarze'}.</li>
+        <li>Stań: {zone ? `${zone} (znacznik na radarze)` : 'w miejscu zaznaczonym na radarze'}.</li>
         <li>Celuj w stronę strzałki, {formatPitch(lineup.pitch)}.</li>
         <li>Rzuć {formatMovement(lineup)}.</li>
       </ol>

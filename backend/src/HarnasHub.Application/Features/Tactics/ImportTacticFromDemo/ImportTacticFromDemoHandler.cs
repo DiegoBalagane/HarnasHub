@@ -54,7 +54,7 @@ public class ImportTacticFromDemoHandler(IApplicationDbContext dbContext, ICurre
 			: null;
 
 		var steps = SplitIntoSteps(grenades)
-			.Select((group, index) => new TacticStepDto(
+			.Select(group => new TacticStepDto(
 				TacticPhase.Other,
 				(int)ClampSecond(group[0].SecondsIntoRound),
 				$"Granaty od {DemoNadeFormatter.FormatTime(ClampSecond(group[0].SecondsIntoRound))}",
@@ -77,9 +77,7 @@ public class ImportTacticFromDemoHandler(IApplicationDbContext dbContext, ICurre
 						Given(g.Description) is { } purpose ? Cut(purpose, TacticContentRules.MaxPurposeLength) : null,
 						linker?.LinkOrCreate(g.Type, g.ThrowX, g.ThrowY, g.LandX, g.LandY, g.Title, g.Description)))
 					.ToList(),
-				index == 0
-					? (request.Positions ?? []).Select(p => new TacticPointDto(p.X, p.Y, p.Description)).ToList()
-					: []))
+				[]))
 			.ToList();
 
 		dbContext.Tactics.Add(tactic);

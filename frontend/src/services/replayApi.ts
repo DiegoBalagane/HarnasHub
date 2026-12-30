@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from '../constants'
 import type { AnalysisBoard } from './analysisBoardsApi'
 import { apiClient } from './apiClient'
+import type { MapSide } from './mapStrategyApi'
 import type { BombSite, RoundEndReason, Side } from './matchAnalysisApi'
 import type { DemoGrenadeType } from './opponentDemosApi'
 
@@ -8,7 +9,9 @@ import type { DemoGrenadeType } from './opponentDemosApi'
 export type ReplayPositionsStatus = 'Available' | 'NotRecorded' | 'UncalibratedMap'
 export type ReplayTeam = 'Unknown' | 'Ours' | 'Opponent'
 /** Which stored timeline a replayed round comes from. */
-export type ReplaySource = 'Match' | 'OpponentDemo'
+export type ReplaySource = 'Match' | 'OpponentDemo' | 'ProDemo'
+/** Sources an analysis board can be made from: a pro round belongs to nobody in the team. */
+export type BoardSource = Exclude<ReplaySource, 'ProDemo'>
 
 /** A round participant; `index` is what frames, kills and grenades refer to. */
 export interface ReplayPlayer {
@@ -97,9 +100,11 @@ export const replayApi = {
     apiClient.get<RoundReplay>(API_ENDPOINTS.roundReplay(matchResultId, roundNumber)),
   getOpponentDemoRound: (demoId: string, roundNumber: number) =>
     apiClient.get<RoundReplay>(API_ENDPOINTS.opponents.demoReplay(demoId, roundNumber)),
+  getProDemoRound: (demoId: string, roundNumber: number, side: MapSide) =>
+    apiClient.get<RoundReplay>(API_ENDPOINTS.bestPlaysReplay(demoId, roundNumber, side)),
   /** Saves the round at `second` as an analysis board drawn server-side. */
   createBoardFromRound: (payload: {
-    source: ReplaySource
+    source: BoardSource
     sourceId: string
     roundNumber: number
     second: number

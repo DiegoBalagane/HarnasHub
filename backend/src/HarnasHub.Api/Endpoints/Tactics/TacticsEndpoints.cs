@@ -99,8 +99,7 @@ public class TacticsEndpoints : IEndpoint
 			CancellationToken cancellationToken) =>
 		{
 			var command = new ImportTacticFromDemoCommand(
-				request.MapName, request.Side, request.Name, request.Economy, request.Note, request.Grenades, request.AddToNadeLibrary,
-				request.Positions);
+				request.MapName, request.Side, request.Name, request.Economy, request.Note, request.Grenades, request.AddToNadeLibrary);
 			var result = await sender.Send(command, cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole(coachOrManager));
@@ -135,5 +134,4 @@ public record ImportTacticFromDemoRequest(
 	EconomyType Economy,
 	string? Note,
 	List<ImportedNadeInput> Grenades,
-	bool AddToNadeLibrary,
-	List<ImportedPositionInput>? Positions = null);
+	bool AddToNadeLibrary);

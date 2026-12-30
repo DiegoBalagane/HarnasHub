@@ -1,19 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { replayApi, type ReplaySource } from '../../../services/replayApi'
+import type { MapSide } from '../../../services/mapStrategyApi'
+import { replayApi, type BoardSource, type ReplaySource } from '../../../services/replayApi'
 
-/** Fetches the 2D replay of one round of a match or an opponent demo. */
-export function useRoundReplay(source: ReplaySource, sourceId: string, roundNumber: number) {
+/** Fetches the 2D replay of one round of a match, an opponent demo or a pro demo (the last one seen from `side`). */
+export function useRoundReplay(
+  source: ReplaySource,
+  sourceId: string,
+  roundNumber: number,
+  side: MapSide = 'T',
+) {
   return useQuery({
-    queryKey: ['round-replay', source, sourceId, roundNumber],
-    queryFn: () =>
-      source === 'Match'
-        ? replayApi.getMatchRound(sourceId, roundNumber)
-        : replayApi.getOpponentDemoRound(sourceId, roundNumber),
+    queryKey: ['round-replay', source, sourceId, roundNumber, source === 'ProDemo' ? side : null],
+    queryFn: () => {
+      if (source === 'Match') return replayApi.getMatchRound(sourceId, roundNumber)
+      return source === 'OpponentDemo'
+        ? replayApi.getOpponentDemoRound(sourceId, roundNumber)
+        : replayApi.getProDemoRound(sourceId, roundNumber, side)
+    },
   })
 }
 
 /** Saves the replayed round at a given second as a new analysis board. */
-export function useCreateBoardFromRound(source: ReplaySource, sourceId: string, roundNumber: number) {
+export function useCreateBoardFromRound(source: BoardSource, sourceId: string, roundNumber: number) {
   const queryClient = useQueryClient()
 
   return useMutation({

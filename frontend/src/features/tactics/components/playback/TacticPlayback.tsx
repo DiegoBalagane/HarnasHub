@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../../../components/ui/Button'
 import { IconButton } from '../../../../components/ui/IconButton'
+import { useSwipe } from '../../../../components/useSwipe'
 import type { MapSide } from '../../../../services/mapStrategyApi'
 import type { MapName } from '../../../../services/nadesApi'
 import type { TacticContent, TacticPoint } from '../../../../services/tacticsApi'
@@ -33,7 +34,6 @@ interface TacticPlaybackProps {
   children?: ReactNode
 }
 
-const SWIPE_PIXELS = 50
 const noSlots: readonly number[] = []
 
 /** Keys meant for a control, a tab bar or a dialog in front are left alone. */
@@ -115,16 +115,10 @@ export function TacticPlayback({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const swipeStart = useRef<{ x: number; y: number } | null>(null)
-  function handleTouchEnd(event: TouchEvent) {
-    const start = swipeStart.current
-    swipeStart.current = null
-    if (!start) return
-    const dx = event.changedTouches[0].clientX - start.x
-    const dy = event.changedTouches[0].clientY - start.y
-    if (Math.abs(dx) < SWIPE_PIXELS || Math.abs(dx) < Math.abs(dy) * 2) return
-    goTo(index + (dx < 0 ? 1 : -1))
-  }
+  const swipe = useSwipe(
+    () => goTo(index - 1),
+    () => goTo(index + 1),
+  )
 
   const toggleSlot = (slot: number) => setSelectedSlot((current) => (current === slot ? null : slot))
   const clockSecond = roundSecond(steps, index, progressAt(timeline, index, second))
@@ -188,12 +182,7 @@ export function TacticPlayback({
 
       <div className="flex min-w-0 flex-col gap-3 lg:max-h-[calc(var(--radar-h)+3.25rem)] lg:overflow-y-auto">
         <StepStrip steps={steps} stepIndex={index} onSelect={goTo} className="shrink-0 lg:flex-wrap" />
-        <div
-          onTouchStart={(event) => {
-            swipeStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }
-          }}
-          onTouchEnd={handleTouchEnd}
-        >
+        <div {...swipe}>
           <StepDetails
             mapName={mapName}
             side={side}

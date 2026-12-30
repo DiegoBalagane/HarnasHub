@@ -3,7 +3,7 @@ import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { bestPlaysApi, type BestPlays } from '../../../services/bestPlaysApi'
 import { nadesApi, type AddNadePayload } from '../../../services/nadesApi'
-import { tacticsApi, type ImportTacticFromDemoPayload } from '../../../services/tacticsApi'
+import { tacticsApi, type CreateTacticPayload } from '../../../services/tacticsApi'
 import { useJob } from '../../jobs/hooks/useJob'
 import { useSavedPlaysStore } from '../stores/useSavedPlaysStore'
 
@@ -20,6 +20,9 @@ export function useBestPlays() {
         (current) => {
           const next = new URLSearchParams(current)
           next.set('job', nextId)
+          // A new result starts from its first item.
+          next.delete('view')
+          next.delete('item')
           return next
         },
         { replace: true },
@@ -58,13 +61,13 @@ export function useSaveBestNade(savedKey: string) {
   })
 }
 
-/** Saves one generated tactic (with its grenades and positions) and remembers it under `savedKey`. */
+/** Saves one generated tactic with all its steps and remembers it under `savedKey`. */
 export function useSaveBestTactic(savedKey: string) {
   const queryClient = useQueryClient()
   const markSaved = useSavedPlaysStore((state) => state.markSaved)
 
   return useMutation({
-    mutationFn: (payload: ImportTacticFromDemoPayload) => tacticsApi.importFromDemo(payload),
+    mutationFn: (payload: CreateTacticPayload) => tacticsApi.createTactic(payload),
     onSuccess: (tactic) => {
       markSaved(savedKey, tactic.id)
       queryClient.invalidateQueries({ queryKey: ['tactics'] })
