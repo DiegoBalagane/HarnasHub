@@ -52,7 +52,7 @@ export function TrainingPanel({ data, runningJobId, matchesSinceLastTraining }: 
       )}
       {data.canTrain && matchesSinceLastTraining === 0 && (
         <p className="text-sm text-warning-300">
-          Od ostatniego treningu nie doszły nowe mecze — wynik się nie zmieni.
+          Od ostatniego treningu nie doszły nowe demki pro — wynik się nie zmieni.
         </p>
       )}
       <div className="flex flex-wrap gap-2">

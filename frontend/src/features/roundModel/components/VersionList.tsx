@@ -50,6 +50,8 @@ const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: Versi
   const evaluation = version.evaluation
   const calibration = evaluation && calibrationSentence(evaluation)
   const failed = evaluation?.criteria.filter((c) => c.status === 'Failed') ?? []
+  const warnings = evaluation?.criteria.filter((c) => c.status === 'Warning') ?? []
+  const learnedFromOwn = version.learnedFromOwnMatches ?? false
 
   return (
     <li className="flex flex-col gap-2 rounded-lg bg-surface-raised p-3 text-sm">
@@ -57,17 +59,33 @@ const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: Versi
         <span className="font-medium text-text">
           Wersja {version.number} · {formatDate(version.createdAtUtc)}
         </span>
-        <Badge tone={status.tone}>{status.text}</Badge>
+        <span className="flex flex-wrap gap-1">
+          {learnedFromOwn && <Badge tone="warning">Uczyła się na naszych meczach</Badge>}
+          <Badge tone={status.tone}>{status.text}</Badge>
+        </span>
       </div>
+
+      {learnedFromOwn && !version.isActive && (
+        <p className="text-warning-300">
+          Ta wersja uczyła się także na naszych meczach. Wytrenuj nową, tylko na demkach pro.
+        </p>
+      )}
 
       {evaluation ? (
         <>
           <ul className="flex flex-col gap-1 text-text-muted">
             <li>Trafniejszy niż prosta tabela z historii rund: {beatsTable(evaluation)}</li>
             {calibration && <li>{calibration}</li>}
-            <li>
-              Mecze testowe: {evaluation.testMatches} (w tym nasze: {evaluation.testOwnMatches})
-            </li>
+            {learnedFromOwn ? (
+              <li>
+                Mecze testowe: {evaluation.testMatches} (w tym nasze: {evaluation.testOwnMatches})
+              </li>
+            ) : (
+              <li>
+                Mecze testowe pro: {evaluation.testMatches}, sprawdzony na naszych:{' '}
+                {evaluation.testOwnMatches}
+              </li>
+            )}
             {evaluation.testOwnMatches < MODEL_PANEL.minOwnTestMatches && (
               <li>Model nie był jeszcze sprawdzony na naszych meczach.</li>
             )}
@@ -75,6 +93,13 @@ const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: Versi
           {failed.length > 0 && (
             <ul className="list-disc pl-5 text-warning-300" aria-label="Niespełnione warunki">
               {failed.map((criterion) => (
+                <li key={criterion.check}>{criterion.reason}</li>
+              ))}
+            </ul>
+          )}
+          {warnings.length > 0 && (
+            <ul className="rounded-lg bg-warning-500/10 p-2 text-warning-300" aria-label="Ostrzeżenia">
+              {warnings.map((criterion) => (
                 <li key={criterion.check}>{criterion.reason}</li>
               ))}
             </ul>
@@ -121,7 +146,8 @@ const VersionCard = memo(function VersionCard({ version, busy, onSwitch }: Versi
           </Button>
         ) : (
           version.passed &&
-          version.compatible && (
+          version.compatible &&
+          !learnedFromOwn && (
             <Button size="sm" disabled={busy} onClick={() => onSwitch(version)}>
               Włącz wersję {version.number}
             </Button>

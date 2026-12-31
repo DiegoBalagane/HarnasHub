@@ -37,10 +37,10 @@ function missingReason(value: ProBenchmarkValue, data: ProBenchmarks) {
   const { minimumPlayers } = data
   if (value.playersSeen === 0) return 'brak danych w demkach'
   if (value.minimumSample > data.minimumPlayerSample) {
-    return `za mało graczy z pełną próbą (${value.players} z ${minimumPlayers})`
+    return `za mało graczy z pełnymi danymi (${value.players} z ${minimumPlayers})`
   }
-  if (value.players >= minimumPlayers) return `za mało prób (razem ${value.samples})`
-  return `za mało prób (${value.players} z ${minimumPlayers} graczy)`
+  if (value.players >= minimumPlayers) return `za mało przypadków (razem ${value.samples})`
+  return `za mało przypadków (${value.players} z ${minimumPlayers} graczy)`
 }
 
 function Row({ value, data }: { value: ProBenchmarkValue; data: ProBenchmarks }) {
@@ -59,7 +59,7 @@ function Row({ value, data }: { value: ProBenchmarkValue; data: ProBenchmarks })
           <td className="py-1 pr-3 text-text">
             {format(value.median)}
             {value.smallSample && (
-              <span className="ml-2 text-xs whitespace-nowrap text-text-muted">mała próba</span>
+              <span className="ml-2 text-xs whitespace-nowrap text-text-muted">mało danych</span>
             )}
           </td>
           <td className="py-1 pr-3 whitespace-nowrap">
@@ -84,13 +84,13 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
 
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold text-text">Wartości odniesienia</h2>
+      <h2 className="text-base font-semibold text-text">Wartości graczy pro</h2>
       <p className="text-sm text-text-muted">
-        Policzone z {data.demoCount} {data.demoCount === 1 ? 'demki' : 'demek'}. Jeden gracz to jedna
-        obserwacja; wartość pojawia się od {data.minimumPlayers} graczy z pełną próbą. Gdy tylu nie ma,
-        liczymy ją z małej próby (od {data.minimumPlayers} graczy po co najmniej {data.minimumPlayerSample}{' '}
-        prób i {data.minimumTotalSample} prób razem) i oznaczamy „mała próba”. Przy niej zakres 25–75 zawiera
-        dużo przypadku. Powtarzana strefa śmierci wymaga pełnej próby.
+        Policzone z {data.demoCount} {data.demoCount === 1 ? 'demki' : 'demek'}. Liczymy każdego gracza
+        osobno; wartość pojawia się od {data.minimumPlayers} graczy z pełnymi danymi. Gdy tylu nie ma,
+        wystarczy {data.minimumPlayers} graczy po co najmniej {data.minimumPlayerSample} przypadków i{' '}
+        {data.minimumTotalSample} razem — taki wiersz ma dopisek „mało danych”. „Typowy zakres” to środkowa
+        połowa graczy.
       </p>
       {data.values.length === 0 ? (
         <EmptyState title="Nie ma jeszcze wartości." description="Wgraj demki pro powyżej." />
@@ -127,16 +127,16 @@ export function BenchmarkTable({ data }: { data: ProBenchmarks }) {
                       Metryka
                     </th>
                     <th scope="col" className="pr-3 font-medium">
-                      Mediana
+                      Zwykle
                     </th>
                     <th scope="col" className="pr-3 font-medium">
-                      Zakres 25–75
+                      Typowy zakres
                     </th>
                     <th scope="col" className="pr-3 font-medium">
                       Gracze
                     </th>
                     <th scope="col" className="font-medium">
-                      Próbki
+                      Przypadki
                     </th>
                   </tr>
                 </thead>

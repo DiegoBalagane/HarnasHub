@@ -363,7 +363,7 @@ A2 jest duże. Zrób w dwóch commitach: najpierw rozdział 1, potem 2 i 3. Gdy 
 
 ### A3 — ekrany
 
-Zaczyna dopiero, gdy A2 jest na `develop`. Backend zmienia tylko o usunięcie starego porównania.
+Zaczyna dopiero, gdy A2 jest na `develop`. Backend zmienia tylko o usunięcie starego porównania i o `GET /api/pro-status?map=` (dla każdego z drużyny): wnioski meczu nie niosą `proStatus`, a gracz nie ma dostępu do podsumowania, więc bez tego nie dowiedziałby się, że brakuje demek pro.
 
 | Plik (`frontend/src/features/`) | Zmiana |
 |---|---|

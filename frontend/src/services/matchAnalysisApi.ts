@@ -372,6 +372,8 @@ export const matchAnalysisApi = {
     apiClient.get<MatchInsight[]>(API_ENDPOINTS.matchInsights(matchResultId)),
   getAnalysis: (matchResultId: string) =>
     apiClient.get<MatchAnalysis>(API_ENDPOINTS.matchAnalysis(matchResultId)),
+  getProStatus: (mapName: string | null | undefined) =>
+    apiClient.get<ProStatus>(API_ENDPOINTS.proStatus(mapName)),
   getMapAnalytics: (mapName: string) => apiClient.get<MapAnalytics>(API_ENDPOINTS.mapAnalytics(mapName)),
   excludePlayer: (matchResultId: string, steamId64: string) =>
     apiClient.post<void>(API_ENDPOINTS.excludeAnalysisPlayer(matchResultId), { steamId64 }),

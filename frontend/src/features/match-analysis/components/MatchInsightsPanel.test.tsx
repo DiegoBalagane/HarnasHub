@@ -14,7 +14,15 @@ const insights = [
 function stubApi(ratings: unknown[] = []) {
   const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input)
-    const body = url.endsWith('/insights') ? insights : !init?.method || init.method === 'GET' ? ratings : {}
+    const body = url.endsWith('/insights')
+      ? insights
+      : url.includes('/pro-status')
+        ? { status: 'None', mapDemos: 0, demosNeeded: 10 }
+        : url.endsWith('/timeline')
+          ? { mapName: 'Mirage' }
+          : !init?.method || init.method === 'GET'
+            ? ratings
+            : {}
     return new Response(JSON.stringify(body), { status: 200 })
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -110,7 +118,19 @@ describe('MatchInsightsPanel ratings', () => {
     renderWithProviders(<MatchInsightsPanel matchResultId="m1" />)
 
     expect(await screen.findByText('Za późne rotacje')).toBeInTheDocument()
-    expect(await screen.findByText(/mała próba/)).toBeInTheDocument()
+    expect(await screen.findByText(/mało rund/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pokaż zawodnikom' })).not.toBeInTheDocument()
+  })
+})
+
+describe('MatchInsightsPanel without pro demos', () => {
+  it('says which demos are missing, to players too', async () => {
+    canRate = false
+    stubApi()
+
+    renderWithProviders(<MatchInsightsPanel matchResultId="m1" />)
+
+    expect(await screen.findByText(/Nie mamy jeszcze z czym porównać tego meczu/)).toBeInTheDocument()
+    expect(screen.getByText(/10 demek więcej z tej mapy/)).toBeInTheDocument()
   })
 })

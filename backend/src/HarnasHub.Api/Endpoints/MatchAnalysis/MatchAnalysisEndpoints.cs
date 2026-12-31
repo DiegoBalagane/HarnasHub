@@ -101,6 +101,12 @@ public class MatchAnalysisEndpoints : IEndpoint
 			return result.Match(_ => Results.NoContent(), errors => errors.ToProblemResult());
 		}).RequireAuthorization(policy => policy.RequireRole("Coach", "Manager"));
 
+		app.MapGet("/api/pro-status", async (MapName? map, ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetProStatusQuery(map), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		}).WithTags("MatchAnalysis").RequireAuthorization(AuthorizationPolicies.TeamMember);
+
 		app.MapGet("/api/maps/{map}/analytics", async (MapName map, ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new GetMapAnalyticsQuery(map), cancellationToken);

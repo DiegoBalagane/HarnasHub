@@ -25,23 +25,6 @@ export interface PracticeItem {
   rounds: number[]
 }
 
-/** One match value of our team next to the pro players' median and middle half. */
-export interface ProComparison {
-  metric: string
-  side: 'T' | 'CT'
-  variant: string | null
-  ourNumerator: number
-  ourSample: number
-  ourValue: number
-  proMedian: number
-  proPercentile25: number
-  proPercentile75: number
-  proPlayers: number
-  proSamples: number
-  allMaps: boolean
-  smallSample: boolean
-}
-
 /** Rule-based summary of one match. */
 export interface MatchSummary {
   status: 'Ready' | 'TeamUnknown'
@@ -50,7 +33,6 @@ export interface MatchSummary {
   wentWell: SummaryInsight[]
   wentBadly: SummaryInsight[]
   practice: PracticeItem[]
-  proComparisons?: ProComparison[]
   /** Every measure next to pro teams, also those without a verdict. */
   comparisons?: ProTeamComparison[]
   proStatus?: ProStatus | null

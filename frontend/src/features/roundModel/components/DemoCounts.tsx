@@ -7,7 +7,7 @@ import type { TrainingDemos } from '../../../services/modelApi'
 export const DemoCounts = memo(function DemoCounts({ data }: { data: TrainingDemos }) {
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold text-text">Demki w bazie: {data.demos.length}</h2>
+      <h2 className="text-base font-semibold text-text">Demki pro w bazie: {data.demos.length}</h2>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Demki na mapę">
         {data.maps.map(({ map, demos }) => (
           <li key={map} className="rounded-lg bg-surface-raised px-3 py-2 text-sm">

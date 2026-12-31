@@ -25,6 +25,7 @@ describe('ReadinessCard', () => {
     expect(
       screen.getAllByRole('listitem').find((item) => item.getAttribute('aria-current') === 'step'),
     ).toHaveTextContent('3. Warunki włączenia')
+    expect(screen.getByText(/Nasze mecze do sprawdzenia: 20/)).toBeInTheDocument()
     expect(screen.getByText(/Nasze mecze pominięte: 2/)).toBeInTheDocument()
     expect(screen.getByText('Dodaj demki.')).toBeInTheDocument()
     expect(screen.getByText(/Zadziałają dla naszych meczów: 18/)).toBeInTheDocument()
