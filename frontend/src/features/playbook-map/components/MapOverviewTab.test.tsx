@@ -55,6 +55,39 @@ describe('MapOverviewTab', () => {
     expect(screen.queryByRole('button', { name: /zasadę/ })).not.toBeInTheDocument()
   })
 
+  it('lists what I play in the tactics of the side and the grenades I need for it', async () => {
+    useAuthStore.setState({ role: 'Player', userId: 'me' })
+    const task = {
+      tacticId: 't1',
+      tacticName: 'Obrona B',
+      mapName: 'Mirage',
+      side: 'CT',
+      playerLabel: 'Kotwica',
+      stepNumber: null,
+      stepTitle: null,
+      second: null,
+      kind: 'Player',
+      description: 'Trzymasz wejście.',
+      nadeTitle: null,
+      economy: 'FullBuy',
+      nadeEntryId: null,
+    }
+    stubRoutes({
+      'text-annotations': [],
+      '/Mirage/CT': [],
+      '/api/tactics/my-tasks': [task, { ...task, kind: 'Throw', nadeTitle: 'Smoke B', nadeEntryId: 'n1' }],
+      '/api/playbook-rules': [],
+    })
+    renderWithProviders(<MapOverviewTab mapName="Mirage" onSelectMap={() => {}} />)
+
+    const tactics = await screen.findByRole('list', { name: 'Taktyki: Full' })
+    expect(within(tactics).getByRole('link')).toHaveTextContent('Obrona B · Grasz: KotwicaTrzymasz wejście.')
+    const nades = screen.getByRole('list', { name: 'Twoje granaty' })
+    expect(within(nades).getByRole('link', { name: 'Smoke B' })).toBeInTheDocument()
+    expect(await within(nades).findByRole('button', { name: 'Umiem' })).toBeInTheDocument()
+    expect(within(nades).getByRole('button', { name: 'Ćwiczę' })).toBeInTheDocument()
+  })
+
   it('shows the rule of the map in place of the general one', async () => {
     useAuthStore.setState({ role: 'Player', userId: 'me' })
     stub([rule('Economy', null, 'Ogólne kupno'), rule('Economy', 'Mirage', 'Kupno na Mirage')])
