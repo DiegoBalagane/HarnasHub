@@ -54,11 +54,17 @@ export function MapRadarView({ mapName, side }: MapRadarViewProps) {
           <MapLegend positions={sidePositions} />
 
           <p className="text-xs text-text-subtle">
-            {sidePositions.length === 0
-              ? `Nikt nie ma jeszcze pozycji na stronie ${side} na tej mapie.`
-              : canEdit
-                ? 'Przeciągnij pinezkę lub notatkę, aby zmienić pozycję (pinezka zapisuje się na swojej stronie), kliknij, aby edytować. Kółkiem myszy przybliżysz mapę.'
-                : 'Kto gdzie stoi i co robi, opisuje lista pod radarem. Kółkiem myszy przybliżysz mapę.'}
+            {sidePositions.length === 0 ? (
+              `Nikt nie ma jeszcze pozycji na stronie ${side} na tej mapie.`
+            ) : (
+              <>
+                {canEdit
+                  ? 'Przeciągnij pinezkę lub notatkę, aby zmienić pozycję (pinezka zapisuje się na swojej stronie), kliknij, aby edytować.'
+                  : 'Kto gdzie stoi i co robi, opisuje lista pod radarem.'}
+                {/* A touch screen has no wheel. */}
+                <span className="pointer-coarse:hidden"> Kółkiem myszy przybliżysz mapę.</span>
+              </>
+            )}
           </p>
 
           <PositionNotesList positions={sidePositions} ownUserId={userId} />
