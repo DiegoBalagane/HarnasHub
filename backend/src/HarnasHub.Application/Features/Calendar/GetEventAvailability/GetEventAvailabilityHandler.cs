@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HarnasHub.Application.Features.Calendar.GetEventAvailability;
 
 /// <summary>Handles <see cref="GetEventAvailabilityQuery"/>: an answer to the event wins; without one, the member's status
-/// for that day is reported (nothing is stored).</summary>
+/// for that day is reported (nothing is stored). Hours of a day count as available when the event starts inside them.</summary>
 public class GetEventAvailabilityHandler(IApplicationDbContext dbContext)
 	: IRequestHandler<GetEventAvailabilityQuery, ErrorOr<List<MemberAvailabilityDto>>>
 {
@@ -44,7 +44,9 @@ public class GetEventAvailabilityHandler(IApplicationDbContext dbContext)
 			.ToDictionaryAsync(a => a.UserId, a => a.Status, cancellationToken);
 
 		// Day declarations are made in the team's local calendar, so the event is matched by its Polish date.
-		var date = DateOnly.FromDateTime(TeamTime.ToLocal(startsAtUtc.Value));
+		var startsAtLocal = TeamTime.ToLocal(startsAtUtc.Value);
+		var date = DateOnly.FromDateTime(startsAtLocal);
+		var startTime = TimeOnly.FromDateTime(startsAtLocal);
 		var days = await dbContext.PlayerAvailabilityDays.AsNoTracking()
 			.Where(d => d.Date == date)
 			.ToDictionaryAsync(d => (d.UserId, d.Date), cancellationToken);
@@ -62,7 +64,7 @@ public class GetEventAvailabilityHandler(IApplicationDbContext dbContext)
 				}
 
 				var day = EffectiveAvailabilityCalculator.Resolve(user.Id, date, days, vacations);
-				var status = ToEventStatus(day.Status);
+				var status = ToEventStatus(day, startTime);
 
 				return new MemberAvailabilityDto(
 					user.Id, user.DisplayName, user.InGameNickname,
@@ -75,9 +77,10 @@ public class GetEventAvailabilityHandler(IApplicationDbContext dbContext)
 
 	#region Private Methods
 
-	private static AvailabilityStatus? ToEventStatus(string dayStatus) => dayStatus switch
+	private static AvailabilityStatus? ToEventStatus(EffectiveAvailability day, TimeOnly startTime) => day.Status switch
 	{
 		nameof(DayAvailabilityStatus.Available) => AvailabilityStatus.Available,
+		nameof(DayAvailabilityStatus.PartiallyAvailable) when day.From <= startTime && startTime < day.To => AvailabilityStatus.Available,
 		nameof(DayAvailabilityStatus.PartiallyAvailable) => AvailabilityStatus.Maybe,
 		nameof(DayAvailabilityStatus.Off) => AvailabilityStatus.Unavailable,
 		_ => null

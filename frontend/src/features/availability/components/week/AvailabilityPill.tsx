@@ -24,7 +24,7 @@ interface AvailabilityPillProps {
   onOpen: (rect: DOMRect) => void
 }
 
-/** Slim status pill for one player on one day: colour by status, hours for partial, dashed outline for no answer, note icon when there is a note to open. */
+/** Slim status pill for one player on one day: colour by status, hours or "Cały dzień" when available, dashed outline for no answer, note icon when there is a note to open. */
 export const AvailabilityPill = React.memo(function AvailabilityPill({
   entry,
   name,
@@ -34,7 +34,7 @@ export const AvailabilityPill = React.memo(function AvailabilityPill({
   onOpen,
 }: AvailabilityPillProps) {
   const view = pillView(entry)
-  const className = `relative flex h-full max-h-11 min-h-11 w-full items-center justify-center truncate rounded-full border px-2 text-xs leading-none ${
+  const className = `relative flex h-full max-h-11 min-h-11 w-full items-center justify-center truncate rounded-full border px-1 text-xs leading-none ${
     kindClass[view.kind]
   } ${mine ? 'font-semibold' : ''} ${active ? 'ring-2 ring-text' : ''}`
   const hasNote = Boolean(entry?.note)

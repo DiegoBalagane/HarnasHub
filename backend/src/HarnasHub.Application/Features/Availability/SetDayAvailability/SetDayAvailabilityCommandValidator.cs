@@ -19,10 +19,10 @@ public class SetDayAvailabilityCommandValidator : AbstractValidator<SetDayAvaila
 		When(x => x.Status == DayAvailabilityStatus.PartiallyAvailable, () =>
 		{
 			RuleFor(x => x.AvailableFromLocal)
-				.NotNull().WithMessage("Podaj godzinę od, gdy jesteś dostępny tylko częściowo.");
+				.NotNull().WithMessage("Podaj godzinę od albo zaznacz „Cały dzień”.");
 
 			RuleFor(x => x.AvailableToLocal)
-				.NotNull().WithMessage("Podaj godzinę do, gdy jesteś dostępny tylko częściowo.");
+				.NotNull().WithMessage("Podaj godzinę do albo zaznacz „Cały dzień”.");
 
 			RuleFor(x => x)
 				.Must(x => x.AvailableFromLocal < x.AvailableToLocal)

@@ -28,6 +28,11 @@ export function addDaysIso(iso: string, days: number): string {
   return toIsoDate(date)
 }
 
+/** The Monday of the week that holds the given yyyy-MM-dd day. */
+export function mondayOf(iso: string): string {
+  return addDaysIso(iso, -((parseIsoDate(iso).getDay() + 6) % daysInWeek))
+}
+
 /** Expands a window start into its seven consecutive yyyy-MM-dd days — a rolling window, not necessarily Monday-first. */
 export function buildWeekDates(weekStartIso: string): string[] {
   return Array.from({ length: daysInWeek }, (_, offset) => addDaysIso(weekStartIso, offset))

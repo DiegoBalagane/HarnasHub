@@ -1,5 +1,5 @@
 import type { DayStatusView } from '../../services/availabilityApi'
-import { dayStatusLabels, vacationLabel } from './labels'
+import { dayStatusLabels, fullDayLabel, vacationLabel } from './labels'
 import type { DaySummary } from './daySummary'
 import { toShortTime } from './weekDates'
 
@@ -7,7 +7,7 @@ export type PillKind = 'available' | 'partial' | 'vacation' | 'off' | 'none'
 
 export interface PillView {
   kind: PillKind
-  /** Short text rendered inside the pill. */
+  /** Short text rendered inside the pill: the hours, "Cały dzień" or "Niedostępny". */
   text: string
   /** Full status name used for tooltips and accessible names. */
   label: string
@@ -26,12 +26,17 @@ export function pillView(entry: DayStatusView | undefined): PillView {
 
   switch (entry.status) {
     case 'Available':
-      return { kind: 'available', text: 'Dostępny', label: dayStatusLabels.Available }
+      return {
+        kind: 'available',
+        text: fullDayLabel,
+        label: `${dayStatusLabels.Available}, ${fullDayLabel.toLowerCase()}`,
+      }
     case 'PartiallyAvailable': {
       const from = toShortTime(entry.from)
       const to = toShortTime(entry.to)
-      const text = from !== null && to !== null ? `${shortHour(from)}–${shortHour(to)}` : 'Częściowo'
-      return { kind: 'partial', text, label: dayStatusLabels.PartiallyAvailable }
+      const hours = from !== null && to !== null ? `${shortHour(from)}–${shortHour(to)}` : null
+      const name = dayStatusLabels.PartiallyAvailable
+      return { kind: 'partial', text: hours ?? name, label: hours === null ? name : `${name} ${hours}` }
     }
     case 'Off':
       return { kind: 'off', text: dayStatusLabels.Off, label: dayStatusLabels.Off }
@@ -57,7 +62,7 @@ export function describeDay(summary: DaySummary, absentNames: string[], eventTit
   ]
   if (summary.commonWindow)
     lines.push(`Wspólne okno: ${summary.commonWindow.from}–${summary.commonWindow.to}`)
-  if (absentNames.length > 0) lines.push(`Nie gra: ${absentNames.join(', ')}`)
+  if (absentNames.length > 0) lines.push(`Niedostępni: ${absentNames.join(', ')}`)
   for (const title of eventTitles) lines.push(`Wydarzenie: ${title}`)
   return lines.join('\n')
 }

@@ -1,77 +1,162 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../components/ui/Button'
 import { Card } from '../../../components/ui/Card'
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
-import { toast } from '../../../components/ui/toastStore'
-import { availabilityApi, type SetDayAvailabilityPayload } from '../../../services/availabilityApi'
+import { SegmentedControl } from '../../../components/ui/SegmentedControl'
+import type { MemberWeek, SetDayAvailabilityPayload } from '../../../services/availabilityApi'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
+import { chipSelection, eligibleBulkDays, type BulkChip } from '../bulkDays'
 import { useSetDayAvailability, useWeekAvailability } from '../hooks/useAvailability'
-import { addDaysIso, buildWeekDates, entryFor, parseIsoDate, toIsoDate } from '../weekDates'
-import { allAvailable, asLastWeek } from '../weekFill'
+import { dayPayload, type DayAnswer } from '../hours'
+import { addDaysIso, buildWeekDates, entryFor, mondayOf, parseIsoDate, toIsoDate } from '../weekDates'
+import { allAvailable } from '../weekFill'
+import { pillView, type PillKind } from '../weekModel'
+import { BulkAnswer } from './BulkAnswer'
 import { DayChoice } from './DayChoice'
 
-const dayFormatter = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'numeric' })
+const dayFormatter = new Intl.DateTimeFormat('pl-PL', { weekday: 'short', day: '2-digit', month: '2-digit' })
 
-/** The current user's next seven days, one row each, with two whole-week shortcuts. */
+const weekOptions = [
+  { id: 'current', label: 'Ten tydzień' },
+  { id: 'next', label: 'Następny' },
+] as const
+
+const chips: { id: BulkChip; label: string }[] = [
+  { id: 'all', label: 'Wszystkie' },
+  { id: 'workdays', label: 'Robocze' },
+  { id: 'weekend', label: 'Weekend' },
+]
+
+const answerTone: Record<PillKind, string> = {
+  available: 'text-success-300',
+  partial: 'text-warning-300',
+  vacation: 'text-status-vacation',
+  off: 'text-text-muted',
+  none: 'text-text-subtle',
+}
+
+/** The current user's Monday-to-Sunday week, this one or the next: one row per day, plus one answer for many days. */
 export function MyWeek() {
   const userId = useAuthStore((state) => state.userId)
   const today = toIsoDate(new Date())
-  const { data, isPending, isError } = useWeekAvailability(today)
-  const setDay = useSetDayAvailability()
-  const queryClient = useQueryClient()
-  const [isCopying, setIsCopying] = useState(false)
+  const [week, setWeek] = useState<'current' | 'next'>('current')
+  const start = addDaysIso(mondayOf(today), week === 'next' ? 7 : 0)
+  const { data, isPending, isError } = useWeekAvailability(start)
 
-  if (isPending) return <SectionLoading label="Ładowanie Twojego tygodnia…" />
-  if (isError) return <SectionError message="Nie udało się pobrać Twojego tygodnia." />
-
-  const me = data.members.find((member) => member.userId === userId)
-  if (!me) return null
-  const dates = buildWeekDates(today)
-
-  const saveAll = (payloads: SetDayAvailabilityPayload[]) => payloads.forEach((p) => setDay.mutate(p))
-
-  async function copyLastWeek() {
-    if (!me) return
-    setIsCopying(true)
-    try {
-      const start = addDaysIso(today, -7)
-      const week = await queryClient.fetchQuery({
-        queryKey: ['availability', 'week', start],
-        queryFn: () => availabilityApi.getWeek(start),
-      })
-      const previous = week.members.find((member) => member.userId === userId)
-      const payloads = previous ? asLastWeek(me, previous, dates) : []
-      if (payloads.length === 0) toast('W zeszłym tygodniu nie ma czego skopiować.')
-      saveAll(payloads)
-    } catch {
-      toast('Nie udało się pobrać zeszłego tygodnia.', { tone: 'error' })
-    } finally {
-      setIsCopying(false)
-    }
-  }
+  const me = data?.members.find((member) => member.userId === userId)
+  if (data && !me) return null
 
   return (
     <Card className="flex flex-col gap-3" aria-labelledby="my-week-title">
-      <h2 id="my-week-title" className="text-lg font-semibold">
-        Mój tydzień
-      </h2>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => saveAll(allAvailable(me, dates))}>Cały tydzień dostępny</Button>
-        <Button variant="secondary" isLoading={isCopying} onClick={() => void copyLastWeek()}>
-          Jak w zeszłym tygodniu
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="my-week-title" className="text-lg font-semibold">
+          Mój tydzień
+        </h2>
+        <SegmentedControl label="Który tydzień" options={weekOptions} value={week} onChange={setWeek} />
       </div>
-      <ul className="grid gap-2 lg:grid-cols-2">
-        {dates.map((date) => (
-          <li key={date} className="flex min-w-0 flex-col gap-1 rounded-lg border border-surface-border p-2">
-            <p className="text-sm font-medium first-letter:uppercase">
-              {date === today ? 'Dzisiaj' : dayFormatter.format(parseIsoDate(date))}
-            </p>
-            <DayChoice date={date} entry={entryFor(me, date)} label={`Dostępność ${date}`} size="sm" />
-          </li>
-        ))}
-      </ul>
+      {isPending && <SectionLoading label="Ładowanie Twojego tygodnia…" />}
+      {isError && <SectionError message="Nie udało się pobrać Twojego tygodnia." />}
+      {/* Keyed by week, so the selection and open hours never carry over to another week. */}
+      {me && <WeekRows key={start} me={me} dates={buildWeekDates(start)} today={today} />}
     </Card>
+  )
+}
+
+function WeekRows({ me, dates, today }: { me: MemberWeek; dates: string[]; today: string }) {
+  const setDay = useSetDayAvailability()
+  const [selected, setSelected] = useState<string[]>([])
+  const eligible = eligibleBulkDays(me, dates, today)
+  const picked = eligible.filter((date) => selected.includes(date))
+
+  const saveAll = (payloads: SetDayAvailabilityPayload[]) => payloads.forEach((p) => setDay.mutate(p))
+
+  function answerPicked(answer: DayAnswer) {
+    saveAll(picked.map((date) => dayPayload(date, answer, entryFor(me, date)?.note ?? null)))
+    setSelected([])
+  }
+
+  return (
+    <>
+      <Button disabled={eligible.length === 0} onClick={() => saveAll(allAvailable(me, eligible))}>
+        Cały tydzień dostępny
+      </Button>
+
+      <div role="group" aria-label="Zaznacz dni" className="grid grid-cols-3 gap-2">
+        {chips.map((chip) => (
+          <Button
+            key={chip.id}
+            size="sm"
+            variant="ghost"
+            className="whitespace-nowrap"
+            disabled={eligible.length === 0}
+            onClick={() => setSelected(chipSelection(chip.id, eligible))}
+          >
+            {chip.label}
+          </Button>
+        ))}
+      </div>
+
+      <ul className="flex flex-col divide-y divide-surface-border">
+        {dates.map((date) => {
+          const entry = entryFor(me, date)
+          const view = pillView(entry)
+          const name = dayFormatter.format(parseIsoDate(date))
+          const isPast = date < today
+
+          return (
+            <li
+              key={date}
+              className={`flex min-w-0 flex-col gap-1 py-2 sm:flex-row sm:items-start sm:gap-3 ${isPast ? 'opacity-60' : ''}`}
+            >
+              <label className="flex min-h-11 shrink-0 items-center gap-2 text-sm sm:w-60">
+                <input
+                  type="checkbox"
+                  aria-label={`Zaznacz ${name}`}
+                  className="h-5 w-5 shrink-0 accent-primary-500"
+                  disabled={!eligible.includes(date)}
+                  checked={picked.includes(date)}
+                  onChange={(event) =>
+                    setSelected(
+                      event.target.checked ? [...picked, date] : picked.filter((value) => value !== date),
+                    )
+                  }
+                />
+                <span className={`w-24 shrink-0 font-medium ${date === today ? 'text-primary-300' : ''}`}>
+                  {name}
+                </span>
+                <span className={`ml-auto truncate whitespace-nowrap sm:ml-0 ${answerTone[view.kind]}`}>
+                  {view.kind === 'none' ? view.label : view.text}
+                </span>
+              </label>
+              <div className="min-w-0 flex-1">
+                <DayChoice
+                  date={date}
+                  entry={entry}
+                  label={`Dostępność ${date}`}
+                  size="sm"
+                  compact
+                  disabled={isPast}
+                />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+
+      {picked.length > 0 && (
+        <section
+          aria-label="Zaznaczone dni"
+          className="sticky bottom-(--bottom-offset) z-20 flex max-h-[60dvh] flex-col gap-2 overflow-y-auto rounded-xl border border-primary-500 bg-surface-card p-3 shadow-layer lg:bottom-2"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold">Zaznaczone dni: {picked.length}</p>
+            <Button size="sm" variant="ghost" onClick={() => setSelected([])}>
+              Wyczyść
+            </Button>
+          </div>
+          <BulkAnswer onAnswer={answerPicked} />
+        </section>
+      )}
+    </>
   )
 }
