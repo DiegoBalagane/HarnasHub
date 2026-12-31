@@ -81,7 +81,7 @@ describe('ModelTab', () => {
     mock({})
     renderWithProviders(<ModelTab />)
 
-    expect(await screen.findByText('Demki w bazie: 0')).toBeInTheDocument()
+    expect(await screen.findByText('Demki pro w bazie: 0')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Demki pro/ })).toHaveAttribute('href', '/admin?tab=pro-demos')
     expect(screen.getByText('Nie ma jeszcze żadnej wersji.')).toBeInTheDocument()
     expect(screen.getByText('Mirage 12 z 15')).toBeInTheDocument()
@@ -142,7 +142,7 @@ describe('ModelTab', () => {
     useProUploadStore.setState({ items: [upload] })
     mock({})
     renderWithProviders(<ModelTab />)
-    await screen.findByText('Demki w bazie: 0')
+    await screen.findByText('Demki pro w bazie: 0')
     expect(modelApi.getDemos).toHaveBeenCalledTimes(1)
 
     act(() => useProUploadStore.setState({ items: [{ ...upload, status: 'done' }] }))
@@ -156,5 +156,14 @@ describe('ModelTab', () => {
     renderWithProviders(<ModelTab />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się pobrać danych modelu.')
+  })
+
+  it('marks a version that learned from our matches and does not offer to switch it on', async () => {
+    mock({}, [version(1, { learnedFromOwnMatches: true })])
+    renderWithProviders(<ModelTab />)
+
+    expect(await screen.findByText('Uczyła się na naszych meczach')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Włącz wersję 1' })).toBeNull()
+    expect(screen.getByText(/Uczy się tylko na demkach pro/)).toBeInTheDocument()
   })
 })

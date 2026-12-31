@@ -65,3 +65,12 @@ export function useDismissJob() {
   const invalidate = useInvalidateProDemos()
   return useMutation({ mutationFn: proDemosApi.dismissJob, onSettled: invalidate })
 }
+
+/** Which maps have enough pro demos; polls while older demos are still being computed. */
+export function useProCoverage() {
+  return useQuery({
+    queryKey: ['pro-demos', 'coverage'],
+    queryFn: proDemosApi.getCoverage,
+    refetchInterval: (query) => (query.state.data?.pendingDemos ? PRO_DEMO_UPLOAD.listPollIntervalMs : false),
+  })
+}

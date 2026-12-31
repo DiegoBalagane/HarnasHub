@@ -32,7 +32,7 @@ export const ReadinessCard = memo(function ReadinessCard({ data }: { data: Model
         <>
           <p>
             Mecze: {data.matches.have} z {data.matches.need} · rundy: {data.rounds.have} z {data.rounds.need}{' '}
-            · serie: {data.series} (demki pro: {data.proDemos}, nasze: {data.ownMatches})
+            · serie: {data.series} (z demek pro). Nasze mecze do sprawdzenia: {data.ownMatches}.
           </p>
           {data.ownMatchesUnusable.map(({ count, reason }) => (
             <p key={reason} className="text-warning-300">

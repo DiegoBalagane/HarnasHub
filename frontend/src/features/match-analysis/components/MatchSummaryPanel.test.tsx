@@ -238,35 +238,64 @@ describe('MatchSummaryPanel', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('puts our shares next to the pro values, and shows nothing without them', async () => {
-    const comparison = {
-      metric: 'Kast',
-      side: 'CT',
-      variant: null,
-      ourNumerator: 34,
-      ourSample: 50,
-      ourValue: 0.68,
-      proMedian: 0.74,
-      proPercentile25: 0.7,
-      proPercentile75: 0.78,
-      proPlayers: 8,
-      proSamples: 900,
-      allMaps: true,
-      smallSample: true,
-    }
-    stubApi({ ...summary, proComparisons: [comparison] })
-    render()
+  const comparison = {
+    code: 'retake-ct',
+    title: "Retake'i",
+    side: 'CT',
+    unit: 'Share',
+    verdict: 'Worse',
+    ourText: '0 z 9 (0%)',
+    proText: '30%',
+    action: 'Ćwiczcie retake 3v3.',
+    ourValue: 0,
+    proValue: 0.3,
+    proLow: null,
+    proHigh: null,
+    proDemos: 12,
+    allMaps: true,
+    smallSample: false,
+    rounds: [2],
+  }
 
-    expect(await screen.findByText('KAST (CT): my 68%, pro mediana 74%')).toBeInTheDocument()
-    expect(screen.getByText(/wszystkie mapy/)).toHaveTextContent('nasza próba: 50')
-    expect(screen.getByText(/wszystkie mapy/)).toHaveTextContent('mała próba')
-  })
-
-  it('has no pro section without pro values', async () => {
-    stubApi({ ...summary, proComparisons: [] })
+  it('shows ours, theirs and what to do for a compared insight', async () => {
+    const compared = { ...insight('retake-ct', 'Negative', 'Retake: 0 z 9', [2]), comparison }
+    stubApi({
+      ...summary,
+      wentBadly: [compared],
+      proStatus: { status: 'AllMaps', mapDemos: 3, demosNeeded: 7 },
+    })
     render()
 
     await screen.findByText(summary.overview)
-    expect(screen.queryByRole('heading', { name: 'My a pro' })).not.toBeInTheDocument()
+    const badly = sectionOf('Co poszło źle')
+    expect(badly).toHaveTextContent('Gorzej niż pro')
+    expect(badly).toHaveTextContent('U nas0 z 9 (0%)')
+    expect(badly).toHaveTextContent('U pro30%')
+    expect(badly).toHaveTextContent('Zrób: Ćwiczcie retake 3v3.')
+    expect(badly).toHaveTextContent('12 demek ze wszystkich map')
+    expect(screen.getByText(/bo z tej mapy mamy 3 demki/)).toBeInTheDocument()
+  })
+
+  it('folds away what is only different or has too few rounds', async () => {
+    stubApi({
+      ...summary,
+      comparisons: [
+        { ...comparison, code: 'entry-time-t', title: 'Czas wejścia', verdict: 'Different' },
+        { ...comparison, code: 'clutch-t', title: 'Clutche', verdict: 'TooFewRounds' },
+      ],
+    })
+    render()
+
+    expect(await screen.findByText('Inaczej niż pro (1)')).toBeInTheDocument()
+    expect(screen.getByText('Za mało rund, żeby ocenić (1)')).toBeInTheDocument()
+  })
+
+  it('says there is nothing to compare with without pro demos', async () => {
+    stubApi({ ...emptySummary, proStatus: { status: 'None', mapDemos: 0, demosNeeded: 10 } })
+    render()
+
+    expect(await screen.findByText(/Nie mamy jeszcze z czym porównać tego meczu/)).toBeInTheDocument()
+    expect(screen.getByText('Bez porównania z pro nie proponujemy ćwiczeń.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Wgraj demki pro' })).toBeNull()
   })
 })

@@ -64,8 +64,8 @@ public record ProReference(MapName? Map, IReadOnlyList<ProTeamBenchmark> Rows, i
 
 	#region Private Methods
 
-	// A full sample beats a small one. The map comes first among full samples; among small ones all maps do, as in
-	// ProComparisonBuilder.
+	// A full sample beats a small one. The map comes first among full samples; among small ones all maps do, because one
+	// map's sample is far thinner.
 	private static int Preference(ProTeamBenchmark row) => (row.SmallSample, AllMaps: row.MapName is null) switch
 	{
 		(false, false) => 0,

@@ -1,6 +1,5 @@
 #region Usings
 
-using HarnasHub.Application.Features.ProBenchmarks.Shared;
 using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 
 #endregion
@@ -23,9 +22,6 @@ public record MatchSummaryDto(
 	IReadOnlyList<SummaryInsightDto> WentBadly,
 	IReadOnlyList<PracticeItemDto> Practice)
 {
-	/// <summary>Our shares in this match next to the pro reference values; empty when there is nothing to compare.</summary>
-	public IReadOnlyList<ProComparisonDto> ProComparisons { get; init; } = [];
-
 	/// <summary>Our team next to pro teams, measure by measure, including the ones without a verdict.</summary>
 	public IReadOnlyList<ProTeamComparison> Comparisons { get; init; } = [];
 

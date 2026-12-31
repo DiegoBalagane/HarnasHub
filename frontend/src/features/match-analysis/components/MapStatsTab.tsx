@@ -7,6 +7,9 @@ import { useMapAnalytics } from '../hooks/useMatchAnalysis'
 import { buyTypeLabels, insightToneLabels, insightToneStyles } from '../labels'
 import { TacticEffectivenessSection } from '../../tactics/components/TacticEffectivenessSection'
 import { SectionLoading } from '../../../components/ui/SectionStates'
+import { ProInsightCard } from './ProInsightCard'
+import { ProOtherSections } from './ProOtherSections'
+import { ProStatusNote } from './ProStatusNote'
 
 interface MapStatsTabProps {
   mapName: MapName
@@ -51,6 +54,11 @@ function SiteList({ title, sites, unit }: { title: string; sites: SiteStat[]; un
 }
 
 function Content({ data }: { data: MapAnalytics }) {
+  const rated = (data.comparisons ?? []).filter((c) => c.verdict === 'Worse' || c.verdict === 'Better')
+  rated.sort((a, b) => Number(a.verdict === 'Better') - Number(b.verdict === 'Better'))
+  // With comparisons from the server their cards replace the insights made from them.
+  const facts = data.comparisons ? data.insights.filter((i) => !i.comparison) : data.insights
+
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-text-muted">
@@ -59,9 +67,30 @@ function Content({ data }: { data: MapAnalytics }) {
         .
       </p>
 
-      {data.insights.length > 0 && (
+      <ProStatusNote status={data.proStatus} mapName={data.map} scope="map" hasVerdict={rated.length > 0} />
+
+      {rated.length > 0 && (
         <ul className="grid gap-2 md:grid-cols-2">
-          {data.insights.map((insight) => (
+          {rated.map((comparison) => {
+            const insight = data.insights.find((i) => i.code === comparison.code)
+            return (
+              <ProInsightCard
+                key={comparison.code}
+                comparison={comparison}
+                mapName={data.map}
+                title={insight?.title}
+                detail={insight?.detail}
+              />
+            )
+          })}
+        </ul>
+      )}
+
+      <ProOtherSections comparisons={data.comparisons ?? []} mapName={data.map} />
+
+      {facts.length > 0 && (
+        <ul className="grid gap-2 md:grid-cols-2">
+          {facts.map((insight) => (
             <li key={insight.code} className={`rounded-xl border p-3 ${insightToneStyles[insight.tone]}`}>
               {insightToneLabels[insight.tone] && (
                 <p className="text-xs font-semibold text-text-muted">{insightToneLabels[insight.tone]}</p>
