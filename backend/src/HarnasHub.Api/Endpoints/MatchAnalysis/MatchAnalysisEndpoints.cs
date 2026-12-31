@@ -10,6 +10,7 @@ using HarnasHub.Application.Features.MatchAnalysis.GetCoachNotes;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchInsights;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchSummary;
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchTimeline;
+using HarnasHub.Application.Features.ProBenchmarks.GetProStatus;
 using HarnasHub.Application.Features.MatchAnalysis.GetPlayerTrends;
 using HarnasHub.Application.Features.MatchAnalysis.GetRoundReplay;
 using HarnasHub.Application.Features.MatchAnalysis.IncludePlayer;
