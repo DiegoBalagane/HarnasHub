@@ -6,7 +6,7 @@ Stan na 2026-12-31. Cel: gdy gramy mecz i siedzimy na kanale głosowym, rozmowa 
 
 - **Założenie się potwierdza.** Discord wysyła botowi osobny strumień na osobę i podaje, do kogo należy (`user_id` + `ssrc`). `User.DiscordId` już mamy, więc nie potrzeba rozpoznawania głosu.
 - **Biblioteka: NetCord** (.NET 10, MIT), w tym samym procesie co aplikacja. Zapisujemy gotowe ramki Opus, bez dekodowania i ponownego kodowania.
-- **Nagrywamy tylko osoby, które się zgodziły** (jedno kliknięcie, raz). Reszta nie trafia do pliku.
+- **Nagrywamy każdego na kanale, bez klikania zgody.** Bot pisze na czacie, że nagrywa, a kto nie chce, może się wyłączyć.
 - **Pliki:** jedna ścieżka Ogg Opus na osobę w R2, usuwana po 30 dniach.
 - **Ryzyko:** odbiór głosu działa, ale nikt nie gwarantuje jego stabilności (punkt 2). Funkcja jest dodatkiem: gdy padnie, reszta aplikacji działa bez zmian.
 - **Czego nie sprawdzono:** odbioru na żywym kanale. Osobnej próby nie będzie. Sprawdzianem jest pierwszy zwykły nagrany mecz (punkt 4).
@@ -26,7 +26,7 @@ Stan na 2026-12-31. Cel: gdy gramy mecz i siedzimy na kanale głosowym, rozmowa 
 1. Discord zmienia protokół głosu, a wtedy nagrywanie stoi do czasu aktualizacji biblioteki. Tak było w marcu 2026 (wymóg DAVE).
 2. Przy wejściu i wyjściu osoby DAVE wymienia klucze i pojedyncze ramki mogą przepaść.
 3. **Regulamin.** Nie udało się odczytać aktualnej Developer Policy (strona blokuje automatyczny odczyt). Wyszukiwarka pokazuje wersję z 8.07.2024: dane tylko w zakresie potrzebnym funkcji i szacunek dla rezygnacji użytkownika. Przepisu wprost o nagrywaniu głosu nie znaleziono. Przed włączeniem na produkcji przeczytaj [Developer Policy](https://support-dev.discord.com/hc/en-us/articles/8563934450327-Discord-Developer-Policy).
-4. **Prawo.** Głos to dane osobowe, a w drużynie mogą być osoby niepełnoletnie. Stąd zgoda przed nagraniem, krótki czas trzymania i usuwanie na żądanie. Za niepełnoletnich zgodę potwierdza rodzic (poza aplikacją). To nie jest porada prawna.
+4. **Prawo.** Głos to dane osobowe, a w drużynie mogą być osoby niepełnoletnie. Aplikacja nie zbiera zgód (decyzja właściciela), więc za poinformowanie drużyny, a przy niepełnoletnich także rodziców, odpowiada Manager poza aplikacją. W aplikacji zostają: komunikat na kanale, wyłączenie się, krótki czas trzymania i usuwanie na żądanie. To nie jest porada prawna.
 
 ## 3. Porównanie bibliotek
 
@@ -68,8 +68,8 @@ Odbiór z prawdziwego kanału, ubytki przy DAVE, prawdziwy bitrate, RAM, wycisze
 | Co mierzymy | Dobrze, gdy |
 |---|---|
 | Zgubione pakiety (`LostPackets` / `Packets`) | < 1%; powyżej 5% `HasQualityIssues = true` |
-| Osoba ze zgodą była na kanale i mówiła, a nie ma ścieżki | nie zdarza się; inaczej `HasQualityIssues = true` |
-| Pakiety osoby bez zgody po 1 s od opcode 15 | 0, tylko do logu |
+| Osoba, która się nie wyłączyła, była na kanale i mówiła, a nie ma ścieżki | nie zdarza się; inaczej `HasQualityIssues = true` |
+| Pakiety osoby wyłączonej po 1 s od opcode 15 | 0, tylko do logu |
 | Bot nie doszedł do stanu Ready w 20 s | panel: „Bot nie może połączyć się z głosem” (np. zablokowany UDP) |
 
 Gdy pierwsze nagrania są puste lub mają duże ubytki, wchodzi plan B z punktu 3.
@@ -105,20 +105,20 @@ Nagrywane są **tylko kanały z `VoiceRecording__ChannelIds`**. Na innych bot ni
 
 Bot nagrywa jeden kanał naraz. Nasłuchuje `GUILD_VOICE_STATES`, więc wie, kto jest na kanale, zanim sam wejdzie. Wejście jest wyciszone (`selfMute`), ale nie ogłuszone.
 
-### Komunikat i zgoda
+### Komunikat i wyłączenie się
 
-Po wejściu bot pisze na czacie kanału głosowego:
+Nagrywany jest każdy na kanale poza botami. Nikt niczego nie potwierdza. Po wejściu bot pisze na czacie kanału głosowego:
 
-> 🔴 **Nagrywam tę rozmowę** (mecz z _Rywal_). Nagrywani: Kuba, Olek. **Nie nagrywam:** Michał, Gość123.
-> Nagrania słyszy tylko drużyna, znikają po 30 dniach. `[Zgadzam się]` `[Nie nagrywaj mnie]`
+> 🔴 **Nagrywam tę rozmowę** (mecz z _Rywal_). Nagrania słyszy tylko drużyna, znikają po 30 dniach.
+> `[Nie nagrywaj mnie]`
 
-- Lista jest edytowana, gdy ktoś wejdzie lub zmieni zgodę. Po zakończeniu treść zmienia się na „Nagranie zakończone”.
+- Gdy ktoś się wyłączył, komunikat dopisuje „Nie nagrywam: Michał”. Przycisk działa jak przełącznik, a odpowiedź z aktualnym stanem widzi tylko klikający.
+- Po zakończeniu treść zmienia się na „Nagranie zakończone”.
 - **Bez udanego komunikatu nie ma nagrywania:** gdy bot nie może pisać na kanale, wychodzi, a panel admina pokazuje powód.
-- Przyciski działają przez gateway (`InteractionCreate`), bez publicznego endpointu. Klikający zmienia tylko własną zgodę (`interaction.User.Id`), odpowiedź widzi tylko on.
-- Zgoda jest przypisana do **DiscordId**, więc działa też dla osób spoza aplikacji. Tę samą zgodę gracz zmienia w Ustawieniach.
-- Stany: `Unknown` (domyślnie, **nie nagrywany**), `Granted`, `Denied`.
-- **Egzekwowanie:** (1) opcode 15 dla każdej osoby bez `Granted`, wysyłany po każdym Speaking, Ready i zmianie zgody; (2) filtr przed zapisem, który przepuszcza tylko `Granted`. Filtr rozstrzyga; opcode 15 dodatkowo sprawia, że głos w ogóle nie przychodzi.
-- Cofnięcie zgody działa od następnej ramki. Stare nagrania zostają, dopóki osoba ich nie usunie („Usuń moje nagrania”).
+- Przycisk działa przez gateway (`InteractionCreate`), bez publicznego endpointu, i zmienia tylko ustawienie klikającego (`interaction.User.Id`).
+- Wyłączenie jest przypisane do **DiscordId** i pamiętane na kolejne nagrania, także dla osób spoza aplikacji. Gracz ma ten sam przełącznik w Ustawieniach.
+- **Egzekwowanie:** (1) opcode 15 dla każdej wyłączonej osoby, wysyłany po każdym Speaking, Ready i zmianie ustawienia; (2) filtr przed zapisem. Filtr rozstrzyga; opcode 15 dodatkowo sprawia, że głos w ogóle nie przychodzi.
+- Zmiana działa od następnej ramki. Stare nagrania zostają, dopóki osoba ich nie usunie („Usuń moje nagrania”).
 
 ### Kto słucha
 
@@ -126,7 +126,7 @@ Po wejściu bot pisze na czacie kanału głosowego:
 |---|---|
 | Słuchanie i lista | Gracz, Trener, Manager (polityka `TeamMember`). Gość nie |
 | Start i stop, „Zachowaj”, usunięcie całego nagrania | Trener, Manager |
-| Usunięcie własnej ścieżki | osoba nagrana, bez pytania o zgodę |
+| Usunięcie własnej ścieżki | osoba nagrana, bez pytania Trenera |
 | Wybór, kto jest kim | Trener, Manager |
 
 Link do pliku to presigned URL ważny 2 h, wydawany po sprawdzeniu uprawnień. Kto go skopiuje, odtworzy plik do końca tego czasu.
@@ -148,7 +148,7 @@ Skład się zmienia, więc **przy każdej ścieżce** Trener lub Manager może w
 | **„Zawsze” (zaznaczone domyślnie)** | zmienia `VoiceSpeaker`: wszystkie stare i nowe nagrania tej osoby, poza ścieżkami zmienionymi pojedynczo |
 | „Przywróć automatyczny podpis” | usuwa ręczny wybór |
 
-**Raz przypisana osoba jest rozpoznawana sama** w każdym kolejnym nagraniu, bez pytania. „Kto to jest?” wyróżniamy tylko przy osobach, których nikt jeszcze nie przypisał i które nie mają konta w aplikacji. Do wyboru jest każdy członek drużyny albo wpisana nazwa. Wybór zmienia tylko podpis: zgoda i prawo do usunięcia ścieżki zostają przy koncie Discord, z którego padł głos.
+**Raz przypisana osoba jest rozpoznawana sama** w każdym kolejnym nagraniu, bez pytania. „Kto to jest?” wyróżniamy tylko przy osobach, których nikt jeszcze nie przypisał i które nie mają konta w aplikacji. Do wyboru jest każdy członek drużyny albo wpisana nazwa. Wybór zmienia tylko podpis: wyłączenie się i prawo do usunięcia ścieżki zostają przy koncie Discord, z którego padł głos.
 
 ### Osoby spoza aplikacji
 
@@ -221,7 +221,6 @@ Trzy mecze w tygodniu przy 30 dniach to ok. 1,5 GB, więc mieścimy się w darmo
 ### Tabele (jedna migracja, tylko nowe tabele)
 
 ```csharp
-public enum VoiceConsent { Unknown = 0, Granted = 1, Denied = 2 }
 public enum VoiceRecordingStatus { Recording = 0, Finalizing = 1, Ready = 2, Failed = 3 }
 public enum VoiceRecordingEndReason { Manual = 0, ChannelEmpty = 1, WindowEnded = 2, TimeLimit = 3, Kicked = 4, Error = 5 }
 
@@ -233,8 +232,7 @@ public class VoiceSpeaker
 	public string DiscordName { get; set; } = string.Empty;  // refreshed on every contact
 	public string? Alias { get; set; }
 	public Guid? UserId { get; set; }                        // "always" choice; null = match by DiscordId
-	public VoiceConsent Consent { get; set; }
-	public DateTime? ConsentChangedAtUtc { get; set; }
+	public DateTime? OptedOutAtUtc { get; set; }             // null = recorded (default)
 }
 
 public class VoiceRecording
@@ -281,8 +279,8 @@ public interface IVoiceRecorder
 	VoiceRecorderStatus Status { get; }
 	Task<ErrorOr<Guid>> StartAsync(string channelId, Guid startedByUserId, CancellationToken cancellationToken);
 	Task<ErrorOr<Success>> StopAsync(CancellationToken cancellationToken);
-	/// <summary>Applies a consent change to the recording in progress.</summary>
-	Task ApplyConsentAsync(string discordId, VoiceConsent consent, CancellationToken cancellationToken);
+	/// <summary>Turns recording of one person off or on, also in the recording in progress.</summary>
+	Task SetOptedOutAsync(string discordId, bool optedOut, CancellationToken cancellationToken);
 }
 
 public record VoiceRecorderStatus(bool IsConfigured, bool IsConnected, Guid? RecordingId, string? Problem, IReadOnlyList<VoiceChannelInfo> Channels);
@@ -305,8 +303,8 @@ Discordowe identyfikatory są wszędzie tekstem (nie mieszczą się w liczbie JS
 | `DELETE /api/voice/tracks/{id}` | osoba nagrana, Trener, Manager | jedna ścieżka |
 | `PATCH /api/voice/tracks/{id}` `{userId, alias}` | Trener, Manager | kto to jest, tylko w tym nagraniu; oba `null` = podpis automatyczny |
 | `GET /api/voice/speakers`, `PATCH /api/voice/speakers/{id}` `{userId, alias}` | Trener, Manager | kto to jest, zawsze |
-| `GET` / `PUT /api/voice/consent` `{consent}` | TeamMember, tylko własna | zgoda |
-| `DELETE /api/voice/consent/my-tracks` | TeamMember, tylko własne | usuwa wszystkie moje ścieżki |
+| `GET` / `PUT /api/voice/opt-out` `{optedOut}` | TeamMember, tylko własne | „Nie nagrywaj mnie” |
+| `DELETE /api/voice/my-tracks` | TeamMember, tylko własne | usuwa wszystkie moje ścieżki |
 
 **Nagranie przy meczu:** pokazujemy je, gdy id meczu jest w `LinkedMatchIds`, albo gdy wydarzenie nagrania ma tego samego rywala (bez wielkości liter) i ten sam dzień w czasie drużyny (`TeamTime`) co `PlayedAtUtc`. Jedno nagranie może należeć do kilku map BO3. Nagrania bez dopasowania są na liście „Wszystkie nagrania” z przyciskiem „Przypnij do meczu”.
 
@@ -328,28 +326,28 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 
 - `Core/Entities/Voice{Speaker,Recording,Track}.cs`, enumy, `Core/Options/VoiceRecordingSettings.cs`
 - `Application/Abstractions/IVoiceRecorder.cs`, `StorageKeys` (klucze `voice/`)
-- `Infrastructure/Voice/`: `VoiceRecordingService` (hosted service, blokada, cykl życia), `RecordingRules` (czyste reguły wejścia i wyjścia), `VoiceSession` (NetCord, zgody, opcode 15), `TrackRecorder`, `OggOpusWriter`, `SegmentUploader`, `RecordingFinalizer`, `RecordingNotice`
+- `Infrastructure/Voice/`: `VoiceRecordingService` (hosted service, blokada, cykl życia), `RecordingRules` (czyste reguły wejścia i wyjścia), `VoiceSession` (NetCord, wyłączone osoby, opcode 15), `TrackRecorder`, `OggOpusWriter`, `SegmentUploader`, `RecordingFinalizer`, `RecordingNotice`
 - `StorageCleanupService`, `OwnershipGuardedStorage`, `DeleteTeamMember`, migracja, `Dockerfile` (`libdave-Linux-X64-boringssl.zip` v1.3.0, SHA-256 `096e2b4cb64f4c9a5551b954ff717a89db7c5fe94e901860c339dd98d6f2c15d`), `.env.example`, `DEPLOYMENT.md`
 
-**Kolejność:** encje i migracja → zapis ścieżek → sesja i zgody → reguły automatu → restart i składanie → sprzątanie.
+**Kolejność:** encje i migracja → zapis ścieżek → sesja i wyłączanie się → reguły automatu → restart i składanie → sprzątanie.
 
 **Gotowe, gdy**
 
 1. Bez tokena aplikacja startuje i działa jak dziś, a status podaje powód wyłączenia.
 2. Panel admina pokazuje ocenę ostatniego nagrania z punktu 4.
 3. Wydarzenie w kalendarzu i 3 osoby na kanale: nagranie rusza samo w < 90 s i samo się kończy.
-4. Każda osoba ze zgodą ma jeden plik na całe nagranie, także gdy wychodziła i wracała.
-5. Osoba bez zgody nie ma żadnego bajtu w R2. Cofnięcie zgody działa w < 1 s.
+4. Każda osoba na kanale, która się nie wyłączyła, ma bez żadnego klikania jeden plik na całe nagranie, także gdy wychodziła i wracała.
+5. Osoba wyłączona nie ma żadnego bajtu w R2. Wyłączenie w trakcie nagrania działa w < 1 s.
 6. Komunikat jest na kanale przed pierwszym zapisanym pakietem i pokazuje, kto nie jest nagrywany.
 7. Ubity proces: po starcie w < 10 min to samo nagranie trwa dalej, strata ≤ 30 s, oś czasu się zgadza.
 8. Dwie instancje naraz nie tworzą dwóch nagrań.
 9. Token nie pojawia się w logach, odpowiedziach API ani komunikatach błędów.
-10. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, powrót na kanał z nowym `ssrc`, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), filtr zgód.
+10. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, powrót na kanał z nowym `ssrc`, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), filtr wyłączonych osób.
 11. Lista rzeczy niesprawdzonych na żywo jest w ostatniej wiadomości G2.
 
 ## 9. G3: API i ekrany
 
-**Pliki:** `Application/Features/Voice/*`, `Api/Endpoints/Voice/VoiceEndpoints.cs`, `frontend/src/features/voice/`, zakładka „Nagrania” w `MatchTabs`, `VoiceConsentSettings` w `SettingsPage`, sekcja w panelu admina, temat `voice` w `services/realtime`.
+**Pliki:** `Application/Features/Voice/*`, `Api/Endpoints/Voice/VoiceEndpoints.cs`, `frontend/src/features/voice/`, zakładka „Nagrania” w `MatchTabs`, `VoiceOptOutSettings` w `SettingsPage`, sekcja w panelu admina, temat `voice` w `services/realtime`.
 
 **Odtwarzacz**
 
@@ -360,7 +358,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 - Oś „kto kiedy mówił”: wiersz na osobę z `speech`, `gaps` jako szare pole „Bot był rozłączony”. Kliknięcie przewija wszystkie. Przycisk „Pomiń ciszę” skacze do następnej wypowiedzi kogokolwiek.
 - CSP już dopuszcza `S3__Endpoint` w `media-src`.
 
-**Teksty:** „Nagrywaj”, „Zatrzymaj”, „Trwa nagrywanie”, „Składam nagranie…”, „Zachowaj”, „Zniknie za X dni”, „Kto to jest?”, „Zgadzam się na nagrywanie mojego głosu”. Bez słów: ścieżka Opus, segment, retencja.
+**Teksty:** „Nagrywaj”, „Zatrzymaj”, „Trwa nagrywanie”, „Składam nagranie…”, „Zachowaj”, „Zniknie za X dni”, „Kto to jest?”, „Nie nagrywaj mnie”. Bez słów: ścieżka Opus, segment, retencja.
 
 **Gotowe, gdy**
 
@@ -368,7 +366,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 2. Wyciszenie, solo i kliknięcie osi działają na telefonie (360 px) i desktopie.
 3. Podpis każdej ścieżki, znanej i nieznanej osoby, da się zmienić z odtwarzacza. „Zawsze” działa na stare i nowe nagrania, „Tylko w tym nagraniu” na jedno. Osoba przypisana wcześniej jest w nowym nagraniu podpisana bez żadnego kliknięcia.
 4. Gość dostaje 403 na każdym endpoincie, a Gracz 403 na start, stop, usunięcie całości i przypisanie. Sprawdza to serwer, nie tylko ukryty przycisk.
-5. Gracz zmienia zgodę w Ustawieniach, a trwające nagranie reaguje od razu.
+5. Gracz przełącza „Nie nagrywaj mnie” w Ustawieniach, a trwające nagranie reaguje od razu.
 6. „Usuń moje nagrania” usuwa pliki z R2, nie tylko wiersze.
 7. Bez skonfigurowanego bota nie ma pustej zakładki. Manager widzi w panelu, czego brakuje.
 8. Stary iPhone widzi czytelny komunikat zamiast martwego przycisku.
@@ -389,7 +387,7 @@ await voice.SendMessageAsync(Encoding.UTF8.GetBytes($"{{\"op\":15,\"d\":{{\"any\
 // Odbiór: ramka żyje tylko w trakcie zdarzenia, więc kopiujemy ją od razu.
 voice.VoiceReceive += e =>
 {
-	if (voice.Cache.SsrcUsers.TryGetValue(e.Ssrc, out var discordId) && IsGranted(discordId))
+	if (voice.Cache.SsrcUsers.TryGetValue(e.Ssrc, out var discordId) && !IsOptedOut(discordId))
 		TrackOf(discordId).Add(e.Frame, e.Ssrc, e.SequenceNumber, e.Timestamp, arrivalSamples);
 	return default;
 };
