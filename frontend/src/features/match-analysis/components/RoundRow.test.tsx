@@ -42,7 +42,7 @@ describe('RoundRow', () => {
     expect(screen.getByText('R7')).toBeInTheDocument()
     expect(screen.getByText('4:3')).toBeInTheDocument()
     expect(screen.getByText(/Plant A 1:15/)).toBeInTheDocument()
-    expect(screen.queryByText(/ak47/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/AK-47/)).not.toBeInTheDocument()
   })
 
   it('calls onToggle with the round number when the header is clicked', async () => {

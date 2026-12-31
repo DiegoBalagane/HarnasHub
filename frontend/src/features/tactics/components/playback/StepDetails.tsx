@@ -102,58 +102,60 @@ export function StepDetails({
         {step.description && <p className="text-sm break-words text-text-muted">{step.description}</p>}
       </div>
 
-      <div>
-        <h4 className="mb-1 text-xs font-medium text-text-subtle uppercase">Kto co robi</h4>
-        <ul className="flex flex-col gap-2">
-          {ordered.map((player) => {
-            const isMine = mySlots.includes(player.slot)
-            const position = step.positions.find((candidate) => candidate.slot === player.slot)
-            const throws = step.throws.filter((grenade) => grenade.slot === player.slot)
-            const name = playerNames?.get(player.slot)
-            const showTask = player.task && (stepIndex === 0 || isMine || selectedSlot === player.slot)
+      {ordered.length > 0 && (
+        <div>
+          <h4 className="mb-1 text-xs font-medium text-text-subtle uppercase">Kto co robi</h4>
+          <ul className="flex flex-col gap-2">
+            {ordered.map((player) => {
+              const isMine = mySlots.includes(player.slot)
+              const position = step.positions.find((candidate) => candidate.slot === player.slot)
+              const throws = step.throws.filter((grenade) => grenade.slot === player.slot)
+              const name = playerNames?.get(player.slot)
+              const showTask = player.task && (stepIndex === 0 || isMine || selectedSlot === player.slot)
 
-            return (
-              <li
-                key={player.slot}
-                className={`rounded-lg p-2 ${isMine ? 'bg-primary-500/10 ring-1 ring-primary-500' : 'bg-surface-card'}`}
-              >
-                <button
-                  type="button"
-                  aria-pressed={selectedSlot === player.slot}
-                  onClick={() => onSelectSlot(player.slot)}
-                  className="flex min-h-11 w-full items-center gap-2 text-left lg:min-h-9"
+              return (
+                <li
+                  key={player.slot}
+                  className={`rounded-lg p-2 ${isMine ? 'bg-primary-500/10 ring-1 ring-primary-500' : 'bg-surface-card'}`}
                 >
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-surface-page ${sideStyles[side].badge}`}
+                  <button
+                    type="button"
+                    aria-pressed={selectedSlot === player.slot}
+                    onClick={() => onSelectSlot(player.slot)}
+                    className="flex min-h-11 w-full items-center gap-2 text-left lg:min-h-9"
                   >
-                    {player.slot}
-                  </span>
-                  <span className="min-w-0 text-sm font-medium break-words">
-                    {player.label}
-                    {name && name !== player.label && (
-                      <span className="font-normal text-text-muted"> · {name}</span>
-                    )}
-                  </span>
-                  {isMine && <Badge tone="warning">Ty</Badge>}
-                  {position?.isRotation && <Badge tone="info">Rotacja</Badge>}
-                </button>
-                {showTask && <p className="text-sm break-words text-text-muted">{player.task}</p>}
-                {position?.note && <p className="text-sm break-words">{position.note}</p>}
-                {!position && step.positions.length > 0 && (
-                  <p className="text-xs text-text-subtle">Nie ma go na mapie w tym momencie.</p>
-                )}
-                {throws.length > 0 && (
-                  <ul className="mt-1 flex flex-col gap-1">
-                    {throws.map((grenade, index) => (
-                      <ThrowRow key={`${stepIndex}:${index}`} mapName={mapName} grenade={grenade} />
-                    ))}
-                  </ul>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-surface-page ${sideStyles[side].badge}`}
+                    >
+                      {player.slot}
+                    </span>
+                    <span className="min-w-0 text-sm font-medium break-words">
+                      {player.label}
+                      {name && name !== player.label && (
+                        <span className="font-normal text-text-muted"> · {name}</span>
+                      )}
+                    </span>
+                    {isMine && <Badge tone="warning">Ty</Badge>}
+                    {position?.isRotation && <Badge tone="info">Rotacja</Badge>}
+                  </button>
+                  {showTask && <p className="text-sm break-words text-text-muted">{player.task}</p>}
+                  {position?.note && <p className="text-sm break-words">{position.note}</p>}
+                  {!position && step.positions.length > 0 && (
+                    <p className="text-xs text-text-subtle">Nie ma go na mapie w tym momencie.</p>
+                  )}
+                  {throws.length > 0 && (
+                    <ul className="mt-1 flex flex-col gap-1">
+                      {throws.map((grenade, index) => (
+                        <ThrowRow key={`${stepIndex}:${index}`} mapName={mapName} grenade={grenade} />
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
 
       {unassigned.length > 0 && (
         <div>

@@ -51,17 +51,20 @@ export const WeekView = memo(function WeekView({
           return (
             <div
               key={date}
-              className={`px-1 py-1.5 text-center ${date === todayIso ? 'bg-primary-500/10' : ''}`}
+              className={`min-w-0 py-1.5 text-center sm:px-1 ${date === todayIso ? 'bg-primary-500/10' : ''}`}
             >
               <p className="text-xs text-text-muted">{weekdayLabelFor(date)}</p>
-              <p className={`text-sm font-medium ${date === todayIso ? 'text-primary-400' : 'text-text'}`}>
+              <p
+                className={`text-xs font-medium whitespace-nowrap sm:text-sm ${date === todayIso ? 'text-primary-400' : 'text-text'}`}
+              >
                 {dayFormatter.format(parseIsoDate(date))}
               </p>
               {counts && counts.total > 0 && (
                 <p
                   className={`truncate text-xs ${counts.available === counts.total ? 'text-success-400' : 'text-text-subtle'}`}
                 >
-                  {counts.available}/{counts.total} dostępnych
+                  {counts.available}/{counts.total}
+                  <span className="max-sm:sr-only"> dostępnych</span>
                 </p>
               )}
             </div>

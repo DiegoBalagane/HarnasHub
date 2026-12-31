@@ -39,41 +39,48 @@ export const TaskRow = memo(function TaskRow({ task, today, compact = false }: T
         </span>
       )}
 
-      <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
-        {compact ? (
-          <p className="line-clamp-2 text-text">{task.title}</p>
-        ) : (
-          <ClampedText
-            text={task.title}
-            className={task.status === 'Done' ? 'text-text-muted line-through' : 'text-text'}
-          />
-        )}
-        {!compact && task.description && (
-          <ClampedText text={task.description} className="text-sm text-text-muted" />
-        )}
-        {!compact && task.trainingMaterialUrl && (
-          <a
-            href={task.trainingMaterialUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 text-sm text-primary-400"
-          >
-            <Icon name="link" className="h-4 w-4" /> {task.trainingMaterialTitle}
-          </a>
-        )}
-      </div>
+      {/* The deadline goes under the text on narrow screens and in the dashboard card, so titles get the full width. */}
+      <div className={`flex min-w-0 flex-1 flex-col ${compact ? '' : 'sm:flex-row sm:items-start sm:gap-2'}`}>
+        <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
+          {compact ? (
+            <p className="line-clamp-2 text-text">{task.title}</p>
+          ) : (
+            <ClampedText
+              text={task.title}
+              className={task.status === 'Done' ? 'text-text-muted line-through' : 'text-text'}
+            />
+          )}
+          {!compact && task.description && (
+            <ClampedText text={task.description} className="text-sm text-text-muted" />
+          )}
+          {!compact && task.trainingMaterialUrl && (
+            <a
+              href={task.trainingMaterialUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center gap-1 text-sm text-primary-400"
+            >
+              <Icon name="link" className="h-4 w-4 shrink-0" /> {task.trainingMaterialTitle}
+            </a>
+          )}
+        </div>
 
-      <div className="flex shrink-0 flex-col items-end gap-1 pt-3">
-        {task.status === 'NeedsRework' && (
-          <Badge tone="danger" icon="alert">
-            Do poprawy
-          </Badge>
-        )}
-        {open && task.dueAtUtc && (
-          <span className={`text-xs ${late ? 'text-danger-400' : 'text-text-muted'}`}>
-            {late ? 'po terminie, ' : ''}
-            {dueLabel(task.dueAtUtc, today)}
-          </span>
+        {(task.status === 'NeedsRework' || (open && task.dueAtUtc)) && (
+          <div
+            className={`flex shrink-0 gap-2 ${compact ? '' : 'sm:flex-col sm:items-end sm:gap-1 sm:pt-3'}`}
+          >
+            {task.status === 'NeedsRework' && (
+              <Badge tone="danger" icon="alert">
+                Do poprawy
+              </Badge>
+            )}
+            {open && task.dueAtUtc && (
+              <span className={`text-xs ${late ? 'text-danger-400' : 'text-text-muted'}`}>
+                {late ? 'po terminie, ' : ''}
+                {dueLabel(task.dueAtUtc, today)}
+              </span>
+            )}
+          </div>
         )}
       </div>
     </li>

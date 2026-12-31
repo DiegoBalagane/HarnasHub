@@ -1,9 +1,10 @@
 import type { AccessLevel, TeamMember } from '../../../services/rosterApi'
 import { Button } from '../../../components/ui/Button'
+import { confirmAction } from '../../../components/confirmAction'
 import { useRoster, useUpdateRole } from '../../roster/hooks/useRoster'
 import { accessLevelLabels } from '../../roster/labels'
 
-/** "Oczekujące konta": Guests awaiting access, with one-click grant of the Player or Manager level. */
+/** "Oczekujące konta": Guests awaiting access; Player is granted in one click, Manager after a confirmation. */
 export function PendingAccounts() {
   const { data: roster } = useRoster()
   const pending = (roster ?? []).filter((member) => member.role === 'Guest')
@@ -29,6 +30,18 @@ const grantableLevels: AccessLevel[] = ['Player', 'Manager']
 function PendingAccountRow({ member }: { member: TeamMember }) {
   const updateRole = useUpdateRole()
 
+  async function grant(level: AccessLevel) {
+    // A Manager can change everyone's access, so a slip of the finger must not hand that out.
+    const confirmed =
+      level !== 'Manager' ||
+      (await confirmAction({
+        title: 'Nadać rolę Manager?',
+        message: `${member.displayName} dostanie pełny dostęp, także do ról i ustawień drużyny.`,
+        confirmLabel: 'Nadaj',
+      }))
+    if (confirmed) updateRole.mutate({ userId: member.id, role: level })
+  }
+
   return (
     <li className="flex flex-wrap items-center gap-3">
       {member.avatarUrl && <img src={member.avatarUrl} alt="" className="h-6 w-6 rounded-full" />}
@@ -38,7 +51,7 @@ function PendingAccountRow({ member }: { member: TeamMember }) {
           key={level}
           variant={level === 'Player' ? 'primary' : 'secondary'}
           disabled={updateRole.isPending}
-          onClick={() => updateRole.mutate({ userId: member.id, role: level })}
+          onClick={() => void grant(level)}
         >
           Nadaj: {accessLevelLabels[level]}
         </Button>

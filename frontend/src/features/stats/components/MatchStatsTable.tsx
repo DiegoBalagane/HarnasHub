@@ -52,7 +52,7 @@ export const MatchStatsTable = memo(function MatchStatsTable({
 }: MatchStatsTableProps) {
   return (
     <div className="min-w-0 overflow-x-auto rounded-xl bg-surface-card">
-      <table className="w-full text-left text-sm whitespace-nowrap [&_td]:px-2 [&_th]:px-2">
+      <table className="w-full text-left text-sm whitespace-nowrap [&_td]:px-1.5 [&_th]:px-1.5">
         <thead className="text-xs text-text-subtle">
           <tr>
             <th className="sticky left-0 bg-surface-card py-2 font-normal">Gracz</th>

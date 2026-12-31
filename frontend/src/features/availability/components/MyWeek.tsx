@@ -81,7 +81,14 @@ function WeekRows({ me, dates, today }: { me: MemberWeek; dates: string[]; today
         Cały tydzień dostępny
       </Button>
 
-      <div role="group" aria-label="Zaznacz dni" className="grid grid-cols-3 gap-2">
+      <div
+        role="group"
+        aria-label="Zaznacz dni"
+        className="grid grid-cols-[auto_1fr_1fr_1fr] items-center gap-2"
+      >
+        <span aria-hidden className="text-sm text-text-muted">
+          Zaznacz:
+        </span>
         {chips.map((chip) => (
           <Button
             key={chip.id}

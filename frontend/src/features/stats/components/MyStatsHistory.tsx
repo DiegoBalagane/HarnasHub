@@ -30,8 +30,9 @@ export function MyStatsHistory() {
 
   return (
     <div className="w-full">
+      <h2 className="mb-1 font-medium">Twoje mecze</h2>
       <p className="mb-2 text-sm text-text-muted">
-        Średni rating: <span className="font-medium text-text">{avgRating.toFixed(2)}</span> z{' '}
+        Średnia ocena HarnasHub: <span className="font-medium text-text">{avgRating.toFixed(2)}</span> z{' '}
         {history?.length} {history?.length === 1 ? 'meczu' : 'meczów'}
       </p>
 
@@ -54,8 +55,8 @@ export function MyStatsHistory() {
           <tbody>
             {history?.map((entry) => (
               <tr key={entry.matchResultId} className="border-t border-surface-border text-text-muted">
-                <td className="p-2">{dateFormatter.format(new Date(entry.playedAtUtc))}</td>
-                <td className="p-2">{entry.opponent}</td>
+                <td className="p-2 whitespace-nowrap">{dateFormatter.format(new Date(entry.playedAtUtc))}</td>
+                <td className="min-w-36 p-2">{entry.opponent}</td>
                 <td className="p-2">{entry.kills}</td>
                 <td className="p-2">{entry.deaths}</td>
                 <td className="p-2">{entry.assists}</td>

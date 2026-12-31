@@ -4,6 +4,7 @@ import type { MapAnalytics, SiteStat, WinRate } from '../../../services/matchAna
 import type { MapName } from '../../../services/nadesApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
 import { useMapAnalytics } from '../hooks/useMatchAnalysis'
+import { plural } from '../../opponentReport/demoLabels'
 import { buyTypeLabels, insightToneLabels, insightToneStyles } from '../labels'
 import { TacticEffectivenessSection } from '../../tactics/components/TacticEffectivenessSection'
 import { SectionLoading } from '../../../components/ui/SectionStates'
@@ -62,7 +63,8 @@ function Content({ data }: { data: MapAnalytics }) {
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-text-muted">
-        Na podstawie {data.matchesAnalyzed} meczów z demką ({data.roundsAnalyzed} rund)
+        Na podstawie {data.matchesAnalyzed} {data.matchesAnalyzed === 1 ? 'meczu' : 'meczów'} z demką (
+        {data.roundsAnalyzed} {plural(data.roundsAnalyzed, 'runda', 'rundy', 'rund')})
         {data.matchesSkipped > 0 && `, pominięto ${data.matchesSkipped} (brak rozpoznanej drużyny lub pliku)`}
         .
       </p>
@@ -136,7 +138,7 @@ function Content({ data }: { data: MapAnalytics }) {
           <ul className="mt-1 text-sm text-text-muted">
             {data.topClutchers.map((player) => (
               <li key={player.steamId64}>
-                {player.name}: {player.won}/{player.attempts} clutchy
+                {player.name}: clutche {player.won}/{player.attempts}
               </li>
             ))}
           </ul>
@@ -146,7 +148,7 @@ function Content({ data }: { data: MapAnalytics }) {
       {data.openings.length > 0 && (
         <div className="rounded-xl bg-surface-card p-3">
           <h3 className="text-sm font-medium">Otwierające pojedynki wg strefy</h3>
-          <ul className="mt-1 grid gap-1 text-sm text-text-muted md:grid-cols-2">
+          <ul className="mt-1 grid gap-x-8 gap-y-1 text-sm text-text-muted md:grid-cols-2">
             {data.openings.map((zone) => (
               <li key={`${zone.side}-${zone.zone}`} className="flex justify-between">
                 <span>

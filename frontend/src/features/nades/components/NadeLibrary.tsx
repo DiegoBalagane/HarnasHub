@@ -40,10 +40,11 @@ export function NadeLibrary({ nades, resetKey }: NadeLibraryProps) {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <ul className="grid items-start gap-3 lg:grid-cols-2">
+      <ul className="grid gap-3 lg:grid-cols-2">
         {visible?.map((nade) => (
           <li key={nade.id} className="min-w-0">
-            <Card>
+            {/* Cards of one row share the height, with the actions lined up at the bottom. */}
+            <Card className="flex h-full flex-col">
               <div className="min-w-0">
                 <p className="font-medium break-words">{nade.title}</p>
                 <p className="text-sm text-text-muted">
@@ -54,7 +55,7 @@ export function NadeLibrary({ nades, resetKey }: NadeLibraryProps) {
               <NadeMedia nade={nade} className="mt-3" />
               <NadeSkillBar nadeId={nade.id} />
               {(canModerate || nade.createdByUserId === userId) && (
-                <div className="mt-3 flex flex-wrap justify-end gap-2">
+                <div className="mt-auto flex flex-wrap justify-end gap-2 pt-3">
                   <NadeVideoActions nade={nade} />
                   <Button variant="ghost" size="sm" onClick={() => setEditing(nade)}>
                     Edytuj

@@ -35,15 +35,19 @@ export function PinColorPicker({ value, onChange, disabled, size = 'md' }: PinCo
       {/* Always rendered (hidden when there is nothing to clear) so rows with and without a colour line up. */}
       <button
         type="button"
-        title="Usuń kolor"
-        aria-label="Usuń kolor"
+        title={size === 'sm' ? 'Usuń kolor' : undefined}
+        aria-label={size === 'sm' ? 'Usuń kolor' : undefined}
         aria-hidden={!value}
         tabIndex={value ? 0 : -1}
         disabled={disabled || !value}
         onClick={() => onChange(null)}
-        className={`text-text-muted disabled:opacity-50 ${value ? '' : 'invisible'}`}
+        className={`text-text-muted hover:text-text disabled:opacity-50 ${
+          size === 'sm'
+            ? 'flex h-6 w-6 items-center justify-center rounded-full'
+            : 'min-h-11 rounded-lg border border-control-border px-3 text-sm'
+        } ${value ? '' : 'invisible'}`}
       >
-        <Icon name="close" className="h-4 w-4" />
+        {size === 'sm' ? <Icon name="close" className="h-4 w-4" /> : 'Bez koloru'}
       </button>
     </div>
   )

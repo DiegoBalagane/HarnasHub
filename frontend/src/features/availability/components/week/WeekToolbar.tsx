@@ -52,7 +52,7 @@ export function WeekToolbar({
         <span className="min-w-24 text-center text-sm font-medium">{rangeLabel}</span>
         <IconButton icon="chevronRight" label="Następny tydzień" disabled={!canGoForward} onClick={onNext} />
         {tab === 'upcoming' && (
-          <Button size="sm" variant="secondary" onClick={onToday}>
+          <Button variant="secondary" onClick={onToday}>
             Dziś
           </Button>
         )}

@@ -18,6 +18,9 @@ export const PlayerTrendsPanel = memo(function PlayerTrendsPanel({
     return null
   }
 
+  const withTrend = data?.players.filter((player) => player.metrics.length > 0) ?? []
+  const withoutTrend = data?.players.filter((player) => player.metrics.length === 0) ?? []
+
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">Trendy graczy</h2>
@@ -25,7 +28,7 @@ export const PlayerTrendsPanel = memo(function PlayerTrendsPanel({
       {error && (
         <LoadError message={`Nie udało się wczytać trendu: ${error.message}`} onRetry={() => refetch()} />
       )}
-      {data?.players.map((player) => (
+      {withTrend.map((player) => (
         <article
           key={player.steamId64}
           aria-label={player.playerName}
@@ -35,6 +38,12 @@ export const PlayerTrendsPanel = memo(function PlayerTrendsPanel({
           <PlayerTrendDetails trend={player} />
         </article>
       ))}
+      {withoutTrend.length > 0 && (
+        <p className="text-sm break-words text-text-muted">
+          Za mało danych na trend dla: {withoutTrend.map((player) => player.playerName).join(', ')}. Trend
+          pojawi się po kolejnych meczach z demką.
+        </p>
+      )}
     </section>
   )
 })

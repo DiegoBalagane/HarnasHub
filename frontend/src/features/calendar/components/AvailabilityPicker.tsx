@@ -31,7 +31,9 @@ export function AvailabilityPicker({ eventId }: { eventId: string }) {
           onChange={(status) => setAvailability.mutate(status)}
         />
       )}
-      {me?.fromDay && <p className="text-xs text-text-muted">Z Twojego dnia. Wybierz, aby nadpisać.</p>}
+      {me?.fromDay && (
+        <p className="text-xs text-text-muted">Z Twojej dostępności na ten dzień. Wybierz, aby zmienić.</p>
+      )}
 
       {isLoading ? (
         <SectionLoading label="Ładowanie dostępności…" compact />
@@ -41,7 +43,11 @@ export function AvailabilityPicker({ eventId }: { eventId: string }) {
             <li key={member.userId} className="flex items-center justify-between gap-2 text-sm">
               <span className="min-w-0 truncate">{member.inGameNickname ?? member.displayName}</span>
               <span className="flex shrink-0 items-center gap-1">
-                {member.fromDay && <span className="text-xs text-text-muted">z dnia</span>}
+                {member.fromDay && (
+                  <span className="text-xs text-text-muted" title="Z dostępności na ten dzień">
+                    z grafiku
+                  </span>
+                )}
                 <Badge {...badges[member.status]}>{availabilityLabels[member.status]}</Badge>
               </span>
             </li>

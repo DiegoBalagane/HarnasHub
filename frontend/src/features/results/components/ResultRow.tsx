@@ -36,7 +36,7 @@ export const ResultRow = memo(function ResultRow({ result, canManage }: ResultRo
   ]
   if (canManage) {
     items.push(
-      { label: 'Edytuj wynik', icon: 'edit', onSelect: () => setIsEditing(true) },
+      { label: 'Edytuj mecz', icon: 'edit', onSelect: () => setIsEditing(true) },
       {
         label: 'Usuń wynik',
         icon: 'trash',
@@ -78,7 +78,7 @@ export const ResultRow = memo(function ResultRow({ result, canManage }: ResultRo
       />
 
       {isEditing && (
-        <Modal title="Edytuj wynik" onClose={() => setIsEditing(false)}>
+        <Modal title="Edytuj mecz" onClose={() => setIsEditing(false)}>
           <EditResultForm result={result} onClose={() => setIsEditing(false)} />
         </Modal>
       )}

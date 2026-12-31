@@ -99,10 +99,13 @@ export const MatchSummaryPanel = memo(function MatchSummaryPanel({
             onRetry={() => ratings.refetch()}
           />
         )}
-        <div className="grid min-w-0 items-start gap-3 md:grid-cols-2">
-          {renderList('Co poszło źle', summary.wentBadly)}
-          {renderList('Co poszło dobrze', summary.wentWell)}
-        </div>
+        {/* Without pro demos both lists would only repeat that nothing is judged. */}
+        {!(noPro && summary.wentBadly.length + summary.wentWell.length === 0) && (
+          <div className="grid min-w-0 items-start gap-3 md:grid-cols-2">
+            {renderList('Co poszło źle', summary.wentBadly)}
+            {renderList('Co poszło dobrze', summary.wentWell)}
+          </div>
+        )}
         <ProOtherSections comparisons={summary.comparisons ?? []} mapName={mapName} />
         {rate.error && (
           <p role="alert" className="text-sm text-danger-400">

@@ -2,7 +2,7 @@ import type { TaskStatus } from '../../services/tasksApi'
 
 export const taskStatusLabels: Record<TaskStatus, string> = {
   Todo: 'Do zrobienia',
-  PendingReview: 'Czeka na weryfikację',
+  PendingReview: 'Czeka na zatwierdzenie',
   Done: 'Zaliczone',
   NeedsRework: 'Do poprawy',
 }

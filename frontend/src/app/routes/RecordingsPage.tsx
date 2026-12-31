@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { AsyncContent } from '../../components/ui/AsyncContent'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -11,6 +12,12 @@ export function RecordingsPage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <Link
+        to="/results"
+        className="inline-flex min-h-11 w-fit items-center text-sm text-text-muted hover:text-text"
+      >
+        ← Mecze
+      </Link>
       <PageHeader title="Nagrania rozmów" description="Słyszy je tylko drużyna." />
       <VoiceControls />
       <AsyncContent

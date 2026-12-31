@@ -32,34 +32,23 @@ export const PlayerTrendDetails = memo(function PlayerTrendDetails({ trend }: { 
   return (
     <div className="flex flex-col gap-1 text-xs">
       <h4 className="text-sm font-medium">Trend</h4>
-      {trend.metrics.length === 0 ? (
-        <p className="text-text-subtle">
-          Za mało danych na trend (mecze: {trend.recentMatches} ostatnich, {trend.previousMatches}{' '}
-          wcześniejszych).
-        </p>
-      ) : (
-        <>
-          <p className="text-text-subtle">
-            Ostatnie mecze ({trend.recentMatches}) wobec wcześniejszych ({trend.previousMatches}).
-          </p>
-          <ul className="flex flex-col gap-1">
-            {clear.map((metric) => (
+      <p className="text-text-subtle">
+        Ostatnie mecze ({trend.recentMatches}) wobec wcześniejszych ({trend.previousMatches}).
+      </p>
+      <ul className="flex flex-col gap-1">
+        {clear.map((metric) => (
+          <TrendRow key={metric.id} metric={metric} />
+        ))}
+      </ul>
+      {unclear.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-text-subtle">Bez wyraźnej zmiany: {unclear.length}</summary>
+          <ul className="mt-1 flex flex-col gap-1">
+            {unclear.map((metric) => (
               <TrendRow key={metric.id} metric={metric} />
             ))}
           </ul>
-          {unclear.length > 0 && (
-            <details>
-              <summary className="cursor-pointer text-text-subtle">
-                Bez wyraźnej zmiany: {unclear.length}
-              </summary>
-              <ul className="mt-1 flex flex-col gap-1">
-                {unclear.map((metric) => (
-                  <TrendRow key={metric.id} metric={metric} />
-                ))}
-              </ul>
-            </details>
-          )}
-        </>
+        </details>
       )}
     </div>
   )

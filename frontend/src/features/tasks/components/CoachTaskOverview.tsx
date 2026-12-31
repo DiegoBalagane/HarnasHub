@@ -73,7 +73,10 @@ export function CoachTaskOverview() {
                 <TaskEditRow key={task.id} task={task} onDone={() => setEditingTaskId(null)} />
               ) : (
                 <li key={task.id} className="flex flex-wrap items-center gap-2 py-2">
-                  <div className="min-w-0 flex-1 basis-full sm:basis-40">
+                  {/* A done task has no main button, so its menu fits beside the text. */}
+                  <div
+                    className={`min-w-0 flex-1 ${task.status === 'Done' ? 'basis-40' : 'basis-full sm:basis-40'}`}
+                  >
                     <ClampedText text={task.title} className="font-medium" />
                     {task.description && (
                       <ClampedText text={task.description} className="text-sm text-text-muted" />
@@ -95,7 +98,7 @@ export function CoachTaskOverview() {
                       isLoading={approveTask.isPending && approveTask.variables === task.id}
                       onClick={() => approveTask.mutate(task.id)}
                     >
-                      Zaliczone
+                      Zalicz
                     </Button>
                   )}
                   <Menu

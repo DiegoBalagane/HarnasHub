@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react'
 import type { AdvancedMapCell, AdvancedPlayer } from '../../../services/advancedStatsApi'
+import { plural } from '../../opponentReport/demoLabels'
 import { buildHeatmap, ratingColor } from '../advancedStats'
 
 interface MapRatingHeatmapProps {
@@ -41,7 +42,7 @@ function MapRatingHeatmapInner({ players, cells }: MapRatingHeatmapProps) {
                 return cell ? (
                   <td
                     key={map}
-                    title={`${player.name} · ${map}: rating ${cell.avgRating.toFixed(2)}, ADR ${cell.avgAdr.toFixed(1)}, ${cell.matches} meczów`}
+                    title={`${player.name} · ${map}: ocena ${cell.avgRating.toFixed(2)}, ADR ${cell.avgAdr.toFixed(1)}, ${cell.matches} ${plural(cell.matches, 'mecz', 'mecze', 'meczów')}`}
                     style={{ backgroundColor: ratingColor(cell.avgRating) }}
                     className="min-w-20 px-2 py-1 text-center text-text"
                   >

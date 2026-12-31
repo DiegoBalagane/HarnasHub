@@ -93,8 +93,8 @@ const OpponentCard = memo(function OpponentCard({
           opponent.isHidden ? 'opacity-60' : ''
         } ${canManage ? 'pr-14' : ''}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-2">
-          <p className="min-w-0 truncate font-medium">
+        <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-x-2">
+          <p className="line-clamp-2 min-w-0 font-medium break-words">
             {opponent.name}
             {opponent.isHidden && <span className="ml-2 text-xs font-normal text-text-subtle">ukryty</span>}
           </p>
@@ -105,11 +105,17 @@ const OpponentCard = memo(function OpponentCard({
             Najbliższy mecz: {dateTimeFormatter.format(new Date(opponent.nextEventAtUtc))}
           </p>
         )}
-        <p className="text-xs text-text-subtle">
-          {opponent.noteCount} {noteNoun(opponent.noteCount)}
-          {opponent.lastPlayedAtUtc &&
-            ` · ostatnio grane ${dateFormatter.format(new Date(opponent.lastPlayedAtUtc))}`}
-        </p>
+        {(opponent.noteCount > 0 || opponent.lastPlayedAtUtc) && (
+          <p className="text-xs text-text-subtle">
+            {[
+              opponent.noteCount > 0 && `${opponent.noteCount} ${noteNoun(opponent.noteCount)}`,
+              opponent.lastPlayedAtUtc &&
+                `ostatnio grane ${dateFormatter.format(new Date(opponent.lastPlayedAtUtc))}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
       </Link>
       {canManage && (
         <OpponentActionsMenu

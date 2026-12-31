@@ -2,6 +2,7 @@ import { memo } from 'react'
 import type { ReplayPlayer, RoundReplay } from '../../../services/replayApi'
 import { sideColors } from '../replay/drawReplay'
 import { formatRoundTime } from '../labels'
+import { weaponLabel } from '../weaponLabels'
 
 interface ReplayKillFeedProps {
   replay: RoundReplay
@@ -50,7 +51,7 @@ export const ReplayKillFeed = memo(function ReplayKillFeed({ replay, second, onS
             {kill.killer === null && <span className="text-text-subtle"> — śmierć bez zabójcy</span>}
             <span className="text-text-subtle">
               {' '}
-              [{kill.weapon}
+              [{weaponLabel(kill.weapon)}
               {kill.headshot ? ', HS' : ''}
               {kill.isTeamKill ? ', teamkill' : ''}]
             </span>

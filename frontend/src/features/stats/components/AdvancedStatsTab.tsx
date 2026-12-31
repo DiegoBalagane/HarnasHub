@@ -86,7 +86,7 @@ export function AdvancedStatsTab() {
       {data && data.players.length > 0 && (
         <>
           <p className="text-sm text-text-muted">
-            Na podstawie {data.matchesAnalyzed} meczów z demką
+            Na podstawie {data.matchesAnalyzed} {data.matchesAnalyzed === 1 ? 'meczu' : 'meczów'} z demką
             {data.matchesSkipped > 0 && ` (pominięto ${data.matchesSkipped} z nieczytelną osią czasu)`}.
           </p>
           <div className="flex flex-col gap-2">

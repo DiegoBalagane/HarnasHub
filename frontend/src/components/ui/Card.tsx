@@ -28,7 +28,7 @@ export function ListRow({ title, description, leading, trailing, to, onClick, ac
     <>
       {leading}
       <span className="flex min-w-0 flex-1 flex-col text-left">
-        <span className="truncate text-base text-text lg:text-[0.9375rem]">{title}</span>
+        <span className="line-clamp-2 text-base break-words text-text lg:text-[0.9375rem]">{title}</span>
         {description && <span className="truncate text-sm text-text-muted">{description}</span>}
       </span>
       {trailing}

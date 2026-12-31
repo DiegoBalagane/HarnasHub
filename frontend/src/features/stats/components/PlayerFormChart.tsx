@@ -78,6 +78,8 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
 
       {matchIds.length === 0 ? (
         <p className="text-text-muted">Wybierz zawodnika, żeby zobaczyć jego formę.</p>
+      ) : matchIds.length === 1 ? (
+        <p className="text-text-muted">Wykres pojawi się, gdy będą co najmniej dwa mecze z demką.</p>
       ) : (
         <svg
           viewBox={`0 0 ${width} ${HEIGHT}`}
@@ -146,7 +148,7 @@ function PlayerFormChartInner({ players, form }: PlayerFormChartProps) {
             {dateFormatter.format(new Date(hover.playedAtUtc))} · {hover.opponent} · {hover.map}
           </p>
           <p>
-            {players.find((p) => p.userId === hover.userId)?.name}: rating {hover.rating.toFixed(2)} · ADR{' '}
+            {players.find((p) => p.userId === hover.userId)?.name}: ocena {hover.rating.toFixed(2)} · ADR{' '}
             {hover.adr.toFixed(1)}
           </p>
         </div>

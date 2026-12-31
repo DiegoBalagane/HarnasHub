@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import type { MapName } from '../../../services/nadesApi'
+import { plural } from '../../opponentReport/demoLabels'
 import { mapSideLabels } from '../../map-strategy/labels'
 import { useTacticEffectiveness } from '../hooks/useTacticMatching'
 import { UNCALIBRATED_MAP_MESSAGE } from '../labels'
@@ -27,7 +28,8 @@ export const TacticEffectivenessSection = memo(function TacticEffectivenessSecti
       {data?.mapCalibrated && (
         <>
           <p className="mt-1 text-xs text-text-subtle">
-            {data.matchesAnalyzed} meczów, {data.roundsMatched}/{data.roundsAnalyzed} rund dopasowanych
+            {data.matchesAnalyzed} {plural(data.matchesAnalyzed, 'mecz', 'mecze', 'meczów')}, dopasowane
+            rundy: {data.roundsMatched}/{data.roundsAnalyzed}
             {data.matchesSkipped > 0 ? ` · pominięto ${data.matchesSkipped}` : ''}. Porównujemy początek
             rundy.
           </p>
@@ -40,9 +42,10 @@ export const TacticEffectivenessSection = memo(function TacticEffectivenessSecti
                   <span>
                     {tactic.name} <span className="text-text-subtle">· {mapSideLabels[tactic.side]}</span>
                   </span>
-                  <span>
-                    {tactic.roundsWon}/{tactic.roundsPlayed} rund (
-                    {percent(tactic.roundsWon, tactic.roundsPlayed)}) · {tactic.matches} meczów
+                  <span className="shrink-0 text-right">
+                    {tactic.roundsPlayed === 0
+                      ? 'nie grana'
+                      : `wygrane rundy ${tactic.roundsWon}/${tactic.roundsPlayed} (${percent(tactic.roundsWon, tactic.roundsPlayed)}) · ${tactic.matches} ${plural(tactic.matches, 'mecz', 'mecze', 'meczów')}`}
                   </span>
                 </li>
               ))}

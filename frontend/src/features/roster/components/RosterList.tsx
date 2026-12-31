@@ -19,6 +19,8 @@ export function RosterList() {
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {roster
         .filter((member) => member.role !== 'Guest')
+        // Starters first, then the bench, then the coach — the same order as on the board.
+        .sort((left, right) => squadRank(left) - squadRank(right))
         .map((member) => (
           <li key={member.id} className="min-w-0">
             <Card className="flex h-full flex-col gap-2">
@@ -34,6 +36,12 @@ export function RosterList() {
         ))}
     </ul>
   )
+}
+
+function squadRank(member: TeamMember) {
+  if (member.rosterSlot === 'Main') return 0
+  if (member.rosterSlot === 'Bench') return 1
+  return member.isCoach ? 3 : 2
 }
 
 /** The in-game nickname as the primary name, the Discord name as a secondary hint. */

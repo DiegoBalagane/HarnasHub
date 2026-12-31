@@ -26,13 +26,13 @@ export function GoalList({ goals }: { goals: PlayerGoal[] }) {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{label}</p>
                 <progress
-                  className="h-2 w-full accent-primary-500"
+                  className="h-2 w-full appearance-none overflow-hidden rounded-full bg-surface-raised [&::-moz-progress-bar]:bg-primary-500 [&::-webkit-progress-bar]:bg-surface-raised [&::-webkit-progress-value]:bg-primary-500"
                   max={goal.matches}
                   value={goal.metCount}
                   aria-label={label}
                 />
                 <p className="text-xs text-text-muted">
-                  {goal.metCount} z {goal.matches} meczów spełnia cel
+                  {goal.metCount} z {goal.matches} {goal.matches === 1 ? 'meczu' : 'meczów'} spełnia cel
                   {goal.values.length > 0 &&
                     ` · ostatnie: ${goal.values.map((v) => formatGoalValue(goal.metric, v)).join(', ')}`}
                 </p>

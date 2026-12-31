@@ -89,12 +89,7 @@ export const GenerateForm = memo(function GenerateForm({ isBusy, shown, onGenera
             Szukaj w demkach pro: {tacticCount} {plural(tacticCount, 'taktyka', 'taktyki', 'taktyk')},{' '}
             {nadeCount} {plural(nadeCount, 'granat', 'granaty', 'granatów')}
           </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-expanded={isEditing}
-            onClick={() => setIsEditing(!isEditing)}
-          >
+          <Button variant="ghost" aria-expanded={isEditing} onClick={() => setIsEditing(!isEditing)}>
             Zmień
           </Button>
           <Button type="submit" className="sm:ml-auto" isLoading={isBusy} disabled={isEmpty}>

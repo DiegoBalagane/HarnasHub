@@ -75,7 +75,12 @@ export function AddIncidentForm({ onDone }: AddIncidentFormProps) {
         )}
       </Field>
 
-      <DatePicker label="Data" value={occurredOn} onChange={setOccurredOn} />
+      <div className="flex flex-col gap-1">
+        <span aria-hidden className="text-sm font-medium">
+          Data
+        </span>
+        <DatePicker label="Data" value={occurredOn} onChange={setOccurredOn} />
+      </div>
 
       <Field label="Notatka (opcjonalnie)">
         {(control) => (
