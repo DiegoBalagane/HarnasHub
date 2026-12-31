@@ -52,6 +52,8 @@ Stan wydań i zgłoszeń z GitHuba, NuGeta i npm z 2026-12-31, sposób odbioru s
 
 Kod próby powstał poza repo, w scratchpadzie sesji G1. Najważniejsze fragmenty są w załączniku, bo scratchpad jest tymczasowy.
 
+**Próba na żywo niczego nie zapisuje na dysku:** odbiera i odszyfrowuje dźwięk, liczy go i od razu wyrzuca. Wynikiem jest sam raport w terminalu. Odsłuch prawdziwych plików sprawdza G2 na stagingu, z zapisem do R2.
+
 ### Sprawdzone bez tokena (Windows, .NET 10)
 
 - NetCord, libdave (DAVE v1) i libsodium ładują się; odrzucony token kończy program czytelnym komunikatem.
@@ -65,13 +67,12 @@ Odbiór z prawdziwego kanału, ubytki przy DAVE, prawdziwy bitrate, RAM, wycisze
 
 | Kryterium udanej próby (co najmniej 3 osoby, 5 minut) | Próg |
 |---|---|
-| Każdy mówiący ma swój plik, a w nim tylko jego głos | 100% |
+| Każdy mówiący ma swoją ścieżkę, a czasy w `spokeAtSeconds` zgadzają się z tym, kto kiedy mówił | 100% |
 | Zgubione pakiety (`Lost` / `Packets`) | < 1% |
 | Ktoś wychodzi i wraca | nagranie trwa, dźwięk wraca w < 2 s |
-| Klaśnięcie słyszane w dwóch ścieżkach | różnica < 100 ms |
-| Osoba podana w `-SkipUser` | brak pliku, `packetsLaterThan1sAfterRequest` = 0 |
+| Osoba podana w `-SkipUser` | brak ścieżki, `packetsLaterThan1sAfterRequest` = 0 |
 
-**Wynik próby:** _do wpisania_ (`report.json`: ubytki, kb/s, RAM, CPU).
+**Wynik próby:** _do wpisania_ (raport z terminala: ubytki, kb/s, RAM, CPU).
 
 ### Bot krok po kroku
 
@@ -318,15 +319,16 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 **Gotowe, gdy**
 
 1. Bez tokena aplikacja startuje i działa jak dziś, a status podaje powód wyłączenia.
-2. Wydarzenie w kalendarzu i 3 osoby na kanale: nagranie rusza samo w < 90 s i samo się kończy.
-3. Każda osoba ze zgodą ma jeden plik na całe nagranie, także gdy wychodziła i wracała.
-4. Osoba bez zgody nie ma żadnego bajtu w R2. Cofnięcie zgody działa w < 1 s.
-5. Komunikat jest na kanale przed pierwszym zapisanym pakietem i pokazuje, kto nie jest nagrywany.
-6. Ubity proces: po starcie w < 10 min to samo nagranie trwa dalej, strata ≤ 30 s, oś czasu się zgadza.
-7. Dwie instancje naraz nie tworzą dwóch nagrań.
-8. Token nie pojawia się w logach, odpowiedziach API ani komunikatach błędów.
-9. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), filtr zgód.
-10. RAM i ubytki z prawdziwego nagrania wpisane do punktów 4 i 6.
+2. Na stagingu, po odsłuchu plików z R2: w każdej ścieżce słychać tylko jej właściciela, a klaśnięcie słyszane w dwóch ścieżkach różni się o < 100 ms.
+3. Wydarzenie w kalendarzu i 3 osoby na kanale: nagranie rusza samo w < 90 s i samo się kończy.
+4. Każda osoba ze zgodą ma jeden plik na całe nagranie, także gdy wychodziła i wracała.
+5. Osoba bez zgody nie ma żadnego bajtu w R2. Cofnięcie zgody działa w < 1 s.
+6. Komunikat jest na kanale przed pierwszym zapisanym pakietem i pokazuje, kto nie jest nagrywany.
+7. Ubity proces: po starcie w < 10 min to samo nagranie trwa dalej, strata ≤ 30 s, oś czasu się zgadza.
+8. Dwie instancje naraz nie tworzą dwóch nagrań.
+9. Token nie pojawia się w logach, odpowiedziach API ani komunikatach błędów.
+10. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), filtr zgód.
+11. RAM i ubytki z prawdziwego nagrania wpisane do punktów 4 i 6.
 
 ## 9. G3: API i ekrany
 
