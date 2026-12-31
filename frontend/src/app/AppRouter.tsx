@@ -26,6 +26,7 @@ const protectedRoutes: [string, ComponentType][] = [
   ['/tasks', Pages.Tasks],
   ['/results', Pages.Results],
   ['/results/:id', Pages.MatchDetail],
+  ['/recordings', Pages.Recordings],
   ['/playbook', Pages.Playbook],
   ['/stats', Pages.Stats],
   ['/opponents', Pages.Opponents],

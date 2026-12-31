@@ -1,5 +1,5 @@
 /** Tabs of the match page. */
-export const matchTabIds = ['overview', 'rounds', 'players', 'ai'] as const
+export const matchTabIds = ['overview', 'rounds', 'players', 'ai', 'voice'] as const
 
 export type MatchTab = (typeof matchTabIds)[number]
 

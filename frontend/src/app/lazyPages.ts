@@ -18,6 +18,7 @@ export const Pages = {
   OpponentReport: lazyPage(() => import('./routes/OpponentReportPage'), 'OpponentReportPage'),
   Opponents: lazyPage(() => import('./routes/OpponentsPage'), 'OpponentsPage'),
   Playbook: lazyPage(() => import('./routes/PlaybookPage'), 'PlaybookPage'),
+  Recordings: lazyPage(() => import('./routes/RecordingsPage'), 'RecordingsPage'),
   Results: lazyPage(() => import('./routes/ResultsPage'), 'ResultsPage'),
   Roster: lazyPage(() => import('./routes/RosterPage'), 'RosterPage'),
   Settings: lazyPage(() => import('./routes/SettingsPage'), 'SettingsPage'),

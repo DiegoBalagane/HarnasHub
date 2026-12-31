@@ -69,6 +69,21 @@ describe('MatchTabs', () => {
     expect(screen.getByText('momenty')).toBeInTheDocument()
   })
 
+  it('has no recordings tab without a bot or a recording', () => {
+    render('voice')
+
+    expect(screen.queryByRole('tab', { name: 'Nagrania' })).toBeNull()
+    expect(screen.getByText('analiza')).toBeInTheDocument()
+  })
+
+  it('shows the recordings tab once the bot is set up', async () => {
+    mockFetch({ isConfigured: true, channels: [], recording: null, ourTeamResolved: true, rounds: [] })
+
+    render('overview')
+
+    expect(await screen.findByRole('tab', { name: 'Nagrania' })).toBeInTheDocument()
+  })
+
   it('gives players no report tab', () => {
     allowed = false
 

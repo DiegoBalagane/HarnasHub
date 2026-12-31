@@ -381,6 +381,13 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 7. Bez skonfigurowanego bota nie ma pustej zakładki. Manager widzi w panelu, czego brakuje.
 8. Stary iPhone widzi czytelny komunikat zamiast martwego przycisku.
 
+**Co G3 rozstrzygnęło**
+
+- „Wszystkie nagrania” to osobna strona `/recordings`, otwierana z zakładki meczu i z nagłówka „Mecze”. Na niej i przy meczu są „Nagrywaj” i „Zatrzymaj”, bo w czasie gry meczu nie ma jeszcze w wynikach.
+- „Przypnij do meczu” zaznacza mecze z listy 20 najnowszych (także kilka map BO3); odznaczenie odpina.
+- `GET /api/voice/status` zwraca też `hasRecordings`, a `problem` tylko Trenerowi i Managerowi.
+- Zakładka „Nagrania” przy meczu jest widoczna, gdy bot jest skonfigurowany albo mecz ma nagranie.
+
 ## 10. Poza zakresem
 
 Automatyczny start z kalendarza (możliwy później), transkrypcja, podsumowania AI, synchronizacja z powtórką rundy (możliwa później: `StartedAtUtc` jest znane, ale demka nie ma pewnego czasu zegarowego), nagrywanie obrazu, kilka kanałów naraz.
