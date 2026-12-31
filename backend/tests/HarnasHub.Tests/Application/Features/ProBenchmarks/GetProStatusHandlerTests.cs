@@ -33,12 +33,23 @@ public class GetProStatusHandlerTests
 	[Fact]
 	public async Task Should_say_all_maps_when_only_they_have_values()
 	{
-		_db.ProTeamBenchmarks.Add(ProReferences.Row(TeamMeasures.FullBuy, MapSide.T, 0.5));
+		_db.ProTeamBenchmarks.Add(ProReferences.Row(TeamMeasures.FullBuy, MapSide.T, 0.5, map: null));
 		await _db.SaveChangesAsync(CancellationToken.None);
 
 		var result = await new GetProStatusHandler(_db).Handle(new GetProStatusQuery(MapName.Mirage), CancellationToken.None);
 
 		Assert.Equal(ProStatusKind.AllMaps, result.Value.Status);
+	}
+
+	[Fact]
+	public async Task Should_say_the_map_when_it_has_a_full_value_of_its_own()
+	{
+		_db.ProTeamBenchmarks.Add(ProReferences.Row(TeamMeasures.FullBuy, MapSide.T, 0.5));
+		await _db.SaveChangesAsync(CancellationToken.None);
+
+		var result = await new GetProStatusHandler(_db).Handle(new GetProStatusQuery(MapName.Mirage), CancellationToken.None);
+
+		Assert.Equal(ProStatusKind.Map, result.Value.Status);
 	}
 
 	#endregion

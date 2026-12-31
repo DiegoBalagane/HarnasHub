@@ -11,7 +11,11 @@ describe('PlaybookPage', () => {
     useAuthStore.setState({ role: 'Manager', isCoach: false })
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('[]', { status: 200 })),
+      // Every list is empty; the statistics endpoint answers with an object, not a list.
+      vi.fn(async (input: string | URL | Request) => {
+        const body = String(input).endsWith('/analytics') ? { matchesAnalyzed: 0 } : []
+        return new Response(JSON.stringify(body), { status: 200 })
+      }),
     )
   })
   afterEach(() => {

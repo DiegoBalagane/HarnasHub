@@ -41,12 +41,15 @@ public record ActiveRoundModel(
 			version.OwnMatchCount > 0);
 	}
 
-	/// <summary>The stored test results; null when they cannot be read.</summary>
+	/// <summary>The stored test results; null when they cannot be read or lack the conditions.</summary>
 	public static ModelEvaluation? ReadEvaluation(string json)
 	{
 		try
 		{
-			return JsonSerializer.Deserialize<ModelEvaluation>(json, RoundModelJson.Options);
+			return JsonSerializer.Deserialize<ModelEvaluation>(json, RoundModelJson.Options) is
+			{ Criteria: not null, Calibration: not null } evaluation
+				? evaluation
+				: null;
 		}
 		catch (JsonException)
 		{

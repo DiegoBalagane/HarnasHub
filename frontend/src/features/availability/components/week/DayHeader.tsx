@@ -64,22 +64,23 @@ export const DayHeader = React.memo(function DayHeader({
           ))}
         </span>
       </div>
-      <div className="flex items-center gap-1.5 text-xs">
+      {/* A narrow column wraps between the parts, never inside "1/5" or "18–22". */}
+      <div className="flex flex-wrap items-center gap-x-1.5 text-xs">
         <div
           role="progressbar"
           aria-label="Wypełnienie głównego składu"
           aria-valuemin={0}
           aria-valuemax={totalCount}
           aria-valuenow={availableCount}
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-raised"
+          className="h-1.5 min-w-6 flex-1 overflow-hidden rounded-full bg-surface-raised"
         >
           <div className={`h-full ${barClass[tone]}`} style={{ width: `${percent}%` }} />
         </div>
-        <span className="font-medium text-text-muted">
+        <span className="font-medium whitespace-nowrap text-text-muted">
           {availableCount}/{totalCount}
         </span>
         {commonWindow && (
-          <span className="text-text-subtle">
+          <span className="whitespace-nowrap text-text-subtle">
             {shortHour(commonWindow.from)}–{shortHour(commonWindow.to)}
           </span>
         )}

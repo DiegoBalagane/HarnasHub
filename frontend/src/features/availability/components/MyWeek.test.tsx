@@ -64,6 +64,32 @@ describe('MyWeek', () => {
     })
   })
 
+  it('gives the ticked days one answer and then clears the selection', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    renderWithProviders(<MyWeek />)
+    const free = () =>
+      screen.getAllByRole('checkbox', { name: /^Zaznacz/ }).filter((box) => !box.matches(':disabled'))
+    const selection = () => screen.getByRole('region', { name: 'Zaznaczone dni' })
+
+    await user.click(free()[0])
+    await user.click(free()[2])
+    await user.click(within(selection()).getByRole('button', { name: 'Niedostępny' }))
+
+    expect(mutate.mock.calls.map(([payload]) => [payload.date, payload.status])).toEqual([
+      ['2026-10-07', 'Off'],
+      ['2026-10-09', 'Off'],
+    ])
+    expect(screen.queryByRole('region', { name: 'Zaznaczone dni' })).not.toBeInTheDocument()
+
+    mutate.mockReset()
+    await user.click(free()[1])
+    await user.click(within(selection()).getByRole('checkbox', { name: 'Cały dzień' }))
+
+    expect(mutate.mock.calls.map(([payload]) => [payload.date, payload.status])).toEqual([
+      ['2026-10-08', 'Available'],
+    ])
+  })
+
   it('saves nothing for one day until hours are picked', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     renderWithProviders(<MyWeek />)

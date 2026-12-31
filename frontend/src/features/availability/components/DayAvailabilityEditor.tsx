@@ -19,7 +19,8 @@ export function DayAvailabilityEditor({ date, entry, onClose }: DayAvailabilityE
     <div className="flex w-full flex-col gap-3 rounded-xl bg-surface-card p-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-medium">{dateFormatter.format(parseIsoDate(date))}</h3>
-        <IconButton icon="close" label="Zamknij edycję" onClick={onClose} />
+        {/* The phone sheet has its own close button; only the desktop popover needs this one. */}
+        <IconButton icon="close" label="Zamknij edycję" onClick={onClose} className="max-lg:hidden" />
       </div>
       <DayChoice date={date} entry={entry} label="Dostępność" size="sm" alwaysShowHours />
     </div>

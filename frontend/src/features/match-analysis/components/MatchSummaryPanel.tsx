@@ -22,7 +22,7 @@ export const MatchSummaryPanel = memo(function MatchSummaryPanel({
   const query = useMatchSummary(matchResultId, allowed)
   const { query: ratings, rate } = useInsightRatings(matchResultId, allowed)
   const [replay, setReplay] = useState<{ round: number; label: string } | null>(null)
-  const mapName = useMatchTimeline(matchResultId).data?.mapName
+  const mapName = useMatchTimeline(matchResultId, allowed).data?.mapName
   const openRound = useCallback((round: number, label: string) => setReplay({ round, label }), [])
   const summary = query.data
 

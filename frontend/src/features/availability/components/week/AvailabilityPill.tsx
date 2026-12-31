@@ -41,7 +41,12 @@ export const AvailabilityPill = React.memo(function AvailabilityPill({
   const accessibleName = `${name}: ${view.label}${hasNote ? ', jest notatka' : ''}`
   const content = (
     <span className="flex min-w-0 items-center gap-1">
-      <span className="min-w-0 truncate">{view.text}</span>
+      {/* "Cały dzień" goes onto two lines in a narrow column instead of being cut off. */}
+      <span
+        className={`min-w-0 ${view.text.includes(' ') ? 'text-center leading-tight whitespace-normal' : 'truncate'}`}
+      >
+        {view.text}
+      </span>
       {hasNote && (
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-500 text-primary-950">
           <Icon name="note" className="h-3.5 w-3.5" />

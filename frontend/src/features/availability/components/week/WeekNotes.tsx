@@ -64,7 +64,7 @@ export function NoteView({
         <h3 className="min-w-0 text-sm font-medium break-words">
           {nameOf(member)} · {dayOf(date)}
         </h3>
-        <IconButton icon="close" label="Zamknij notatkę" onClick={onClose} />
+        <IconButton icon="close" label="Zamknij notatkę" onClick={onClose} className="max-lg:hidden" />
       </div>
       <p className="text-sm break-words whitespace-pre-wrap">{entryFor(member, date)?.note}</p>
     </div>

@@ -45,24 +45,31 @@ public class DuplicateMatchTests
 		var usableRounds = RoundStateExtractor.Extract(game).Count;
 		await LogAsync("Rywale", game);
 		await LogAsync("Rywale jeszcze raz", game);
-		_dbContext.TrainingDemos.Add(new TrainingDemo
-		{
-			Id = Guid.NewGuid(),
-			RoundsCount = 1,
-			GameSignature = RoundModelKeys.GameSignature(game),
-			ContentHash = "a",
-			TimelineObjectKey = "training/demos/a",
-		});
+		// Our game uploaded as a pro demo too is not pro data; another pro game uploaded twice counts once.
+		_dbContext.TrainingDemos.AddRange(
+			ProDemo(RoundModelKeys.GameSignature(game), "a"),
+			ProDemo("another-game", "b"),
+			ProDemo("another-game", "c"));
 		await _dbContext.SaveChangesAsync();
 
 		var summary = await TrainingDataSummary.LoadAsync(_dbContext, _storage, CancellationToken.None);
 
-		Assert.Equal((1, 1, usableRounds), (summary.MatchCount, summary.OwnMatchCount, summary.RoundCount));
+		Assert.True(usableRounds > 0);
+		Assert.Equal((1, 1, 20), (summary.MatchCount, summary.OwnMatchCount, summary.RoundCount));
 	}
 
 	#endregion
 
 	#region Private Methods
+
+	private static TrainingDemo ProDemo(string signature, string hash) => new()
+	{
+		Id = Guid.NewGuid(),
+		RoundsCount = 20,
+		GameSignature = signature,
+		ContentHash = hash,
+		TimelineObjectKey = $"training/demos/{hash}",
+	};
 
 	private static DemoTimeline Game(string map) => new(
 		map, null, false, null, [new DemoTimelineRound(1, 0, 10, 20, Core.Enums.MapSide.T, default, [1], [2], null, null)], []);
