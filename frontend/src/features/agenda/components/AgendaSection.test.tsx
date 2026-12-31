@@ -41,6 +41,23 @@ describe('AgendaSection', () => {
     expect(screen.queryByRole('button', { name: 'Edytuj agendę' })).not.toBeInTheDocument()
   })
 
+  it('opens the grenade of a point by the title it has in the library', async () => {
+    stubRoutes({
+      '/api/agendas': [
+        { id: 'i3', kind: 'Nade', title: 'Ten smoke', targetId: 'n1', roundNumber: null, isDone: false },
+      ],
+      '/api/nades': [{ id: 'n1', title: 'Smoke CT' }],
+    })
+    renderWithProviders(<AgendaSection eventId="e1" title="Trening" />)
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Otwórz' })).toHaveAttribute(
+        'href',
+        '/playbook?tab=nades&q=Smoke+CT',
+      ),
+    )
+  })
+
   it('saves the whole edited list', async () => {
     const fetchMock = stubRoutes({ '/api/agendas': items })
     renderWithProviders(<AgendaSection eventId="e1" title="Trening" />)

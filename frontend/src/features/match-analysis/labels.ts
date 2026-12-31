@@ -14,7 +14,7 @@ export const buyTypeLabels: Record<BuyType, string> = {
   Eco: 'Eco',
   SemiEco: 'Semi-eco',
   Force: 'Force',
-  Full: 'Pełny zakup',
+  Full: 'Full',
 }
 
 /** Compact badges for buy types in the round grid. */
@@ -72,7 +72,7 @@ const metricLabels: Record<string, string> = {
   FlashToKill: 'Flashe zakończone zabójstwem',
   TeamBlindsPerFlash: 'Oślepieni swoi na flash',
   LibraryGrenades: 'Granaty zgodne z biblioteką',
-  FullBuyDifferential: 'Bilans na pełnym zakupie',
+  FullBuyDifferential: 'Bilans w rundach full',
   AwpDifferential: 'Bilans z AWP',
   Adr: 'ADR',
   UnusedGrenadeValue: 'Wartość niewykorzystanych granatów',

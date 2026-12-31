@@ -124,7 +124,7 @@ function Results({ plays, jobId }: { plays: BestPlays; jobId: string }) {
   )
 }
 
-/** Playbook "Z demek" tab (Coach/Manager): find the best tactics and grenades of pro demos on the chosen map. */
+/** Playbook "Z demek pro" tab (Coach/Manager): find the best tactics and grenades of pro demos on the chosen map. */
 export function BestPlaysTab({ mapName }: { mapName: MapName }) {
   const { jobId, start, job, result, isStarting, isBusy, isExpired, error } = useBestPlays()
   const generate = useCallback(

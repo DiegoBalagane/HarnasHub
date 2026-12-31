@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { SegmentedControl } from '../../../components/ui/SegmentedControl'
+import { AnalysisBoardsSection } from '../../analysis-boards/components/AnalysisBoardsSection'
 import { MyTacticTasks } from './MyTacticTasks'
 import type { MapName } from '../../../services/nadesApi'
 import { TacticEditor } from './TacticEditor'
@@ -8,16 +9,19 @@ import { TacticList } from './TacticList'
 const views = [
   { id: 'all', label: 'Wszystkie' },
   { id: 'mine', label: 'Moja rola' },
+  { id: 'boards', label: 'Tablice' },
 ] as const
 
 interface TacticsTabProps {
   /** Map picked on the Playbook page; undefined shows tactics of every map. */
   mapName?: MapName
+  /** The address asks for the tactic boards (`tab=boards`). */
+  showBoards?: boolean
 }
 
-/** Playbook "Taktyki" tab: the list, or the tactic named by the `tactic` query parameter, at the moment in `step`
- * (counted from 1). */
-export function TacticsTab({ mapName }: TacticsTabProps) {
+/** Playbook "Taktyki" tab: the list, my role or the tactic boards; or the tactic named by the `tactic` query parameter,
+ * at the moment in `step` (counted from 1). */
+export function TacticsTab({ mapName, showBoards = false }: TacticsTabProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('tactic')
 
@@ -36,7 +40,7 @@ export function TacticsTab({ mapName }: TacticsTabProps) {
     setSearchParams(next, { replace: true })
   }
 
-  if (selectedId) {
+  if (selectedId && !showBoards) {
     return (
       <TacticEditor
         key={selectedId}
@@ -49,25 +53,26 @@ export function TacticsTab({ mapName }: TacticsTabProps) {
   }
 
   const isMine = searchParams.get('mine') === '1'
+  const view = showBoards ? 'boards' : isMine ? 'mine' : 'all'
 
   return (
     <>
       <SegmentedControl
         label="Widok taktyk"
         options={views}
-        value={isMine ? 'mine' : 'all'}
-        onChange={(view) => {
-          const next = new URLSearchParams(searchParams)
-          if (view === 'mine') next.set('mine', '1')
-          else next.delete('mine')
-          setSearchParams(next, { replace: true })
+        value={view}
+        onChange={(next) => {
+          const params = new URLSearchParams(searchParams)
+          params.set('tab', next === 'boards' ? 'boards' : 'tactics')
+          if (next === 'mine') params.set('mine', '1')
+          else params.delete('mine')
+          if (next !== 'boards') params.delete('board')
+          setSearchParams(params, { replace: true })
         }}
       />
-      {isMine ? (
-        <MyTacticTasks onSelect={select} mapName={mapName} />
-      ) : (
-        <TacticList onSelect={select} mapName={mapName} />
-      )}
+      {view === 'boards' && <AnalysisBoardsSection mapName={mapName} />}
+      {view === 'mine' && <MyTacticTasks onSelect={select} mapName={mapName} />}
+      {view === 'all' && <TacticList onSelect={select} mapName={mapName} />}
     </>
   )
 }

@@ -250,3 +250,18 @@ Krótkie teksty, które trener pisze raz, a każdy widzi na mapie.
 3. Ściąga na mecz: z veto, bez veto z taktykami w planie, bez obu.
 4. Zasady: ogólna, nadpisana dla mapy, usunięta.
 5. Trener: przesuwanie pinezek nadal działa po przeniesieniu do zakładki Mapa.
+
+## 7. Uzupełnienia z P2
+
+Wdrożone: Z1–Z6. Miejsca, w których plan nie rozstrzygał:
+
+- **Pinezka bez nazwy i opisu** liczy się jako przypisane zadanie: „Twoja pozycja” mówi, że miejsce pokazuje pinezka „TY” na radarze.
+- **Taktyka, w której mam tylko punkty** (bez miejsca „Grasz”), pokazuje nazwę i pierwszy opis.
+- **Zapamiętywana jest każda oglądana mapa**, także otwarta z linku. Czyści ją tylko „Wszystkie mapy”.
+- **Adres z `board` lub `tactic` bez `tab`** jest uzupełniany o `tab=boards` / `tab=tactics`.
+- **Nowa zasada**: Kupno, Anty-eco i Komunikacja zaczynają od „Wszystkie mapy”, pozostałe tematy od „Ta mapa”. Przy istniejącym wpisie wybrane jest miejsce, z którego pochodzi.
+- **Edytor pozycji** ma jeden przycisk „Zapisz” dla nazwy i opisu.
+- **„Ściąga na mecz”**: karta z mapami stoi pod veto, nad planem. Sam veto z banami liczy się jako brak veto.
+- **Linki z „mapą”** dostały plan meczu i „Z demek pro” (to drugie miało już wcześniej). Punkty agendy z taktyką nie znają mapy i zostały bez zmian.
+- **Nazwy zakupów**: także metryka „Bilans w rundach full”. Raport rywala („pełny zakup” w zdaniach o tendencjach) nie był na liście i został.
+

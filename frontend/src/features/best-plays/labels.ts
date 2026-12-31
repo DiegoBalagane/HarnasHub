@@ -20,7 +20,7 @@ export const roundKindLabels: Record<RoundKind, string> = {
   Pistol: 'Pistolówka',
   Eco: 'Eco',
   Force: 'Force',
-  Full: 'Full buy',
+  Full: 'Full',
 }
 
 export const roundKinds: RoundKind[] = ['Any', 'Pistol', 'Eco', 'Force', 'Full']
@@ -31,7 +31,7 @@ export const isByFrequency = (kind: RoundKind) => kind === 'Pistol' || kind === 
 const kindNames: Record<Exclude<RoundKind, 'Any' | 'Pistol'>, string> = {
   Eco: 'eco',
   Force: 'force',
-  Full: 'full buy',
+  Full: 'full',
 }
 
 /** The kind after "z 9 …": "41 pistolówek", "1 rundy eco". `anyRounds` names the rounds of no particular kind. */

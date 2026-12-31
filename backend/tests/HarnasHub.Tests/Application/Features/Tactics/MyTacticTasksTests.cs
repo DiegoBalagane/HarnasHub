@@ -48,7 +48,27 @@ public class MyTacticTasksTests
 				(MyTacticTaskKind.Point, 2, 40, "mine")
 			],
 			result.Value.Select(t => (t.Kind, t.StepNumber, t.Second, t.Description)));
+		Assert.All(result.Value, t => Assert.Equal(tactic.Economy.ToString(), t.Economy));
 		Assert.Empty(otherMap.Value);
+	}
+
+	[Fact]
+	public async Task Names_the_library_grenade_of_a_task_by_its_id()
+	{
+		await using var db = TestApplicationDbContext.Create();
+		var me = Guid.NewGuid();
+		db.Users.Add(new User { Id = me, DiscordId = "1", DisplayName = "Me" });
+		var nade = new NadeEntry { Id = Guid.NewGuid(), MapName = MapName.Mirage, Title = "Smoke CT" };
+		db.NadeEntries.Add(nade);
+		var tactic = TacticSeed.Add(db);
+		TacticSeed.AddStep(tactic).Points.Add(TacticSeed.Point(0, text: "mine", user: me, nade: nade.Id));
+		await db.SaveChangesAsync();
+		var handler = new GetMyTacticTasksHandler(db, new TestCurrentUserService(me));
+
+		var result = await handler.Handle(new GetMyTacticTasksQuery(null), CancellationToken.None);
+
+		var task = Assert.Single(result.Value);
+		Assert.Equal((nade.Id, "Smoke CT"), (task.NadeEntryId, task.NadeTitle));
 	}
 
 	#endregion

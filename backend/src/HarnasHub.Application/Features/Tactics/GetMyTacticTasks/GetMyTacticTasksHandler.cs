@@ -72,7 +72,8 @@ public class GetMyTacticTasksHandler(IApplicationDbContext dbContext, ICurrentUs
 			MyTacticTaskDto Row(MyTacticTaskKind kind, string? label, TacticStep? step, int? second, string? description, Guid? nadeId) =>
 				new(
 					tactic.Id, tactic.Name, tactic.MapName.ToString(), tactic.Side.ToString(), label,
-					step is null ? null : step.Order + 1, step?.Title, second, kind, description, NadeTitle(nadeId));
+					step is null ? null : step.Order + 1, step?.Title, second, kind, description, NadeTitle(nadeId),
+					tactic.Economy.ToString(), nadeId);
 
 			tasks.AddRange(mine.Values.Select(p => Row(MyTacticTaskKind.Player, p.Label, null, null, p.Task, null)));
 

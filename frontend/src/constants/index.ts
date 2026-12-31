@@ -211,6 +211,10 @@ export const API_ENDPOINTS = {
     myTasks: (mapName?: string) =>
       mapName ? `/api/tactics/my-tasks?mapName=${mapName}` : '/api/tactics/my-tasks',
   },
+  playbookRules: {
+    list: (mapName: string) => `/api/playbook-rules?mapName=${mapName}`,
+    set: '/api/playbook-rules',
+  },
   analysisBoards: {
     list: (mapName?: string) =>
       mapName ? `/api/analysis-boards?mapName=${mapName}` : '/api/analysis-boards',
@@ -325,6 +329,8 @@ export const BEST_PLAYS_SETTINGS = {
 export const STORAGE_KEYS = {
   /** Which generated results were already saved to the Playbook, kept for the browser tab. */
   savedPlays: 'harnashub.savedPlays',
+  /** Map last looked at in the Playbook, where a visit without an address starts. */
+  playbookMap: 'harnashub.playbookMap',
   /** Token kept by versions before the session cookie; removed once the cookie takes over. */
   accessToken: 'harnashub.accessToken',
   /** Profile of the signed-in account (no secrets). */

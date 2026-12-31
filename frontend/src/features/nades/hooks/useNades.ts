@@ -9,10 +9,11 @@ import {
 } from '../../../services/nadesApi'
 
 /** Fetches nade entries, optionally filtered by map and/or grenade type. */
-export function useNades(filters: { mapName?: MapName; type?: GrenadeType }) {
+export function useNades(filters: { mapName?: MapName; type?: GrenadeType }, enabled = true) {
   return useQuery({
     queryKey: ['nades', filters],
     queryFn: () => nadesApi.getNades(filters),
+    enabled,
   })
 }
 
