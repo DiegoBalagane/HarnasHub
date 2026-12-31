@@ -126,7 +126,7 @@ Po wejściu bot pisze na czacie kanału głosowego:
 | Słuchanie i lista | Gracz, Trener, Manager (polityka `TeamMember`). Gość nie |
 | Start i stop, „Zachowaj”, usunięcie całego nagrania | Trener, Manager |
 | Usunięcie własnej ścieżki | osoba nagrana, bez pytania o zgodę |
-| Przypisanie osoby spoza aplikacji | Trener, Manager |
+| Wybór, kto jest kim | Trener, Manager |
 
 Link do pliku to presigned URL ważny 2 h, wydawany po sprawdzeniu uprawnień. Kto go skopiuje, odtworzy plik do końca tego czasu.
 
@@ -137,11 +137,23 @@ Link do pliku to presigned URL ważny 2 h, wydawany po sprawdzeniu uprawnień. K
 - Prefiks `voice/` trafia do `OwnershipGuardedStorage.RetainedPrefixes`: środowisko z cudzym bucketem niczego nie usunie. Gdy zabezpieczenie blokuje, usunięcie zwraca błąd, a nie pozorny sukces.
 - Usunięcie konta (`DeleteTeamMember`) usuwa też ścieżki i `VoiceSpeaker` tej osoby.
 
+### Kto jest kim
+
+Skład się zmienia, więc **przy każdej ścieżce** Trener lub Manager może wybrać na stronie, kto to jest, także gdy aplikacja podpisała ją sama. Podpis automatyczny (po DiscordId) jest tylko propozycją.
+
+| Wybór w oknie „Kto to jest?” | Skutek |
+|---|---|
+| „Tylko w tym nagraniu” | zmienia jedną ścieżkę (`VoiceTrack.UserId` / `Alias`), np. gdy ktoś grał z konta kolegi |
+| „Zawsze” | zmienia `VoiceSpeaker`: wszystkie stare i nowe nagrania tej osoby, poza ścieżkami zmienionymi pojedynczo |
+| „Przywróć automatyczny podpis” | usuwa ręczny wybór |
+
+Do wyboru jest każdy członek drużyny albo wpisana nazwa. Wybór zmienia tylko podpis: zgoda i prawo do usunięcia ścieżki zostają przy koncie Discord, z którego padł głos.
+
 ### Osoby spoza aplikacji
 
-`VoiceSpeaker` powstaje przy pierwszym kontakcie z DiscordId i ma nazwę z Discorda. Trener lub Manager raz przypisuje go do członka drużyny (`UserId`) albo wpisuje nazwę (`Alias`). Ścieżki wskazują na `VoiceSpeaker`, więc przypisanie działa **wstecz i na kolejne nagrania**. Konto z tym samym DiscordId łączy się samo przy logowaniu. Boty (muzyka) są zawsze pomijane.
+`VoiceSpeaker` powstaje przy pierwszym kontakcie z DiscordId i ma nazwę z Discorda. Trener lub Manager raz przypisuje go do członka drużyny (`UserId`) albo wpisuje nazwę (`Alias`). Ścieżki wskazują na `VoiceSpeaker`, więc przypisanie działa **wstecz i na kolejne nagrania**. Konto z tym samym DiscordId jest rozpoznawane samo. Boty (muzyka) są zawsze pomijane.
 
-Podpis: nick z aplikacji (`InGameNickname`, dalej `DisplayName`) → `Alias` → nazwa z Discorda.
+Podpis, pierwszy ustawiony wygrywa: wybór dla ścieżki → wybór „Zawsze” → konto z tym samym DiscordId → nazwa z Discorda. Dla członka drużyny pokazujemy `InGameNickname`, a gdy pusty, `DisplayName`.
 
 ## 6. Pliki, czas i zasoby
 
@@ -219,7 +231,7 @@ public class VoiceSpeaker
 	public string DiscordId { get; set; } = string.Empty;    // unique
 	public string DiscordName { get; set; } = string.Empty;  // refreshed on every contact
 	public string? Alias { get; set; }
-	public Guid? UserId { get; set; }                        // loose link
+	public Guid? UserId { get; set; }                        // "always" choice; null = match by DiscordId
 	public VoiceConsent Consent { get; set; }
 	public DateTime? ConsentChangedAtUtc { get; set; }
 }
@@ -248,6 +260,8 @@ public class VoiceTrack
 	public Guid Id { get; set; }
 	public Guid RecordingId { get; set; }                    // unique with SpeakerId
 	public Guid SpeakerId { get; set; }
+	public Guid? UserId { get; set; }                        // "only in this recording" choice
+	public string? Alias { get; set; }                       // same, for someone without an account
 	public string? ObjectKey { get; set; }                   // null until finalized
 	public long SizeBytes { get; set; }
 	public int DurationMs { get; set; }
@@ -288,7 +302,8 @@ Discordowe identyfikatory są wszędzie tekstem (nie mieszczą się w liczbie JS
 | `PATCH /api/voice/recordings/{id}` `{keepForever, linkedMatchIds}` | Trener, Manager | „Zachowaj”, przypięcie do meczu |
 | `DELETE /api/voice/recordings/{id}` | Trener, Manager | całość; trwające nagranie: 409 |
 | `DELETE /api/voice/tracks/{id}` | osoba nagrana, Trener, Manager | jedna ścieżka |
-| `GET /api/voice/speakers`, `PATCH /api/voice/speakers/{id}` `{userId, alias}` | Trener, Manager | nieznane osoby |
+| `PATCH /api/voice/tracks/{id}` `{userId, alias}` | Trener, Manager | kto to jest, tylko w tym nagraniu; oba `null` = podpis automatyczny |
+| `GET /api/voice/speakers`, `PATCH /api/voice/speakers/{id}` `{userId, alias}` | Trener, Manager | kto to jest, zawsze |
 | `GET` / `PUT /api/voice/consent` `{consent}` | TeamMember, tylko własna | zgoda |
 | `DELETE /api/voice/consent/my-tracks` | TeamMember, tylko własne | usuwa wszystkie moje ścieżki |
 
@@ -313,7 +328,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 - `Core/Entities/Voice{Speaker,Recording,Track}.cs`, enumy, `Core/Options/VoiceRecordingSettings.cs`
 - `Application/Abstractions/IVoiceRecorder.cs`, `StorageKeys` (klucze `voice/`)
 - `Infrastructure/Voice/`: `VoiceRecordingService` (hosted service, blokada, cykl życia), `RecordingRules` (czyste reguły wejścia i wyjścia), `VoiceSession` (NetCord, zgody, opcode 15), `TrackRecorder`, `OggOpusWriter`, `SegmentUploader`, `RecordingFinalizer`, `RecordingNotice`
-- `StorageCleanupService`, `OwnershipGuardedStorage`, `DeleteTeamMember`, logowanie (łączenie `VoiceSpeaker` z kontem), migracja, `Dockerfile` (`libdave-Linux-X64-boringssl.zip` v1.3.0, SHA-256 `096e2b4cb64f4c9a5551b954ff717a89db7c5fe94e901860c339dd98d6f2c15d`), `.env.example`, `DEPLOYMENT.md`
+- `StorageCleanupService`, `OwnershipGuardedStorage`, `DeleteTeamMember`, migracja, `Dockerfile` (`libdave-Linux-X64-boringssl.zip` v1.3.0, SHA-256 `096e2b4cb64f4c9a5551b954ff717a89db7c5fe94e901860c339dd98d6f2c15d`), `.env.example`, `DEPLOYMENT.md`
 
 **Kolejność:** test UDP na stagingu → encje i migracja → zapis ścieżek → sesja i zgody → reguły automatu → restart i składanie → sprzątanie.
 
@@ -350,7 +365,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 
 1. Mecz pokazuje swoje nagrania, a w odtwarzaczu słychać wszystkich równo (różnica < 100 ms po 10 min i po przewinięciu).
 2. Wyciszenie, solo i kliknięcie osi działają na telefonie (360 px) i desktopie.
-3. Przypisanie nieznanej osoby zmienia podpis we wszystkich starych i nowych nagraniach.
+3. Podpis każdej ścieżki, znanej i nieznanej osoby, da się zmienić z odtwarzacza. „Zawsze” działa na stare i nowe nagrania, „Tylko w tym nagraniu” na jedno.
 4. Gość dostaje 403 na każdym endpoincie, a Gracz 403 na start, stop, usunięcie całości i przypisanie. Sprawdza to serwer, nie tylko ukryty przycisk.
 5. Gracz zmienia zgodę w Ustawieniach, a trwające nagranie reaguje od razu.
 6. „Usuń moje nagrania” usuwa pliki z R2, nie tylko wiersze.
