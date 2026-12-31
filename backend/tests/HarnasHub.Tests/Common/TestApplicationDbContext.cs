@@ -68,6 +68,9 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	public DbSet<ProBenchmark> ProBenchmarks => Set<ProBenchmark>();
 	public DbSet<PlaybookRule> PlaybookRules => Set<PlaybookRule>();
 	public DbSet<ProTeamBenchmark> ProTeamBenchmarks => Set<ProTeamBenchmark>();
+	public DbSet<VoiceSpeaker> VoiceSpeakers => Set<VoiceSpeaker>();
+	public DbSet<VoiceRecording> VoiceRecordings => Set<VoiceRecording>();
+	public DbSet<VoiceTrack> VoiceTracks => Set<VoiceTrack>();
 
 	#endregion
 

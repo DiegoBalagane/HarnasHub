@@ -5,9 +5,10 @@ import type { AdminStatus } from '../../../services/adminApi'
 import { useAdminStatus } from '../hooks/useAdminStatus'
 import { DiscordChannelsCard } from './DiscordChannelsCard'
 import { TechnicalDetails } from './TechnicalDetails'
+import { VoiceRecordingCard } from './VoiceRecordingCard'
 
 interface IntegrationCard {
-  key: Exclude<keyof AdminStatus, 'discordChannels' | 'storageOwnership'>
+  key: Exclude<keyof AdminStatus, 'discordChannels' | 'storageOwnership' | 'voiceRecording'>
   title: string
   enables: string
   setup: string
@@ -84,6 +85,7 @@ export function IntegrationsTab() {
         )
       })}
       <DiscordChannelsCard channels={status.discordChannels} />
+      {status.voiceRecording && <VoiceRecordingCard voice={status.voiceRecording} />}
     </ul>
   )
 }

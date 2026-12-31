@@ -17,7 +17,8 @@ public sealed class OwnershipGuardedStorage(
 	#region Private Fields
 
 	private static readonly string[] RetainedPrefixes =
-		["matches/", "opponents/", "training/", $"{StorageKeys.BoardImagePrefix}/", $"{StorageKeys.NadeVideoPrefix}/"];
+		["matches/", "opponents/", "training/", $"{StorageKeys.BoardImagePrefix}/", $"{StorageKeys.NadeVideoPrefix}/",
+			$"{StorageKeys.VoicePrefix}/"];
 
 	#endregion
 

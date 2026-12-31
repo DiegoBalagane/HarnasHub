@@ -30,6 +30,9 @@ public class TestFileStorage(bool isConfigured = true, Stream? streamToReturn = 
 	/// <summary>When set, <see cref="ExistsAsync"/> throws it, as an unreachable store would.</summary>
 	public Exception? ThrowOnExists { get; set; }
 
+	/// <summary>When set, deleting by a prefix that starts with it throws.</summary>
+	public string? UndeletablePrefix { get; set; }
+
 	#endregion
 
 	#region Public Methods
@@ -90,6 +93,11 @@ public class TestFileStorage(bool isConfigured = true, Stream? streamToReturn = 
 	/// <inheritdoc />
 	public Task<int> DeleteOlderThanAsync(string keyPrefix, DateTime olderThanUtc, CancellationToken cancellationToken, IReadOnlySet<string>? keep = null)
 	{
+		if (UndeletablePrefix is { } undeletable && keyPrefix.StartsWith(undeletable, StringComparison.Ordinal))
+		{
+			throw new IOException("Magazyn nie odpowiada.");
+		}
+
 		var keys = Objects.Keys
 			.Where(k => k.StartsWith(keyPrefix, StringComparison.Ordinal) && keep?.Contains(k) != true)
 			.Where(k => !ModifiedUtc.TryGetValue(k, out var modified) || modified < olderThanUtc)

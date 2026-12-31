@@ -1,11 +1,13 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common;
 using HarnasHub.Core.Entities;
+using HarnasHub.Core.Options;
 using HarnasHub.Infrastructure.BackgroundServices;
 using HarnasHub.Infrastructure.Storage;
 using HarnasHub.Tests.Common;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace HarnasHub.Tests.Infrastructure.BackgroundServices;
@@ -167,7 +169,7 @@ public class SharedBucketTests
 		var guard = new StorageOwnershipGuard(_storage, identity, scopes, NullLogger<StorageOwnershipGuard>.Instance);
 
 		return new TestEnvironment(
-			guard, new StorageCleanupService(_storage, guard, scopes, NullLogger<StorageCleanupService>.Instance));
+			guard, new StorageCleanupService(_storage, guard, scopes, Options.Create(new VoiceRecordingSettings()), NullLogger<StorageCleanupService>.Instance));
 	}
 
 	#endregion

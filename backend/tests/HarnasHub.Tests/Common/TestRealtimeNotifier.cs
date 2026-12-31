@@ -18,7 +18,12 @@ public class TestRealtimeNotifier : IRealtimeNotifier
 
 	public Task NotifyAsync(string topic, CancellationToken cancellationToken = default)
 	{
-		Topics.Add(topic);
+		// Background work notifies from its own thread.
+		lock (Topics)
+		{
+			Topics.Add(topic);
+		}
+
 		return Task.CompletedTask;
 	}
 
