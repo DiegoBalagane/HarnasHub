@@ -157,7 +157,8 @@ Discord nie wysyła nic, gdy ktoś milczy, a każdy ma własny zegar RTP z losow
 2. Pierwszy pakiet osoby trafia w miejsce wynikające z czasu nadejścia.
 3. Kolejne idą według czasu RTP. Gdy RTP i czas nadejścia różnią się o > 150 ms (pauza, dryf zegara), ścieżka wraca do czasu nadejścia.
 4. Luki wypełnia cisza Opus (`F8 FF FE`, 20 ms), więc **sekunda N jest tą samą chwilą w każdym pliku** i żaden odtwarzacz nie potrzebuje przesunięć.
-5. Bufor 8 pakietów układa kolejność (numer RTP, 16 bitów, z przepełnieniem).
+5. Po powrocie na kanał osoba ma nowy `ssrc` i nową numerację: liczniki zaczynają się od nowa, a miejsce na osi daje czas nadejścia.
+6. Bufor 8 pakietów układa kolejność (numer RTP, 16 bitów, z przepełnieniem).
 
 ### Zapis odporny na awarię
 
@@ -327,7 +328,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 7. Ubity proces: po starcie w < 10 min to samo nagranie trwa dalej, strata ≤ 30 s, oś czasu się zgadza.
 8. Dwie instancje naraz nie tworzą dwóch nagrań.
 9. Token nie pojawia się w logach, odpowiedziach API ani komunikatach błędów.
-10. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), filtr zgód.
+10. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, powrót na kanał z nowym `ssrc`, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), filtr zgód.
 11. RAM i ubytki z prawdziwego nagrania wpisane do punktów 4 i 6.
 
 ## 9. G3: API i ekrany
@@ -373,7 +374,7 @@ await voice.SendMessageAsync(Encoding.UTF8.GetBytes($"{{\"op\":15,\"d\":{{\"any\
 voice.VoiceReceive += e =>
 {
 	if (voice.Cache.SsrcUsers.TryGetValue(e.Ssrc, out var discordId) && IsGranted(discordId))
-		TrackOf(discordId).Add(e.Frame, e.SequenceNumber, e.Timestamp, arrivalSamples);
+		TrackOf(discordId).Add(e.Frame, e.Ssrc, e.SequenceNumber, e.Timestamp, arrivalSamples);
 	return default;
 };
 ```
@@ -525,6 +526,7 @@ public sealed class TrackRecorder(OggOpusWriter writer) : IDisposable
 	private long _lastSequence = -1;
 	private long _writtenSequence = -1;
 	private uint _lastTimestamp;
+	private uint? _ssrc;
 	private long _lastPosition;
 
 	public int Packets, Lost, Late, Reanchors;
@@ -534,8 +536,16 @@ public sealed class TrackRecorder(OggOpusWriter writer) : IDisposable
 	public long Position => _writer.Position;
 
 	/// <summary><paramref name="arrival"/> is the monotonic time since the recording started, in 48 kHz samples.</summary>
-	public void Add(ReadOnlySpan<byte> opus, ushort sequence, uint timestamp, long arrival)
+	public void Add(ReadOnlySpan<byte> opus, uint ssrc, ushort sequence, uint timestamp, long arrival)
 	{
+		if (_ssrc != ssrc)
+		{
+			// The speaker left and came back: a new SSRC has unrelated numbering, so only arrival time links the two.
+			while (_pending.Count > 0) WriteFirst();
+			_lastSequence = _writtenSequence = -1;
+			_ssrc = ssrc;
+		}
+
 		Packets++;
 		Bytes += opus.Length;
 		var extended = Extend(sequence);
