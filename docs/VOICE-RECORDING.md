@@ -1,12 +1,14 @@
 # Nagrania głosu z Discorda: projekt
 
-Stan na 2026-12-31. Cel: gdy gramy mecz i siedzimy na kanale głosowym, rozmowa nagrywa się sama, a każdy mówiący ma osobną, podpisaną ścieżkę. Dokument jest instrukcją dla sesji **G2** (bot) i **G3** (API i ekrany).
+Stan na 2026-12-31. Cel: gdy gramy mecz i siedzimy na kanale głosowym, wpisujemy `/startharnas`, a bot nagrywa rozmowę: każdy mówiący ma osobną, podpisaną ścieżkę. Dokument jest instrukcją dla sesji **G2** (bot) i **G3** (API i ekrany).
+
+**Dokument ma pierwszeństwo przed promptami z `SESJE-2.md`.** Po ich napisaniu właściciel zdecydował: bez zgód i bez wyłączania się z nagrywania, a zamiast automatycznego startu komendy na Discordzie.
 
 ## 1. Decyzja w skrócie
 
 - **Założenie się potwierdza.** Discord wysyła botowi osobny strumień na osobę i podaje, do kogo należy (`user_id` + `ssrc`). `User.DiscordId` już mamy, więc nie potrzeba rozpoznawania głosu.
 - **Biblioteka: NetCord** (.NET 10, MIT), w tym samym procesie co aplikacja. Zapisujemy gotowe ramki Opus, bez dekodowania i ponownego kodowania.
-- **Nagrywamy każdego na kanale, bez klikania zgody.** Bot pisze na czacie, że nagrywa, a kto nie chce, może się wyłączyć.
+- **Start i koniec to komendy** `/startharnas` i `/stopharnas`. Od wejścia bota nagrywany jest każdy na kanale. Drużyna się na to zgodziła (decyzja właściciela), więc aplikacja nie pyta o zgodę i nie ma wyłączania się.
 - **Pliki:** jedna ścieżka Ogg Opus na osobę w R2, usuwana po 30 dniach.
 - **Ryzyko:** odbiór głosu działa, ale nikt nie gwarantuje jego stabilności (punkt 2). Funkcja jest dodatkiem: gdy padnie, reszta aplikacji działa bez zmian.
 - **Czego nie sprawdzono:** odbioru na żywym kanale. Osobnej próby nie będzie. Sprawdzianem jest pierwszy zwykły nagrany mecz (punkt 4).
@@ -17,7 +19,6 @@ Stan na 2026-12-31. Cel: gdy gramy mecz i siedzimy na kanale głosowym, rozmowa 
 |---|---|---|
 | Osobny strumień na osobę? | Tak. Serwer głosowy domyślnie wysyła głos każdego z kanału, a Speaking (opcode 5) wiąże `ssrc` z `user_id` | [Voice Connections](https://docs.discord.com/developers/topics/voice-connections) |
 | Czy szyfrowanie E2E (DAVE) blokuje bota? | Nie, ale bot musi je obsługiwać. Od 1.03.2026 Discord wspiera tylko rozmowy E2E, a klient bez DAVE dostaje kod 4017. Bot jest zwykłym uczestnikiem grupy i ma klucze | [Voice Connections](https://docs.discord.com/developers/topics/voice-connections), [kody zamknięcia](https://docs.discord.com/developers/topics/opcodes-and-status-codes) |
-| Czy można nie dostawać głosu wybranej osoby? | Tak. Media Sink Wants (opcode 15) wyłącza wysyłanie danego `ssrc` do bota | [Voice Connections](https://docs.discord.com/developers/topics/voice-connections) |
 | Czy odbiór jest oficjalnie wspierany? | **Nie w pełni.** Protokół jest opisany, ale discord.js pisze, że stabilności odbioru nie gwarantuje | [README @discordjs/voice](https://cdn.jsdelivr.net/npm/@discordjs/voice@0.19.2/README.md) |
 | Czy ktoś robi to na dużą skalę? | Tak, bot Craig (nagrywanie wielościeżkowe, otwarty kod, ISC), także przez DAVE | [CraigChat/craig](https://github.com/CraigChat/craig) |
 
@@ -26,7 +27,7 @@ Stan na 2026-12-31. Cel: gdy gramy mecz i siedzimy na kanale głosowym, rozmowa 
 1. Discord zmienia protokół głosu, a wtedy nagrywanie stoi do czasu aktualizacji biblioteki. Tak było w marcu 2026 (wymóg DAVE).
 2. Przy wejściu i wyjściu osoby DAVE wymienia klucze i pojedyncze ramki mogą przepaść.
 3. **Regulamin.** Nie udało się odczytać aktualnej Developer Policy (strona blokuje automatyczny odczyt). Wyszukiwarka pokazuje wersję z 8.07.2024: dane tylko w zakresie potrzebnym funkcji i szacunek dla rezygnacji użytkownika. Przepisu wprost o nagrywaniu głosu nie znaleziono. Przed włączeniem na produkcji przeczytaj [Developer Policy](https://support-dev.discord.com/hc/en-us/articles/8563934450327-Discord-Developer-Policy).
-4. **Prawo.** Głos to dane osobowe, a w drużynie mogą być osoby niepełnoletnie. Aplikacja nie zbiera zgód (decyzja właściciela), więc za poinformowanie drużyny, a przy niepełnoletnich także rodziców, odpowiada Manager poza aplikacją. W aplikacji zostają: komunikat na kanale, wyłączenie się, krótki czas trzymania i usuwanie na żądanie. To nie jest porada prawna.
+4. **Prawo.** Głos to dane osobowe, a w drużynie mogą być osoby niepełnoletnie. Właściciel potwierdził, że wszyscy się zgadzają; aplikacja tego nie zapisuje. Zgodę osób spoza składu i rodziców niepełnoletnich załatwia Manager poza aplikacją. W aplikacji zostają: komunikat na kanale, krótki czas trzymania i usuwanie na żądanie. To nie jest porada prawna.
 
 ## 3. Porównanie bibliotek
 
@@ -61,15 +62,14 @@ G1 sprawdziło kod tylko na sztucznych danych. Najważniejsze fragmenty są w za
 
 ### Niesprawdzone
 
-Odbiór z prawdziwego kanału, ubytki przy DAVE, prawdziwy bitrate, RAM, wyciszenie opcode 15, wyjście UDP z Railway.
+Odbiór z prawdziwego kanału, ubytki przy DAVE, prawdziwy bitrate, RAM, wyjście UDP z Railway.
 
 **Bez osobnej próby.** Nikogo nie prosimy o zebranie się na test. G2 kończy pracę bez żywego nagrania i wypisuje to jako niesprawdzone. Każde nagranie ocenia się samo, a panel admina pokazuje wynik ostatniego:
 
 | Co mierzymy | Dobrze, gdy |
 |---|---|
 | Zgubione pakiety (`LostPackets` / `Packets`) | < 1%; powyżej 5% `HasQualityIssues = true` |
-| Osoba, która się nie wyłączyła, była na kanale i mówiła, a nie ma ścieżki | nie zdarza się; inaczej `HasQualityIssues = true` |
-| Pakiety osoby wyłączonej po 1 s od opcode 15 | 0, tylko do logu |
+| Ktoś był na kanale i mówiła, a nie ma ścieżki | nie zdarza się; inaczej `HasQualityIssues = true` |
 | Bot nie doszedł do stanu Ready w 20 s | panel: „Bot nie może połączyć się z głosem” (np. zablokowany UDP) |
 
 Gdy pierwsze nagrania są puste lub mają duże ubytki, wchodzi plan B z punktu 3.
@@ -79,53 +79,60 @@ Gdy pierwsze nagrania są puste lub mają duże ubytki, wchodzi plan B z punktu 
 1. [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → nazwa, np. „HarnasHub Nagrywanie”. Osobna aplikacja, nie ta od logowania: jej token można wtedy unieważnić bez wpływu na logowanie.
 2. **Bot** → wyłącz **Public Bot**. **Privileged Gateway Intents** zostaw wyłączone, nie są potrzebne.
 3. **Bot → Reset Token** → skopiuj. Token jest jak hasło: nie wklejaj go do czatu, repo ani zrzutów ekranu.
-4. **OAuth2 → URL Generator** → zakres `bot`, uprawnienia **View Channels**, **Send Messages**, **Connect**. Otwórz wygenerowany adres i dodaj bota na serwer.
+4. **OAuth2 → URL Generator** → zakres `bot`, uprawnienia **View Channels**, **Send Messages**, **Connect**. Otwórz wygenerowany adres i dodaj bota na serwer. Prawo do komend jest [wliczone w zakres `bot`](https://docs.discord.com/developers/interactions/application-commands).
 5. Kanał prywatny: dodaj na nim rolę bota (Wyświetlanie kanału, Łączenie, Wysyłanie wiadomości).
-6. Discord → Ustawienia → Zaawansowane → **Tryb dewelopera**, potem prawy klik na kanał głosowy → **Kopiuj ID kanału**.
-7. Railway, środowisko `develop`, serwis aplikacji → **Variables** → `VoiceRecording__BotToken` (token) i `VoiceRecording__ChannelIds` (ID kanału). Na produkcji to samo, ale z **osobnym** botem.
+6. Railway, środowisko `develop`, serwis aplikacji → **Variables** → `VoiceRecording__BotToken`. Na produkcji to samo, ale z **osobnym** botem.
 
 Gdyby token wyciekł: **Reset Token**, stary przestaje działać od razu.
 
 ## 5. Zasady działania
 
-### Kiedy bot wchodzi i wychodzi
+### Start i koniec
 
-Nagrywane są **tylko kanały z `VoiceRecording__ChannelIds`**. Na innych bot nigdy się nie pojawia, także ręcznie.
-
-| Sytuacja | Zachowanie |
+| Komenda | Działanie |
 |---|---|
-| Wejście automatyczne | Wydarzenie `Match`, `Scrim` lub `Tournament`, czas od 15 min przed startem do końca okna **i** co najmniej 3 osoby z drużyny (konto inne niż Gość) razem na dozwolonym kanale przez 60 s |
-| Koniec okna | `EndsAtUtc` + 60 min, a bez końca: `StartsAtUtc` + 4 h |
-| Dwa wydarzenia naraz | To, którego start jest najbliżej |
-| Wejście ręczne | Trener lub Manager klika „Nagrywaj” i wybiera kanał. Wydarzenie i liczba osób nieważne |
-| Wyjście | „Zatrzymaj”, albo mniej niż 2 osoby z drużyny przez 5 min, albo koniec okna (automatyczne), albo 5 h (każde) |
-| Po ręcznym zatrzymaniu | To wydarzenie nie włączy się już samo, można włączyć ręcznie |
-| Wyrzucenie bota z kanału (4014) | Traktowane jak ręczne zatrzymanie |
-| Przeniesienie bota na inny kanał | Koniec nagrania, bez nagrywania nowego kanału |
+| `/startharnas` | Bot wchodzi na kanał głosowy, na którym jest wpisujący, i od razu nagrywa |
+| `/stopharnas` | Bot kończy nagranie i wychodzi. Można wpisać z dowolnego kanału |
 
-Bot nagrywa jeden kanał naraz. Nasłuchuje `GUILD_VOICE_STATES`, więc wie, kto jest na kanale, zanim sam wejdzie. Wejście jest wyciszone (`selfMute`), ale nie ogłuszone.
+- **Kto może:** każdy członek drużyny z kontem w aplikacji innym niż Gość, rozpoznany po DiscordId. Sprawdza to serwer przy każdej komendzie.
+- Te same dwie czynności są na stronie jako „Nagrywaj” i „Zatrzymaj” (Trener, Manager).
+- Komendy są rejestrowane na serwerze drużyny (`DiscordOAuth__RequiredGuildId`) przy starcie bota i przychodzą przez gateway (`InteractionCreate`), bez publicznego endpointu.
+- Discord czeka na odpowiedź **3 s**, więc bot najpierw potwierdza odbiór (deferred), a potem edytuje odpowiedź.
 
-### Komunikat i wyłączenie się
+| Sytuacja przy `/startharnas` | Odpowiedź (widzi ją tylko wpisujący) |
+|---|---|
+| Nie jest na kanale głosowym | „Wejdź najpierw na kanał głosowy.” |
+| Nagranie już trwa | „Już nagrywam na kanale _nazwa_.” |
+| Brak konta lub Gość | „Tę komendę mogą wpisać tylko członkowie drużyny.” |
+| Bot nie ma dostępu do kanału | „Nie mogę wejść na ten kanał. Dodaj mnie w uprawnieniach kanału.” |
+| Brak miejsca lub R2 | powód prostym zdaniem |
 
-Nagrywany jest każdy na kanale poza botami. Nikt niczego nie potwierdza. Po wejściu bot pisze na czacie kanału głosowego:
+`/stopharnas` bez trwającego nagrania odpowiada „Nic teraz nie nagrywam.”
 
-> 🔴 **Nagrywam tę rozmowę** (mecz z _Rywal_). Nagrania słyszy tylko drużyna, znikają po 30 dniach.
-> `[Nie nagrywaj mnie]`
+**Koniec bez komendy** (żeby bot nie został sam): na kanale nie ma nikogo poza botami przez 2 min, minęło 5 h, ktoś wyrzucił bota (4014) albo przeniósł go na inny kanał.
 
-- Gdy ktoś się wyłączył, komunikat dopisuje „Nie nagrywam: Michał”. Przycisk działa jak przełącznik, a odpowiedź z aktualnym stanem widzi tylko klikający.
-- Po zakończeniu treść zmienia się na „Nagranie zakończone”.
-- **Bez udanego komunikatu nie ma nagrywania:** gdy bot nie może pisać na kanale, wychodzi, a panel admina pokazuje powód.
-- Przycisk działa przez gateway (`InteractionCreate`), bez publicznego endpointu, i zmienia tylko ustawienie klikającego (`interaction.User.Id`).
-- Wyłączenie jest przypisane do **DiscordId** i pamiętane na kolejne nagrania, także dla osób spoza aplikacji. Gracz ma ten sam przełącznik w Ustawieniach.
-- **Egzekwowanie:** (1) opcode 15 dla każdej wyłączonej osoby, wysyłany po każdym Speaking, Ready i zmianie ustawienia; (2) filtr przed zapisem. Filtr rozstrzyga; opcode 15 dodatkowo sprawia, że głos w ogóle nie przychodzi.
-- Zmiana działa od następnej ramki. Stare nagrania zostają, dopóki osoba ich nie usunie („Usuń moje nagrania”).
+Bot nagrywa jeden kanał naraz. Wejście jest wyciszone (`selfMute`), ale nie ogłuszone.
+
+**Mecz z kalendarza:** nagranie samo łączy się z wydarzeniem `Match`, `Scrim` lub `Tournament`, którego start jest najbliżej, w przedziale od 4 h przed do 2 h po komendzie. Brak wydarzenia nie przeszkadza w nagrywaniu.
+
+### Komunikat na kanale
+
+Po wejściu bot pisze na czacie kanału głosowego:
+
+> 🔴 **Nagrywam tę rozmowę** (mecz z _Rywal_). Koniec: `/stopharnas`. Nagrania słyszy tylko drużyna, znikają po 30 dniach.
+
+- Komunikat nie ma przycisków. Dzięki niemu o nagrywaniu wie też ktoś, kto wejdzie później.
+- Po zakończeniu treść zmienia się na „Nagranie zakończone (1:42:10). Znajdziesz je w aplikacji.”
+- **Bez udanego komunikatu nie ma nagrywania:** gdy bot nie może pisać na kanale, wychodzi i mówi to w odpowiedzi na komendę.
+- Nagrywany jest każdy poza botami, także osoby spoza aplikacji.
 
 ### Kto słucha
 
 | Czynność | Kto |
 |---|---|
 | Słuchanie i lista | Gracz, Trener, Manager (polityka `TeamMember`). Gość nie |
-| Start i stop, „Zachowaj”, usunięcie całego nagrania | Trener, Manager |
+| Start i stop komendą | Gracz, Trener, Manager |
+| Start i stop na stronie, „Zachowaj”, usunięcie całego nagrania | Trener, Manager |
 | Usunięcie własnej ścieżki | osoba nagrana, bez pytania Trenera |
 | Wybór, kto jest kim | Trener, Manager |
 
@@ -148,7 +155,7 @@ Skład się zmienia, więc **przy każdej ścieżce** Trener lub Manager może w
 | **„Zawsze” (zaznaczone domyślnie)** | zmienia `VoiceSpeaker`: wszystkie stare i nowe nagrania tej osoby, poza ścieżkami zmienionymi pojedynczo |
 | „Przywróć automatyczny podpis” | usuwa ręczny wybór |
 
-**Raz przypisana osoba jest rozpoznawana sama** w każdym kolejnym nagraniu, bez pytania. „Kto to jest?” wyróżniamy tylko przy osobach, których nikt jeszcze nie przypisał i które nie mają konta w aplikacji. Do wyboru jest każdy członek drużyny albo wpisana nazwa. Wybór zmienia tylko podpis: wyłączenie się i prawo do usunięcia ścieżki zostają przy koncie Discord, z którego padł głos.
+**Raz przypisana osoba jest rozpoznawana sama** w każdym kolejnym nagraniu, bez pytania. „Kto to jest?” wyróżniamy tylko przy osobach, których nikt jeszcze nie przypisał i które nie mają konta w aplikacji. Do wyboru jest każdy członek drużyny albo wpisana nazwa. Wybór zmienia tylko podpis: prawo do usunięcia ścieżki zostaje przy koncie Discord, z którego padł głos.
 
 ### Osoby spoza aplikacji
 
@@ -222,7 +229,7 @@ Trzy mecze w tygodniu przy 30 dniach to ok. 1,5 GB, więc mieścimy się w darmo
 
 ```csharp
 public enum VoiceRecordingStatus { Recording = 0, Finalizing = 1, Ready = 2, Failed = 3 }
-public enum VoiceRecordingEndReason { Manual = 0, ChannelEmpty = 1, WindowEnded = 2, TimeLimit = 3, Kicked = 4, Error = 5 }
+public enum VoiceRecordingEndReason { Manual = 0, ChannelEmpty = 1, TimeLimit = 2, Kicked = 3, Error = 4 }
 
 /// <summary>A person heard (or seen) on a recorded channel, with or without an account.</summary>
 public class VoiceSpeaker
@@ -232,7 +239,6 @@ public class VoiceSpeaker
 	public string DiscordName { get; set; } = string.Empty;  // refreshed on every contact
 	public string? Alias { get; set; }
 	public Guid? UserId { get; set; }                        // "always" choice; null = match by DiscordId
-	public DateTime? OptedOutAtUtc { get; set; }             // null = recorded (default)
 }
 
 public class VoiceRecording
@@ -242,7 +248,7 @@ public class VoiceRecording
 	public string ChannelName { get; set; } = string.Empty;
 	public Guid? EventId { get; set; }                       // loose link
 	public List<Guid> LinkedMatchIds { get; set; } = [];     // pinned by hand
-	public Guid? StartedByUserId { get; set; }               // null = automatic
+	public Guid StartedByUserId { get; set; }                // command or button
 	public VoiceRecordingStatus Status { get; set; }
 	public VoiceRecordingEndReason? EndReason { get; set; }
 	public DateTime StartedAtUtc { get; set; }               // second 0 of every track
@@ -279,8 +285,6 @@ public interface IVoiceRecorder
 	VoiceRecorderStatus Status { get; }
 	Task<ErrorOr<Guid>> StartAsync(string channelId, Guid startedByUserId, CancellationToken cancellationToken);
 	Task<ErrorOr<Success>> StopAsync(CancellationToken cancellationToken);
-	/// <summary>Turns recording of one person off or on, also in the recording in progress.</summary>
-	Task SetOptedOutAsync(string discordId, bool optedOut, CancellationToken cancellationToken);
 }
 
 public record VoiceRecorderStatus(bool IsConfigured, bool IsConnected, Guid? RecordingId, string? Problem, IReadOnlyList<VoiceChannelInfo> Channels);
@@ -303,7 +307,6 @@ Discordowe identyfikatory są wszędzie tekstem (nie mieszczą się w liczbie JS
 | `DELETE /api/voice/tracks/{id}` | osoba nagrana, Trener, Manager | jedna ścieżka |
 | `PATCH /api/voice/tracks/{id}` `{userId, alias}` | Trener, Manager | kto to jest, tylko w tym nagraniu; oba `null` = podpis automatyczny |
 | `GET /api/voice/speakers`, `PATCH /api/voice/speakers/{id}` `{userId, alias}` | Trener, Manager | kto to jest, zawsze |
-| `GET` / `PUT /api/voice/opt-out` `{optedOut}` | TeamMember, tylko własne | „Nie nagrywaj mnie” |
 | `DELETE /api/voice/my-tracks` | TeamMember, tylko własne | usuwa wszystkie moje ścieżki |
 
 **Nagranie przy meczu:** pokazujemy je, gdy id meczu jest w `LinkedMatchIds`, albo gdy wydarzenie nagrania ma tego samego rywala (bez wielkości liter) i ten sam dzień w czasie drużyny (`TeamTime`) co `PlayedAtUtc`. Jedno nagranie może należeć do kilku map BO3. Nagrania bez dopasowania są na liście „Wszystkie nagrania” z przyciskiem „Przypnij do meczu”.
@@ -313,8 +316,6 @@ Discordowe identyfikatory są wszędzie tekstem (nie mieszczą się w liczbie JS
 | Zmienna | Domyślnie | Znaczenie |
 |---|---|---|
 | `VoiceRecording__BotToken` | puste | puste = funkcja wyłączona, aplikacja działa jak dziś. **Jak hasło**, nigdy w logu ani w API |
-| `VoiceRecording__ChannelIds` | puste | dozwolone kanały po przecinku; puste = bot nie nagrywa |
-| `VoiceRecording__AutoStart` | `true` | `false` = tylko ręcznie |
 | `VoiceRecording__RetentionDays` | `30` | |
 | `VoiceRecording__TeamLimitMb` | `5120` | |
 
@@ -326,28 +327,28 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 
 - `Core/Entities/Voice{Speaker,Recording,Track}.cs`, enumy, `Core/Options/VoiceRecordingSettings.cs`
 - `Application/Abstractions/IVoiceRecorder.cs`, `StorageKeys` (klucze `voice/`)
-- `Infrastructure/Voice/`: `VoiceRecordingService` (hosted service, blokada, cykl życia), `RecordingRules` (czyste reguły wejścia i wyjścia), `VoiceSession` (NetCord, wyłączone osoby, opcode 15), `TrackRecorder`, `OggOpusWriter`, `SegmentUploader`, `RecordingFinalizer`, `RecordingNotice`
+- `Infrastructure/Voice/`: `VoiceRecordingService` (hosted service, blokada, cykl życia), `RecordingRules` (czyste reguły: kto może, koniec bez komendy, wybór wydarzenia), `VoiceCommands` (`/startharnas`, `/stopharnas`), `VoiceSession` (NetCord), `TrackRecorder`, `OggOpusWriter`, `SegmentUploader`, `RecordingFinalizer`, `RecordingNotice`
 - `StorageCleanupService`, `OwnershipGuardedStorage`, `DeleteTeamMember`, migracja, `Dockerfile` (`libdave-Linux-X64-boringssl.zip` v1.3.0, SHA-256 `096e2b4cb64f4c9a5551b954ff717a89db7c5fe94e901860c339dd98d6f2c15d`), `.env.example`, `DEPLOYMENT.md`
 
-**Kolejność:** encje i migracja → zapis ścieżek → sesja i wyłączanie się → reguły automatu → restart i składanie → sprzątanie.
+**Kolejność:** encje i migracja → zapis ścieżek → sesja głosowa → komendy → koniec bez komendy → restart i składanie → sprzątanie.
 
 **Gotowe, gdy**
 
 1. Bez tokena aplikacja startuje i działa jak dziś, a status podaje powód wyłączenia.
 2. Panel admina pokazuje ocenę ostatniego nagrania z punktu 4.
-3. Wydarzenie w kalendarzu i 3 osoby na kanale: nagranie rusza samo w < 90 s i samo się kończy.
-4. Każda osoba na kanale, która się nie wyłączyła, ma bez żadnego klikania jeden plik na całe nagranie, także gdy wychodziła i wracała.
-5. Osoba wyłączona nie ma żadnego bajtu w R2. Wyłączenie w trakcie nagrania działa w < 1 s.
-6. Komunikat jest na kanale przed pierwszym zapisanym pakietem i pokazuje, kto nie jest nagrywany.
+3. `/startharnas` wprowadza bota na kanał wpisującego i nagrywa w < 5 s, `/stopharnas` kończy. Każda sytuacja z tabeli w punkcie 5 ma swoją odpowiedź.
+4. Każda osoba na kanale ma jeden plik na całe nagranie, także gdy wychodziła i wracała.
+5. Bez `/stopharnas` nagranie kończy się samo, gdy kanał jest pusty 2 min albo minie 5 h.
+6. Komunikat jest na kanale przed pierwszym zapisanym pakietem.
 7. Ubity proces: po starcie w < 10 min to samo nagranie trwa dalej, strata ≤ 30 s, oś czasu się zgadza.
 8. Dwie instancje naraz nie tworzą dwóch nagrań.
 9. Token nie pojawia się w logach, odpowiedziach API ani komunikatach błędów.
-10. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, powrót na kanał z nowym `ssrc`, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), filtr wyłączonych osób.
+10. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, powrót na kanał z nowym `ssrc`, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), uprawnienia do komend.
 11. Lista rzeczy niesprawdzonych na żywo jest w ostatniej wiadomości G2.
 
 ## 9. G3: API i ekrany
 
-**Pliki:** `Application/Features/Voice/*`, `Api/Endpoints/Voice/VoiceEndpoints.cs`, `frontend/src/features/voice/`, zakładka „Nagrania” w `MatchTabs`, `VoiceOptOutSettings` w `SettingsPage`, sekcja w panelu admina, temat `voice` w `services/realtime`.
+**Pliki:** `Application/Features/Voice/*`, `Api/Endpoints/Voice/VoiceEndpoints.cs`, `frontend/src/features/voice/`, zakładka „Nagrania” w `MatchTabs`, „Usuń moje nagrania” w `SettingsPage`, sekcja w panelu admina, temat `voice` w `services/realtime`.
 
 **Odtwarzacz**
 
@@ -358,7 +359,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 - Oś „kto kiedy mówił”: wiersz na osobę z `speech`, `gaps` jako szare pole „Bot był rozłączony”. Kliknięcie przewija wszystkie. Przycisk „Pomiń ciszę” skacze do następnej wypowiedzi kogokolwiek.
 - CSP już dopuszcza `S3__Endpoint` w `media-src`.
 
-**Teksty:** „Nagrywaj”, „Zatrzymaj”, „Trwa nagrywanie”, „Składam nagranie…”, „Zachowaj”, „Zniknie za X dni”, „Kto to jest?”, „Nie nagrywaj mnie”. Bez słów: ścieżka Opus, segment, retencja.
+**Teksty:** „Nagrywaj”, „Zatrzymaj”, „Trwa nagrywanie”, „Składam nagranie…”, „Zachowaj”, „Zniknie za X dni”, „Kto to jest?”, „Usuń moje nagrania”. Bez słów: ścieżka Opus, segment, retencja.
 
 **Gotowe, gdy**
 
@@ -366,28 +367,24 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 2. Wyciszenie, solo i kliknięcie osi działają na telefonie (360 px) i desktopie.
 3. Podpis każdej ścieżki, znanej i nieznanej osoby, da się zmienić z odtwarzacza. „Zawsze” działa na stare i nowe nagrania, „Tylko w tym nagraniu” na jedno. Osoba przypisana wcześniej jest w nowym nagraniu podpisana bez żadnego kliknięcia.
 4. Gość dostaje 403 na każdym endpoincie, a Gracz 403 na start, stop, usunięcie całości i przypisanie. Sprawdza to serwer, nie tylko ukryty przycisk.
-5. Gracz przełącza „Nie nagrywaj mnie” w Ustawieniach, a trwające nagranie reaguje od razu.
+5. Nagranie włączone komendą na Discordzie widać na stronie jako trwające, bez odświeżania.
 6. „Usuń moje nagrania” usuwa pliki z R2, nie tylko wiersze.
 7. Bez skonfigurowanego bota nie ma pustej zakładki. Manager widzi w panelu, czego brakuje.
 8. Stary iPhone widzi czytelny komunikat zamiast martwego przycisku.
 
 ## 10. Poza zakresem
 
-Transkrypcja, podsumowania AI, synchronizacja z powtórką rundy (możliwa później: `StartedAtUtc` jest znane, ale demka nie ma pewnego czasu zegarowego), nagrywanie obrazu, kilka kanałów naraz.
+Automatyczny start z kalendarza (możliwy później), transkrypcja, podsumowania AI, synchronizacja z powtórką rundy (możliwa później: `StartedAtUtc` jest znane, ale demka nie ma pewnego czasu zegarowego), nagrywanie obrazu, kilka kanałów naraz.
 
 ## Załącznik: sprawdzone fragmenty kodu
 
 Do przeniesienia w G2 i usunięcia stąd. Przeszły kontrolę z punktu 4, nie były użyte na żywym kanale.
 
 ```csharp
-// Wybranie, czyj głos przychodzi. NetCord nie ma tego w API, ale pozwala wysłać surową wiadomość.
-await voice.SendMessageAsync(Encoding.UTF8.GetBytes($"{{\"op\":15,\"d\":{{\"any\":100,\"{ssrc}\":0}}}}"));
-// Każda wiadomość zastępuje poprzednią: trzeba podać wszystkie wyciszone SSRC naraz.
-
 // Odbiór: ramka żyje tylko w trakcie zdarzenia, więc kopiujemy ją od razu.
 voice.VoiceReceive += e =>
 {
-	if (voice.Cache.SsrcUsers.TryGetValue(e.Ssrc, out var discordId) && !IsOptedOut(discordId))
+	if (voice.Cache.SsrcUsers.TryGetValue(e.Ssrc, out var discordId) && !IsBot(discordId))
 		TrackOf(discordId).Add(e.Frame, e.Ssrc, e.SequenceNumber, e.Timestamp, arrivalSamples);
 	return default;
 };
