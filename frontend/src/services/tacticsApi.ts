@@ -119,6 +119,8 @@ export interface MyTacticTask {
   kind: MyTacticTaskKind
   description: string | null
   nadeTitle: string | null
+  economy: EconomyType
+  nadeEntryId: string | null
 }
 
 export interface Tactic {

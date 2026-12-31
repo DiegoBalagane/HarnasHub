@@ -11,10 +11,11 @@ export function useVetoSuggestion(opponent: string) {
 }
 
 /** Fetches the veto recorded for an event. */
-export function useEventVeto(eventId: string) {
+export function useEventVeto(eventId: string, enabled = true) {
   return useQuery({
     queryKey: ['veto', 'event', eventId],
     queryFn: () => vetoApi.getEventVeto(eventId),
+    enabled,
   })
 }
 

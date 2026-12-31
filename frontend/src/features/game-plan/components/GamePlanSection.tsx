@@ -44,7 +44,7 @@ export function GamePlanSection({ eventId, title }: { eventId: string; title: st
               {plan.tactics.map((tactic) => (
                 <li key={tactic.id}>
                   <Link
-                    to={`/playbook?tab=tactics&tactic=${tactic.id}`}
+                    to={`/playbook?tab=tactics&map=${tactic.mapName}&tactic=${tactic.id}`}
                     className="inline-flex min-h-11 items-center gap-1 hover:underline"
                   >
                     <Icon name="map" className="inline h-4 w-4 align-text-bottom" /> {tactic.name}

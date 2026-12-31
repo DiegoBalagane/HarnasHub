@@ -63,6 +63,7 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
     'analysis-boards': ['analysis-boards'],
     attendance: ['attendance'],
     'team-info': ['team-info'],
+    'playbook-rules': ['playbook-rules'],
   }
 
   const queryKey = topLevelKeys[topic]

@@ -1139,6 +1139,45 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("OpponentReportSnapshots", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.PlaybookRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MapName")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Topic")
+                        .IsUnique()
+                        .HasFilter("\"MapName\" IS NULL");
+
+                    b.HasIndex("MapName", "Topic")
+                        .IsUnique()
+                        .HasFilter("\"MapName\" IS NOT NULL");
+
+                    b.ToTable("PlaybookRules", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.PlayerAvailabilityDay", b =>
                 {
                     b.Property<Guid>("Id")

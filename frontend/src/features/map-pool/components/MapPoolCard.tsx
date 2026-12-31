@@ -1,6 +1,7 @@
-import { memo } from 'react'
+import { memo, useId } from 'react'
 import { Link } from 'react-router-dom'
 import type { MapPoolMap } from '../../../services/mapPoolApi'
+import type { MapName } from '../../../services/nadesApi'
 import { RecordBadge } from '../../opponents/components/RecordBadge'
 import { formDotClasses, mapPoolStatusClasses, mapPoolStatusLabels } from '../labels'
 import { Icon } from '../../../components/ui/Icon'
@@ -12,10 +13,13 @@ interface MapPoolCardProps {
   map: MapPoolMap
   canManage: boolean
   onEdit: (map: MapPoolMap) => void
+  onSelect: (map: MapName) => void
 }
 
-/** One map of the pool: radar thumbnail, status badge, record with win-rate bar, recent form and a tactics shortcut. */
-export const MapPoolCard = memo(function MapPoolCard({ map, canManage, onEdit }: MapPoolCardProps) {
+/** One map of the pool: radar thumbnail and name that open the map, status badge, record with win-rate bar, recent
+ * form and a tactics shortcut. */
+export const MapPoolCard = memo(function MapPoolCard({ map, canManage, onEdit, onSelect }: MapPoolCardProps) {
+  const statusId = useId()
   const played = map.wins + map.losses + map.draws
   const isBanned = map.status === 'Ban'
 
@@ -23,16 +27,23 @@ export const MapPoolCard = memo(function MapPoolCard({ map, canManage, onEdit }:
     <li
       className={`flex flex-col overflow-hidden rounded-xl bg-surface-card ${isBanned ? 'opacity-60' : ''}`}
     >
-      <div className="relative h-24 bg-surface-card">
+      <button
+        type="button"
+        aria-label={map.mapName}
+        aria-describedby={statusId}
+        onClick={() => onSelect(map.mapName)}
+        className="relative block h-24 w-full bg-surface-card text-left hover:brightness-125 focus-visible:-outline-offset-2"
+      >
         <img
           src={`/maps/${map.mapName.toLowerCase()}.webp`}
           alt=""
           className="h-full w-full object-cover opacity-40"
           loading="lazy"
         />
-        <div className="absolute inset-0 flex items-end justify-between gap-2 p-3">
-          <h2 className="text-lg font-semibold drop-shadow">{map.mapName}</h2>
+        <span className="absolute inset-0 flex items-end justify-between gap-2 p-3">
+          <span className="text-lg font-semibold drop-shadow">{map.mapName}</span>
           <span
+            id={statusId}
             className={`rounded-full border px-2 py-0.5 text-xs ${
               map.status
                 ? mapPoolStatusClasses[map.status]
@@ -41,8 +52,8 @@ export const MapPoolCard = memo(function MapPoolCard({ map, canManage, onEdit }:
           >
             {map.status ? mapPoolStatusLabels[map.status] : 'Nieustalony'}
           </span>
-        </div>
-      </div>
+        </span>
+      </button>
 
       <div className="flex flex-1 flex-col gap-2 p-3">
         {played === 0 ? (

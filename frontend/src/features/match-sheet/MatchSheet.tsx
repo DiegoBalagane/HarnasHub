@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Card } from '../../components/ui/Card'
 import type { CalendarEvent } from '../../services/calendarApi'
 import { GamePlanSection } from '../game-plan/components/GamePlanSection'
+import { MapTasksCard } from './MapTasksCard'
 import { useOpponentReport } from '../opponentReport/hooks/useOpponentReport'
 import { opponentReportPath } from '../opponents/paths'
 import { EventVetoSection } from '../veto/components/EventVetoSection'
@@ -21,6 +22,7 @@ export function MatchSheet({ event }: { event: CalendarEvent }) {
         {event.location && <p className="text-sm break-words text-text-muted">{event.location}</p>}
       </Card>
       {event.opponent && <EventVetoSection eventId={event.id} opponent={event.opponent} />}
+      <MapTasksCard eventId={event.id} opponent={event.opponent} />
       <GamePlanSection eventId={event.id} title={event.title} />
       {event.opponent && <OpponentNotes opponent={event.opponent} />}
     </div>
