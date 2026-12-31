@@ -1,34 +1,45 @@
 import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
-import { TimeRangePicker } from '../../../components/ui/DateTimePicker'
 import { Icon } from '../../../components/ui/Icon'
 import { Textarea } from '../../../components/ui/Input'
-import { StatusChoice, type ChoiceValue } from '../../../components/ui/StatusChoice'
-import type { DayEntry } from '../../../services/availabilityApi'
-import { choiceOf, statusOfChoice } from '../choice'
-import { useSetDayAvailability } from '../hooks/useAvailability'
-import { toShortTime } from '../weekDates'
+import { StatusChoice } from '../../../components/ui/StatusChoice'
 import { useUnsavedWork } from '../../../components/useUnsavedWork'
-
-const defaultRange = { from: '18:00', to: '22:00' }
+import type { DayEntry } from '../../../services/availabilityApi'
+import { choiceOf } from '../choice'
+import { useSetDayAvailability } from '../hooks/useAvailability'
+import { dayPayload, savedHours, type DayAnswer } from '../hours'
+import { pillView } from '../weekModel'
+import { HoursPicker } from './HoursPicker'
 
 interface DayChoiceProps {
   /** Day being declared, as yyyy-MM-dd. */
   date: string
   entry: DayEntry | undefined
-  /** Accessible name of the three buttons, e.g. "Dostępność na dziś". */
+  /** Accessible name of the two buttons, e.g. "Dostępność na dziś". */
   label: string
   size?: 'sm' | 'md'
-  /** Shows the hour pickers right away for "Częściowo" (the cell editor of the team grid). */
+  /** Keeps the hours of an available day open (the cell editor of the team grid). */
   alwaysShowHours?: boolean
+  /** One line per day: the note is an icon next to the answers and the saved hours are shown by the caller. */
+  compact?: boolean
+  /** A past day: shows the answer, cannot change it. */
+  disabled?: boolean
 }
 
-/** One-tap availability for one day; "Częściowo" opens the hours, the note field opens only on request. */
-export function DayChoice({ date, entry, label, size, alwaysShowHours = false }: DayChoiceProps) {
+/** The answer for one day: "Niedostępny" saves at once, "Dostępny" saves only after the hours or "Cały dzień". */
+export function DayChoice({
+  date,
+  entry,
+  label,
+  size,
+  alwaysShowHours = false,
+  compact = false,
+  disabled = false,
+}: DayChoiceProps) {
   const setDay = useSetDayAvailability()
-  const [isExpanded, setIsExpanded] = useState(false)
+  // The saved answer the hours were opened for; any change of the saved answer closes them.
+  const [openedFor, setOpenedFor] = useState<string | null>(null)
   const [draftNote, setDraftNote] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
   useUnsavedWork(draftNote !== null && draftNote !== (entry?.note ?? ''))
 
   if (entry?.isVacation) {
@@ -39,55 +50,88 @@ export function DayChoice({ date, entry, label, size, alwaysShowHours = false }:
     )
   }
 
-  const value = choiceOf(entry?.status)
-  const isPartial = value === 'Maybe'
-  const from = toShortTime(entry?.from ?? null) ?? defaultRange.from
-  const to = toShortTime(entry?.to ?? null) ?? defaultRange.to
+  const signature = `${entry?.status}|${entry?.from}|${entry?.to}`
+  const isOpened = !disabled && openedFor === signature
+  const saved = savedHours(entry)
+  const value = isOpened ? 'Available' : choiceOf(entry?.status)
+  const isPending = isOpened && choiceOf(entry?.status) !== 'Available'
+  const showHours = !disabled && (isOpened || (alwaysShowHours && value === 'Available'))
   const savedNote = entry?.note ?? ''
   const note = draftNote ?? savedNote
+  const hasAnswer = !disabled && choiceOf(entry?.status) !== null
 
-  function save(choice: ChoiceValue, range = { from, to }, nextNote = note) {
-    const partial = choice === 'Maybe'
-    if (partial && range.from >= range.to) {
-      setError('Godzina od musi być wcześniejsza niż godzina do.')
-      return false
-    }
-    setError(null)
-    setDay.mutate({
-      date,
-      status: statusOfChoice[choice],
-      availableFromLocal: partial ? range.from : null,
-      availableToLocal: partial ? range.to : null,
-      note: nextNote.trim() === '' ? null : nextNote.trim(),
-    })
-    return true
+  function save(answer: DayAnswer) {
+    setOpenedFor(null)
+    setDay.mutate(dayPayload(date, answer, note.trim() === '' ? null : note.trim()))
   }
 
-  const showHours = isPartial && (isExpanded || alwaysShowHours)
+  /** Saves the note and leaves the answer as it is stored. */
+  function saveNote() {
+    if (note !== savedNote) {
+      const answer: DayAnswer = saved ?? 'off'
+      setDay.mutate(dayPayload(date, answer, note.trim() === '' ? null : note.trim()))
+    }
+    setDraftNote(null)
+  }
+
+  const choice = (
+    <StatusChoice
+      label={label}
+      value={value}
+      pending={isPending}
+      disabled={disabled}
+      size={size}
+      onChange={(next) => {
+        if (next === 'Unavailable') save('off')
+        else setOpenedFor(signature)
+      }}
+    />
+  )
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <StatusChoice
-        label={label}
-        value={value}
-        size={size}
-        onChange={(choice) => {
-          setIsExpanded(choice === 'Maybe')
-          save(choice)
-        }}
-      />
+      {compact ? (
+        <div className="flex min-w-0 items-center gap-2">
+          {choice}
+          <button
+            type="button"
+            disabled={!hasAnswer}
+            aria-label={savedNote === '' ? `Dodaj notatkę: ${label}` : `Zmień notatkę: ${label}`}
+            title={savedNote === '' ? 'Dodaj notatkę' : savedNote}
+            onClick={() => setDraftNote((current) => (current === null ? savedNote : null))}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-surface-raised disabled:invisible ${
+              savedNote === '' ? 'text-text-muted' : 'bg-primary-500/15 text-primary-300'
+            }`}
+          >
+            <Icon name="note" className="h-4 w-4" />
+          </button>
+        </div>
+      ) : (
+        choice
+      )}
 
-      {showHours && <TimeRangePicker from={from} to={to} onChange={(range) => save('Maybe', range)} />}
+      {showHours && (
+        <div
+          className={`flex flex-col gap-2 ${isPending ? 'rounded-lg border border-dashed border-warning-500 p-2' : ''}`}
+        >
+          <HoursPicker saved={saved} onSave={save} />
+          {isOpened && !alwaysShowHours && (
+            <Button variant="ghost" onClick={() => setOpenedFor(null)}>
+              Anuluj
+            </Button>
+          )}
+        </div>
+      )}
 
-      {value !== null && (
+      {!compact && hasAnswer && (
         <div className="flex min-w-0 flex-wrap items-center gap-x-4">
-          {isPartial && !showHours && (
+          {saved !== null && !showHours && (
             <button
               type="button"
-              onClick={() => setIsExpanded(true)}
+              onClick={() => setOpenedFor(signature)}
               className="min-h-11 text-sm text-text-muted underline"
             >
-              {from}–{to} · zmień godziny
+              {pillView(entry).text} · zmień godziny
             </button>
           )}
           {draftNote === null && savedNote === '' && (
@@ -114,12 +158,12 @@ export function DayChoice({ date, entry, label, size, alwaysShowHours = false }:
         </div>
       )}
 
-      {value !== null && draftNote !== null && (
+      {hasAnswer && draftNote !== null && (
         <form
           className="flex flex-col gap-2"
           onSubmit={(event) => {
             event.preventDefault()
-            if (note === savedNote || save(value, undefined, note)) setDraftNote(null)
+            saveNote()
           }}
         >
           <Textarea
@@ -130,7 +174,7 @@ export function DayChoice({ date, entry, label, size, alwaysShowHours = false }:
             value={note}
             onChange={(event) => setDraftNote(event.target.value)}
           />
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <Button type="submit" variant="secondary">
               Zapisz
             </Button>
@@ -139,12 +183,6 @@ export function DayChoice({ date, entry, label, size, alwaysShowHours = false }:
             </Button>
           </div>
         </form>
-      )}
-
-      {error !== null && (
-        <p role="alert" className="text-sm text-danger-400">
-          {error}
-        </p>
       )}
     </div>
   )

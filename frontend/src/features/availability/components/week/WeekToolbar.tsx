@@ -12,8 +12,8 @@ const tabs = [
 ] as const
 
 const legendDots = [
-  { label: dayStatusLabels.Available, className: 'bg-success-500' },
-  { label: dayStatusLabels.PartiallyAvailable, className: 'bg-warning-500' },
+  { label: `${dayStatusLabels.Available}, cały dzień`, className: 'bg-success-500' },
+  { label: `${dayStatusLabels.PartiallyAvailable} w godzinach`, className: 'bg-warning-500' },
   { label: 'Urlop', className: 'bg-status-vacation' },
   { label: dayStatusLabels.Off, className: 'bg-control-border' },
   { label: dayStatusLabels.NotSet, className: 'border border-dashed border-control-border' },

@@ -31,6 +31,23 @@ public class GetEventAvailabilityDayFallbackTests
 		Assert.True(member.FromDay);
 	}
 
+	// The seeded event starts at 00:30 Polish time.
+	[Theory]
+	[InlineData(0, 2, "Available")]
+	[InlineData(18, 22, "Maybe")]
+	public async Task Should_count_hours_of_the_day_when_the_event_starts_inside_them(int from, int to, string expected)
+	{
+		await using var db = await SeedAsync(DayAvailabilityStatus.PartiallyAvailable, answer: null);
+		var day = db.PlayerAvailabilityDays.Single();
+		day.AvailableFromLocal = new TimeOnly(from, 0);
+		day.AvailableToLocal = new TimeOnly(to, 0);
+		await db.SaveChangesAsync(CancellationToken.None);
+
+		var member = await ReadAsync(db);
+
+		Assert.Equal(expected, member.Status);
+	}
+
 	[Fact]
 	public async Task Should_prefer_the_answer_to_the_event()
 	{

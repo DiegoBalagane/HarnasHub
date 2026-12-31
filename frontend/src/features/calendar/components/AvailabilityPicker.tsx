@@ -27,7 +27,7 @@ export function AvailabilityPicker({ eventId }: { eventId: string }) {
       {!isCoach && (
         <StatusChoice
           label="Twoja odpowiedź"
-          value={me && me.status !== 'NotSet' ? me.status : null}
+          value={me?.status === 'Available' || me?.status === 'Unavailable' ? me.status : null}
           onChange={(status) => setAvailability.mutate(status)}
         />
       )}
