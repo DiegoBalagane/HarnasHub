@@ -95,7 +95,8 @@ public class TrainRoundModelHandlerTests
 
 		Assert.Equal(1, result.Value.SkippedMatches);
 		var version = await dbContext.RoundModelVersions.SingleAsync();
-		Assert.Equal((100, 0), (version.MatchCount, version.OwnMatchCount));
+		// 100 pro demos, one of them unreadable; our match only checks the model.
+		Assert.Equal((99, 0), (version.MatchCount, version.OwnMatchCount));
 		Assert.Equal(1, ActiveRoundModel.ReadEvaluation(version.EvaluationJson)!.TestOwnMatches);
 	}
 

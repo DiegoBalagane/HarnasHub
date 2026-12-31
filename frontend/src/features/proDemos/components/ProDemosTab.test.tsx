@@ -163,7 +163,7 @@ describe('ProDemosTab', () => {
   it('takes the limits of the small sample from the API', () => {
     render(<BenchmarkTable data={{ ...benchmarks, minimumPlayerSample: 7, minimumTotalSample: 55 }} />)
 
-    expect(screen.getByText(/Typowy zakres/)).toHaveTextContent('po co najmniej 7 przypadków i 55 razem')
+    expect(screen.getByText(/Policzone z/)).toHaveTextContent('po co najmniej 7 przypadków i 55 razem')
   })
 
   it('says a row without a small level lacks players with a full sample', () => {

@@ -18,11 +18,12 @@ function retryUnlessRejected(failureCount: number, error: Error) {
 }
 
 /** Fetches a match's round-by-round timeline (404 = no demo attached yet, see isMissingTimeline). */
-export function useMatchTimeline(matchResultId: string) {
+export function useMatchTimeline(matchResultId: string, enabled = true) {
   return useQuery({
     queryKey: ['match-analysis', matchResultId, 'timeline'],
     queryFn: () => matchAnalysisApi.getTimeline(matchResultId),
     retry: retryUnlessRejected,
+    enabled,
   })
 }
 
