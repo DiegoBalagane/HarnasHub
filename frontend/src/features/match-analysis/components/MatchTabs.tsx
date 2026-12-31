@@ -3,6 +3,8 @@ import { Card } from '../../../components/ui/Card'
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 import { Tabs, type TabItem } from '../../../components/ui/Tabs'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { MatchRecordings } from '../../voice/components/MatchRecordings'
+import { useVoiceRecordings, useVoiceStatus } from '../../voice/hooks/useVoice'
 import { timelinePlayers } from '../demoPlayers'
 import { isMissingTimeline, useMatchTimeline } from '../hooks/useMatchAnalysis'
 import type { MatchTab } from '../matchUrl'
@@ -23,6 +25,7 @@ const matchTabs: readonly TabItem<MatchTab>[] = [
   { id: 'rounds', label: 'Rundy' },
   { id: 'players', label: 'Gracze' },
   { id: 'ai', label: 'Raport trenera' },
+  { id: 'voice', label: 'Nagrania' },
 ]
 
 interface MatchTabsProps {
@@ -37,7 +40,8 @@ interface MatchTabsProps {
   players: ReactNode
 }
 
-/** Match page body: the tabs, and from 1024px the key findings pinned beside all but the report tab, which has its own. */
+/** Match page body: the tabs, and from 1024px the key findings pinned beside all but the report tab, which has its own,
+ * and the recordings, which need the width. */
 export function MatchTabs({
   matchResultId,
   tab,
@@ -52,8 +56,15 @@ export function MatchTabs({
   const missing = isMissingTimeline(error)
   // Shown once, in the tab itself — the side insights would only repeat the same message.
   const failed = error !== null && !missing
-  const tabs = canManage ? matchTabs : matchTabs.filter((item) => item.id !== 'ai')
-  const active = !canManage && tab === 'ai' ? 'overview' : tab
+  // No empty tab: recordings show up where the bot is set up, or where this match already has some.
+  const voiceStatus = useVoiceStatus()
+  const recordings = useVoiceRecordings(matchResultId)
+  const hasVoice = voiceStatus.data?.isConfigured === true || (recordings.data?.length ?? 0) > 0
+  const tabs = matchTabs.filter(
+    (item) => (item.id !== 'ai' || canManage) && (item.id !== 'voice' || hasVoice),
+  )
+  const active = tabs.some((item) => item.id === tab) ? tab : 'overview'
+  const isWide = active === 'ai' || active === 'voice'
 
   const noTimeline = (
     <Card className="flex flex-col items-start gap-3 text-sm text-text-muted">
@@ -76,7 +87,7 @@ export function MatchTabs({
           id="match-panel"
           role="tabpanel"
           aria-labelledby={`match-tab-${active}`}
-          className={`flex min-w-0 flex-col gap-4 ${active === 'ai' ? 'lg:col-span-12' : 'lg:col-span-8'}`}
+          className={`flex min-w-0 flex-col gap-4 ${isWide ? 'lg:col-span-12' : 'lg:col-span-8'}`}
         >
           {active === 'overview' && (
             <>
@@ -122,6 +133,8 @@ export function MatchTabs({
             </div>
           )}
 
+          {active === 'voice' && <MatchRecordings matchResultId={matchResultId} />}
+
           {active === 'ai' &&
             (missing ? (
               noTimeline
@@ -134,7 +147,7 @@ export function MatchTabs({
             ))}
         </div>
 
-        {!missing && !failed && active !== 'ai' && (
+        {!missing && !failed && !isWide && (
           <aside
             className={`min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto ${
               active === 'overview' ? '-order-1 lg:order-none' : 'hidden'

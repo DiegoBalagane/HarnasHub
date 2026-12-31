@@ -122,6 +122,15 @@ export const API_ENDPOINTS = {
       deactivate: '/api/admin/model/versions/deactivate',
     },
   },
+  voice: {
+    status: '/api/voice/status',
+    recordings: '/api/voice/recordings',
+    recordingById: (id: string) => `/api/voice/recordings/${id}`,
+    stop: '/api/voice/recordings/stop',
+    trackById: (id: string) => `/api/voice/tracks/${id}`,
+    speakerById: (id: string) => `/api/voice/speakers/${id}`,
+    myTracks: '/api/voice/my-tracks',
+  },
   dashboard: '/api/dashboard',
   goals: {
     list: (userId: string | null) => (userId ? `/api/goals?userId=${userId}` : '/api/goals'),

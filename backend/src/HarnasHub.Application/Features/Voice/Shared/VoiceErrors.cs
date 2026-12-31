@@ -30,6 +30,18 @@ public static class VoiceErrors
 
 	public static Error SaveFailed => Error.Failure("Voice.SaveFailed", "Nie udało się zapisać nagrania. Spróbuj ponownie za chwilę.");
 
+	public static Error RecordingNotFound => Error.NotFound("Voice.RecordingNotFound", "Nie znaleziono tego nagrania.");
+
+	public static Error TrackNotFound => Error.NotFound("Voice.TrackNotFound", "Nie znaleziono tej ścieżki.");
+
+	public static Error SpeakerNotFound => Error.NotFound("Voice.SpeakerNotFound", "Nie znaleziono tej osoby.");
+
+	public static Error NotYourTrack => Error.Forbidden("Voice.NotYourTrack", "Możesz usunąć tylko swój głos.");
+
+	public static Error UnknownPerson => Error.Validation("UserId", "Tej osoby nie ma w drużynie.");
+
+	public static Error UnknownMatch => Error.Validation("LinkedMatchIds", "Nie znaleziono tego meczu.");
+
 	public static Error StillRecording => Error.Conflict(
 		"Voice.StillRecording", "Trwa nagranie z głosem tej osoby. Poczekaj, aż się skończy i zapisze.");
 

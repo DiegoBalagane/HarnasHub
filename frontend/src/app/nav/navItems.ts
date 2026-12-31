@@ -51,6 +51,7 @@ export function isNavItemActive(item: NavItem, pathname: string): boolean {
 /** Title of the current page for the phone top bar. */
 export function pageTitle(pathname: string): string {
   if (pathname === '/settings') return 'Ustawienia'
+  if (pathname === '/recordings') return 'Nagrania rozmów'
   return (
     navSections.flatMap((section) => section.items).find((item) => isNavItemActive(item, pathname))?.label ??
     'HarnasHub'
