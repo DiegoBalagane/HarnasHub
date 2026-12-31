@@ -108,7 +108,8 @@ public class ModelReadinessTests
 	[Fact]
 	public async Task A_usable_active_model_is_active()
 	{
-		var model = RoundModelTraining.Run(SyntheticMatches.Create(4, rounds: 2), DataSplit.Empty, null, null, CancellationToken.None).Model!;
+		var model = RoundModelTraining.Run(
+			SyntheticMatches.Create(4, rounds: 2), [], DataSplit.Empty, null, false, null, CancellationToken.None).Model!;
 		var version = Version(passed: true, active: true, Evaluation());
 		version.ModelJson = model.ToJson();
 		_db.RoundModelVersions.Add(version);
@@ -128,9 +129,21 @@ public class ModelReadinessTests
 		var dto = await ReadAsync();
 
 		Assert.Equal((1, 1), (dto.OwnMatches, dto.OwnMatchesReadyForKeyMoments));
+		Assert.Equal(0, dto.Matches.Have);
 		Assert.Equal(
 			[TrainingDataSummary.NoPositions, TrainingDataSummary.Unreadable],
 			dto.OwnMatchesUnusable.Select(u => u.Reason).Order(StringComparer.Ordinal));
+	}
+
+	[Fact]
+	public async Task A_passed_version_that_saw_our_matches_is_not_offered_for_switching_on()
+	{
+		var version = Version(passed: true, active: false, Evaluation());
+		version.OwnMatchCount = 3;
+		_db.RoundModelVersions.Add(version);
+		await _db.SaveChangesAsync();
+
+		Assert.Equal(ReadinessStage.CollectingData, (await ReadAsync()).Stage);
 	}
 
 	#endregion

@@ -12,7 +12,8 @@ public static partial class ModelEvaluator
 {
 	#region Private Methods
 
-	private static List<GateCriterion> Judge(ModelEvaluation result, int series, int matchCount, int roundCount, bool hasActive) =>
+	private static List<GateCriterion> Judge(
+		ModelEvaluation result, int series, int matchCount, int roundCount, bool hasActive, bool activeLearnedFromOwnMatches) =>
 	[
 		Criterion(GateCheck.MinimumData, matchCount >= Limits.MinimumMatches && roundCount >= Limits.MinimumRounds,
 			$"Mecze: {matchCount} z {Limits.MinimumMatches}, rundy: {roundCount} z {Limits.MinimumRounds}."),
@@ -25,7 +26,7 @@ public static partial class ModelEvaluator
 				$"Szanse podawane przez model mylą się średnio o {Points(error)} pkt proc. (dopuszczalnie {Points(Limits.MaximumCalibrationError)}).")
 			: NoData(GateCheck.Calibration),
 		OwnMatches(result),
-		NotWorseThanActive(result, hasActive)
+		NotWorseThanActive(result, hasActive, activeLearnedFromOwnMatches)
 	];
 
 	private static GateCriterion Better(GateCheck check, LossDifference? difference, int series, string opponent)
@@ -45,25 +46,35 @@ public static partial class ModelEvaluator
 			passed ? $"Model jest wyraźnie lepszy od {opponent}." : $"Model nie jest wyraźnie lepszy od {opponent}.");
 	}
 
+	// Our matches taught nothing, so they never block a version: a worse result is only a warning.
 	private static GateCriterion OwnMatches(ModelEvaluation result)
 	{
 		if (result.TestOwnMatches < Limits.MinimumOwnTestMatches)
 		{
 			return new GateCriterion(GateCheck.OwnMatches, GateStatus.NotApplicable,
-				$"Za mało naszych meczów w teście, żeby to sprawdzić: {result.TestOwnMatches} z {Limits.MinimumOwnTestMatches}.");
+				$"Za mało naszych meczów, żeby to sprawdzić: {result.TestOwnMatches} z {Limits.MinimumOwnTestMatches}.");
 		}
 
 		if (result is not { OwnModelLogLoss: { } model, OwnBaselineLogLoss: { } baseline })
 		{
-			return NoData(GateCheck.OwnMatches);
+			return new GateCriterion(GateCheck.OwnMatches, GateStatus.NotApplicable, "Brak danych do sprawdzenia.");
 		}
 
-		return Criterion(GateCheck.OwnMatches, model <= baseline,
-			model <= baseline ? "Na naszych meczach model nie jest gorszy od tabeli." : "Na naszych meczach model jest gorszy od tabeli.");
+		return model <= baseline
+			? new GateCriterion(GateCheck.OwnMatches, GateStatus.Passed, "Na naszych meczach model nie jest gorszy od tabeli.")
+			: new GateCriterion(GateCheck.OwnMatches, GateStatus.Warning,
+				"Na naszych meczach model myli się bardziej niż prosta tabela. Kluczowe momenty sprawdzaj uważniej.");
 	}
 
-	private static GateCriterion NotWorseThanActive(ModelEvaluation result, bool hasActive)
+	private static GateCriterion NotWorseThanActive(ModelEvaluation result, bool hasActive, bool activeLearnedFromOwnMatches)
 	{
+		// A version that saw our matches must not stop the move to one trained on pro demos only.
+		if (activeLearnedFromOwnMatches)
+		{
+			return new GateCriterion(GateCheck.NotWorseThanActive, GateStatus.NotApplicable,
+				"Włączona wersja uczyła się na naszych meczach, więc nie porównujemy z nią.");
+		}
+
 		if (result.ActiveLogLoss is not { } active || result.ModelLogLoss is not { } model)
 		{
 			return new GateCriterion(GateCheck.NotWorseThanActive, GateStatus.NotApplicable,

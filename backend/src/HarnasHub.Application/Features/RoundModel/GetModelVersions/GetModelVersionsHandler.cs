@@ -50,7 +50,7 @@ public class GetModelVersionsHandler(IApplicationDbContext dbContext)
 			versions.Select(v => new ModelVersionDto(
 				v.Id, v.Number, v.CreatedAtUtc, v.DemoCount, v.MatchCount, v.RoundCount, v.OwnMatchCount,
 				v.Passed, v.IsActive, v.FeatureVersion == RoundFeatures.Version,
-				ActiveRoundModel.ReadEvaluation(v.EvaluationJson))).ToList(),
+				ActiveRoundModel.ReadEvaluation(v.EvaluationJson), v.OwnMatchCount > 0)).ToList(),
 			trainingJobId);
 	}
 

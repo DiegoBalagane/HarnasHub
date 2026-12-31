@@ -46,6 +46,11 @@ public static class RoundModelErrors
 	public static Error VersionNotPassed() => Error.Conflict(
 		"RoundModel.VersionNotPassed", "Tej wersji nie można włączyć, bo nie spełniła warunków na meczach testowych.");
 
+	/// <summary>The version was fitted on our matches too, which is no longer done.</summary>
+	public static Error LearnedFromOwnMatches() => Error.Conflict(
+		"RoundModel.LearnedFromOwnMatches",
+		"Ta wersja uczyła się także na naszych meczach. Wytrenuj nową, tylko na demkach pro.");
+
 	/// <summary>Another change of the active version happened at the same time.</summary>
 	public static Error ActivationConflict() => Error.Conflict(
 		"RoundModel.ActivationConflict", "Ktoś w tym samym czasie zmienił włączoną wersję. Odśwież i spróbuj ponownie.");

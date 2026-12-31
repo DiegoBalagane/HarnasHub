@@ -14,7 +14,8 @@ public record GetModelVersionsQuery : IRequest<ErrorOr<ModelVersionsDto>>;
 public record ModelVersionsDto(IReadOnlyList<ModelVersionDto> Versions, Guid? TrainingJobId);
 
 /// <summary>One version with its test results; <paramref name="Compatible"/> is false for a version trained on other
-/// features, which cannot be switched on.</summary>
+/// features, which cannot be switched on, and <paramref name="LearnedFromOwnMatches"/> is true for an older version
+/// fitted on our matches too.</summary>
 public record ModelVersionDto(
 	Guid Id,
 	int Number,
@@ -26,4 +27,5 @@ public record ModelVersionDto(
 	bool Passed,
 	bool IsActive,
 	bool Compatible,
-	ModelEvaluation? Evaluation);
+	ModelEvaluation? Evaluation,
+	bool LearnedFromOwnMatches);

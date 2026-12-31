@@ -15,7 +15,7 @@ public static class RoundModelThresholds
 	/// <summary>Series the test part needs for a resampled interval to mean anything.</summary>
 	public const int MinimumTestSeries = 5;
 
-	/// <summary>From this many of our own matches in the test part the model must not be worse than the table on them.</summary>
+	/// <summary>From this many of our own matches the model is compared with the table on them; worse is a warning.</summary>
 	public const int MinimumOwnTestMatches = 10;
 
 	/// <summary>Largest accepted mean calibration error.</summary>
@@ -42,7 +42,10 @@ public enum GateStatus
 {
 	Passed = 0,
 	Failed = 1,
-	NotApplicable = 2
+	NotApplicable = 2,
+
+	/// <summary>Worth knowing, but does not stop the version from being switched on.</summary>
+	Warning = 3
 }
 
 /// <summary>A condition's result with a Polish explanation for the admin panel.</summary>

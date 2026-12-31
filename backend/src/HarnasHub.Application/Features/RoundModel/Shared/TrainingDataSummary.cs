@@ -10,8 +10,10 @@ namespace HarnasHub.Application.Features.RoundModel.Shared;
 /// <summary>One of our matches with a demo; <paramref name="Info"/> is null when the file was not or could not be read.</summary>
 public record OwnMatchData(OwnMatchInfo? Info, IReadOnlyList<long> OurTeamSteamIds, int OurScore, int OpponentScore);
 
-/// <summary>A count of the usable training data, the same the training itself works on: a game stored more than once
-/// counts once, and a match without a single usable round does not count.</summary>
+/// <summary>A count of the usable data, the same the training itself works on: a game stored more than once counts once,
+/// and a match without a single usable round does not count. Only pro demos teach the model, so
+/// <paramref name="RoundCount"/> and the totals are theirs; <paramref name="OwnMatchCount"/> counts our matches that can
+/// check it.</summary>
 public record TrainingDataSummary(int DemoCount, int OwnMatchCount, int RoundCount)
 {
 	#region Public Fields
@@ -32,13 +34,13 @@ public record TrainingDataSummary(int DemoCount, int OwnMatchCount, int RoundCou
 
 	#region Public Properties
 
-	/// <summary>Demos and our matches together.</summary>
-	public int MatchCount => DemoCount + OwnMatchCount;
+	/// <summary>Matches the model can learn from: pro demos that are not also a game of ours.</summary>
+	public int MatchCount => DemoCount;
 
-	/// <summary>Different series (groups of the same ten players) among the counted matches.</summary>
+	/// <summary>Different series (groups of the same ten players) among the counted demos.</summary>
 	public int SeriesCount { get; init; }
 
-	/// <summary>Counted matches stored after the moment passed to <see cref="LoadAsync"/>.</summary>
+	/// <summary>Counted demos stored after the moment passed to <see cref="LoadAsync"/>.</summary>
 	public int AddedSince { get; init; }
 
 	/// <summary>Why each left out match of ours is left out, one entry per match.</summary>
@@ -55,7 +57,8 @@ public record TrainingDataSummary(int DemoCount, int OwnMatchCount, int RoundCou
 
 	#region Public Methods
 
-	/// <summary>Counts uploaded demos and our match timelines. A game that is in both counts as ours, as in training.</summary>
+	/// <summary>Counts uploaded demos and our match timelines. A game that is in both is ours and not a pro demo, as in
+	/// training.</summary>
 	public static async Task<TrainingDataSummary> LoadAsync(
 		IApplicationDbContext dbContext, IFileStorage fileStorage, CancellationToken cancellationToken, DateTime? since = null)
 	{
@@ -78,6 +81,7 @@ public record TrainingDataSummary(int DemoCount, int OwnMatchCount, int RoundCou
 			.ToListAsync(cancellationToken);
 
 		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var ownGames = new HashSet<string>(StringComparer.Ordinal);
 		var series = new HashSet<string>(StringComparer.Ordinal);
 		var unusable = new List<string>();
 		var matches = new List<OwnMatchData>();
@@ -90,6 +94,10 @@ public record TrainingDataSummary(int DemoCount, int OwnMatchCount, int RoundCou
 					fileStorage, match.Id, match.ObjectKey, match.CreatedAtUtc, match.ExcludedSteamIds, cancellationToken)
 				: null;
 			matches.Add(new OwnMatchData(info, match.OurTeamSteamIds, match.OurScore, match.OpponentScore));
+			if (info is not null)
+			{
+				ownGames.Add(info.Signature);
+			}
 
 			if (match.ParserVersion < FirstParserVersionWithPositions || info is { HasPositions: false })
 			{
@@ -106,13 +114,10 @@ public record TrainingDataSummary(int DemoCount, int OwnMatchCount, int RoundCou
 			else if (seen.Add(info.Signature))
 			{
 				ownCount++;
-				rounds += info.UsableRounds.Count;
-				series.Add(info.SeriesKey);
-				added += match.CreatedAtUtc > since ? 1 : 0;
 			}
 		}
 
-		foreach (var demo in demos.Where(d => d.RoundsCount > 0 && seen.Add(d.GameSignature)))
+		foreach (var demo in demos.Where(d => d.RoundsCount > 0 && !ownGames.Contains(d.GameSignature) && seen.Add(d.GameSignature)))
 		{
 			demoCount++;
 			rounds += demo.RoundsCount;

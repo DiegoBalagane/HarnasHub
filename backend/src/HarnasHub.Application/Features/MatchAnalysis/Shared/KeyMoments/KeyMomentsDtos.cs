@@ -31,7 +31,8 @@ public record KeyMomentDto(string Id, int RoundNumber, KeyMomentKind Kind, strin
 public record KeyMomentsContentDto(IReadOnlyList<KeyMomentDto> Moments, IReadOnlyList<int> WinnableRounds, string? UntradedSummary);
 
 /// <summary>What only a coach or manager learns: the approval and what it was given for. <paramref name="Fingerprint"/> is
-/// sent back when approving, <paramref name="Outdated"/> means an earlier approval no longer applies.</summary>
+/// sent back when approving, <paramref name="Outdated"/> means an earlier approval no longer applies, and
+/// <paramref name="OwnMatchesWarning"/> that the model does worse on our matches than a plain table.</summary>
 public record KeyMomentsReviewDto(
 	string Fingerprint,
 	bool Approved,
@@ -39,7 +40,8 @@ public record KeyMomentsReviewDto(
 	DateTime? ApprovedAtUtc,
 	string? ApprovedByName,
 	IReadOnlyList<string> HiddenMomentIds,
-	bool TestedOnOwnMatches);
+	bool TestedOnOwnMatches,
+	bool OwnMatchesWarning);
 
 /// <summary>Response of the key moments read.</summary>
 public record KeyMomentsDto(KeyMomentsStatus Status, KeyMomentsContentDto? Content = null, KeyMomentsReviewDto? Review = null);

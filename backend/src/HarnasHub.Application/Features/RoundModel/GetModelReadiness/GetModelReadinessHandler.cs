@@ -24,7 +24,7 @@ public class GetModelReadinessHandler(IApplicationDbContext dbContext, IFileStor
 	{
 		var newest = await dbContext.RoundModelVersions.AsNoTracking()
 			.OrderByDescending(v => v.Number)
-			.Select(v => new { v.Number, v.CreatedAtUtc, v.Passed, v.IsActive, v.FeatureVersion, v.EvaluationJson })
+			.Select(v => new { v.Number, v.CreatedAtUtc, v.Passed, v.IsActive, v.FeatureVersion, v.EvaluationJson, v.OwnMatchCount })
 			.FirstOrDefaultAsync(cancellationToken);
 		var data = await TrainingDataSummary.LoadAsync(dbContext, fileStorage, cancellationToken, newest?.CreatedAtUtc);
 		var matches = ReadinessCountDto.Of(data.MatchCount, RoundModelThresholds.MinimumMatches);
@@ -37,7 +37,7 @@ public class GetModelReadinessHandler(IApplicationDbContext dbContext, IFileStor
 		var activeUsable = hasActive && await ActiveRoundModel.LoadAsync(dbContext, cancellationToken) is { } active
 			&& active.Model.FeatureVersion == RoundFeatures.Version;
 
-		var waiting = newest is { Passed: true, IsActive: false } && newest.FeatureVersion == RoundFeatures.Version;
+		var waiting = newest is { Passed: true, IsActive: false, OwnMatchCount: 0 } && newest.FeatureVersion == RoundFeatures.Version;
 		var stage = !fileStorage.IsConfigured ? ReadinessStage.StorageMissing
 			: training ? ReadinessStage.Training
 			: waiting ? ReadinessStage.ReadyToActivate

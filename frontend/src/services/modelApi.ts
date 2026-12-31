@@ -84,7 +84,7 @@ export type GateCheck =
 /** One condition of switching a version on, explained in Polish. */
 export interface GateCriterion {
   check: GateCheck
-  status: 'Passed' | 'Failed' | 'NotApplicable'
+  status: 'Passed' | 'Failed' | 'NotApplicable' | 'Warning'
   reason: string
 }
 
@@ -123,6 +123,8 @@ export interface ModelVersion {
   passed: boolean
   isActive: boolean
   compatible: boolean
+  /** True for an older version fitted on our matches too; it cannot be switched on. */
+  learnedFromOwnMatches?: boolean
   evaluation: ModelEvaluation | null
 }
 
