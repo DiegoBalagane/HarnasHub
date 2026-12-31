@@ -3,6 +3,7 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Application.Features.Tactics;
 using Xunit;
@@ -22,7 +23,7 @@ public class MapAnalyticsAggregatorTests
 		var rounds = new[] { Round(1, MapSide.T, plantSite: DemoBombSite.A), Round(2, MapSide.CT) };
 		var match = new LoadedMatchTimeline(Stored(Timeline(rounds, [Economy(1, 800, 800), Economy(2, 4000, 4000)])), DemoTimelineFactory.TeamA);
 
-		var result = MapAnalyticsAggregator.Aggregate(MapName.Mirage, [match, match]);
+		var result = MapAnalyticsAggregator.Aggregate(MapName.Mirage, [match, match], ProReference.Empty);
 
 		Assert.Equal(2, result.MatchesAnalyzed);
 		Assert.Equal(4, result.TSide.Total);
@@ -39,7 +40,7 @@ public class MapAnalyticsAggregatorTests
 	{
 		var match = new LoadedMatchTimeline(Stored(Timeline([Round(1, MapSide.T)])), []);
 
-		var result = MapAnalyticsAggregator.Aggregate(MapName.Mirage, [match], alreadySkipped: 1);
+		var result = MapAnalyticsAggregator.Aggregate(MapName.Mirage, [match], ProReference.Empty, alreadySkipped: 1);
 
 		Assert.Equal(0, result.MatchesAnalyzed);
 		Assert.Equal(2, result.MatchesSkipped);
@@ -52,10 +53,28 @@ public class MapAnalyticsAggregatorTests
 		var timeline = Timeline([Round(1, MapSide.T)], kills: [Kill(1, 3, 1), Kill(1, 2, 3, seconds: 20), Kill(1, 2, 4, seconds: 30)]);
 		var match = new LoadedMatchTimeline(Stored(timeline), DemoTimelineFactory.TeamA);
 
-		var result = MapAnalyticsAggregator.Aggregate(MapName.Mirage, [match]);
+		var result = MapAnalyticsAggregator.Aggregate(MapName.Mirage, [match], ProReference.Empty);
 
 		var clutcher = Assert.Single(result.TopClutchers);
 		Assert.Equal(1, clutcher.Won);
+	}
+
+	[Fact]
+	public void Should_compare_all_matches_of_the_map_with_pro_teams()
+	{
+		var rounds = new[] { 2, 3, 4, 5 };
+		var match = new LoadedMatchTimeline(
+			Stored(Timeline(rounds.Select(n => Round(n, MapSide.CT)).ToList(), rounds.Select(n => Economy(n, 5000, 5000)).ToList())),
+			DemoTimelineFactory.TeamA);
+		var pro = ProReferences.Of(ProReferences.Row(TeamMeasures.FullBuy, MapSide.T, 0.5));
+
+		var result = MapAnalyticsAggregator.Aggregate(MapName.Mirage, [match, match], pro);
+
+		var comparison = Assert.Single(result.Comparisons, c => c.Code == "full-buy-t");
+		Assert.Equal((ProVerdict.Worse, "0 z 8 (0%)"), (comparison.Verdict, comparison.OurText));
+		Assert.Empty(comparison.Rounds);
+		Assert.Contains(result.Insights, i => i.Code == "full-buy-t" && i.Tone == InsightTone.Negative);
+		Assert.Equal(ProStatusKind.Map, result.ProStatus!.Status);
 	}
 
 	#endregion

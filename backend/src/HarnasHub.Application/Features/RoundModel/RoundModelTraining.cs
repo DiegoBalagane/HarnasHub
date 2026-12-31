@@ -14,7 +14,6 @@ public record RoundModelTrainingResult(
 	ModelEvaluation Evaluation,
 	int MatchCount,
 	int RoundCount,
-	int OwnMatchCount,
 	IReadOnlyDictionary<MapName, int> MapMatchCounts);
 
 /// <summary>The whole run: drop repeated games, split, pick the penalty on the training part, fit, then test.</summary>
@@ -31,22 +30,23 @@ public static class RoundModelTraining
 
 	#region Public Methods
 
-	/// <summary>Trains and tests a new version. CPU-bound; <paramref name="progress"/> runs from 0 to 1. A game present
-	/// both as ours and as an uploaded demo counts once, as ours. <paramref name="previous"/> is the split stored with the
-	/// newest version and <paramref name="active"/> the version switched on today.</summary>
+	/// <summary>Trains on <paramref name="pro"/> demos and tests on their held-out part. CPU-bound;
+	/// <paramref name="progress"/> runs from 0 to 1. <paramref name="own"/> (our matches) only checks the fitted model: it
+	/// never reaches the split, the penalty, the weights or the table, and a game that is also a pro demo is taken out of
+	/// the pro data. <paramref name="previous"/> is the split stored with the newest version and <paramref name="active"/>
+	/// the version switched on today.</summary>
 	public static RoundModelTrainingResult Run(
-		IReadOnlyList<RoundModelMatch> matches,
+		IReadOnlyList<RoundModelMatch> pro,
+		IReadOnlyList<RoundModelMatch> own,
 		DataSplit previous,
 		RoundWinModel? active,
+		bool activeLearnedFromOwnMatches,
 		IProgress<double>? progress,
 		CancellationToken cancellationToken)
 	{
-		var usable = matches
-			.Where(m => m.Rounds.Count > 0)
-			.GroupBy(m => m.MatchKey)
-			.Select(g => g.OrderByDescending(m => m.IsOwn).ThenBy(m => m.PlayedAtUtc).First())
-			.OrderBy(m => m.MatchKey, StringComparer.Ordinal)
-			.ToList();
+		var ownKeys = own.Select(m => m.MatchKey).ToHashSet(StringComparer.Ordinal);
+		var usable = Unique(pro.Where(m => !ownKeys.Contains(m.MatchKey)));
+		var checking = Unique(own);
 
 		var split = DataSplit.Create(usable, previous);
 		var testKeys = split.Entries.Where(e => e.IsTest).Select(e => e.MatchKey).ToHashSet();
@@ -62,7 +62,8 @@ public static class RoundModelTraining
 		}
 
 		progress?.Report(0.9);
-		var evaluation = ModelEvaluator.Evaluate(model, test, active, usable.Count, roundCount, cancellationToken);
+		var evaluation = ModelEvaluator.Evaluate(
+			model, test, checking, active, activeLearnedFromOwnMatches, usable.Count, roundCount, cancellationToken);
 		progress?.Report(1d);
 
 		return new RoundModelTrainingResult(
@@ -71,13 +72,20 @@ public static class RoundModelTraining
 			evaluation,
 			usable.Count,
 			roundCount,
-			usable.Count(m => m.IsOwn),
 			usable.Where(m => m.Map is not null).GroupBy(m => m.Map!.Value).ToDictionary(g => g.Key, g => g.Count()));
 	}
 
 	#endregion
 
 	#region Private Methods
+
+	// One entry per game, matches without a usable round left out, in an order that does not depend on the input.
+	private static List<RoundModelMatch> Unique(IEnumerable<RoundModelMatch> matches) => matches
+		.Where(m => m.Rounds.Count > 0)
+		.GroupBy(m => m.MatchKey)
+		.Select(g => g.OrderBy(m => m.PlayedAtUtc).First())
+		.OrderBy(m => m.MatchKey, StringComparer.Ordinal)
+		.ToList();
 
 	// Cross-validation over whole series, using the training part only.
 	private static double SelectPenalty(List<RoundModelMatch> training, IProgress<double>? progress, CancellationToken cancellationToken)

@@ -19,7 +19,8 @@ public record KeyMomentsState(
 	KeyMomentsStatus Status,
 	KeyMomentsAnalysis? Analysis = null,
 	string? Fingerprint = null,
-	bool TestedOnOwnMatches = false);
+	bool TestedOnOwnMatches = false,
+	bool OwnMatchesWarning = false);
 
 /// <summary>Computes a match's key moments from its stored timeline and the active model, shared by reading and approving.</summary>
 public static class KeyMomentsLoader
@@ -67,7 +68,8 @@ public static class KeyMomentsLoader
 				KeyMomentsStatus.Ready,
 				analysis,
 				Fingerprint(match, model, analysis),
-				model.OwnTestMatches >= RoundModelThresholds.MinimumOwnTestMatches);
+				model.OwnTestMatches >= RoundModelThresholds.MinimumOwnTestMatches,
+				model.OwnMatchesWarning);
 	}
 
 	#endregion

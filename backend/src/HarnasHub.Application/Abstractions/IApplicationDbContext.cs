@@ -56,6 +56,7 @@ public interface IApplicationDbContext
 	DbSet<RoundModelVersion> RoundModelVersions { get; }
 	DbSet<ProBenchmark> ProBenchmarks { get; }
 	DbSet<PlaybookRule> PlaybookRules { get; }
+	DbSet<ProTeamBenchmark> ProTeamBenchmarks { get; }
 
 	Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

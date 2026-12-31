@@ -67,7 +67,7 @@ public class TrainRoundModelHandlerTests
 	}
 
 	[Fact]
-	public async Task Handle_CountsOurMatchesAndSkipsUnreadableOnes()
+	public async Task Handle_ChecksOnOurMatchesWithoutLearningFromThemAndSkipsUnreadableDemos()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
 		var storage = new TestFileStorage();
@@ -95,7 +95,8 @@ public class TrainRoundModelHandlerTests
 
 		Assert.Equal(1, result.Value.SkippedMatches);
 		var version = await dbContext.RoundModelVersions.SingleAsync();
-		Assert.Equal((100, 1), (version.MatchCount, version.OwnMatchCount));
+		Assert.Equal((100, 0), (version.MatchCount, version.OwnMatchCount));
+		Assert.Equal(1, ActiveRoundModel.ReadEvaluation(version.EvaluationJson)!.TestOwnMatches);
 	}
 
 	[Fact]

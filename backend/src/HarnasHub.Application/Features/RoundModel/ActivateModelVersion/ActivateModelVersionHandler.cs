@@ -11,8 +11,8 @@ using Microsoft.Extensions.Logging;
 
 namespace HarnasHub.Application.Features.RoundModel.ActivateModelVersion;
 
-/// <summary>Handles <see cref="ActivateModelVersionCommand"/>: only a version that passed every condition and uses today's
-/// features can be switched on.</summary>
+/// <summary>Handles <see cref="ActivateModelVersionCommand"/>: only a version that was fitted on pro demos alone, passed
+/// every condition and uses today's features can be switched on.</summary>
 public class ActivateModelVersionHandler(IApplicationDbContext dbContext, ILogger<ActivateModelVersionHandler> logger)
 	: IRequestHandler<ActivateModelVersionCommand, ErrorOr<Success>>
 {
@@ -25,6 +25,11 @@ public class ActivateModelVersionHandler(IApplicationDbContext dbContext, ILogge
 		if (version is null)
 		{
 			return RoundModelErrors.VersionNotFound();
+		}
+
+		if (version.OwnMatchCount > 0 && !version.IsActive)
+		{
+			return RoundModelErrors.LearnedFromOwnMatches();
 		}
 
 		if (!version.Passed || version.ModelJson is null)

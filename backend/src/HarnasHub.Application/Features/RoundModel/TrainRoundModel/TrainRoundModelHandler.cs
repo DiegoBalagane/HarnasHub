@@ -24,6 +24,7 @@ public class TrainRoundModelHandler(
 {
 	#region Private Fields
 
+	private const int ProLoadedPercent = 40;
 	private const int LoadedPercent = 50;
 
 	// Above one unreadable match in twenty it is the storage that fails, not a single damaged file.
@@ -88,18 +89,23 @@ public class TrainRoundModelHandler(
 		var active = await ActiveRoundModel.LoadAsync(dbContext, cancellationToken);
 		var demoCount = await dbContext.TrainingDemos.CountAsync(cancellationToken);
 
-		progress.BeginStep(0, LoadedPercent, "Wczytywanie meczów");
-		var (matches, skipped) = await TrainingMatchLoader.LoadAsync(
+		progress.BeginStep(0, ProLoadedPercent, "Wczytywanie demek pro");
+		var (pro, skipped) = await TrainingMatchLoader.LoadProAsync(
 			dbContext, fileStorage, logger, progress.ReportStep, cancellationToken);
 
-		if (skipped * ReadableShare > matches.Count + skipped)
+		if (skipped * ReadableShare > pro.Count + skipped)
 		{
 			return RoundModelErrors.TooManyUnreadable();
 		}
 
+		progress.BeginStep(ProLoadedPercent, LoadedPercent, "Wczytywanie naszych meczów");
+		var own = await TrainingMatchLoader.LoadOwnAsync(dbContext, fileStorage, logger, progress.ReportStep, cancellationToken);
+
 		progress.BeginStep(LoadedPercent, 95, "Trening i test modelu");
 		var result = await Task.Run(
-			() => RoundModelTraining.Run(matches, previous, active?.Model, new StepProgress(progress), cancellationToken),
+			() => RoundModelTraining.Run(
+				pro, own, previous, active?.Model, active?.LearnedFromOwnMatches ?? false,
+				new StepProgress(progress), cancellationToken),
 			cancellationToken);
 
 		var version = new RoundModelVersion
@@ -115,7 +121,8 @@ public class TrainRoundModelHandler(
 			DemoCount = demoCount,
 			MatchCount = result.MatchCount,
 			RoundCount = result.RoundCount,
-			OwnMatchCount = result.OwnMatchCount,
+			// Our matches no longer teach the model; how many checked it is in the evaluation.
+			OwnMatchCount = 0,
 			Passed = result.Model is not null && result.Evaluation.Passed,
 			IsActive = false
 		};

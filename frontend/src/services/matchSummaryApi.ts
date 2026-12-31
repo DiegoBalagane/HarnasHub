@@ -1,6 +1,6 @@
 import { API_ENDPOINTS } from '../constants'
 import { apiClient } from './apiClient'
-import type { MatchInsight } from './matchAnalysisApi'
+import type { MatchInsight, ProStatus, ProTeamComparison } from './matchAnalysisApi'
 
 /** Verdicts coaches gave to one insight type in other matches. */
 export interface InsightRatingTally {
@@ -51,6 +51,9 @@ export interface MatchSummary {
   wentBadly: SummaryInsight[]
   practice: PracticeItem[]
   proComparisons?: ProComparison[]
+  /** Every measure next to pro teams, also those without a verdict. */
+  comparisons?: ProTeamComparison[]
+  proStatus?: ProStatus | null
 }
 
 /** Read access to the summary of one match. */

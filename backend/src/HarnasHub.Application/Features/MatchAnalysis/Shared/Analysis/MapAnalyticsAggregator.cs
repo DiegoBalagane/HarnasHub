@@ -1,6 +1,7 @@
 #region Usings
 
 using HarnasHub.Application.Common.Maps;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Core.Enums;
 
 #endregion
@@ -15,18 +16,22 @@ public static class MapAnalyticsAggregator
 	#region Public Methods
 
 	/// <summary>Aggregates <paramref name="matches"/> for <paramref name="map"/>; <paramref name="alreadySkipped"/> are
-	/// matches the caller couldn't load, added to the reported skipped count.</summary>
-	public static MapAnalyticsDto Aggregate(MapName map, IReadOnlyList<LoadedMatchTimeline> matches, int alreadySkipped = 0)
+	/// matches the caller couldn't load, added to the reported skipped count; <paramref name="pro"/> is what we are
+	/// compared with.</summary>
+	public static MapAnalyticsDto Aggregate(
+		MapName map, IReadOnlyList<LoadedMatchTimeline> matches, ProReference pro, int alreadySkipped = 0)
 	{
 		var usable = matches.Where(m => m.OurTeam.Count > 0).ToList();
 		var rounds = new List<MatchRoundDto>();
 		var openings = new Dictionary<(MapSide Side, string? Zone), (int Won, int Lost)>();
 		var clutchers = new Dictionary<string, (string Name, int Attempts, int Won)>();
+		var events = new List<TeamStatEvent>();
 		int deaths = 0, traded = 0, tradeKills = 0;
 
 		foreach (var match in usable)
 		{
 			var context = AnalysisContext.Create(match.Stored.Timeline, match.OurTeam);
+			events.AddRange(TeamStatCalculator.Compute(match.Stored.Timeline, match.OurTeam.ToHashSet()));
 			rounds.AddRange(MatchTimelineMapper.Map(match.Stored, match.OurTeam.ToList()).Rounds.Where(r => r.OurSide is not null && r.WeWon is not null));
 
 			foreach (var bucket in OpeningDuelAnalyzer.Analyze(context).Buckets)
@@ -71,7 +76,14 @@ public static class MapAnalyticsAggregator
 				.ToList(),
 			[]);
 
-		return dto with { Insights = MapInsightRules.Build(dto) };
+		var comparisons = TeamComparisonBuilder.Build(events, pro, ComparisonScope.Map);
+
+		return dto with
+		{
+			Insights = MapInsightRules.Build(dto, comparisons, pro),
+			Comparisons = comparisons.Select(c => c.Dto).ToList(),
+			ProStatus = pro.Status
+		};
 	}
 
 	#endregion

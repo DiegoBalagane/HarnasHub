@@ -83,7 +83,7 @@ public class GenerateBestPlaysHandlerTests(ITestOutputHelper output)
 	public async Task The_active_model_rates_the_throws_when_there_is_one()
 	{
 		await SeedAsync(4);
-		var model = RoundModelTraining.Run(SyntheticMatches.Create(4, rounds: 2), DataSplit.Empty, null, null, CancellationToken.None).Model!;
+		var model = RoundModelTraining.Run(SyntheticMatches.Create(4, rounds: 2), [], DataSplit.Empty, null, false, null, CancellationToken.None).Model!;
 		_db.RoundModelVersions.Add(new RoundModelVersion
 		{
 			Id = Guid.NewGuid(),

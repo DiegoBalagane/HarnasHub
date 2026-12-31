@@ -4,6 +4,7 @@ using HarnasHub.Api.Common;
 using HarnasHub.Application.Features.Jobs.StartJob;
 using HarnasHub.Application.Features.ProBenchmarks.DismissProDemoJob;
 using HarnasHub.Application.Features.ProBenchmarks.GetProBenchmarks;
+using HarnasHub.Application.Features.ProBenchmarks.GetProCoverage;
 using HarnasHub.Application.Features.ProBenchmarks.GetProDemos;
 using HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
 using HarnasHub.Application.Features.RoundModel.DeleteTrainingDemo;
@@ -58,6 +59,12 @@ public class ProDemoEndpoints : IEndpoint
 		group.MapGet("/benchmarks", async (ISender sender, CancellationToken cancellationToken) =>
 		{
 			var result = await sender.Send(new GetProBenchmarksQuery(), cancellationToken);
+			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
+		});
+
+		group.MapGet("/coverage", async (ISender sender, CancellationToken cancellationToken) =>
+		{
+			var result = await sender.Send(new GetProCoverageQuery(), cancellationToken);
 			return result.Match(success => Results.Ok(success), errors => errors.ToProblemResult());
 		});
 	}

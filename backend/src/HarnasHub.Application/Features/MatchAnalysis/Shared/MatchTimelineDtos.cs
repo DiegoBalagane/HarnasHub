@@ -2,6 +2,7 @@
 
 using System.Text.Json.Serialization;
 using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Core.Enums;
 
 #endregion
@@ -95,12 +96,44 @@ public enum InsightTone
 	Negative = 2
 }
 
+/// <summary>What the values of a comparison are.</summary>
+public enum ProUnit
+{
+	Share = 0,
+	Seconds = 1,
+	Count = 2,
+	Setup = 3
+}
+
+/// <summary>One measure of our team next to pro teams. <paramref name="AllMaps"/> says the pro value comes from all maps,
+/// <paramref name="SmallSample"/> from few demos; <paramref name="Rounds"/> are the rounds behind the verdict.</summary>
+public record ProTeamComparison(
+	string Code,
+	string Title,
+	MapSide Side,
+	ProUnit Unit,
+	ProVerdict Verdict,
+	string OurText,
+	string? ProText,
+	string? Action,
+	double? OurValue,
+	double? ProValue,
+	double? ProLow,
+	double? ProHigh,
+	int ProDemos,
+	bool AllMaps,
+	bool SmallSample,
+	IReadOnlyList<int> Rounds);
+
 /// <summary>One automatic, rule-based observation about the match, with the evidence (<paramref name="Detail"/>) and
 /// sample size it rests on.</summary>
 public record MatchInsightDto(string Code, InsightTone Tone, string Title, string Detail, int SampleSize)
 {
 	/// <summary>Numbers of the rounds that back the observation, ascending.</summary>
 	public IReadOnlyList<int> Rounds { get; init; } = [];
+
+	/// <summary>The comparison with pro teams the observation comes from; null for a plain fact.</summary>
+	public ProTeamComparison? Comparison { get; init; }
 
 	/// <summary>The observation rests on too few cases to be trusted on its own.</summary>
 	public bool IsSmallSample => SampleSize > 0 && SampleSize < MatchInsightRules.SmallSampleSize;

@@ -1,5 +1,6 @@
 #region Usings
 
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Core.Enums;
 
 #endregion
@@ -22,14 +23,20 @@ public static class MatchSummaryBuilder
 	#region Public Methods
 
 	/// <summary>Ranks the insights by score; <paramref name="ratings"/> holds the verdict counts per insight code.</summary>
-	public static MatchSummaryDto Build(MatchTimelineDto timeline, IReadOnlyDictionary<string, InsightRatingTally> ratings)
+	public static MatchSummaryDto Build(
+		LoadedMatchTimeline match, ProReference pro, IReadOnlyDictionary<string, InsightRatingTally> ratings)
 	{
+		var timeline = MatchTimelineMapper.Map(match.Stored, match.OurTeam.ToList());
 		if (!timeline.OurTeamResolved)
 		{
-			return new MatchSummaryDto(MatchSummaryStatus.TeamUnknown, MatchInsightRules.Version, null, [], [], []);
+			return new MatchSummaryDto(MatchSummaryStatus.TeamUnknown, MatchInsightRules.Version, null, [], [], [])
+			{
+				ProStatus = pro.Status
+			};
 		}
 
-		var insights = MatchInsightRules.BuildAll(timeline);
+		var result = MatchInsightRules.Analyze(match, pro);
+		var insights = result.Insights;
 		var badly = Rank(insights, InsightTone.Negative, ratings);
 
 		return new MatchSummaryDto(
@@ -38,7 +45,11 @@ public static class MatchSummaryBuilder
 			Overview(timeline),
 			Rank(insights, InsightTone.Positive, ratings).Take(MaxPerList).ToList(),
 			badly.Take(MaxPerList).ToList(),
-			Practice(badly));
+			Practice(badly))
+		{
+			Comparisons = result.Comparisons,
+			ProStatus = pro.Status
+		};
 	}
 
 	#endregion
@@ -51,10 +62,13 @@ public static class MatchSummaryBuilder
 			.Where(i => i.Tone == tone)
 			.Select(i => (Insight: i, Tally: ratings.GetValueOrDefault(i.Code) ?? InsightRatingTally.None))
 			.OrderByDescending(x => InsightWeightRules.Score(x.Insight.Rounds.Count, x.Tally))
+			// Won rounds depend on the rival more than how we play does.
+			.ThenByDescending(x => InsightPracticeCatalog.IsBehaviour(x.Insight.Code))
 			.ThenByDescending(x => x.Insight.SampleSize)
 			.ThenBy(x => x.Insight.Code, StringComparer.Ordinal)
 			.Select(x => new SummaryInsightDto(x.Insight.Code, x.Insight.Tone, x.Insight.Title, x.Insight.Detail,
-				x.Insight.SampleSize, x.Insight.Rounds, InsightWeightRules.Weight(x.Tally), x.Tally))
+				x.Insight.SampleSize, x.Insight.Rounds, InsightWeightRules.Weight(x.Tally), x.Tally)
+			{ Comparison = x.Insight.Comparison })
 			.ToList();
 
 	private static List<PracticeItemDto> Practice(IReadOnlyList<SummaryInsightDto> ranked) =>

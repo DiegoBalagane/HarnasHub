@@ -110,6 +110,7 @@ export const API_ENDPOINTS = {
       demoById: (id: string) => `/api/admin/pro-demos/${id}`,
       failedJob: (jobId: string) => `/api/admin/pro-demos/failed/${jobId}`,
       benchmarks: '/api/admin/pro-demos/benchmarks',
+      coverage: '/api/admin/pro-demos/coverage',
     },
     model: {
       demos: '/api/admin/model/demos',

@@ -3,6 +3,7 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.ProBenchmarks.Shared;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Application.Features.RoundModel.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,7 @@ public class DeleteTrainingDemoHandler(
 			}
 
 			await ProBenchmarkStore.RecalculateAsync(dbContext, cancellationToken, removedDemoId: demo.Id);
+			await TeamBenchmarkStore.RecalculateAsync(dbContext, cancellationToken, removedDemoId: demo.Id);
 			dbContext.TrainingDemos.Remove(demo);
 			await dbContext.SaveChangesAsync(cancellationToken);
 			await transaction.CommitAsync();

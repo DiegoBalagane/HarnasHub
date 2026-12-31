@@ -1,6 +1,8 @@
 #region Usings
 
 using HarnasHub.Application.Features.MatchAnalysis.GetMatchSummary;
+using HarnasHub.Application.Features.MatchAnalysis.Shared;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Summary;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
@@ -31,14 +33,14 @@ public class GetMatchSummaryHandlerTests
 	[Fact]
 	public async Task Should_count_the_verdicts_given_to_other_matches()
 	{
-		var match = await GetMatchTimelineHandlerTests.SeedAsync(_db, _storage, DemoTimelineFactory.TeamA);
+		var match = await SeedStrengthAsync();
 		var other = Guid.NewGuid();
 		// Two people rating one insight are two verdicts, and an older rules version still counts.
-		Rate(other, "pistols", InsightVerdict.Accurate);
-		Rate(other, "pistols", InsightVerdict.Accurate);
-		Rate(other, "pistols", InsightVerdict.Inaccurate, rulesVersion: 0);
-		Rate(Guid.NewGuid(), "pistols", InsightVerdict.Irrelevant);
-		Rate(match.Id, "pistols", InsightVerdict.Irrelevant);
+		Rate(other, "full-buy-t", InsightVerdict.Accurate);
+		Rate(other, "full-buy-t", InsightVerdict.Accurate);
+		Rate(other, "full-buy-t", InsightVerdict.Inaccurate, rulesVersion: 0);
+		Rate(Guid.NewGuid(), "full-buy-t", InsightVerdict.Irrelevant);
+		Rate(match.Id, "full-buy-t", InsightVerdict.Irrelevant);
 		Rate(other, "ai-abc", InsightVerdict.Accurate);
 		Rate(other, null, null);
 		await _db.SaveChangesAsync(CancellationToken.None);
@@ -46,12 +48,15 @@ public class GetMatchSummaryHandlerTests
 		var result = await Handler().Handle(new GetMatchSummaryQuery(match.Id), CancellationToken.None);
 
 		var counted = await InsightRatingHistory.LoadAsync(_db, match.Id, CancellationToken.None);
-		Assert.Equal("pistols", Assert.Single(counted.Keys));
-		var pistols = Assert.Single(result.Value.WentWell, i => i.Code == "pistols");
-		Assert.Equal(new InsightRatingTally(2, 1, 1), pistols.Ratings);
-		Assert.Equal(1, pistols.Weight);
-		Assert.Equal([1], pistols.Rounds);
-		Assert.Equal("Wygrane rundy: 1 z 1 (T: 1 z 1).", result.Value.Overview);
+		Assert.Equal("full-buy-t", Assert.Single(counted.Keys));
+		var strength = Assert.Single(result.Value.WentWell, i => i.Code == "full-buy-t");
+		Assert.Equal(new InsightRatingTally(2, 1, 1), strength.Ratings);
+		Assert.Equal(1, strength.Weight);
+		Assert.Equal([2, 3, 4, 5], strength.Rounds);
+		Assert.Equal(ProVerdict.Better, strength.Comparison!.Verdict);
+		Assert.Contains(result.Value.Comparisons, c => c.Code == "full-buy-t");
+		Assert.Equal(ProStatusKind.Map, result.Value.ProStatus!.Status);
+		Assert.Equal("Wygrane rundy: 4 z 4 (T: 4 z 4).", result.Value.Overview);
 	}
 
 	[Fact]
@@ -133,6 +138,23 @@ public class GetMatchSummaryHandlerTests
 	#endregion
 
 	#region Private Methods
+
+	// Four full buys won on T, clearly above the stored pro value.
+	private async Task<MatchResult> SeedStrengthAsync()
+	{
+		var match = MatchTimelineFactory.Result(4, 0);
+		_db.MatchResults.Add(match);
+		_db.ProTeamBenchmarks.Add(ProReferences.Row(TeamMeasures.FullBuy, MapSide.T, 0.5));
+		await _db.SaveChangesAsync(CancellationToken.None);
+
+		int[] numbers = [2, 3, 4, 5];
+		var timeline = MatchTimelineFactory.Timeline(
+			numbers.Select(n => MatchTimelineFactory.Round(n, MapSide.T)).ToList(),
+			numbers.Select(n => MatchTimelineFactory.Economy(n, 5000, 5000)).ToList());
+		await MatchTimelineAttacher.AttachAsync(_db, _storage, match.Id, timeline,
+			DemoTimelineSerializer.CurrentParserVersion, DemoTimelineFactory.TeamA, CancellationToken.None);
+		return match;
+	}
 
 	private GetMatchSummaryHandler Handler() => new(_db, _storage, NullLogger<GetMatchSummaryHandler>.Instance);
 
