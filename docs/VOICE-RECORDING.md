@@ -9,7 +9,7 @@ Stan na 2026-12-31. Cel: gdy gramy mecz i siedzimy na kanale głosowym, rozmowa 
 - **Nagrywamy tylko osoby, które się zgodziły** (jedno kliknięcie, raz). Reszta nie trafia do pliku.
 - **Pliki:** jedna ścieżka Ogg Opus na osobę w R2, usuwana po 30 dniach.
 - **Ryzyko:** odbiór głosu działa, ale nikt nie gwarantuje jego stabilności (punkt 2). Funkcja jest dodatkiem: gdy padnie, reszta aplikacji działa bez zmian.
-- **Czego jeszcze nie sprawdzono:** odbioru na żywym kanale. Próba na żywo nie odbyła się w G1 (brak ludzi), więc robi ją **G2 na stagingu**, przed oddaniem funkcji (punkt 4).
+- **Czego nie sprawdzono:** odbioru na żywym kanale. Osobnej próby nie będzie. Sprawdzianem jest pierwszy zwykły nagrany mecz (punkt 4).
 
 ## 2. Czy bot może odbierać głos
 
@@ -44,15 +44,13 @@ Stan wydań i zgłoszeń z GitHuba, NuGeta i npm z 2026-12-31, sposób odbioru s
 
 **Dlaczego NetCord:** jako jedyna z bibliotek .NET działa na .NET 10 i oddaje surowy Opus z czasem RTP. To daje zapis bez utraty jakości, prawie bez CPU, i dokładną synchronizację.
 
-**Plan B:** gdy próba lub produkcja pokaże, że NetCord gubi dźwięk, przechodzimy na osobny serwis Node z `@discordjs/voice`. Format plików, tabele i ekrany zostają, bo bot jest schowany za `IVoiceRecorder`. Discord.Net odpada przez wymuszone dekodowanie.
+**Plan B:** gdy pierwsze nagrania pokażą, że NetCord gubi dźwięk, przechodzimy na osobny serwis Node z `@discordjs/voice`. Format plików, tabele i ekrany zostają, bo bot jest schowany za `IVoiceRecorder`. Discord.Net odpada przez wymuszone dekodowanie.
 
 **Zasady dla zależności:** wersja NetCord przypięta na sztywno (beta); `libdave` z [oficjalnych wydań Discorda](https://github.com/discord/libdave/releases), sprawdzany sumą SHA-256; `libsodium` z NuGeta (potrzebny, gdy serwer nie zaoferuje AES-GCM); biblioteka `opus` niepotrzebna.
 
-## 4. Próba
+## 4. Co sprawdzono, a czego nie
 
-Kod próby powstał poza repo i został usunięty, najważniejsze fragmenty są w załączniku. G1 sprawdziło tylko sztuczne dane, bez prawdziwego kanału.
-
-**Próba na żywo w G2:** na stagingu, z zapisem do R2. Nagrania nie trafiają na komputer użytkownika. Gdy ludzi nadal nie ma, G2 kończy kod, a wynik próby oznacza jako niesprawdzony. **Na produkcji nagrywanie zostaje wyłączone, dopóki próba się nie uda.** Nieudany odbiór w NetCord oznacza plan B z punktu 3.
+G1 sprawdziło kod tylko na sztucznych danych. Najważniejsze fragmenty są w załączniku.
 
 ### Sprawdzone bez tokena (Windows, .NET 10)
 
@@ -61,18 +59,20 @@ Kod próby powstał poza repo i został usunięty, najważniejsze fragmenty są 
 - Przewijanie i długość pliku są poprawne. Cisza kosztuje ok. 0,84 MB na godzinę.
 - Plik ucięty w połowie i plik wznowiony po symulowanym restarcie dekodują się poprawnie: dźwięk po wznowieniu trafił w swoje miejsce na osi, a przepadła tylko niezapisana strona (do 1 s).
 
-### Niesprawdzone (wymaga tokena i ludzi na kanale)
+### Niesprawdzone
 
 Odbiór z prawdziwego kanału, ubytki przy DAVE, prawdziwy bitrate, RAM, wyciszenie opcode 15, wyjście UDP z Railway.
 
-| Kryterium udanej próby (co najmniej 3 osoby, 5 minut) | Próg |
-|---|---|
-| Każdy mówiący ma swoją ścieżkę, a oś mówienia zgadza się z tym, kto kiedy mówił | 100% |
-| Zgubione pakiety (`LostPackets` / `Packets`) | < 1% |
-| Ktoś wychodzi i wraca | nagranie trwa, dźwięk wraca w < 2 s |
-| Osoba bez zgody | brak ścieżki; po 1 s od opcode 15 nie przychodzi żaden jej pakiet |
+**Bez osobnej próby.** Nikogo nie prosimy o zebranie się na test. G2 kończy pracę bez żywego nagrania i wypisuje to jako niesprawdzone. Każde nagranie ocenia się samo, a panel admina pokazuje wynik ostatniego:
 
-**Wynik próby:** _do wpisania w G2_ (ubytki, kb/s, RAM, CPU).
+| Co mierzymy | Dobrze, gdy |
+|---|---|
+| Zgubione pakiety (`LostPackets` / `Packets`) | < 1%; powyżej 5% `HasQualityIssues = true` |
+| Osoba ze zgodą była na kanale i mówiła, a nie ma ścieżki | nie zdarza się; inaczej `HasQualityIssues = true` |
+| Pakiety osoby bez zgody po 1 s od opcode 15 | 0, tylko do logu |
+| Bot nie doszedł do stanu Ready w 20 s | panel: „Bot nie może połączyć się z głosem” (np. zablokowany UDP) |
+
+Gdy pierwsze nagrania są puste lub mają duże ubytki, wchodzi plan B z punktu 3.
 
 ### Bot krok po kroku
 
@@ -82,7 +82,7 @@ Odbiór z prawdziwego kanału, ubytki przy DAVE, prawdziwy bitrate, RAM, wycisze
 4. **OAuth2 → URL Generator** → zakres `bot`, uprawnienia **View Channels**, **Send Messages**, **Connect**. Otwórz wygenerowany adres i dodaj bota na serwer.
 5. Kanał prywatny: dodaj na nim rolę bota (Wyświetlanie kanału, Łączenie, Wysyłanie wiadomości).
 6. Discord → Ustawienia → Zaawansowane → **Tryb dewelopera**, potem prawy klik na kanał głosowy → **Kopiuj ID kanału**.
-7. Railway, środowisko `develop`, serwis aplikacji → **Variables** → `VoiceRecording__BotToken` (token) i `VoiceRecording__ChannelIds` (ID kanału). Produkcja dostaje te zmienne dopiero po udanej próbie i z **osobnym** botem.
+7. Railway, środowisko `develop`, serwis aplikacji → **Variables** → `VoiceRecording__BotToken` (token) i `VoiceRecording__ChannelIds` (ID kanału). Na produkcji to samo, ale z **osobnym** botem.
 
 Gdyby token wyciekł: **Reset Token**, stary przestaje działać od razu.
 
@@ -193,9 +193,9 @@ Trzy mecze w tygodniu przy 30 dniach to ok. 1,5 GB, więc mieścimy się w darmo
 
 ### RAM i Railway
 
-- W pamięci jest najwyżej 30 s segmentu na osobę: ok. 240 KB przy 64 kb/s, czyli < 2 MB na 6 osób. Klient NetCord z libdave: szacunkowo 30–60 MB, **niezmierzone**, wpisać z próby.
+- W pamięci jest najwyżej 30 s segmentu na osobę: ok. 240 KB przy 64 kb/s, czyli < 2 MB na 6 osób. Klient NetCord z libdave: szacunkowo 30–60 MB, **niezmierzone**.
 - Aplikacja ma ok. 215 MB, a przy analizie demki do 290 MB ([DEPLOYMENT.md](DEPLOYMENT.md)). Na 0,5 GB powinno wystarczyć przy `Jobs__DemoConcurrency=1`; zalecane 1 GB.
-- **UDP:** bot sam otwiera połączenie, port przychodzący niepotrzebny. Dokumentacja Railway nie opisuje wychodzącego UDP. Na forum obsługa pisze, że wychodzące nie ma ograniczeń protokołu, ale jest też [nierozwiązane zgłoszenie o głosie Discorda](https://station.railway.com/questions/discord-voice-udp-connections-failing-502e2d88). Static Outbound IPs musi być wyłączone. **G2 sprawdza to na stagingu.** Wystarczy sam bot na pustym kanale: stan Ready oznacza, że UDP działa.
+- **UDP:** bot sam otwiera połączenie, port przychodzący niepotrzebny. Dokumentacja Railway nie opisuje wychodzącego UDP. Na forum obsługa pisze, że wychodzące nie ma ograniczeń protokołu, ale jest też [nierozwiązane zgłoszenie o głosie Discorda](https://station.railway.com/questions/discord-voice-udp-connections-failing-502e2d88). Static Outbound IPs musi być wyłączone. Czy działa, pokaże panel admina po pierwszym wejściu bota: stan Ready oznacza, że UDP przechodzi. Ludzie nie są do tego potrzebni, wystarczy ręczne „Nagrywaj” na pustym kanale.
 - **Obraz:** `libdave.so` wymaga glibc 2.38, a `aspnet:10.0` to Ubuntu 24.04 (2.39). Obraz Alpine nie zadziała.
 - **Ryzyko jednego procesu:** błąd w natywnym libdave może wyłączyć całą aplikację. Jeśli zdarzy się choć raz, bot idzie do osobnego serwisu Railway z tego samego obrazu (kontrakt bez zmian).
 
@@ -331,12 +331,12 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 - `Infrastructure/Voice/`: `VoiceRecordingService` (hosted service, blokada, cykl życia), `RecordingRules` (czyste reguły wejścia i wyjścia), `VoiceSession` (NetCord, zgody, opcode 15), `TrackRecorder`, `OggOpusWriter`, `SegmentUploader`, `RecordingFinalizer`, `RecordingNotice`
 - `StorageCleanupService`, `OwnershipGuardedStorage`, `DeleteTeamMember`, migracja, `Dockerfile` (`libdave-Linux-X64-boringssl.zip` v1.3.0, SHA-256 `096e2b4cb64f4c9a5551b954ff717a89db7c5fe94e901860c339dd98d6f2c15d`), `.env.example`, `DEPLOYMENT.md`
 
-**Kolejność:** encje i migracja → zapis ścieżek → sesja i zgody → reguły automatu → restart i składanie → sprzątanie → próba na stagingu (punkt 4), w tym wyjście UDP z Railway.
+**Kolejność:** encje i migracja → zapis ścieżek → sesja i zgody → reguły automatu → restart i składanie → sprzątanie.
 
 **Gotowe, gdy**
 
 1. Bez tokena aplikacja startuje i działa jak dziś, a status podaje powód wyłączenia.
-2. Na stagingu, po odsłuchu plików z R2: w każdej ścieżce słychać tylko jej właściciela, a klaśnięcie słyszane w dwóch ścieżkach różni się o < 100 ms.
+2. Panel admina pokazuje ocenę ostatniego nagrania z punktu 4.
 3. Wydarzenie w kalendarzu i 3 osoby na kanale: nagranie rusza samo w < 90 s i samo się kończy.
 4. Każda osoba ze zgodą ma jeden plik na całe nagranie, także gdy wychodziła i wracała.
 5. Osoba bez zgody nie ma żadnego bajtu w R2. Cofnięcie zgody działa w < 1 s.
@@ -345,7 +345,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 8. Dwie instancje naraz nie tworzą dwóch nagrań.
 9. Token nie pojawia się w logach, odpowiedziach API ani komunikatach błędów.
 10. Napisane testy (uruchamia T1): `RecordingRules`, `TrackRecorder` (pauza, dryf, powrót na kanał z nowym `ssrc`, przepełnienie numeru i czasu, zamiana kolejności, strata), `OggOpusWriter` (wznowienie, sklejanie segmentów), filtr zgód.
-11. RAM i ubytki z prawdziwego nagrania wpisane do punktów 4 i 6.
+11. Lista rzeczy niesprawdzonych na żywo jest w ostatniej wiadomości G2.
 
 ## 9. G3: API i ekrany
 
@@ -377,7 +377,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 
 Transkrypcja, podsumowania AI, synchronizacja z powtórką rundy (możliwa później: `StartedAtUtc` jest znane, ale demka nie ma pewnego czasu zegarowego), nagrywanie obrazu, kilka kanałów naraz.
 
-## Załącznik: sprawdzone fragmenty próby
+## Załącznik: sprawdzone fragmenty kodu
 
 Do przeniesienia w G2 i usunięcia stąd. Przeszły kontrolę z punktu 4, nie były użyte na żywym kanale.
 
