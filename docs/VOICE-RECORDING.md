@@ -9,7 +9,7 @@ Stan na 2026-12-31. Cel: gdy gramy mecz i siedzimy na kanale głosowym, rozmowa 
 - **Nagrywamy tylko osoby, które się zgodziły** (jedno kliknięcie, raz). Reszta nie trafia do pliku.
 - **Pliki:** jedna ścieżka Ogg Opus na osobę w R2, usuwana po 30 dniach.
 - **Ryzyko:** odbiór głosu działa, ale nikt nie gwarantuje jego stabilności (punkt 2). Funkcja jest dodatkiem: gdy padnie, reszta aplikacji działa bez zmian.
-- **Czego jeszcze nie sprawdzono:** odbioru na żywym kanale. Próba (punkt 4) czeka na token bota. **G2 zaczyna się dopiero po udanej próbie.**
+- **Czego jeszcze nie sprawdzono:** odbioru na żywym kanale. Próba na żywo nie odbyła się w G1 (brak ludzi), więc robi ją **G2 na stagingu**, przed oddaniem funkcji (punkt 4).
 
 ## 2. Czy bot może odbierać głos
 
@@ -50,9 +50,9 @@ Stan wydań i zgłoszeń z GitHuba, NuGeta i npm z 2026-12-31, sposób odbioru s
 
 ## 4. Próba
 
-Kod próby powstał poza repo, w scratchpadzie sesji G1. Najważniejsze fragmenty są w załączniku, bo scratchpad jest tymczasowy.
+Kod próby powstał poza repo i został usunięty, najważniejsze fragmenty są w załączniku. G1 sprawdziło tylko sztuczne dane, bez prawdziwego kanału.
 
-**Próba na żywo niczego nie zapisuje na dysku:** odbiera i odszyfrowuje dźwięk, liczy go i od razu wyrzuca. Wynikiem jest sam raport w terminalu. Odsłuch prawdziwych plików sprawdza G2 na stagingu, z zapisem do R2.
+**Próba na żywo w G2:** na stagingu, z zapisem do R2. Nagrania nie trafiają na komputer użytkownika. Gdy ludzi nadal nie ma, G2 kończy kod, a wynik próby oznacza jako niesprawdzony. **Na produkcji nagrywanie zostaje wyłączone, dopóki próba się nie uda.** Nieudany odbiór w NetCord oznacza plan B z punktu 3.
 
 ### Sprawdzone bez tokena (Windows, .NET 10)
 
@@ -67,12 +67,12 @@ Odbiór z prawdziwego kanału, ubytki przy DAVE, prawdziwy bitrate, RAM, wycisze
 
 | Kryterium udanej próby (co najmniej 3 osoby, 5 minut) | Próg |
 |---|---|
-| Każdy mówiący ma swoją ścieżkę, a czasy w `spokeAtSeconds` zgadzają się z tym, kto kiedy mówił | 100% |
-| Zgubione pakiety (`Lost` / `Packets`) | < 1% |
+| Każdy mówiący ma swoją ścieżkę, a oś mówienia zgadza się z tym, kto kiedy mówił | 100% |
+| Zgubione pakiety (`LostPackets` / `Packets`) | < 1% |
 | Ktoś wychodzi i wraca | nagranie trwa, dźwięk wraca w < 2 s |
-| Osoba podana w `-SkipUser` | brak ścieżki, `packetsLaterThan1sAfterRequest` = 0 |
+| Osoba bez zgody | brak ścieżki; po 1 s od opcode 15 nie przychodzi żaden jej pakiet |
 
-**Wynik próby:** _do wpisania_ (raport z terminala: ubytki, kb/s, RAM, CPU).
+**Wynik próby:** _do wpisania w G2_ (ubytki, kb/s, RAM, CPU).
 
 ### Bot krok po kroku
 
@@ -81,7 +81,8 @@ Odbiór z prawdziwego kanału, ubytki przy DAVE, prawdziwy bitrate, RAM, wycisze
 3. **Bot → Reset Token** → skopiuj. Token jest jak hasło: nie wklejaj go do czatu, repo ani zrzutów ekranu.
 4. **OAuth2 → URL Generator** → zakres `bot`, uprawnienia **View Channels**, **Send Messages**, **Connect**. Otwórz wygenerowany adres i dodaj bota na serwer.
 5. Kanał prywatny: dodaj na nim rolę bota (Wyświetlanie kanału, Łączenie, Wysyłanie wiadomości).
-6. Uruchom `run.ps1` z próby. Zapyta o token (niewidoczny przy wklejaniu) albo weźmie go z `DISCORD_BOT_TOKEN`.
+6. Discord → Ustawienia → Zaawansowane → **Tryb dewelopera**, potem prawy klik na kanał głosowy → **Kopiuj ID kanału**.
+7. Railway, środowisko `develop`, serwis aplikacji → **Variables** → `VoiceRecording__BotToken` (token) i `VoiceRecording__ChannelIds` (ID kanału). Produkcja dostaje te zmienne dopiero po udanej próbie i z **osobnym** botem.
 
 Gdyby token wyciekł: **Reset Token**, stary przestaje działać od razu.
 
@@ -194,7 +195,7 @@ Trzy mecze w tygodniu przy 30 dniach to ok. 1,5 GB, więc mieścimy się w darmo
 
 - W pamięci jest najwyżej 30 s segmentu na osobę: ok. 240 KB przy 64 kb/s, czyli < 2 MB na 6 osób. Klient NetCord z libdave: szacunkowo 30–60 MB, **niezmierzone**, wpisać z próby.
 - Aplikacja ma ok. 215 MB, a przy analizie demki do 290 MB ([DEPLOYMENT.md](DEPLOYMENT.md)). Na 0,5 GB powinno wystarczyć przy `Jobs__DemoConcurrency=1`; zalecane 1 GB.
-- **UDP:** bot sam otwiera połączenie, port przychodzący niepotrzebny. Dokumentacja Railway nie opisuje wychodzącego UDP. Na forum obsługa pisze, że wychodzące nie ma ograniczeń protokołu, ale jest też [nierozwiązane zgłoszenie o głosie Discorda](https://station.railway.com/questions/discord-voice-udp-connections-failing-502e2d88). Static Outbound IPs musi być wyłączone. **Pierwszy krok G2 to test na stagingu.**
+- **UDP:** bot sam otwiera połączenie, port przychodzący niepotrzebny. Dokumentacja Railway nie opisuje wychodzącego UDP. Na forum obsługa pisze, że wychodzące nie ma ograniczeń protokołu, ale jest też [nierozwiązane zgłoszenie o głosie Discorda](https://station.railway.com/questions/discord-voice-udp-connections-failing-502e2d88). Static Outbound IPs musi być wyłączone. **G2 sprawdza to na stagingu.** Wystarczy sam bot na pustym kanale: stan Ready oznacza, że UDP działa.
 - **Obraz:** `libdave.so` wymaga glibc 2.38, a `aspnet:10.0` to Ubuntu 24.04 (2.39). Obraz Alpine nie zadziała.
 - **Ryzyko jednego procesu:** błąd w natywnym libdave może wyłączyć całą aplikację. Jeśli zdarzy się choć raz, bot idzie do osobnego serwisu Railway z tego samego obrazu (kontrakt bez zmian).
 
@@ -330,7 +331,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 - `Infrastructure/Voice/`: `VoiceRecordingService` (hosted service, blokada, cykl życia), `RecordingRules` (czyste reguły wejścia i wyjścia), `VoiceSession` (NetCord, zgody, opcode 15), `TrackRecorder`, `OggOpusWriter`, `SegmentUploader`, `RecordingFinalizer`, `RecordingNotice`
 - `StorageCleanupService`, `OwnershipGuardedStorage`, `DeleteTeamMember`, migracja, `Dockerfile` (`libdave-Linux-X64-boringssl.zip` v1.3.0, SHA-256 `096e2b4cb64f4c9a5551b954ff717a89db7c5fe94e901860c339dd98d6f2c15d`), `.env.example`, `DEPLOYMENT.md`
 
-**Kolejność:** test UDP na stagingu → encje i migracja → zapis ścieżek → sesja i zgody → reguły automatu → restart i składanie → sprzątanie.
+**Kolejność:** encje i migracja → zapis ścieżek → sesja i zgody → reguły automatu → restart i składanie → sprzątanie → próba na stagingu (punkt 4), w tym wyjście UDP z Railway.
 
 **Gotowe, gdy**
 
