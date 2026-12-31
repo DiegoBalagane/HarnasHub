@@ -8,8 +8,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HarnasHub.Application.Features.RoundModel.Shared;
 
-/// <summary>The version switched on today. <paramref name="OwnTestMatches"/> says how many of our matches it was tested on.</summary>
-public record ActiveRoundModel(Guid VersionId, int Number, RoundWinModel Model, int OwnTestMatches)
+/// <summary>The version switched on today. <paramref name="OwnTestMatches"/> says how many of our matches it was checked
+/// on, <paramref name="OwnMatchesWarning"/> that it did worse on them than the plain table, and
+/// <paramref name="LearnedFromOwnMatches"/> that it is an older version fitted on our matches too.</summary>
+public record ActiveRoundModel(
+	Guid VersionId,
+	int Number,
+	RoundWinModel Model,
+	int OwnTestMatches,
+	bool OwnMatchesWarning,
+	bool LearnedFromOwnMatches)
 {
 	#region Public Methods
 
@@ -23,15 +31,25 @@ public record ActiveRoundModel(Guid VersionId, int Number, RoundWinModel Model, 
 			return null;
 		}
 
-		return new ActiveRoundModel(version.Id, version.Number, model.Value, ReadEvaluation(version.EvaluationJson)?.TestOwnMatches ?? 0);
+		var evaluation = ReadEvaluation(version.EvaluationJson);
+		return new ActiveRoundModel(
+			version.Id,
+			version.Number,
+			model.Value,
+			evaluation?.TestOwnMatches ?? 0,
+			evaluation?.Criteria.Any(c => c.Check == GateCheck.OwnMatches && c.Status == GateStatus.Warning) ?? false,
+			version.OwnMatchCount > 0);
 	}
 
-	/// <summary>The stored test results; null when they cannot be read.</summary>
+	/// <summary>The stored test results; null when they cannot be read or lack the conditions.</summary>
 	public static ModelEvaluation? ReadEvaluation(string json)
 	{
 		try
 		{
-			return JsonSerializer.Deserialize<ModelEvaluation>(json, RoundModelJson.Options);
+			return JsonSerializer.Deserialize<ModelEvaluation>(json, RoundModelJson.Options) is
+			{ Criteria: not null, Calibration: not null } evaluation
+				? evaluation
+				: null;
 		}
 		catch (JsonException)
 		{

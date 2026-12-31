@@ -9,6 +9,7 @@ using HarnasHub.Infrastructure.Jobs;
 using HarnasHub.Infrastructure.Notifications;
 using HarnasHub.Infrastructure.Security;
 using HarnasHub.Infrastructure.Storage;
+using HarnasHub.Infrastructure.Voice;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,6 +63,7 @@ public static class DependencyInjection
 		services.AddHostedService<StorageCleanupService>();
 		services.AddHostedService<PlayerMetricBackfillService>();
 		services.AddHostedService<ProBenchmarkRecalculationService>();
+		services.AddHostedService<TeamStatsBackfillService>();
 
 		// Without Faceit:ApiKey the client reports IsConfigured = false and the sync service exits at once — the app still starts.
 		services.AddHttpClient<IFaceitClient, FaceitClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
@@ -96,6 +98,12 @@ public static class DependencyInjection
 			provider.GetRequiredService<ILogger<OwnershipGuardedStorage>>()));
 		services.AddSingleton<IPlayerKeyLock, PlayerKeyLock>();
 		services.AddSingleton<IPlayerKeyProvider, StoragePlayerKeyProvider>();
+
+		// Without VoiceRecording:BotToken the service exits at once and reports why; nothing connects to Discord.
+		services.Configure<VoiceRecordingSettings>(configuration.GetSection(VoiceRecordingSettings.SectionName));
+		services.AddSingleton<VoiceRecordingService>();
+		services.AddSingleton<IVoiceRecorder>(provider => provider.GetRequiredService<VoiceRecordingService>());
+		services.AddHostedService(provider => provider.GetRequiredService<VoiceRecordingService>());
 
 		return services;
 	}

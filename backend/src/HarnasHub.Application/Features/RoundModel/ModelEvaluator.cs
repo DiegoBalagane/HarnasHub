@@ -16,23 +16,26 @@ public static partial class ModelEvaluator
 
 	#region Public Methods
 
-	/// <summary>Scores <paramref name="model"/> (null when there was nothing to train on) on <paramref name="test"/>.
-	/// <paramref name="matchCount"/> and <paramref name="roundCount"/> describe all the data, both parts.</summary>
+	/// <summary>Scores <paramref name="model"/> (null when there was nothing to train on) on the pro <paramref name="test"/>
+	/// matches, and separately on all of <paramref name="own"/>. <paramref name="matchCount"/> and
+	/// <paramref name="roundCount"/> describe all the pro data, both parts.</summary>
 	public static ModelEvaluation Evaluate(
 		RoundWinModel? model,
 		IReadOnlyList<RoundModelMatch> test,
+		IReadOnlyList<RoundModelMatch> own,
 		RoundWinModel? active,
+		bool activeLearnedFromOwnMatches,
 		int matchCount,
 		int roundCount,
 		CancellationToken cancellationToken)
 	{
 		var activeUsable = active is { IsCompatible: true } ? active : null;
 		var rounds = model is null ? [] : Score(model, activeUsable, test, cancellationToken);
-		var own = rounds.Where(r => r.IsOwn).ToList();
+		var ownRounds = model is null ? [] : Score(model, null, own, cancellationToken);
 
 		var result = new ModelEvaluation(
 			test.Count,
-			test.Count(m => m.IsOwn),
+			own.Count,
 			rounds.Count,
 			Mean(rounds, r => r.Model),
 			Mean(rounds, r => r.Baseline),
@@ -40,8 +43,8 @@ public static partial class ModelEvaluator
 			Difference(rounds, r => r.Model - r.Baseline, cancellationToken),
 			Difference(rounds, r => r.Model - r.Constant, cancellationToken),
 			null,
-			Mean(own, r => r.Model),
-			Mean(own, r => r.Baseline),
+			Mean(ownRounds, r => r.Model),
+			Mean(ownRounds, r => r.Baseline),
 			activeUsable is null ? null : Mean(rounds, r => r.Active),
 			Calibrate(rounds),
 			[]);
@@ -49,7 +52,10 @@ public static partial class ModelEvaluator
 		result = result with { CalibrationError = CalibrationError(result.Calibration) };
 		var series = rounds.Select(r => r.SeriesKey).Distinct().Count();
 
-		return result with { Criteria = Judge(result, series, matchCount, roundCount, active is not null) };
+		return result with
+		{
+			Criteria = Judge(result, series, matchCount, roundCount, active is not null, activeLearnedFromOwnMatches)
+		};
 	}
 
 	#endregion
@@ -75,7 +81,6 @@ public static partial class ModelEvaluator
 				var predictions = states.Select(model.PredictTerroristWin).ToList();
 				rounds.Add(new ScoredRound(
 					match.SeriesKey,
-					match.IsOwn,
 					won,
 					predictions,
 					predictions.Average(p => Loss(p, won)),
@@ -159,7 +164,6 @@ public static partial class ModelEvaluator
 
 	private sealed record ScoredRound(
 		string SeriesKey,
-		bool IsOwn,
 		bool Won,
 		List<double> Predictions,
 		double Model,

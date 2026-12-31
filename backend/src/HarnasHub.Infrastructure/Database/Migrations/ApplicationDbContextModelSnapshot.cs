@@ -1139,6 +1139,45 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("OpponentReportSnapshots", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.PlaybookRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MapName")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Topic")
+                        .IsUnique()
+                        .HasFilter("\"MapName\" IS NULL");
+
+                    b.HasIndex("MapName", "Topic")
+                        .IsUnique()
+                        .HasFilter("\"MapName\" IS NOT NULL");
+
+                    b.ToTable("PlaybookRules", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.PlayerAvailabilityDay", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1381,6 +1420,63 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ProBenchmarks", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.ProTeamBenchmark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Demos")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("High")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Low")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("MapName")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Measure")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Numerator")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Observations")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Samples")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Series")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<bool>("SmallSample")
+                        .HasColumnType("boolean");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Variant")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProTeamBenchmarks", (string)null);
                 });
 
             modelBuilder.Entity("HarnasHub.Core.Entities.ReadReceipt", b =>
@@ -1955,6 +2051,12 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("TeamStatsJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("TeamStatsVersion")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TimelineObjectKey")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -2158,6 +2260,153 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("Vacations", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.VoiceRecording", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChannelId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ChannelName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("EndedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<List<int>>("Gaps")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<bool>("HasQualityIssues")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("KeepForever")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastSegmentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<List<Guid>>("LinkedMatchIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<string>("NoticeMessageId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("StartedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("StartedAtUtc");
+
+                    b.ToTable("VoiceRecordings", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.VoiceSpeaker", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Alias")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("DiscordId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("DiscordName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiscordId")
+                        .IsUnique();
+
+                    b.ToTable("VoiceSpeakers", (string)null);
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.VoiceTrack", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Alias")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LostPackets")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ObjectKey")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Packets")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RecordingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("SpeakerId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<List<int>>("Speech")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SpeakerId");
+
+                    b.HasIndex("RecordingId", "SpeakerId")
+                        .IsUnique();
+
+                    b.ToTable("VoiceTracks", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.FaceitMatchPlayerStat", b =>
                 {
                     b.HasOne("HarnasHub.Core.Entities.FaceitMatch", null)
@@ -2263,6 +2512,21 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         });
 
                     b.Navigation("Lineup");
+                });
+
+            modelBuilder.Entity("HarnasHub.Core.Entities.VoiceTrack", b =>
+                {
+                    b.HasOne("HarnasHub.Core.Entities.VoiceRecording", null)
+                        .WithMany()
+                        .HasForeignKey("RecordingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HarnasHub.Core.Entities.VoiceSpeaker", null)
+                        .WithMany()
+                        .HasForeignKey("SpeakerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("HarnasHub.Core.Entities.Tactic", b =>

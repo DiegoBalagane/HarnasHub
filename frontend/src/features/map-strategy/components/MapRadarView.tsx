@@ -1,53 +1,38 @@
-import { useState } from 'react'
 import type { MapSide, SidedMapPosition } from '../../../services/mapStrategyApi'
 import type { MapName } from '../../../services/nadesApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { useMapPositions, useMapTextAnnotations } from '../hooks/useMapStrategy'
-import { mapSideLabels, mapSides, sharedAnnotationSide, sideStyles } from '../labels'
+import { mapSides, sharedAnnotationSide, sideStyles } from '../labels'
 import { pinColorFor } from '../pinColors'
 import { pinColorSwatch, teamRoleLabels } from '../../roster/labels'
 import { AddPositionControl } from './AddPositionControl'
 import { AddTextAnnotationControl } from './AddTextAnnotationControl'
 import { MapRadar } from './MapRadar'
-import { SegmentedControl } from '../../../components/ui/SegmentedControl'
 import { SectionLoading, SectionError } from '../../../components/ui/SectionStates'
 
 interface MapRadarViewProps {
   mapName: MapName
+  side: MapSide
 }
 
 /** Per-map starting-position board: text callouts (spots) are shared by both sides and always visible, while player pins
- * belong to one side — the "Strona" control shows that side's pins and is also the side new pins are saved to. */
-export function MapRadarView({ mapName }: MapRadarViewProps) {
-  const [editSide, setEditSide] = useState<MapSide>('CT')
+ * belong to one side — the `side` shown is also the side new pins are saved to. */
+export function MapRadarView({ mapName, side }: MapRadarViewProps) {
   const { data: positions, isLoading, isError } = useMapPositions(mapName)
   const annotations = useMapTextAnnotations(mapName)
   const canEdit = useIsCoachOrManager()
-  const sidePositions = (positions ?? []).filter((position) => position.side === editSide)
+  const userId = useAuthStore((state) => state.userId)
+  const sidePositions = (positions ?? []).filter((position) => position.side === side)
 
   return (
     <section className="flex w-full flex-col gap-4">
-      <div
-        className="flex flex-wrap items-center gap-3 text-sm text-text-muted"
-        title={mapSideLabels[editSide]}
-      >
-        <span>Strona:</span>
-        <SegmentedControl
-          label="Strona"
-          options={mapSides.map((side) => ({ id: side, label: side }))}
-          value={editSide}
-          onChange={setEditSide}
-        />
-      </div>
-
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2">
           <AddPositionControl
             mapName={mapName}
-            side={editSide}
-            placedUserIds={(positions ?? [])
-              .filter((position) => position.side === editSide)
-              .map((position) => position.userId)}
+            side={side}
+            placedUserIds={sidePositions.map((position) => position.userId)}
           />
           <AddTextAnnotationControl mapName={mapName} side={sharedAnnotationSide} />
         </div>
@@ -58,19 +43,31 @@ export function MapRadarView({ mapName }: MapRadarViewProps) {
 
       {positions && (
         <>
-          <MapRadar mapName={mapName} positions={sidePositions} annotations={annotations} canEdit={canEdit} />
+          <MapRadar
+            mapName={mapName}
+            positions={sidePositions}
+            annotations={annotations}
+            canEdit={canEdit}
+            ownUserId={userId}
+          />
 
           <MapLegend positions={sidePositions} />
 
           <p className="text-xs text-text-subtle">
-            {sidePositions.length === 0
-              ? `Nikt nie ma jeszcze pozycji na stronie ${editSide} na tej mapie.`
-              : canEdit
-                ? 'Przeciągnij pinezkę lub notatkę, aby zmienić pozycję (pinezka zapisuje się na swojej stronie), kliknij, aby edytować. Kółkiem myszy przybliżysz mapę.'
-                : 'Najedź na pinezkę, aby zobaczyć zawodnika i jego rolę. Kółkiem myszy przybliżysz mapę.'}
+            {sidePositions.length === 0 ? (
+              `Nikt nie ma jeszcze pozycji na stronie ${side} na tej mapie.`
+            ) : (
+              <>
+                {canEdit
+                  ? 'Przeciągnij pinezkę lub notatkę, aby zmienić pozycję (pinezka zapisuje się na swojej stronie), kliknij, aby edytować.'
+                  : 'Kto gdzie stoi i co robi, opisuje lista pod radarem.'}
+                {/* A touch screen has no wheel. */}
+                <span className="pointer-coarse:hidden"> Kółkiem myszy przybliżysz mapę.</span>
+              </>
+            )}
           </p>
 
-          <PositionNotesList positions={sidePositions} />
+          <PositionNotesList positions={sidePositions} ownUserId={userId} />
         </>
       )}
     </section>
@@ -102,24 +99,33 @@ function MapLegend({ positions }: { positions: SidedMapPosition[] }) {
   )
 }
 
-/** Readable list of every position's instruction note — the tiny dot on the pin is easy to miss, especially on a phone. */
-function PositionNotesList({ positions }: { positions: SidedMapPosition[] }) {
-  const withNotes = positions.filter((position) => position.note)
+/** Every named or described position, mine first — a pin's tooltip does not exist on a phone. */
+function PositionNotesList({
+  positions,
+  ownUserId,
+}: {
+  positions: SidedMapPosition[]
+  ownUserId: string | null
+}) {
+  const described = positions
+    .filter((position) => position.label || position.note)
+    .sort((a, b) => Number(b.userId === ownUserId) - Number(a.userId === ownUserId))
 
-  if (withNotes.length === 0) {
+  if (described.length === 0) {
     return null
   }
 
   return (
-    <ul className="flex flex-col gap-2">
-      {withNotes.map((position) => (
+    <ul aria-label="Opisy pozycji" className="flex flex-col gap-2">
+      {described.map((position) => (
         <li key={position.id} className="rounded-lg bg-surface-card px-3 py-2 text-sm">
           <span className={`mr-2 text-xs font-bold ${sideStyles[position.side].text}`}>{position.side}</span>
           <span className="font-medium text-text">{position.inGameNickname ?? position.displayName}</span>
           {position.teamRole && (
             <span className="ml-2 text-xs text-text-subtle">({teamRoleLabels[position.teamRole]})</span>
           )}
-          <p className="mt-0.5 text-text-muted">{position.note}</p>
+          {position.label && <p className="mt-0.5 font-medium break-words">{position.label}</p>}
+          {position.note && <p className="mt-0.5 break-words text-text-muted">{position.note}</p>}
         </li>
       ))}
     </ul>

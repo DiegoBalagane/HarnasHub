@@ -65,6 +65,7 @@ function mock(data: Partial<ProDemos> = {}, values: ProBenchmarks = benchmarks) 
     ...data,
   })
   vi.spyOn(proDemosApi, 'getBenchmarks').mockResolvedValue(values)
+  vi.spyOn(proDemosApi, 'getCoverage').mockResolvedValue({ goal: 15, pendingDemos: 0, maps: [] })
 }
 
 describe('ProDemosTab', () => {
@@ -137,14 +138,14 @@ describe('ProDemosTab', () => {
     const row = (name: string) => screen.getByRole('rowheader', { name }).closest('tr')!
     expect(within(row('KAST (T)')).getByText('74%')).toBeInTheDocument()
     expect(within(row('KAST (T)')).getByText('70%–78%')).toBeInTheDocument()
-    expect(row("Retake'i (T)")).toHaveTextContent('za mało prób (2 z 5 graczy)')
+    expect(row("Retake'i (T)")).toHaveTextContent('za mało przypadków (2 z 5 graczy)')
   })
 
   it('marks a value from a small sample with text', () => {
     const small = { ...benchmarks.values[0], smallSample: true }
     render(<BenchmarkTable data={{ ...benchmarks, values: [small] }} />)
 
-    expect(screen.getByRole('cell', { name: /74%/ })).toHaveTextContent('mała próba')
+    expect(screen.getByRole('cell', { name: /74%/ })).toHaveTextContent('mało danych')
   })
 
   it('tells missing data in the demos apart from too few events', () => {
@@ -155,21 +156,21 @@ describe('ProDemosTab', () => {
 
     const [first, second] = screen.getAllByRole('row').slice(1)
     expect(first).toHaveTextContent('brak danych w demkach')
-    expect(second).toHaveTextContent('za mało prób (razem 33)')
-    expect(screen.queryByText('mała próba')).not.toBeInTheDocument()
+    expect(second).toHaveTextContent('za mało przypadków (razem 33)')
+    expect(screen.queryByText('mało danych')).not.toBeInTheDocument()
   })
 
   it('takes the limits of the small sample from the API', () => {
     render(<BenchmarkTable data={{ ...benchmarks, minimumPlayerSample: 7, minimumTotalSample: 55 }} />)
 
-    expect(screen.getByText(/z małej próby/)).toHaveTextContent('po co najmniej 7 prób i 55 prób razem')
+    expect(screen.getByText(/Policzone z/)).toHaveTextContent('po co najmniej 7 przypadków i 55 razem')
   })
 
   it('says a row without a small level lacks players with a full sample', () => {
     const zone = { ...benchmarks.values[1], metric: 'RepeatedDeathZone', minimumSample: 30, players: 1 }
     render(<BenchmarkTable data={{ ...benchmarks, values: [zone] }} />)
 
-    expect(screen.getAllByRole('row')[1]).toHaveTextContent('za mało graczy z pełną próbą (1 z 5)')
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('za mało graczy z pełnymi danymi (1 z 5)')
   })
 
   it('has no role card or role filter', async () => {

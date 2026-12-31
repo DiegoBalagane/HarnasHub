@@ -83,7 +83,9 @@ public class ModelPanelHandlerTests
 		var second = Version(2);
 		var failed = Version(3, passed: false);
 		var outdated = Version(4, featureVersion: RoundFeatures.Version + 1);
-		dbContext.RoundModelVersions.AddRange(first, second, failed, outdated);
+		var learnedFromUs = Version(5);
+		learnedFromUs.OwnMatchCount = 2;
+		dbContext.RoundModelVersions.AddRange(first, second, failed, outdated, learnedFromUs);
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 		var handler = new ActivateModelVersionHandler(dbContext, NullLogger<ActivateModelVersionHandler>.Instance);
 		async Task<string?> Activate(Guid id) =>
@@ -96,6 +98,7 @@ public class ModelPanelHandlerTests
 		Assert.Equal("RoundModel.VersionNotPassed", await Activate(failed.Id));
 		Assert.Equal("RoundModel.FeatureVersionMismatch", await Activate(outdated.Id));
 		Assert.Equal("RoundModel.VersionNotFound", await Activate(Guid.NewGuid()));
+		Assert.Equal("RoundModel.LearnedFromOwnMatches", await Activate(learnedFromUs.Id));
 		Assert.Equal(second.Id, (await dbContext.RoundModelVersions.SingleAsync(v => v.IsActive)).Id);
 		Assert.Equal(2, (await ActiveRoundModel.LoadAsync(dbContext, CancellationToken.None))!.Number);
 
@@ -145,7 +148,7 @@ public class ModelPanelHandlerTests
 
 	private static RoundModelVersion Version(int number, bool passed = true, int? featureVersion = null)
 	{
-		var model = RoundModelTraining.Run(SyntheticMatches.Create(4, rounds: 2), DataSplit.Empty, null, null, CancellationToken.None).Model!;
+		var model = RoundModelTraining.Run(SyntheticMatches.Create(4, rounds: 2), [], DataSplit.Empty, null, false, null, CancellationToken.None).Model!;
 		return new RoundModelVersion
 		{
 			Id = Guid.NewGuid(),

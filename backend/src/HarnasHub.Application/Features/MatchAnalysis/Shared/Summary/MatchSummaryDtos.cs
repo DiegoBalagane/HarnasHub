@@ -1,6 +1,6 @@
 #region Usings
 
-using HarnasHub.Application.Features.ProBenchmarks.Shared;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 
 #endregion
 
@@ -22,8 +22,11 @@ public record MatchSummaryDto(
 	IReadOnlyList<SummaryInsightDto> WentBadly,
 	IReadOnlyList<PracticeItemDto> Practice)
 {
-	/// <summary>Our shares in this match next to the pro reference values; empty when there is nothing to compare.</summary>
-	public IReadOnlyList<ProComparisonDto> ProComparisons { get; init; } = [];
+	/// <summary>Our team next to pro teams, measure by measure, including the ones without a verdict.</summary>
+	public IReadOnlyList<ProTeamComparison> Comparisons { get; init; } = [];
+
+	/// <summary>Which pro demos the match is compared with.</summary>
+	public ProStatusDto? ProStatus { get; init; }
 }
 
 /// <summary>A ranked insight with the rounds behind it, its ranking weight and the ratings that produced the weight.</summary>
@@ -37,6 +40,9 @@ public record SummaryInsightDto(
 	double Weight,
 	InsightRatingTally Ratings)
 {
+	/// <summary>The comparison with pro teams the observation comes from; null for a plain fact.</summary>
+	public ProTeamComparison? Comparison { get; init; }
+
 	/// <summary>The observation rests on too few cases to be trusted on its own.</summary>
 	public bool IsSmallSample => SampleSize > 0 && SampleSize < MatchInsightRules.SmallSampleSize;
 }

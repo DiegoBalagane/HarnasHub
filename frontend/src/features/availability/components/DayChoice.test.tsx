@@ -44,7 +44,7 @@ describe('DayChoice', () => {
     )
     renderWithProviders(<Harness />)
 
-    const off = await screen.findByRole('radio', { name: 'Nie gram' })
+    const off = await screen.findByRole('radio', { name: 'Niedostępny' })
     await userEvent.click(off)
     await waitFor(() => expect(off).toBeChecked())
 
@@ -68,17 +68,47 @@ describe('DayChoice', () => {
     )
     renderWithProviders(<Harness />)
 
-    await userEvent.click(await screen.findByRole('radio', { name: 'Nie gram' }))
-    await userEvent.click(screen.getByRole('radio', { name: 'Częściowo' }))
+    await userEvent.click(await screen.findByRole('radio', { name: 'Niedostępny' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Dostępny' }))
+    await userEvent.click(screen.getByRole('button', { name: '18–22' }))
     await waitFor(() => expect(pending).toHaveLength(1))
     pending[0](json({ title: 'boom' }, 500))
     await waitFor(() => expect(pending).toHaveLength(2))
-    expect(screen.getByRole('radio', { name: 'Częściowo' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Dostępny' })).toBeChecked()
 
     saved = 'PartiallyAvailable'
     pending[1](json({}))
 
-    await waitFor(() => expect(screen.getByRole('radio', { name: 'Częściowo' })).toBeChecked())
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Dostępny' })).toBeChecked())
+  })
+
+  it('saves "Dostępny" only with hours or the whole day', async () => {
+    useAuthStore.setState({ userId: 'me' })
+    const posts: unknown[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: unknown, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          posts.push(JSON.parse(String(init.body)))
+          return Promise.resolve(json({}))
+        }
+        const day = { ...week.members[0].days[0], status: 'NotSet' }
+        return Promise.resolve(json({ members: [{ userId: 'me', days: [day] }] }))
+      }),
+    )
+    renderWithProviders(<Harness />)
+
+    await userEvent.click(await screen.findByRole('radio', { name: 'Dostępny' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Niezapisane')
+    await userEvent.click(screen.getByRole('button', { name: 'Anuluj' }))
+    expect(screen.queryByRole('checkbox', { name: 'Cały dzień' })).not.toBeInTheDocument()
+    expect(posts).toHaveLength(0)
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Dostępny' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Cały dzień' }))
+
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ status: 'Available', availableFromLocal: null })
   })
 
   it('opens the note field only on request and shows a saved note as text', async () => {

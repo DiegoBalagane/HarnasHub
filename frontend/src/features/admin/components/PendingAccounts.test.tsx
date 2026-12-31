@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { TeamMember } from '../../../services/rosterApi'
 import { renderWithProviders } from '../../../test/renderWithProviders'
+import { ConfirmHost } from '../../../components/ConfirmHost'
 import { PendingAccounts } from './PendingAccounts'
 
 const guest: TeamMember = {
@@ -49,11 +50,18 @@ describe('PendingAccounts', () => {
     })
   })
 
-  it('grants the Manager level', async () => {
+  it('grants the Manager level only after a confirmation', async () => {
     const fetchMock = stubFetch()
-    renderWithProviders(<PendingAccounts />)
+    renderWithProviders(
+      <>
+        <PendingAccounts />
+        <ConfirmHost />
+      </>,
+    )
 
     await userEvent.click(await screen.findByRole('button', { name: 'Nadaj: Manager' }))
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false)
+    await userEvent.click(screen.getByRole('button', { name: 'Nadaj' }))
 
     await waitFor(() => {
       const patch = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH')

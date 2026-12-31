@@ -20,7 +20,7 @@ export function PinColorSettings() {
         <h2 className="font-semibold">Kolor pinezki na mapie</h2>
         <p className="text-sm text-text-muted">
           Zapisuje się od razu. Wybrany: {me.pinColor ? pinColorLabels[me.pinColor] : 'brak'}. Pinezkę widać w
-          Playbook → Pozycje.
+          Playbook → Mapa.
         </p>
       </div>
       <PinColorPicker value={me.pinColor} onChange={(color) => updatePinColor.mutate(color)} />

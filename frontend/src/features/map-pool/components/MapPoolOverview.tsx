@@ -12,8 +12,8 @@ import { MapPoolCard } from './MapPoolCard'
 import { MapPoolEntryForm } from './MapPoolEntryForm'
 
 interface MapPoolOverviewProps {
-  /** When set, only this map's card is shown; otherwise the whole pool. */
-  mapName?: MapName
+  /** Opens the map picked on its card. */
+  onSelectMap: (map: MapName) => void
 }
 
 const categoryOptions = [
@@ -22,13 +22,12 @@ const categoryOptions = [
 ] satisfies { id: MatchCategory | ''; label: string }[]
 
 /** The team's map pool: each map's status (pick/playable/learning/ban) next to how the team actually does on it. */
-export function MapPoolOverview({ mapName }: MapPoolOverviewProps) {
+export function MapPoolOverview({ onSelectMap }: MapPoolOverviewProps) {
   const canManage = useIsCoachOrManager()
   const [category, setCategory] = useState<MatchCategory | ''>('')
   const [editing, setEditing] = useState<MapPoolMap | null>(null)
   const { data: maps, isLoading, isError } = useMapPool(category || undefined)
   const handleEdit = useCallback((map: MapPoolMap) => setEditing(map), [])
-  const visibleMaps = mapName ? maps?.filter((map) => map.mapName === mapName) : maps
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -44,8 +43,14 @@ export function MapPoolOverview({ mapName }: MapPoolOverviewProps) {
       {isError && <SectionError message="Nie udało się pobrać puli map." />}
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {visibleMaps?.map((map) => (
-          <MapPoolCard key={map.mapName} map={map} canManage={canManage} onEdit={handleEdit} />
+        {maps?.map((map) => (
+          <MapPoolCard
+            key={map.mapName}
+            map={map}
+            canManage={canManage}
+            onEdit={handleEdit}
+            onSelect={onSelectMap}
+          />
         ))}
       </ul>
 

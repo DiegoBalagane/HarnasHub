@@ -114,6 +114,12 @@ describe('KeyMomentsPanel', () => {
     expect(approve).toHaveBeenCalledWith('m1', 'abc', ['r14-3'])
   })
 
+  it('warns when the model does worse on our matches than a plain table', async () => {
+    show(ready({ ownMatchesWarning: true }))
+
+    expect(await screen.findByText(/myli się bardziej niż prosta tabela/)).toBeInTheDocument()
+  })
+
   it('takes a shared choice back', async () => {
     const revoke = vi.spyOn(keyMomentsApi, 'revoke').mockResolvedValue()
     show(

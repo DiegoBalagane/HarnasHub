@@ -110,6 +110,7 @@ export const API_ENDPOINTS = {
       demoById: (id: string) => `/api/admin/pro-demos/${id}`,
       failedJob: (jobId: string) => `/api/admin/pro-demos/failed/${jobId}`,
       benchmarks: '/api/admin/pro-demos/benchmarks',
+      coverage: '/api/admin/pro-demos/coverage',
     },
     model: {
       demos: '/api/admin/model/demos',
@@ -120,6 +121,15 @@ export const API_ENDPOINTS = {
       activate: (id: string) => `/api/admin/model/versions/${id}/activate`,
       deactivate: '/api/admin/model/versions/deactivate',
     },
+  },
+  voice: {
+    status: '/api/voice/status',
+    recordings: '/api/voice/recordings',
+    recordingById: (id: string) => `/api/voice/recordings/${id}`,
+    stop: '/api/voice/recordings/stop',
+    trackById: (id: string) => `/api/voice/tracks/${id}`,
+    speakerById: (id: string) => `/api/voice/speakers/${id}`,
+    myTracks: '/api/voice/my-tracks',
   },
   dashboard: '/api/dashboard',
   goals: {
@@ -165,6 +175,8 @@ export const API_ENDPOINTS = {
   keyMomentsApproval: (matchResultId: string) => `/api/results/${matchResultId}/key-moments/approval`,
   excludeAnalysisPlayer: (matchResultId: string) => `/api/results/${matchResultId}/analysis/exclude`,
   includeAnalysisPlayer: (matchResultId: string) => `/api/results/${matchResultId}/analysis/include`,
+  proStatus: (mapName: string | null | undefined) =>
+    mapName ? `/api/pro-status?map=${mapName}` : '/api/pro-status',
   mapAnalytics: (mapName: string) => `/api/maps/${mapName}/analytics`,
   insightRatings: (matchResultId: string) => `/api/results/${matchResultId}/insight-ratings`,
   insightRating: (matchResultId: string, key: string) =>
@@ -210,6 +222,10 @@ export const API_ENDPOINTS = {
     effectiveness: (mapName: string) => `/api/tactics/effectiveness?mapName=${mapName}`,
     myTasks: (mapName?: string) =>
       mapName ? `/api/tactics/my-tasks?mapName=${mapName}` : '/api/tactics/my-tasks',
+  },
+  playbookRules: {
+    list: (mapName: string) => `/api/playbook-rules?mapName=${mapName}`,
+    set: '/api/playbook-rules',
   },
   analysisBoards: {
     list: (mapName?: string) =>
@@ -325,6 +341,8 @@ export const BEST_PLAYS_SETTINGS = {
 export const STORAGE_KEYS = {
   /** Which generated results were already saved to the Playbook, kept for the browser tab. */
   savedPlays: 'harnashub.savedPlays',
+  /** Map last looked at in the Playbook, where a visit without an address starts. */
+  playbookMap: 'harnashub.playbookMap',
   /** Token kept by versions before the session cookie; removed once the cookie takes over. */
   accessToken: 'harnashub.accessToken',
   /** Profile of the signed-in account (no secrets). */

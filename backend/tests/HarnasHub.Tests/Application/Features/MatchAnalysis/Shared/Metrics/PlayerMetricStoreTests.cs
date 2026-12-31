@@ -97,7 +97,7 @@ public class PlayerMetricStoreTests
 		_db.Users.Add(user);
 		await _db.SaveChangesAsync(CancellationToken.None);
 
-		await new DeleteTeamMemberHandler(_db, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier())
+		await new DeleteTeamMemberHandler(_db, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier(), new TestFileStorage(), new TestStorageOwnership())
 			.Handle(new DeleteTeamMemberCommand(user.Id), CancellationToken.None);
 
 		Assert.Equal([2L], _db.PlayerMatchMetrics.Select(m => m.SteamId64).Distinct().ToList());

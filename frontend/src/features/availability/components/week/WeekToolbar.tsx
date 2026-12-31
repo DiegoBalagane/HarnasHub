@@ -12,8 +12,8 @@ const tabs = [
 ] as const
 
 const legendDots = [
-  { label: dayStatusLabels.Available, className: 'bg-success-500' },
-  { label: dayStatusLabels.PartiallyAvailable, className: 'bg-warning-500' },
+  { label: `${dayStatusLabels.Available}, cały dzień`, className: 'bg-success-500' },
+  { label: `${dayStatusLabels.PartiallyAvailable} w godzinach`, className: 'bg-warning-500' },
   { label: 'Urlop', className: 'bg-status-vacation' },
   { label: dayStatusLabels.Off, className: 'bg-control-border' },
   { label: dayStatusLabels.NotSet, className: 'border border-dashed border-control-border' },
@@ -52,7 +52,7 @@ export function WeekToolbar({
         <span className="min-w-24 text-center text-sm font-medium">{rangeLabel}</span>
         <IconButton icon="chevronRight" label="Następny tydzień" disabled={!canGoForward} onClick={onNext} />
         {tab === 'upcoming' && (
-          <Button size="sm" variant="secondary" onClick={onToday}>
+          <Button variant="secondary" onClick={onToday}>
             Dziś
           </Button>
         )}

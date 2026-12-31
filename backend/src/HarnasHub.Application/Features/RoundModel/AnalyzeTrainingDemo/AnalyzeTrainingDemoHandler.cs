@@ -8,6 +8,7 @@ using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Metrics;
 using HarnasHub.Application.Features.ProBenchmarks.Shared;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Application.Features.RoundModel.Shared;
 using HarnasHub.Core.Entities;
 using MediatR;
@@ -150,8 +151,10 @@ public class AnalyzeTrainingDemoHandler(
 
 		// From the real timeline, before anonymisation; only keyed player numbers are kept.
 		string? metricsJson = null;
+		string? teamStatsJson = null;
 		if (ProDemoMetrics.UnusableReason(timeline) is null)
 		{
+			teamStatsJson = TeamStatsJson.Serialize(timeline);
 			var hasMetrics = await dbContext.TrainingDemos.AnyAsync(d => d.PlayerMetricsJson != null, cancellationToken);
 			if (await playerKeys.GetHasherAsync(!hasMetrics, cancellationToken) is not { } hash)
 			{
@@ -177,6 +180,8 @@ public class AnalyzeTrainingDemoHandler(
 			GameSignature = signature,
 			SeriesKey = RoundModelKeys.SeriesKey(timeline),
 			PlayerMetricsJson = metricsJson,
+			TeamStatsJson = teamStatsJson,
+			TeamStatsVersion = TeamStatsJson.Version,
 			CreatedByUserId = currentUser.UserId,
 			CreatedAtUtc = DateTime.UtcNow
 		};
@@ -239,6 +244,11 @@ public class AnalyzeTrainingDemoHandler(
 		{
 			MatchPlayerMetrics added = ProMetricsJson.Deserialize(demo.MapName, json);
 			await ProBenchmarkStore.RecalculateAsync(dbContext, cancellationToken, added: added);
+		}
+
+		if (demo.TeamStatsJson is not null)
+		{
+			await TeamBenchmarkStore.RecalculateAsync(dbContext, cancellationToken, added: demo);
 		}
 
 		dbContext.TrainingDemos.Add(demo);

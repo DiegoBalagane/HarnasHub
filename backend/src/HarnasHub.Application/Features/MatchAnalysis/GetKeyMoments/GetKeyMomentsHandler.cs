@@ -82,7 +82,8 @@ public class GetKeyMomentsHandler(
 				current?.ApprovedAtUtc,
 				approverName,
 				current is null ? [] : analysis.Moments.Select(m => m.Id).Except(current.MomentIds).ToList(),
-				state.Value.TestedOnOwnMatches));
+				state.Value.TestedOnOwnMatches,
+				state.Value.OwnMatchesWarning));
 	}
 
 	#endregion

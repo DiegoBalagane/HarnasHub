@@ -1,3 +1,9 @@
+#region Usings
+
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
+
+#endregion
+
 namespace HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
 
 /// <summary>Rounds won out of rounds played.</summary>
@@ -37,4 +43,11 @@ public record MapAnalyticsDto(
 	IReadOnlyList<MapOpeningZoneDto> Openings,
 	MapTradesDto Trades,
 	IReadOnlyList<MapClutcherDto> TopClutchers,
-	IReadOnlyList<MatchInsightDto> Insights);
+	IReadOnlyList<MatchInsightDto> Insights)
+{
+	/// <summary>Our team over these matches next to pro teams, measure by measure.</summary>
+	public IReadOnlyList<ProTeamComparison> Comparisons { get; init; } = [];
+
+	/// <summary>Which pro demos the map is compared with.</summary>
+	public ProStatusDto? ProStatus { get; init; }
+}

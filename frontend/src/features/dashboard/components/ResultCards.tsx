@@ -52,7 +52,7 @@ export function FormCard({ summary, latest }: FormCardProps) {
       {latest && (
         <Link to="/stats" className={rowClass}>
           <span className="text-sm text-text-muted">Skuteczność drużyny ({recordLabel(latest)})</span>
-          <span className="font-semibold">{latest.winRatePercentage.toFixed(0)}%</span>
+          <span className="shrink-0 font-semibold">{latest.winRatePercentage.toFixed(0)}%</span>
         </Link>
       )}
       {mine && (
@@ -60,9 +60,9 @@ export function FormCard({ summary, latest }: FormCardProps) {
           <span className="text-sm text-text-muted">
             {mine.matchesCounted === 1
               ? 'Twoja ocena HarnasHub z ostatniego meczu'
-              : `Twój rating z ostatnich ${mine.matchesCounted} meczów`}
+              : `Twoja ocena HarnasHub z ostatnich ${mine.matchesCounted} meczów`}
           </span>
-          <span className="font-semibold">{mine.avgRating.toFixed(2)}</span>
+          <span className="shrink-0 font-semibold">{mine.avgRating.toFixed(2)}</span>
         </Link>
       )}
       <Link to="/attendance" className={`${rowClass} text-sm text-text-muted`}>

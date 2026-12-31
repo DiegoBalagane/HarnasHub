@@ -1,7 +1,9 @@
 using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Roster.Shared;
+using HarnasHub.Application.Features.Voice.Shared;
 using HarnasHub.Core.Entities;
+using HarnasHub.Core.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,11 +11,16 @@ namespace HarnasHub.Application.Features.Roster.DeleteTeamMember;
 
 /// <summary>
 /// Handles <see cref="DeleteTeamMemberCommand"/>: permanently removes the account and everything that is only
-/// his (availability, vacations, map pin, secondary roles, tasks assigned to him). Team artifacts he created —
+/// his (availability, vacations, map pin, secondary roles, tasks assigned to him, recordings of his voice). Team artifacts he created —
 /// match results, nade lineups, tactics, training materials, tasks he assigned to others — are left in place
 /// with a dangling creator id, since none of them have a real database foreign key to <c>Users</c>.
 /// </summary>
-public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUserService currentUser, IRealtimeNotifier realtimeNotifier)
+public class DeleteTeamMemberHandler(
+	IApplicationDbContext dbContext,
+	ICurrentUserService currentUser,
+	IRealtimeNotifier realtimeNotifier,
+	IFileStorage fileStorage,
+	IStorageOwnership storageOwnership)
 	: IRequestHandler<DeleteTeamMemberCommand, ErrorOr<Success>>
 {
 	#region Public Methods
@@ -30,6 +37,13 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 		if (user is null)
 		{
 			return RosterErrors.UserNotFound;
+		}
+
+		// First, because it is the only part that can fail halfway: files are gone before anything else changes.
+		var voiceRemoval = await RemoveVoiceAsync(user, cancellationToken);
+		if (voiceRemoval.IsError)
+		{
+			return voiceRemoval.Errors;
 		}
 
 		dbContext.Availabilities.RemoveRange(
@@ -68,6 +82,7 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 		await realtimeNotifier.NotifyAsync("map-strategy", cancellationToken);
 		await realtimeNotifier.NotifyAsync("tasks", cancellationToken);
 		await realtimeNotifier.NotifyAsync("dashboard", cancellationToken);
+		await realtimeNotifier.NotifyAsync("voice", cancellationToken);
 
 		return Result.Success;
 	}
@@ -75,6 +90,45 @@ public class DeleteTeamMemberHandler(IApplicationDbContext dbContext, ICurrentUs
 	#endregion
 
 	#region Private Methods
+
+	/// <summary>Removes everything recorded from his Discord account, and his name from voices that came from other accounts.</summary>
+	private async Task<ErrorOr<Success>> RemoveVoiceAsync(User user, CancellationToken cancellationToken)
+	{
+		var speaker = user.DiscordId is null
+			? null
+			: await dbContext.VoiceSpeakers.FirstOrDefaultAsync(s => s.DiscordId == user.DiscordId, cancellationToken);
+		if (speaker is not null)
+		{
+			var tracks = await dbContext.VoiceTracks.Where(t => t.SpeakerId == speaker.Id).ToListAsync(cancellationToken);
+			var recordingIds = tracks.Select(t => t.RecordingId).ToList();
+			if (await dbContext.VoiceRecordings.AnyAsync(r => recordingIds.Contains(r.Id)
+				&& (r.Status == VoiceRecordingStatus.Recording || r.Status == VoiceRecordingStatus.Finalizing), cancellationToken))
+			{
+				return VoiceErrors.StillRecording;
+			}
+
+			var deletion = await VoiceFiles.DeleteAsync(fileStorage, storageOwnership, tracks, cancellationToken);
+			if (deletion.IsError)
+			{
+				return deletion.Errors;
+			}
+
+			dbContext.VoiceTracks.RemoveRange(tracks);
+			dbContext.VoiceSpeakers.Remove(speaker);
+		}
+
+		foreach (var other in await dbContext.VoiceSpeakers.Where(s => s.UserId == user.Id).ToListAsync(cancellationToken))
+		{
+			other.UserId = null;
+		}
+
+		foreach (var track in await dbContext.VoiceTracks.Where(t => t.UserId == user.Id).ToListAsync(cancellationToken))
+		{
+			track.UserId = null;
+		}
+
+		return Result.Success;
+	}
 
 	/// <summary>Removes his goals, grenade levels and read receipts, and unassigns tactic players, tactic points and round comments.</summary>
 	private async Task RemoveMembershipTracesAsync(Guid userId, CancellationToken cancellationToken)

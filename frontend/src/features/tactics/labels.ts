@@ -4,9 +4,9 @@ import { plural } from '../opponentReport/demoLabels'
 
 export const economyLabels: Record<EconomyType, string> = {
   Eco: 'Eco',
-  ForceBuy: 'Force buy',
-  FullBuy: 'Full buy',
-  AntiEco: 'Anti-eco',
+  ForceBuy: 'Force',
+  FullBuy: 'Full',
+  AntiEco: 'Anty-eco',
   Pistol: 'Pistolówka',
 }
 

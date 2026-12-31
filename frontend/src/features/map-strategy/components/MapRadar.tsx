@@ -25,11 +25,13 @@ interface MapRadarProps {
   annotations: SidedMapTextAnnotation[]
   /** Only Coach/Manager may drag pins/annotations around, edit annotations, or delete either. */
   canEdit: boolean
+  /** The signed-in member, whose pin is marked "TY". */
+  ownUserId: string | null
 }
 
 /** Radar image with the team's pins and text annotations on top; Coach/Manager can drag either, zoom/pan the image
  * with the scroll wheel, and edit or delete annotations. A drag's new spot is saved on pointer-up. */
-export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarProps) {
+export function MapRadar({ mapName, positions, annotations, canEdit, ownUserId }: MapRadarProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const zoom = useMapZoom(viewportRef)
@@ -107,6 +109,7 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
               x={pin.draft?.positionId === position.id ? pin.draft.x : position.x}
               y={pin.draft?.positionId === position.id ? pin.draft.y : position.y}
               canEdit={canEdit}
+              isMine={position.userId === ownUserId}
               isDragging={pin.draft?.positionId === position.id}
               offsetPx={offsets.get(position.id)}
               onDragStart={pin.dragStart}
@@ -139,12 +142,12 @@ export function MapRadar({ mapName, positions, annotations, canEdit }: MapRadarP
         <PositionNoteEditor
           key={editingPosition.id}
           position={editingPosition}
-          onSave={(note) =>
+          onSave={(label, note) =>
             setPlayerPosition.mutate({
               mapName,
               side: editingPosition.side,
               userId: editingPosition.userId,
-              label: editingPosition.label,
+              label,
               x: editingPosition.x,
               y: editingPosition.y,
               note,

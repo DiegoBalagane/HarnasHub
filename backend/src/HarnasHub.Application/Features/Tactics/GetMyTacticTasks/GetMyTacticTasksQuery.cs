@@ -31,4 +31,6 @@ public record MyTacticTaskDto(
 	int? Second,
 	MyTacticTaskKind Kind,
 	string? Description,
-	string? NadeTitle);
+	string? NadeTitle,
+	string Economy,
+	Guid? NadeEntryId);

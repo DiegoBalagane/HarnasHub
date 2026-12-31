@@ -8,7 +8,7 @@ export const lastOptions: { value: number | null; label: string }[] = [
   { value: 5, label: 'Ostatnie 5' },
   { value: 10, label: 'Ostatnie 10' },
   { value: 20, label: 'Ostatnie 20' },
-  { value: null, label: 'Wszystkie' },
+  { value: null, label: 'Wszystkie mecze' },
 ]
 
 /** Percentage (0-100) of part in total, or null when total is 0. */

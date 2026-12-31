@@ -29,6 +29,8 @@ export interface KeyMomentsReview {
   approvedByName: string | null
   hiddenMomentIds: string[]
   testedOnOwnMatches: boolean
+  /** The model does worse on our matches than a plain table. */
+  ownMatchesWarning?: boolean
 }
 
 /** The answer of the key moments read. */

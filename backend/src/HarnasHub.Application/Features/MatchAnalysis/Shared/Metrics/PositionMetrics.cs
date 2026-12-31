@@ -41,6 +41,25 @@ internal static class PositionMetrics
 		}
 	}
 
+	// Whether nobody was close enough to trade this death; null when that cannot be told. A death with a living teammate
+	// whose position is unknown is skipped unless another one was demonstrably close.
+	public static bool? IsAlone(RoundFacts round, int killIndex, long player)
+	{
+		var death = round.Kills[killIndex];
+		if (death.Victim.Position is not { } position)
+		{
+			return null;
+		}
+
+		var mates = round.Members(round.Side(player))
+			.Where(id => id != player && round.AliveAt(id, killIndex))
+			.Select(id => round.Sample(id, death.SecondsIntoRound))
+			.ToList();
+
+		var close = mates.Any(s => s is not null && IsClose(position, s));
+		return close || mates.All(s => s is not null) ? !close : null;
+	}
+
 	#endregion
 
 	#region Private Methods
@@ -67,25 +86,11 @@ internal static class PositionMetrics
 		tally.Add(player, round.Side(player), PlayerMetricId.TradeOpportunitiesUsed, avenged ? 1 : 0);
 	}
 
-	// A death with a living teammate whose position is unknown is skipped unless another one was demonstrably close.
 	private static void Isolation(MetricTally tally, RoundFacts round, int killIndex, long player)
 	{
-		var death = round.Kills[killIndex];
-		if (death.Victim.Position is not { } position)
+		if (IsAlone(round, killIndex, player) is { } alone)
 		{
-			return;
-		}
-
-		var side = round.Side(player);
-		var mates = round.Members(side)
-			.Where(id => id != player && round.AliveAt(id, killIndex))
-			.Select(id => round.Sample(id, death.SecondsIntoRound))
-			.ToList();
-
-		var close = mates.Any(s => s is not null && IsClose(position, s));
-		if (close || mates.All(s => s is not null))
-		{
-			tally.Add(player, side, PlayerMetricId.IsolatedDeaths, close ? 0 : 1);
+			tally.Add(player, round.Side(player), PlayerMetricId.IsolatedDeaths, alone ? 1 : 0);
 		}
 	}
 

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MapPosition, MapTextAnnotation } from '../../../services/mapStrategyApi'
 import { renderWithProviders } from '../../../test/renderWithProviders'
+import { stubRoutes } from '../../../test/stubRoutes'
 import { useAuthStore } from '../../auth/stores/useAuthStore'
 import { MapRadarView } from './MapRadarView'
 
@@ -76,46 +77,45 @@ describe('MapRadarView (shared radar)', () => {
         toJSON: () => ({}),
       }) as DOMRect
   })
-  afterEach(() => useAuthStore.setState({ role: null, isCoach: false }))
+  afterEach(() => useAuthStore.setState({ role: null, isCoach: false, userId: null }))
 
   it("shows only the chosen side's pins while text callouts stay visible for both sides", async () => {
     stubFetch()
-    renderWithProviders(<MapRadarView mapName="Mirage" />)
+    const ct = renderWithProviders(<MapRadarView mapName="Mirage" side="CT" />)
 
-    // CT is the default side: only the CT pin, plus the shared callout.
     expect(await screen.findByTestId('side-badge-c1')).toHaveTextContent('CT')
     expect(screen.queryByTestId('side-badge-t1')).not.toBeInTheDocument()
     expect(screen.getByText('Smoke tu')).toBeInTheDocument()
     expect(within(screen.getByLabelText('Legenda')).getByText('Bravo')).toBeInTheDocument()
 
-    await userEvent.click(
-      within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }),
-    )
+    ct.unmount()
 
-    expect(screen.getByTestId('side-badge-t1')).toHaveTextContent('T')
+    renderWithProviders(<MapRadarView mapName="Mirage" side="T" />)
+
+    expect(await screen.findByTestId('side-badge-t1')).toHaveTextContent('T')
     expect(screen.queryByTestId('side-badge-c1')).not.toBeInTheDocument()
     expect(screen.getByText('Smoke tu')).toBeInTheDocument()
     expect(within(screen.getByLabelText('Legenda')).getByText('Alfa')).toBeInTheDocument()
   })
 
-  it("saves a new placement on the side chosen in 'Strona'", async () => {
+  it('saves a new placement on the side it shows', async () => {
     const fetchMock = stubFetch()
-    renderWithProviders(<MapRadarView mapName="Mirage" />)
+    const ct = renderWithProviders(<MapRadarView mapName="Mirage" side="CT" />)
     await screen.findByTestId('side-badge-c1')
 
     // Alfa is already on T, but not on CT, so she is selectable while placing on CT.
-    await userEvent.click(
-      within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'CT' }),
-    )
-    await userEvent.selectOptions(await screen.findByRole('combobox'), 'u1')
+    await screen.findByRole('option', { name: 'Alfa' })
+    await userEvent.selectOptions(screen.getByRole('combobox'), 'u1')
     await userEvent.click(screen.getByRole('button', { name: 'Dodaj pozycję' }))
     await waitFor(() => expect(writes(fetchMock).some((body) => body.userId === 'u1')).toBe(true))
     expect(writes(fetchMock).find((body) => body.userId === 'u1')).toMatchObject({ side: 'CT' })
 
-    await userEvent.click(
-      within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }),
-    )
-    await userEvent.selectOptions(await screen.findByRole('combobox'), 'u2')
+    ct.unmount()
+
+    renderWithProviders(<MapRadarView mapName="Mirage" side="T" />)
+    await screen.findByTestId('side-badge-t1')
+    await screen.findByRole('option', { name: 'Bravo' })
+    await userEvent.selectOptions(screen.getByRole('combobox'), 'u2')
     await userEvent.click(screen.getByRole('button', { name: 'Dodaj pozycję' }))
     await waitFor(() => expect(writes(fetchMock).some((body) => body.userId === 'u2')).toBe(true))
     expect(writes(fetchMock).find((body) => body.userId === 'u2')).toMatchObject({ side: 'T' })
@@ -123,11 +123,7 @@ describe('MapRadarView (shared radar)', () => {
 
   it('saves a drag on the T side when the T pins are shown', async () => {
     const fetchMock = stubFetch()
-    renderWithProviders(<MapRadarView mapName="Mirage" />)
-    await screen.findByTestId('side-badge-c1')
-    await userEvent.click(
-      within(screen.getByRole('radiogroup', { name: 'Strona' })).getByRole('radio', { name: 'T' }),
-    )
+    renderWithProviders(<MapRadarView mapName="Mirage" side="T" />)
     const tPin = (await screen.findByTestId('side-badge-t1')).parentElement as HTMLElement
     const handle = within(tPin).getByTitle(/Alfa/)
 
@@ -137,5 +133,39 @@ describe('MapRadarView (shared radar)', () => {
 
     await waitFor(() => expect(writes(fetchMock).length).toBe(1))
     expect(writes(fetchMock)[0]).toMatchObject({ side: 'T', userId: 'u1', x: 0.5, y: 0.5 })
+  })
+
+  it('lets the coach name a spot and describe what to do there', async () => {
+    const fetchMock = stubFetch()
+    renderWithProviders(<MapRadarView mapName="Mirage" side="CT" />)
+    const pin = (await screen.findByTestId('side-badge-c1')).parentElement as HTMLElement
+    const handle = within(pin).getByTitle(/Bravo/)
+
+    fireEvent.pointerDown(handle, { pointerId: 1, clientX: 700, clientY: 350 })
+    fireEvent.pointerUp(handle, { pointerId: 1 })
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nazwa miejsca' }), 'Kotwica B')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Co robić' }), 'Trzymaj B.')
+    await userEvent.click(screen.getByRole('button', { name: 'Zapisz' }))
+
+    await waitFor(() => expect(writes(fetchMock)).toHaveLength(1))
+    expect(writes(fetchMock)[0]).toMatchObject({ label: 'Kotwica B', note: 'Trzymaj B.' })
+  })
+
+  it('marks my own pin and lists my spot first', async () => {
+    useAuthStore.setState({ role: 'Player', userId: 'u2' })
+    stubRoutes({
+      'text-annotations': [],
+      '/Mirage/CT': [
+        { ...position('c2', 'u1', 'Alfa', 0.2, 0.2), note: 'Okno' },
+        { ...position('c1', 'u2', 'Bravo', 0.7, 0.7), label: 'Kotwica B' },
+      ],
+    })
+    renderWithProviders(<MapRadarView mapName="Mirage" side="CT" />)
+
+    expect(await screen.findByText('TY')).toBeInTheDocument()
+    const rows = within(screen.getByRole('list', { name: 'Opisy pozycji' })).getAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent('Bravo')
+    expect(rows[0]).toHaveTextContent('Kotwica B')
+    expect(rows[1]).toHaveTextContent('Okno')
   })
 })

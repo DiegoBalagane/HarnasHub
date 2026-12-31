@@ -83,5 +83,13 @@ public static partial class MatchInsightRules
 
 	private static string RoundList(IEnumerable<int> numbers) => string.Join(", ", numbers.Order().Select(n => $"R{n}"));
 
+	// Same meaning as TradeAnalyzer: a teammate of the victim kills the killer within the window.
+	private static bool IsTraded(MatchRoundDto round, MatchKillDto death) =>
+		round.Kills.Any(k => k != death
+			&& k.ByUs == true
+			&& k.VictimSteamId64 == death.KillerSteamId64
+			&& k.SecondsIntoRound >= death.SecondsIntoRound
+			&& k.SecondsIntoRound - death.SecondsIntoRound <= TradeAnalyzer.WindowSeconds);
+
 	#endregion
 }

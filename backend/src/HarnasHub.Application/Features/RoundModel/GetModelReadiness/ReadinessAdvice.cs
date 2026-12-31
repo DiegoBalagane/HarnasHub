@@ -33,7 +33,8 @@ public static class ReadinessAdvice
 				? "Dodaj mecze różnych drużyn."
 				: "Dodaj więcej demek; ponowny trening na tych samych danych da ten sam wynik.",
 			GateCheck.Calibration => "Dodaj więcej demek, najlepiej z map, których jest najmniej.",
-			GateCheck.OwnMatches => "Model gorzej pasuje do naszych meczów: podłącz więcej demek z naszych spotkań.",
+			// Only an older version can have failed on this; today our matches are never a condition.
+			GateCheck.OwnMatches => "Wytrenuj model ponownie — nasze mecze służą teraz tylko do sprawdzenia.",
 			_ => "Zostaw włączoną wersję."
 		};
 

@@ -1,20 +1,15 @@
 import { useState } from 'react'
-import { TimeRangePicker } from '../../../../components/ui/DateTimePicker'
 import { Modal } from '../../../../components/Modal'
 import { Button } from '../../../../components/ui/Button'
-import { SegmentedControl } from '../../../../components/ui/SegmentedControl'
-import { Checkbox } from '../../../../components/ui/Toggle'
 import type { MemberWeek } from '../../../../services/availabilityApi'
 import { chipSelection, type BulkChip } from '../../bulkDays'
 import { useSetDayAvailability } from '../../hooks/useAvailability'
+import { dayPayload, type DayAnswer } from '../../hours'
 import { entryFor, parseIsoDate, weekdayLabelFor } from '../../weekDates'
 import { useUnsavedWork } from '../../../../components/useUnsavedWork'
+import { BulkAnswer } from '../BulkAnswer'
 
 const dayFormatter = new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: '2-digit' })
-const statusOptions = [
-  { id: 'Available', label: 'Dostępny' },
-  { id: 'Off', label: 'Nie gram' },
-] as const
 const chips: { id: BulkChip; label: string }[] = [
   { id: 'all', label: 'Wszystkie' },
   { id: 'workdays', label: 'Dni robocze' },
@@ -30,19 +25,14 @@ interface BulkAvailabilityDialogProps {
   onClose: () => void
 }
 
-/** Sets one availability (status + optional hours) for many days of the shown week with one click; saves each selected day through the regular per-day API and reports failures per day. */
+/** One answer for many days of the shown week; saves each selected day through the regular per-day API and reports failures per day. */
 export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: BulkAvailabilityDialogProps) {
   const [selected, setSelected] = useState<string[]>(eligible)
-  const [status, setStatus] = useState<'Available' | 'Off'>('Available')
-  const [fullDay, setFullDay] = useState(true)
-  const [from, setFrom] = useState('18:00')
-  const [to, setTo] = useState('22:00')
   const [error, setError] = useState<string | null>(null)
   const [failedDays, setFailedDays] = useState<string[]>([])
   const [isSaving, setIsSaving] = useState(false)
   const { mutateAsync } = useSetDayAvailability()
-  const isPartial = status === 'Available' && !fullDay
-  useUnsavedWork(status !== 'Available' || !fullDay || selected.length !== eligible.length || isSaving)
+  useUnsavedWork(selected.length !== eligible.length || isSaving)
 
   function toggle(date: string) {
     setSelected((current) =>
@@ -50,13 +40,9 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
     )
   }
 
-  async function apply() {
+  async function apply(answer: DayAnswer) {
     if (selected.length === 0) {
       setError('Zaznacz co najmniej jeden dzień.')
-      return
-    }
-    if (isPartial && from >= to) {
-      setError('Godzina od musi być wcześniejsza niż godzina do.')
       return
     }
 
@@ -65,14 +51,8 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
     const days = dates.filter((date) => selected.includes(date))
     const results = await Promise.allSettled(
       days.map((date) =>
-        mutateAsync({
-          date,
-          status: status === 'Off' ? 'Off' : isPartial ? 'PartiallyAvailable' : 'Available',
-          availableFromLocal: isPartial ? from : null,
-          availableToLocal: isPartial ? to : null,
-          // Keep each day's existing note — a bulk change is about status, not about wiping notes.
-          note: entryFor(member, date)?.note ?? null,
-        }),
+        // Keep each day's existing note — a bulk change is about status, not about wiping notes.
+        mutateAsync(dayPayload(date, answer, entryFor(member, date)?.note ?? null)),
       ),
     )
     setIsSaving(false)
@@ -125,37 +105,13 @@ export function BulkAvailabilityDialog({ member, dates, eligible, onClose }: Bul
           })}
         </ul>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <SegmentedControl label="Status" options={statusOptions} value={status} onChange={setStatus} />
-          <Checkbox
-            label="Cały dzień"
-            checked={fullDay}
-            disabled={status === 'Off'}
-            onChange={(e) => setFullDay(e.target.checked)}
-          />
-        </div>
-
-        {isPartial && (
-          <TimeRangePicker
-            from={from}
-            to={to}
-            onChange={(range) => {
-              setFrom(range.from)
-              setTo(range.to)
-            }}
-          />
-        )}
+        <BulkAnswer disabled={isSaving} onAnswer={(answer) => void apply(answer)} />
 
         {error !== null && <p className="text-sm text-danger-400">{error}</p>}
 
-        <div className="flex gap-2">
-          <Button isLoading={isSaving} onClick={() => void apply()}>
-            Zastosuj
-          </Button>
-          <Button variant="secondary" onClick={onClose}>
-            Anuluj
-          </Button>
-        </div>
+        <Button variant="ghost" onClick={onClose}>
+          Anuluj
+        </Button>
       </div>
     </Modal>
   )

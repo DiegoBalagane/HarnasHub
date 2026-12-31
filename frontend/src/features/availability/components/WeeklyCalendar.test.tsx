@@ -70,9 +70,7 @@ describe('WeeklyCalendar', () => {
   it('renders pills per status', () => {
     renderWithProviders(<WeeklyCalendar />)
 
-    expect(screen.getByRole('button', { name: `Ja 2026-10-08: Częściowo dostępny` })).toHaveTextContent(
-      '16–21',
-    )
+    expect(screen.getByRole('button', { name: `Ja 2026-10-08: Dostępny 16–21` })).toHaveTextContent('16–21')
     expect(screen.getByRole('img', { name: 'Anna 2026-10-09: Urlop' })).toHaveTextContent('Urlop')
     expect(screen.getByRole('img', { name: `Bartek ${testToday}: Brak odpowiedzi` })).toHaveTextContent('—')
   })
@@ -82,10 +80,10 @@ describe('WeeklyCalendar', () => {
     renderWithProviders(<WeeklyCalendar />)
 
     expect(screen.queryByRole('button', { name: /Anna 2026-10-08/ })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: `Ja ${testToday}: Dostępny` }))
+    await user.click(screen.getByRole('button', { name: `Ja ${testToday}: Dostępny, cały dzień` }))
 
     const dialog = screen.getByRole('dialog', { name: 'Edycja dostępności' })
-    expect(within(dialog).getByRole('radio', { name: 'Nie gram' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('radio', { name: 'Niedostępny' })).toBeInTheDocument()
   })
 
   it('opens the full note of someone else and lists the notes of the week', async () => {
@@ -98,9 +96,28 @@ describe('WeeklyCalendar', () => {
     renderWithProviders(<WeeklyCalendar />)
 
     expect(screen.getByRole('region', { name: 'Notatki w tym tygodniu' })).toHaveTextContent(note)
-    await user.click(screen.getByRole('button', { name: `Anna ${testToday}: Dostępny, jest notatka` }))
+    await user.click(
+      screen.getByRole('button', { name: `Anna ${testToday}: Dostępny, cały dzień, jest notatka` }),
+    )
 
     expect(screen.getByRole('dialog', { name: 'Notatka' })).toHaveTextContent(note)
+  })
+
+  it('lists a note repeated on consecutive days once, with the date range', () => {
+    const note = 'Wyjazd w góry'
+    const day = { status: 'Off' as const, note }
+    state.members = [
+      makeMember('me', 'Ja'),
+      makeMember('p2', 'Anna', { overrides: { '2026-10-07': day, '2026-10-08': day } }),
+    ]
+    renderWithProviders(<WeeklyCalendar />)
+
+    const notes = within(screen.getByRole('region', { name: 'Notatki w tym tygodniu' })).getAllByRole(
+      'listitem',
+    )
+    expect(notes).toHaveLength(1)
+    expect(notes[0]).toHaveTextContent('7.10 – ')
+    expect(notes[0]).toHaveTextContent('8.10')
   })
 
   it('shows a single day with arrows on phones', async () => {
@@ -109,13 +126,13 @@ describe('WeeklyCalendar', () => {
     renderWithProviders(<WeeklyCalendar />)
 
     expect(screen.getAllByRole('progressbar')).toHaveLength(1)
-    expect(screen.getByRole('button', { name: `Ja ${testToday}: Dostępny` })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Ja ${testToday}: Dostępny, cały dzień` })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Następny dzień' }))
-    expect(screen.getByRole('button', { name: 'Ja 2026-10-08: Częściowo dostępny' })).toHaveTextContent(
-      '16–21',
-    )
-    expect(screen.queryByRole('button', { name: `Ja ${testToday}: Dostępny` })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ja 2026-10-08: Dostępny 16–21' })).toHaveTextContent('16–21')
+    expect(
+      screen.queryByRole('button', { name: `Ja ${testToday}: Dostępny, cały dzień` }),
+    ).not.toBeInTheDocument()
   })
 
   it('bulk dialog preselects eligible days, honours chips and saves one call per selected day', async () => {
@@ -139,7 +156,7 @@ describe('WeeklyCalendar', () => {
     expect(boxes().filter((box) => (box as HTMLInputElement).checked)).toHaveLength(2)
 
     await user.click(screen.getByRole('button', { name: 'Dni robocze' }))
-    await user.click(screen.getByRole('button', { name: 'Zastosuj' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Cały dzień' }))
 
     // Workdays among eligible days: Wed 7, Thu 8, Mon 12, Tue 13 (Fri 9 is on vacation).
     expect(mutateAsync).toHaveBeenCalledTimes(4)
@@ -161,7 +178,7 @@ describe('WeeklyCalendar', () => {
     renderWithProviders(<WeeklyCalendar />)
 
     await user.click(screen.getByRole('button', { name: 'Ustaw dla tygodnia…' }))
-    await user.click(screen.getByRole('button', { name: 'Zastosuj' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Cały dzień' }))
 
     expect(mutateAsync).toHaveBeenCalledTimes(7)
     expect(await screen.findByText(/Nie udało się zapisać części dni/)).toBeInTheDocument()

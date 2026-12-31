@@ -3,6 +3,7 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Summary;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Application.Features.Tactics;
 using Xunit;
@@ -16,19 +17,20 @@ public class MatchInsightPlayerRulesTests
 	#region Public Methods
 
 	[Fact]
-	public void Should_report_untraded_deaths_lost_clutches_and_a_losing_entry_player()
+	public void Should_report_untraded_deaths_lost_clutches_and_the_entry_player()
 	{
 		// Player 1 opens every round with a death nobody avenges, leaving player 2 alone against two.
 		var insights = Build(Enumerable.Range(2, 10).ToList(), number => [Kill(number, 3, 1, 10f, isOpening: true), Kill(number, 2, 4, 30f)]);
 
-		var trades = Assert.Single(insights, i => i.Code == "trades");
-		Assert.Equal(("Pomszczanie: 0/10", InsightTone.Negative), (trades.Title, trades.Tone));
-		Assert.Contains("p1 (10)", trades.Detail);
-		var clutches = Assert.Single(insights, i => i.Code == "clutches");
-		Assert.Equal("Clutche: 0/10", clutches.Title);
+		var trades = Assert.Single(insights, i => i.Code == "traded-t");
+		Assert.Equal(("Pomszczanie na T: 0 z 10", InsightTone.Negative), (trades.Title, trades.Tone));
+		Assert.Contains("Najczęściej bez pomsty: p1 (10).", trades.Detail);
+		var clutches = Assert.Single(insights, i => i.Code == "clutch");
+		Assert.Equal(("Clutche: 0 z 10", InsightTone.Neutral), (clutches.Title, clutches.Tone));
 		Assert.Contains("p2", clutches.Detail);
-		Assert.Equal("Wejścia – p1: 0/10", Assert.Single(insights, i => i.Code == "entry-player").Title);
-		Assert.All(new[] { "trades", "clutches", "entry-player" }, code => Assert.NotNull(InsightPracticeCatalog.Find(code)));
+		var entry = Assert.Single(insights, i => i.Code == "entry-player");
+		Assert.Equal(("Wejścia – p1: 0/10", InsightTone.Neutral), (entry.Title, entry.Tone));
+		Assert.NotNull(InsightPracticeCatalog.Find(trades.Code));
 	}
 
 	[Fact]
@@ -36,7 +38,7 @@ public class MatchInsightPlayerRulesTests
 	{
 		var insights = Build(Enumerable.Range(2, 10).ToList(), number => [Kill(number, 3, 1, 10f), Kill(number, 2, 3, 12f)]);
 
-		Assert.Equal(InsightTone.Positive, Assert.Single(insights, i => i.Code == "trades").Tone);
+		Assert.Equal(InsightTone.Positive, Assert.Single(insights, i => i.Code == "traded-t").Tone);
 	}
 
 	[Theory]
@@ -61,7 +63,9 @@ public class MatchInsightPlayerRulesTests
 	{
 		var timeline = MatchTimelineFactory.Timeline(
 			numbers.Select(n => MatchTimelineFactory.Round(n, MapSide.CT)).ToList(), null, numbers.SelectMany(kills).ToList());
-		return MatchInsightRules.BuildAll(MatchTimelineMapper.Map(MatchTimelineFactory.Stored(timeline), DemoTimelineFactory.TeamA));
+		return MatchInsightRules.BuildAll(
+			new LoadedMatchTimeline(MatchTimelineFactory.Stored(timeline), DemoTimelineFactory.TeamA),
+			ProReferences.Of(ProReferences.Row(TeamMeasures.Traded, MapSide.T, 0.25)));
 	}
 
 	#endregion

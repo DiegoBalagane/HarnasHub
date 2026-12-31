@@ -3,8 +3,11 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Summary;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Core.Enums;
+using HarnasHub.Tests.Application.Features.Tactics;
 using Xunit;
+using static HarnasHub.Tests.Application.Features.MatchAnalysis.MatchTimelineFactory;
 
 #endregion
 
@@ -20,63 +23,55 @@ public class MatchSummaryBuilderTests
 	{
 		var summary = Build(PlanExample());
 
-		Assert.Equal(["post-plant", "buy-force", "pistols"], Codes(summary.WentBadly));
+		Assert.Equal(["after-plant-t", "openings-t", "full-buy-t"], Codes(summary.WentBadly));
 		Assert.All(summary.WentBadly, i => Assert.Equal((1.0, 0), (i.Weight, i.Ratings.Total)));
-		Assert.Equal([6, 7, 8, 9, 10], summary.WentBadly[0].Rounds);
+		Assert.All(summary.WentBadly, i => Assert.NotNull(i.Comparison));
+		Assert.Equal([6, 7, 8, 9, 10, 11], summary.WentBadly[0].Rounds);
 	}
 
 	[Fact]
 	public void Should_reorder_by_the_ratings_of_each_type()
 	{
-		var summary = Build(PlanExample(), new()
+		var summary = Build(PlanExample(), ratings: new()
 		{
-			["post-plant"] = new(2, 6, 0),
-			["pistols"] = new(8, 2, 0)
+			["after-plant-t"] = new(2, 6, 0),
+			["openings-t"] = new(8, 2, 0)
 		});
 
-		Assert.Equal(["buy-force", "pistols", "post-plant"], Codes(summary.WentBadly));
-		Assert.Equal(new InsightRatingTally(8, 2, 0), summary.WentBadly[1].Ratings);
+		Assert.Equal(["openings-t", "full-buy-t", "after-plant-t"], Codes(summary.WentBadly));
+		Assert.Equal(new InsightRatingTally(8, 2, 0), summary.WentBadly[0].Ratings);
 	}
 
 	[Fact]
 	public void Should_not_let_a_single_rating_overturn_a_clearly_stronger_insight()
 	{
-		var summary = Build(PlanExample(), new() { ["buy-force"] = new(1, 0, 0) });
+		var summary = Build(PlanExample(), ratings: new() { ["full-buy-t"] = new(1, 0, 0) });
 
-		Assert.Equal(["post-plant", "buy-force", "pistols"], Codes(summary.WentBadly));
+		Assert.Equal(["after-plant-t", "openings-t", "full-buy-t"], Codes(summary.WentBadly));
 	}
 
-	[Theory]
-	[InlineData(false)]
-	[InlineData(true)]
-	public void Should_break_ties_by_sample_size_then_code(bool reversed)
+	[Fact]
+	public void Should_put_behaviour_before_won_rounds_on_equal_scores()
 	{
-		// post-plant: 2 lost of 3 planted; pistols and retakes: 2 lost of 2 each.
-		List<MatchRoundDto> rounds =
-		[
-			Round(1, won: false),
-			Round(2, won: false, bomb: true),
-			Round(3, won: false, bomb: true),
-			Round(4, won: true, bomb: true),
-			Round(13, won: false),
-			Round(14, won: false, side: MapSide.CT, bomb: true),
-			Round(15, won: false, side: MapSide.CT, bomb: true)
-		];
-		if (reversed)
-		{
-			rounds.Reverse();
-		}
+		// Five rounds back both: the lost opening duels and the two deaths a round nobody avenged.
+		var numbers = Enumerable.Range(2, 5).ToList();
+		var scenario = new Scenario(
+			numbers.Select(n => Round(n, MapSide.CT)).ToList(),
+			[],
+			numbers.SelectMany(n => new[] { Kill(n, 3, 1, isOpening: true), Kill(n, 3, 2, seconds: 30) }).ToList());
+		var pro = ProReferences.Of(
+			ProReferences.Row(TeamMeasures.Openings, MapSide.T, 0.5), ProReferences.Row(TeamMeasures.Traded, MapSide.T, 0.25));
 
-		var summary = Build(rounds);
+		var summary = Build(scenario, pro);
 
-		Assert.Equal(["post-plant", "pistols", "retakes"], Codes(summary.WentBadly));
+		Assert.Equal(["traded-t", "openings-t"], Codes(summary.WentBadly));
 	}
 
 	[Fact]
 	public void Should_cap_both_lists_and_the_exercises()
 	{
-		var badly = Build(EveryRule(won: false));
-		var well = Build(EveryRule(won: true));
+		var badly = Build(EveryRule(won: false), ProReferences.Rated(0.5));
+		var well = Build(EveryRule(won: true), ProReferences.Rated(0.5));
 
 		Assert.Equal(MatchSummaryBuilder.MaxPerList, badly.WentBadly.Count);
 		Assert.Equal(MatchSummaryBuilder.MaxPerList, well.WentWell.Count);
@@ -86,44 +81,46 @@ public class MatchSummaryBuilderTests
 	}
 
 	[Fact]
-	public void Should_suggest_one_exercise_per_topic()
+	public void Should_suggest_one_exercise_per_measure()
 	{
-		// Four openings lost on T in one zone: opening-zone, opening-t and entry-player are all about first duels.
-		var rounds = Enumerable.Range(2, 4).Select(n => Round(n, won: false, lostOpeningIn: "Mid")).ToList();
+		// Full buys lost on both sides are one thing to practise.
+		int[] t = [2, 3, 4, 5];
+		int[] ct = [14, 15, 16, 17];
+		var scenario = new Scenario(
+			t.Select(n => Round(n, MapSide.CT)).Concat(ct.Select(n => Round(n, MapSide.T, teamAOnT: false))).ToList(),
+			t.Select(n => Economy(n, 5000, 5000)).Concat(ct.Select(n => Economy(n, 5000, 5000, teamAOnT: false))).ToList(),
+			[]);
 
-		var summary = Build(rounds);
+		var summary = Build(scenario);
 
-		Assert.Equal(3, summary.WentBadly.Count);
+		Assert.Equal(2, summary.WentBadly.Count);
 		var practice = Assert.Single(summary.Practice);
-		Assert.Equal("Pierwsze pojedynki", practice.Title);
+		Assert.Equal("Pełny zakup", practice.Title);
 		Assert.Equal(summary.WentBadly[0].Title, practice.InsightTitle);
-		Assert.Equal([2, 3, 4, 5], practice.Rounds);
+		Assert.Equal(summary.WentBadly[0].Rounds, practice.Rounds);
 	}
 
 	[Fact]
-	public void Should_list_lost_eco_rounds_without_an_exercise()
+	public void Should_leave_measures_one_match_cannot_judge_out_of_both_lists()
 	{
-		var summary = Build(Enumerable.Range(2, 3).Select(n => Round(n, won: false, buy: BuyType.Eco)).ToList());
+		var scenario = new Scenario(
+			Enumerable.Range(2, 3).Select(n => Round(n, MapSide.CT)).ToList(),
+			Enumerable.Range(2, 3).Select(n => Economy(n, 600, 5000)).ToList(),
+			[]);
 
-		Assert.Equal(["buy-eco"], Codes(summary.WentBadly));
-		Assert.Empty(summary.Practice);
-	}
-
-	[Fact]
-	public void Should_leave_neutral_insights_out()
-	{
-		// Post-plant at 3 of 5 is neither a strength nor a problem.
-		var summary = Build(Enumerable.Range(2, 5).Select(n => Round(n, won: n <= 4, bomb: true)).ToList());
+		var summary = Build(scenario);
 
 		Assert.Empty(summary.WentWell);
 		Assert.Empty(summary.WentBadly);
 		Assert.Empty(summary.Practice);
+		Assert.Contains(summary.Comparisons, c => c.Code == "eco-t" && c.Verdict == ProVerdict.NoReference);
 	}
 
 	[Fact]
 	public void Should_state_the_rounds_won_on_each_side()
 	{
-		var summary = Build([Round(2, won: true), Round(3, won: false), Round(14, won: true, side: MapSide.CT)]);
+		var summary = Build(new Scenario(
+			[Round(2, MapSide.T), Round(3, MapSide.CT), Round(14, MapSide.CT, teamAOnT: false)], [], []));
 
 		Assert.Equal(MatchSummaryStatus.Ready, summary.Status);
 		Assert.Equal("Wygrane rundy: 2 z 3 (T: 1 z 2, CT: 1 z 1).", summary.Overview);
@@ -131,18 +128,29 @@ public class MatchSummaryBuilderTests
 	}
 
 	[Fact]
-	public void Should_skip_a_side_without_rounds_and_the_sentence_without_any()
+	public void Should_skip_a_side_without_rounds()
 	{
-		Assert.Equal("Wygrane rundy: 1 z 1 (CT: 1 z 1).", Build([Round(2, won: true, side: MapSide.CT)]).Overview);
-		Assert.Null(Build([]).Overview);
+		var summary = Build(new Scenario([Round(14, MapSide.CT, teamAOnT: false)], [], []));
+
+		Assert.Equal("Wygrane rundy: 1 z 1 (CT: 1 z 1).", summary.Overview);
+	}
+
+	[Fact]
+	public void Should_say_there_is_nothing_to_compare_with_without_pro_values()
+	{
+		var summary = Build(PlanExample(), ProReference.Empty);
+
+		Assert.Equal(ProStatusKind.None, summary.ProStatus!.Status);
+		Assert.Empty(summary.WentWell);
+		Assert.Empty(summary.WentBadly);
 	}
 
 	[Fact]
 	public void Should_return_nothing_when_our_team_is_unknown()
 	{
-		var timeline = new MatchTimelineDto("de_mirage", true, false, 1, PlanExample());
+		var match = new LoadedMatchTimeline(Stored(Timeline(PlanExample().Rounds)), []);
 
-		var summary = MatchSummaryBuilder.Build(timeline, new Dictionary<string, InsightRatingTally>());
+		var summary = MatchSummaryBuilder.Build(match, ProReference.Empty, new Dictionary<string, InsightRatingTally>());
 
 		Assert.Equal(MatchSummaryStatus.TeamUnknown, summary.Status);
 		Assert.Null(summary.Overview);
@@ -155,43 +163,58 @@ public class MatchSummaryBuilderTests
 
 	#region Private Methods
 
-	// Two lost pistols, four lost force buys and five lost rounds after our plant.
-	private static List<MatchRoundDto> PlanExample() =>
-	[
-		Round(1, won: false),
-		.. Enumerable.Range(2, 4).Select(n => Round(n, won: false, buy: BuyType.Force)),
-		.. Enumerable.Range(6, 5).Select(n => Round(n, won: false, bomb: true)),
-		Round(13, won: false)
-	];
+	private static ProReference PlanPro() => ProReferences.Of(
+		ProReferences.Row(TeamMeasures.FullBuy, MapSide.T, 0.5),
+		ProReferences.Row(TeamMeasures.FullBuy, MapSide.CT, 0.5),
+		ProReferences.Row(TeamMeasures.Openings, MapSide.T, 0.5),
+		ProReferences.Row(TeamMeasures.AfterPlant, MapSide.T, 0.5));
 
-	// Enough rounds for more than five rules to speak, all won or all lost.
-	private static List<MatchRoundDto> EveryRule(bool won) =>
-	[
-		Round(1, won),
-		.. Enumerable.Range(2, 3).Select(n => Round(n, won, buy: BuyType.Eco)),
-		.. Enumerable.Range(5, 3).Select(n => Round(n, won, buy: BuyType.SemiEco)),
-		.. Enumerable.Range(8, 3).Select(n => Round(n, won, buy: BuyType.Force, opponentBuy: BuyType.Eco, bomb: true)),
-		Round(13, won),
-		.. Enumerable.Range(14, 4).Select(n => Round(n, won, side: MapSide.CT, buy: BuyType.Full, bomb: true))
-	];
+	// Four lost full buys, six lost rounds after our plant and five lost opening duels.
+	private static Scenario PlanExample() => new(
+		Enumerable.Range(2, 4).Select(n => Round(n, MapSide.CT))
+			.Concat(Enumerable.Range(6, 6).Select(n => Round(n, MapSide.CT, plantSite: DemoBombSite.A)))
+			.ToList(),
+		Enumerable.Range(2, 4).Select(n => Economy(n, 5000, 5000))
+			.Concat(Enumerable.Range(6, 6).Select(n => Economy(n, 3000, 5000)))
+			.ToList(),
+		Enumerable.Range(2, 5).Select(n => Kill(n, 3, 1, isOpening: true)).ToList());
 
-	private static MatchRoundDto Round(
-		int number, bool won, MapSide side = MapSide.T, BuyType? buy = null, BuyType? opponentBuy = null, bool bomb = false,
-		string? lostOpeningIn = null) =>
-		new(number, null, side, won, 0, 0, DemoRoundEndReason.Elimination, null,
-			buy is null ? null : new MatchTeamEconomyDto(side, 0, 0, 5, buy.Value),
-			opponentBuy is null ? null : new MatchTeamEconomyDto(side, 0, 0, 5, opponentBuy.Value),
-			bomb ? new MatchBombDto(null, 40f, null, false, null, null) : null,
-			lostOpeningIn is null ? [] : [LostOpening(side, lostOpeningIn)]);
+	// Every round on a side goes the same way, with a plant, a full buy, an opening duel and two deaths or kills.
+	private static Scenario EveryRule(bool won)
+	{
+		int[] t = [2, 3, 4, 5, 6];
+		int[] ct = [14, 15, 16, 17, 18];
+		var rounds = t.Select(n => Round(n, won ? MapSide.T : MapSide.CT, plantSite: DemoBombSite.A))
+			.Concat(ct.Select(n => Round(n, won ? MapSide.CT : MapSide.T, teamAOnT: false, plantSite: DemoBombSite.A)))
+			.ToList();
+		var economy = t.Select(n => Economy(n, 5000, 5000))
+			.Concat(ct.Select(n => Economy(n, 5000, 5000, teamAOnT: false)))
+			.ToList();
+		var kills = t.Concat(ct).SelectMany(n => won
+				? new[] { Kill(n, 1, 3, isOpening: true, teamAOnT: n <= 12) }
+				: [Kill(n, 3, 1, isOpening: true, teamAOnT: n <= 12), Kill(n, 3, 2, teamAOnT: n <= 12, seconds: 30)])
+			.ToList();
 
-	private static MatchKillDto LostOpening(MapSide side, string zone) =>
-		new(10f, "enemy", "3", null, "ours", "1", side, null, "ak47", false, false, false, false, false, true, false,
-			false, null, zone, null, null, null, null);
+		return new Scenario(rounds, economy, kills);
+	}
 
-	private static MatchSummaryDto Build(IReadOnlyList<MatchRoundDto> rounds, Dictionary<string, InsightRatingTally>? ratings = null) =>
-		MatchSummaryBuilder.Build(new MatchTimelineDto("de_mirage", true, true, 1, rounds), ratings ?? []);
+	private static MatchSummaryDto Build(
+		Scenario scenario, ProReference? pro = null, Dictionary<string, InsightRatingTally>? ratings = null) =>
+		MatchSummaryBuilder.Build(
+			new LoadedMatchTimeline(Stored(Timeline(scenario.Rounds, scenario.Economy, scenario.Kills)), DemoTimelineFactory.TeamA),
+			pro ?? PlanPro(),
+			ratings ?? []);
 
 	private static IEnumerable<string> Codes(IReadOnlyList<SummaryInsightDto> insights) => insights.Select(i => i.Code);
+
+	#endregion
+
+	#region Private Types
+
+	private sealed record Scenario(
+		IReadOnlyList<DemoTimelineRound> Rounds,
+		IReadOnlyList<DemoRoundEconomy> Economy,
+		IReadOnlyList<DemoKill> Kills);
 
 	#endregion
 }

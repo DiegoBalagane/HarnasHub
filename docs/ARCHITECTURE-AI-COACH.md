@@ -11,7 +11,7 @@ Po meczu z przeanalizowaną demką każdy nasz zawodnik dostaje:
 - **Do zachowania** — najwyżej 3 wnioski,
 - **Trend** — zmiana względem wcześniejszych meczów.
 
-**Decyzja (2026-12-25): żadnego zewnętrznego AI**, płatnego ani darmowego. Metryki i wnioski liczy nasz kod, na regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Kierunek to własny model trenowany na naszych meczach i demkach pro; logika, panel admina i „Kluczowe momenty” są gotowe (sekcje „Model szansy na rundę” i „Kluczowe momenty”), ale modelu na prawdziwych danych jeszcze nie ma.
+**Decyzja (2026-12-25): żadnego zewnętrznego AI**, płatnego ani darmowego. Metryki i wnioski liczy nasz kod, na regułach. System „uczy się” przez oceny trenera, które korygują progi i wagi. Kierunek to własny model trenowany tylko na demkach pro, a na naszych meczach sprawdzany; logika, panel admina i „Kluczowe momenty” są gotowe (sekcje „Model szansy na rundę” i „Kluczowe momenty”), ale modelu na prawdziwych danych jeszcze nie ma.
 
 ## 2. Inwentaryzacja danych
 
@@ -214,9 +214,21 @@ Priorytety trener zapisuje **przed** obejrzeniem raportu, żeby raport ich nie p
 
 - zdanie ogólne (wygrane rundy, osobno na T i CT),
 - „Do przećwiczenia” — najwyżej 3 ćwiczenia z `InsightPracticeCatalog`, po jednym na temat, od najwyżej ocenionego problemu (przegrane eco i semi-eco nie mają ćwiczenia),
-- „Co poszło źle” i „Co poszło dobrze” — po najwyżej 5 wniosków, z numerami rund i liczbą ocen z innych meczów (ranking: sekcja 6).
+- „Co poszło źle” i „Co poszło dobrze” — po najwyżej 5 wniosków, z numerami rund i liczbą ocen z innych meczów (ranking: sekcja 6). Przy równej ocenie miary zachowania (pomszczanie, śmierci w samotności, granaty w kieszeni) stoją przed wygranymi rundami,
+- `comparisons` (każda miara obok pro, także bez werdyktu) i `proStatus` (z czym porównujemy).
 
 Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy nie rozpoznano naszej drużyny. UI: `MatchSummaryPanel` w zakładce „Raport”, nad trendami graczy.
+
+### Miary drużynowe i porównanie z pro
+
+Pełny opis: [PRO-ANALYSIS.md](PRO-ANALYSIS.md). Od wersji 4 reguł „dobrze” i „źle” wynikają wyłącznie z porównania z demkami pro; bez nich zostają same fakty.
+
+- **Miary** (`TeamMeasures`, liczy je `TeamStatCalculator`): te same dla nas i dla pro. Jedna obserwacja pro to jedna drużyna na jednej stronie w jednej demce. Kod wniosku to kod miary i strona (np. `full-buy-t`).
+- **Zapis:** `TrainingDemos.TeamStatsJson` (tylko „drużyna 1 i 2”, bez graczy), wartości w `ProTeamBenchmarks`, przeliczane w jednej transakcji z dodaniem i usunięciem demki. Starsze demki uzupełnia przy starcie `TeamStatsBackfillService`.
+- **Poziomy wartości pro:** mapa (pełna, od 10 demek), wszystkie mapy (pełna), wszystkie mapy (mała, od 5), mapa (mała); zawsze co najmniej 3 serie i 30 przypadków. Ustawienie CT ma tylko wartości per mapa.
+- **Ocena** (`ProVerdictRules`): lepiej lub gorzej, gdy różnica jest mało prawdopodobna przypadkiem (mecz `|z| ≥ 1,645` i 10 pkt, mapa 1,96 i 5 pkt). Miary neutralne (czasy, granaty, ustawienia) mogą być najwyżej „inaczej”.
+- **W meczu** miary rzadkie (pistolówki, force, eco, clutche) są pokazywane jako fakty z obu stron razem, bez oceny.
+- **Braki:** `GET /api/admin/pro-demos/coverage` — demki i serie na mapę oraz ile ich brakuje (cel 15).
 
 ## Trendy graczy
 
@@ -236,7 +248,7 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 
 **Rozstrzygnięte sytuacje** (brak żywych CT albo brak żywych T bez bomby) liczą reguły, nie model.
 
-**Trening** (`RoundModelTraining`): regresja logistyczna z karą L2, metodą Newtona, bez losowości. Każda runda waży 1. Ten sam mecz wgrany dwa razy liczy się raz, jako nasz. Karę wybiera 5-krotna walidacja całymi seriami, tylko na treningu. Na sztucznym zbiorze 140 meczów po 24 rundy całość trwa ok. 1 s (lokalny komputer, bez czytania demek).
+**Trening** (`RoundModelTraining`): regresja logistyczna z karą L2, metodą Newtona, bez losowości. Każda runda waży 1. Uczy się i jest testowany **tylko na demkach pro**. Nasze mecze nie wpływają na podział, karę, wagi ani tabelę; mecz, który jest i u nas, i w demkach pro, wypada z danych pro. Karę wybiera 5-krotna walidacja całymi seriami, tylko na treningu. Na sztucznym zbiorze 140 meczów po 24 rundy całość trwa ok. 1 s (lokalny komputer, bez czytania demek).
 
 **Podział** (`DataSplit`): do testu trafiają najnowsze z nowych serii, aż test ma ok. 30% wszystkich meczów (liczonych razem z dawnymi, więc dokładanie po jednej serii też go powiększa). Seria nigdy nie jest w obu częściach, a mecz, który raz trafił do testu, zostaje w nim także po usunięciu i ponownym wgraniu (o ile ma ten sam klucz meczu).
 
@@ -244,13 +256,15 @@ Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy
 
 | Kryterium | Próg |
 |---|---|
-| Dane razem | ≥ 100 meczów i ≥ 2000 rund |
+| Dane pro | ≥ 100 meczów i ≥ 2000 rund |
 | Mecze w teście | ≥ 30 |
 | Lepszy od tabeli częstości | przedział 95% różnicy log loss poniżej zera, losowanie całymi seriami (≥ 5 serii) |
 | Lepszy od stałej szansy | jak wyżej; bez tego model bez żadnej wiedzy potrafi pokonać tabelę samą ostrożnością |
 | Kalibracja | średni błąd ≤ 5 p.p. **[szacunek]** |
-| Nasze mecze | od 10 w teście: nie gorszy od tabeli |
-| Włączona wersja | nie gorszy od niej na tym samym teście |
+| Nasze mecze | od 10 (wszystkie czytelne): gorszy wynik niż tabela to tylko ostrzeżenie (`Warning`), nie blokuje |
+| Włączona wersja | nie gorszy od niej na tym samym teście; nie dotyczy, gdy włączona uczyła się na naszych meczach |
+
+Wersji, która uczyła się także na naszych meczach (`OwnMatchCount > 0`), nie da się włączyć; włączona działa dalej, aż włączysz nową.
 
 ### Panel admina (tylko Manager)
 
@@ -271,12 +285,13 @@ Demkami zarządza się pod `/api/admin/pro-demos`:
 | `PUT /{id}`, `DELETE /{id}` | poprawka daty i źródła; usunięcie wpisu i pliku z przeliczeniem wartości (wersje modelu zostają) |
 | `DELETE /failed/{jobId}` | usunięcie zakończonego wpisu z listy (tylko analizy demek pro) |
 | `GET /benchmarks` | wartości i liczba demek |
+| `GET /coverage` | demki i serie na mapę, braki, demki czekające na przeliczenie |
 
 - **Wartości odniesienia:** przed anonimizacją liczone są metryki dziesięciu graczy; w bazie zostaje tylko skrót gracza (HMAC-SHA256 z tajnym kluczem), bez nicków i SteamID. Demka na mapie spoza puli zasila sam model. Klucz powstaje tylko, gdy w magazynie go na pewno nie ma i żadna demka nie ma jeszcze metryk; inaczej analiza kończy się błędem. Demki wgrane przed tą funkcją nie mają metryk — usuń je i wgraj ponownie.
-- **Porównanie w podsumowaniu meczu** (`ProComparisonBuilder`): tylko udziały procentowe (`MetricTrend.IsComparable`, bez 12 i 16), nasi gracze zsumowani per strona, wartość pro kolejno: mapa meczu (pełna próba), wszystkie mapy (pełna), wszystkie mapy (mała), mapa meczu (mała); „wszystkie mapy” i „mała próba” są podpisane. Wiersz wymaga wartości pro (co najmniej z małej próby) i naszej próby ≥ min(minimum metryki, 40) — 40 to **[szacunek]**. Bez ocen „dobrze/źle”: jeden mecz to za mało.
+- **Porównanie w meczu i statystykach mapy:** drużynowe (`TeamComparisonBuilder`, patrz [PRO-ANALYSIS.md](PRO-ANALYSIS.md)). Wartości na gracza z tej sekcji widać tylko w tabeli w panelu admina.
 - **Demka:** wgrywana jak inne (presign `/api/results/analyze-demo/presign`), parsowana z pozycjami (`DemoParseOptions.MatchAnalysis`). Nicki i SteamID są zamieniane na numery przed zapisem pod `training/demos/`, a `.dem` kasowany zawsze. Zostaje nazwa pliku (`FileName`), pokazywana na liście w panelu; demki wgrane wcześniej jej nie mają.
 - **Duplikaty:** `ContentHash` (SHA-256 pliku) i `GameSignature` (mapa, zwycięzcy rund, sekundy i bronie zabójstw; bez SteamID), oba unikalne w bazie. `SeriesKey` to skrót dziesięciu SteamID. Nasze mecze i demki pro liczą te klucze tą samą funkcją (`RoundModelKeys`).
-- **Trening** (`TrainRoundModelHandler`, limit 15 min): wymaga 100 meczów i 2000 rund użytecznych (z naszych meczów liczą się tylko rundy, które przejdą `RoundStateExtractor` po wykluczeniach; ta sama liczba jest w panelu), czyta osie czasu po kolei z pominięciem `TimelineMemoryCache`, pomija nieczytelne i podaje ich liczbę. Podział dziedziczy po **najnowszej** wersji (nie włączonej); uszkodzony przerywa trening. Wersja jest zapisywana także, gdy nie spełnia warunków.
+- **Trening** (`TrainRoundModelHandler`, limit 15 min): wymaga 100 meczów i 2000 rund użytecznych (tylko z demek pro; ta sama liczba jest w panelu), czyta osie czasu po kolei z pominięciem `TimelineMemoryCache`, pomija nieczytelne demki pro i podaje ich liczbę (nieczytelny nasz mecz tylko trafia do logu). Podział dziedziczy po **najnowszej** wersji (nie włączonej); uszkodzony przerywa trening. Wersja jest zapisywana także, gdy nie spełnia warunków.
 - **Włączona wersja:** najwyżej jedna (filtrowany indeks unikalny). Kod czytający model bierze ją przez `ActiveRoundModel.LoadAsync`; `null` oznacza funkcję wyłączoną.
 - **Wgrywanie w przeglądarce:** tylko `.dem` do 600 MB (archiwów nie rozpakowujemy); po 2 pliki naraz, najwyżej 8 niezakończonych; odmowę przez limit serwera kolejka ponawia sama. Kartę trzeba zostawić otwartą.
 - **Licencje:** warunki użycia demek admin sprawdza sam; aplikacja niczego nie pobiera.
@@ -305,7 +320,7 @@ Teksty są z szablonów i mówią o zmianie szansy, nie o winie gracza. Nie zawi
 - **Akceptacja** to plik `matches/{id}/key-moments.json`: kto, kiedy, wybrane momenty i odcisk. Odcisk obejmuje zapisaną demkę, wykluczonych graczy, naszą drużynę, wersję modelu i policzoną treść. Niezgodny: zapis dostaje 409, a zawodnik nie dostaje nic. Nieczytelny plik = brak akceptacji. Usunięcie meczu kasuje plik.
 - **Przed akceptacją** zawodnik dostaje zawsze tę samą pustą odpowiedź (`Hidden`), także gdy nie ma modelu, demki, magazynu albo drużyny nie rozpoznano. Rozstrzyga to serwer.
 - **Odznaczone momenty** znikają też z podsumowań: ich rundy z listy „do wygrania”, a ich śmierci z sumy.
-- **Trener** widzi wyjaśnienie, gdy drużyny nie rozpoznano, oś czasu nie ma pozycji albo żadna runda nie nadaje się do oceny, oraz ostrzeżenie, gdy model sprawdzono na mniej niż 10 naszych meczach. Bez włączonego modelu, demki lub magazynu sekcji nie ma.
+- **Trener** widzi wyjaśnienie, gdy drużyny nie rozpoznano, oś czasu nie ma pozycji albo żadna runda nie nadaje się do oceny, oraz ostrzeżenie, gdy model sprawdzono na mniej niż 10 naszych meczach (odpowiedź niesie też `ownMatchesWarning`). Bez włączonego modelu, demki lub magazynu sekcji nie ma.
 - **Panel admina** pyta o potwierdzenie przed włączeniem, zmianą i wyłączeniem wersji, bo akceptacje dla innej wersji przestają obowiązywać. Ponowne włączenie tej samej wersji je przywraca.
 - **Na żywo:** udostępnienie i cofnięcie wysyłają temat `match-analysis:{id}`.
 

@@ -55,6 +55,11 @@ public interface IApplicationDbContext
 	DbSet<TrainingDemo> TrainingDemos { get; }
 	DbSet<RoundModelVersion> RoundModelVersions { get; }
 	DbSet<ProBenchmark> ProBenchmarks { get; }
+	DbSet<PlaybookRule> PlaybookRules { get; }
+	DbSet<ProTeamBenchmark> ProTeamBenchmarks { get; }
+	DbSet<VoiceSpeaker> VoiceSpeakers { get; }
+	DbSet<VoiceRecording> VoiceRecordings { get; }
+	DbSet<VoiceTrack> VoiceTracks { get; }
 
 	Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

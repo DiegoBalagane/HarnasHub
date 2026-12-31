@@ -63,12 +63,19 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
     'analysis-boards': ['analysis-boards'],
     attendance: ['attendance'],
     'team-info': ['team-info'],
+    voice: ['voice'],
+    'playbook-rules': ['playbook-rules'],
   }
 
   const queryKey = topLevelKeys[topic]
 
   if (queryKey) {
     queryClient.invalidateQueries({ queryKey })
+  }
+
+  // The admin panel also shows the state of the recording bot.
+  if (topic === 'voice') {
+    queryClient.invalidateQueries({ queryKey: ['admin-status'] })
   }
 
   // Saving a tactic or a plan drops its read confirmations.

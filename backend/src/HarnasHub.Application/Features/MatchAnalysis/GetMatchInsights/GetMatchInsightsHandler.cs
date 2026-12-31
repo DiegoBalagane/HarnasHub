@@ -10,7 +10,8 @@ using Microsoft.Extensions.Logging;
 
 namespace HarnasHub.Application.Features.MatchAnalysis.GetMatchInsights;
 
-/// <summary>Handles <see cref="GetMatchInsightsQuery"/> by loading the timeline and running <see cref="MatchInsightRules"/>.</summary>
+/// <summary>Handles <see cref="GetMatchInsightsQuery"/> by loading the timeline and the pro values and running
+/// <see cref="MatchInsightRules"/>.</summary>
 public class GetMatchInsightsHandler(IApplicationDbContext dbContext, IFileStorage fileStorage, ILogger<GetMatchInsightsHandler> logger)
 	: IRequestHandler<GetMatchInsightsQuery, ErrorOr<IReadOnlyList<MatchInsightDto>>>
 {
@@ -19,13 +20,14 @@ public class GetMatchInsightsHandler(IApplicationDbContext dbContext, IFileStora
 	/// <inheritdoc />
 	public async Task<ErrorOr<IReadOnlyList<MatchInsightDto>>> Handle(GetMatchInsightsQuery request, CancellationToken cancellationToken)
 	{
-		var timeline = await MatchTimelineLoader.LoadAsync(dbContext, fileStorage, logger, request.MatchResultId, cancellationToken);
-		if (timeline.IsError)
+		var match = await MatchTimelineLoader.LoadRawAsync(dbContext, fileStorage, logger, request.MatchResultId, cancellationToken);
+		if (match.IsError)
 		{
-			return timeline.Errors;
+			return match.Errors;
 		}
 
-		return ErrorOrFactory.From(MatchInsightRules.Build(timeline.Value));
+		var pro = await MatchProReference.LoadAsync(dbContext, match.Value, cancellationToken);
+		return ErrorOrFactory.From(MatchInsightRules.Build(match.Value, pro));
 	}
 
 	#endregion

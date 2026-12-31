@@ -19,6 +19,7 @@ public static class ListLimits
 	public const int Tournaments = 500;
 	public const int OpponentDemos = 100;
 	public const int OpponentNotes = 500;
+	public const int VoiceRecordings = 100;
 
 	#endregion
 }

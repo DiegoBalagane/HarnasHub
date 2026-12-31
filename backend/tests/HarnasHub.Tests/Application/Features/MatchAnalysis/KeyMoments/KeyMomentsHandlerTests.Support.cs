@@ -70,7 +70,7 @@ public partial class KeyMomentsHandlerTests : IAsyncLifetime
 
 	private static RoundModelVersion Version(int number, bool active)
 	{
-		var model = RoundModelTraining.Run(SyntheticMatches.Create(4, rounds: 2), DataSplit.Empty, null, null, CancellationToken.None).Model!;
+		var model = RoundModelTraining.Run(SyntheticMatches.Create(4, rounds: 2), [], DataSplit.Empty, null, false, null, CancellationToken.None).Model!;
 		return new RoundModelVersion
 		{
 			Id = Guid.NewGuid(),

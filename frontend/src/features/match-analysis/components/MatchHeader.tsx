@@ -47,7 +47,7 @@ export const MatchHeader = memo(function MatchHeader({
   const items: MenuItem[] = [
     { label: 'Profil rywala', icon: 'opponents', to: opponentProfilePath(result.opponent) },
   ]
-  if (canManage) items.push({ label: 'Edytuj wynik', icon: 'edit', onSelect: onEdit })
+  if (canManage) items.push({ label: 'Edytuj mecz', icon: 'edit', onSelect: onEdit })
 
   return (
     <header className="flex min-w-0 flex-col gap-3">

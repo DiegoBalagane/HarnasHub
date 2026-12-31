@@ -1,5 +1,5 @@
 import type { InsightVerdict } from '../../services/insightRatingsApi'
-import type { BuyType, InsightTone, RoundEndReason } from '../../services/matchAnalysisApi'
+import type { BuyType, InsightTone, ProVerdict, RoundEndReason } from '../../services/matchAnalysisApi'
 
 /** Polish names of the coach verdicts. */
 export const verdictLabels: Record<InsightVerdict, string> = {
@@ -14,7 +14,7 @@ export const buyTypeLabels: Record<BuyType, string> = {
   Eco: 'Eco',
   SemiEco: 'Semi-eco',
   Force: 'Force',
-  Full: 'Pełny zakup',
+  Full: 'Full',
 }
 
 /** Compact badges for buy types in the round grid. */
@@ -72,7 +72,7 @@ const metricLabels: Record<string, string> = {
   FlashToKill: 'Flashe zakończone zabójstwem',
   TeamBlindsPerFlash: 'Oślepieni swoi na flash',
   LibraryGrenades: 'Granaty zgodne z biblioteką',
-  FullBuyDifferential: 'Bilans na pełnym zakupie',
+  FullBuyDifferential: 'Bilans w rundach full',
   AwpDifferential: 'Bilans z AWP',
   Adr: 'ADR',
   UnusedGrenadeValue: 'Wartość niewykorzystanych granatów',
@@ -82,4 +82,22 @@ const metricLabels: Record<string, string> = {
 export function formatMetric(id: string): string {
   const [name, ...qualifiers] = id.split(':')
   return `${metricLabels[name] ?? name} (${qualifiers.join(', ')})`
+}
+
+/** The verdict of a comparison in words, so colour is never the only sign. */
+export const proVerdictLabels: Record<ProVerdict, string> = {
+  Better: 'Lepiej niż pro',
+  Worse: 'Gorzej niż pro',
+  Different: 'Inaczej niż pro',
+  NoClearDifference: 'Bez wyraźnej różnicy',
+  TooFewRounds: 'Za mało rund',
+  NoReference: 'Brak porównania',
+}
+
+/** "1 demka", "3 demki", "12 demek"; `accusative` gives "1 demkę". */
+export function demoCountText(count: number, accusative = false): string {
+  const units = count % 10
+  const tens = count % 100
+  if (count === 1) return accusative ? '1 demkę' : '1 demka'
+  return `${count} ${units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? 'demki' : 'demek'}`
 }

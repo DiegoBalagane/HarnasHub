@@ -1,53 +1,82 @@
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Sheet } from '../../components/ui/Sheet'
 import { Tabs } from '../../components/ui/Tabs'
+import { STORAGE_KEYS } from '../../constants'
 import { useIsCoachOrManager } from '../../features/auth/hooks/useIsCoachOrManager'
 import { BestPlaysTab } from '../../features/best-plays/components/BestPlaysTab'
-import { AnalysisBoardsSection } from '../../features/analysis-boards/components/AnalysisBoardsSection'
 import { MapGrid } from '../../features/map-pool/components/MapGrid'
-import { MapPoolOverview } from '../../features/map-pool/components/MapPoolOverview'
-import { MapRadarView } from '../../features/map-strategy/components/MapRadarView'
 import { MapStatsTab } from '../../features/match-analysis/components/MapStatsTab'
 import { MaterialsTab } from '../../features/materials/components/MaterialsTab'
 import { NadesTab } from '../../features/nades/components/NadesTab'
 import { nadeFilterParams } from '../../features/nades/hooks/useNadeFilters'
 import { mapNames } from '../../features/nades/labels'
+import { MapOverviewTab } from '../../features/playbook-map/components/MapOverviewTab'
 import { TacticsTab } from '../../features/tactics/components/TacticsTab'
 import type { MapName } from '../../services/nadesApi'
 import { PlaybookActions } from './PlaybookActions'
 
 /** Playbook tab ids, used as the `tab` query parameter (also targeted by the legacy route redirects). */
 const playbookTabs = [
-  { id: 'positions', label: 'Pozycje' },
-  { id: 'nades', label: 'Granaty' },
+  { id: 'overview', label: 'Mapa' },
   { id: 'tactics', label: 'Taktyki' },
-  { id: 'best', label: 'Z demek' },
-  { id: 'boards', label: 'Tablice taktyczne' },
-  { id: 'materials', label: 'Materiały' },
-  { id: 'pool', label: 'Pula map' },
+  { id: 'nades', label: 'Granaty' },
   { id: 'stats', label: 'Statystyki map' },
+  { id: 'materials', label: 'Materiały' },
+  { id: 'best', label: 'Z demek pro' },
 ] as const
 
 type PlaybookTabId = (typeof playbookTabs)[number]['id']
+
+const toMapName = (value: string | null) => mapNames.find((map) => map === value)
+
+/** What an address without a `tab` still has to be told: the tab of the open item, or the map seen last when the
+ * address says nothing at all. */
+function missingParam(searchParams: URLSearchParams): [string, string] | null {
+  if (searchParams.has('tab')) return null
+  if (searchParams.has('board')) return ['tab', 'boards']
+  if (searchParams.has('tactic')) return ['tab', 'tactics']
+  if (searchParams.has('map')) return null
+  const remembered = toMapName(localStorage.getItem(STORAGE_KEYS.playbookMap))
+  return remembered ? ['map', remembered] : null
+}
 
 /** Everything strategic in one place: one map choice for all tabs; map, tab and the open item live in the URL. */
 export function PlaybookPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [isPickingMap, setIsPickingMap] = useState(false)
-  const mapName = mapNames.find((map) => map === searchParams.get('map'))
+  const mapName = toMapName(searchParams.get('map'))
   const canManage = useIsCoachOrManager()
   // The generator is staff-only; a player following a link lands on the default tab.
   const tabs = canManage ? playbookTabs : playbookTabs.filter((candidate) => candidate.id !== 'best')
-  const tab: PlaybookTabId =
-    tabs.find((candidate) => candidate.id === searchParams.get('tab'))?.id ?? 'positions'
+  // `boards` is a view of the tactics tab with its own address. Unknown and retired ids (`positions`, `pool`) lead to
+  // the map tab.
+  const section: PlaybookTabId | 'boards' =
+    searchParams.get('tab') === 'boards'
+      ? 'boards'
+      : (tabs.find((candidate) => candidate.id === searchParams.get('tab'))?.id ?? 'overview')
+  const tab: PlaybookTabId = section === 'boards' ? 'tactics' : section
+
+  useEffect(() => {
+    if (mapName) localStorage.setItem(STORAGE_KEYS.playbookMap, mapName)
+  }, [mapName])
+
+  const missing = missingParam(searchParams)
+  if (missing) {
+    const next = new URLSearchParams(searchParams)
+    next.set(...missing)
+    return <Navigate to={{ search: next.toString() }} replace />
+  }
 
   function selectMap(map: MapName | undefined) {
     const next = new URLSearchParams(searchParams)
     if (map) next.set('map', map)
-    else next.delete('map')
+    else {
+      next.delete('map')
+      localStorage.removeItem(STORAGE_KEYS.playbookMap)
+    }
     // A generated result belongs to one map.
     next.delete('job')
     // On the grenade tab `view` is list or map, and the map is often picked from the map view itself.
@@ -83,7 +112,7 @@ export function PlaybookPage() {
                 Mapa: {mapName ?? 'wszystkie'}
               </Button>
             )}
-            <PlaybookActions tab={tab} mapName={mapName} />
+            <PlaybookActions tab={section} mapName={mapName} />
           </>
         }
       />
@@ -96,24 +125,17 @@ export function PlaybookPage() {
         aria-labelledby={`playbook-tab-${tab}`}
         className="flex flex-col items-start gap-4"
       >
-        {tab === 'positions' &&
-          (mapName ? (
-            <MapRadarView mapName={mapName} />
-          ) : (
-            mapRequired(`Wybierz mapę, aby ${canManage ? 'ustawić' : 'zobaczyć'} pozycje.`)
-          ))}
-        {tab === 'nades' && <NadesTab mapName={mapName} onPickMap={selectMap} />}
-        {tab === 'tactics' && <TacticsTab mapName={mapName} />}
-        {tab === 'best' &&
+        {section === 'overview' && <MapOverviewTab mapName={mapName} onSelectMap={selectMap} />}
+        {tab === 'tactics' && <TacticsTab mapName={mapName} showBoards={section === 'boards'} />}
+        {section === 'nades' && <NadesTab mapName={mapName} onPickMap={selectMap} />}
+        {section === 'best' &&
           (mapName ? (
             <BestPlaysTab key={mapName} mapName={mapName} />
           ) : (
             mapRequired('Wybierz mapę, aby wygenerować zagrania z demek.')
           ))}
-        {tab === 'boards' && <AnalysisBoardsSection mapName={mapName} />}
-        {tab === 'materials' && <MaterialsTab />}
-        {tab === 'pool' && <MapPoolOverview mapName={mapName} />}
-        {tab === 'stats' &&
+        {section === 'materials' && <MaterialsTab />}
+        {section === 'stats' &&
           (mapName ? (
             <MapStatsTab mapName={mapName} />
           ) : (

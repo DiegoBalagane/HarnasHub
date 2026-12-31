@@ -10,7 +10,7 @@ import { SteamCallbackPage } from './routes/SteamCallbackPage'
 
 /** Old route → Playbook tab, so bookmarks and deep links (?map=, ?tactic=, ?board=) keep working. */
 const legacyPlaybookRoutes: Record<string, string> = {
-  '/map-strategy': 'positions',
+  '/map-strategy': 'overview',
   '/nades': 'nades',
   '/tactics': 'tactics',
   '/analysis-boards': 'boards',
@@ -26,6 +26,7 @@ const protectedRoutes: [string, ComponentType][] = [
   ['/tasks', Pages.Tasks],
   ['/results', Pages.Results],
   ['/results/:id', Pages.MatchDetail],
+  ['/recordings', Pages.Recordings],
   ['/playbook', Pages.Playbook],
   ['/stats', Pages.Stats],
   ['/opponents', Pages.Opponents],

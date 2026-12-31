@@ -43,12 +43,13 @@ describe('PlayerTrendsPanel', () => {
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/results\/m1\/insights\/trends$/)
   })
 
-  it('says when there is not enough data', async () => {
-    mockFetch({ players: [player()] })
+  it('names the players without enough data in one sentence', async () => {
+    mockFetch({ players: [player(), { ...player(), steamId64: '2', playerName: 'Rumcajs' }] })
 
     renderWithProviders(<PlayerTrendsPanel matchResultId="m1" />)
 
-    expect(await screen.findByText(/Za mało danych na trend/)).toHaveTextContent('2 wcześniejszych')
+    expect(await screen.findByText(/Za mało danych na trend/)).toHaveTextContent('Janosik, Rumcajs')
+    expect(screen.queryByRole('article')).toBeNull()
   })
 
   it('reports a failed load and retries it', async () => {
@@ -58,7 +59,7 @@ describe('PlayerTrendsPanel', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się wczytać trendu')
 
-    mockFetch({ players: [player()] })
+    mockFetch({ players: [player([metric('Better')])] })
     await userEvent.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }))
 
     expect(await screen.findByRole('heading', { name: 'Janosik' })).toBeInTheDocument()

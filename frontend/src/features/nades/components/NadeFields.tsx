@@ -29,17 +29,21 @@ export function NadeFields({ mapName, values, onChange, disabled }: NadeFieldsPr
         className="self-start"
       />
 
-      <Select
-        aria-label="Typ granatu"
-        value={values.type}
-        onChange={(event) => onChange({ type: event.target.value as GrenadeType })}
-      >
-        {grenadeTypes.map((type) => (
-          <option key={type} value={type}>
-            {grenadeTypeLabels[type]}
-          </option>
-        ))}
-      </Select>
+      <Field label="Typ granatu">
+        {(control) => (
+          <Select
+            {...control}
+            value={values.type}
+            onChange={(event) => onChange({ type: event.target.value as GrenadeType })}
+          >
+            {grenadeTypes.map((type) => (
+              <option key={type} value={type}>
+                {grenadeTypeLabels[type]}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
 
       <section
         aria-label="Pozycja na mapie"

@@ -5,6 +5,7 @@ import { NicknameSettings } from '../../features/roster/components/NicknameSetti
 import { PinColorSettings } from '../../features/roster/components/PinColorSettings'
 import { PinMarkSettings } from '../../features/roster/components/PinMarkSettings'
 import { SteamConnectionSettings } from '../../features/roster/components/SteamConnectionSettings'
+import { MyRecordingsSettings } from '../../features/voice/components/MyRecordingsSettings'
 
 export function SettingsPage() {
   return (
@@ -16,6 +17,7 @@ export function SettingsPage() {
         <PinMarkSettings />
         <SteamConnectionSettings />
         <CalendarFeedSettings />
+        <MyRecordingsSettings />
         <SessionSettings />
       </div>
     </>

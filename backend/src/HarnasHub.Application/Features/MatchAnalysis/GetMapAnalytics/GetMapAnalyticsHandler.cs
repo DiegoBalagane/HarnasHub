@@ -5,6 +5,7 @@ using HarnasHub.Application.Common.Demos;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Analysis;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -31,6 +32,7 @@ public class GetMapAnalyticsHandler(IApplicationDbContext dbContext, IFileStorag
 	public async Task<ErrorOr<MapAnalyticsDto>> Handle(GetMapAnalyticsQuery request, CancellationToken cancellationToken)
 	{
 		var mapName = request.Map.ToString().ToLower();
+		var pro = await TeamBenchmarkStore.LoadAsync(dbContext, request.Map, cancellationToken);
 
 		var candidates = await (
 				from result in dbContext.MatchResults.AsNoTracking()
@@ -43,7 +45,7 @@ public class GetMapAnalyticsHandler(IApplicationDbContext dbContext, IFileStorag
 
 		if (candidates.Count == 0 || !fileStorage.IsConfigured)
 		{
-			return MapAnalyticsAggregator.Aggregate(request.Map, []);
+			return MapAnalyticsAggregator.Aggregate(request.Map, [], pro);
 		}
 
 		var roster = await MatchTimelineAttacher.LoadRosterSteamIdsAsync(dbContext, cancellationToken);
@@ -71,7 +73,7 @@ public class GetMapAnalyticsHandler(IApplicationDbContext dbContext, IFileStorag
 		var named = await PlayerNameResolver.ApplyManyAsync(dbContext, loaded.Select(l => l.Stored.Timeline).ToList(), cancellationToken);
 		loaded = loaded.Select((l, i) => l with { Stored = l.Stored with { Timeline = named[i] } }).ToList();
 
-		return MapAnalyticsAggregator.Aggregate(request.Map, loaded, failed);
+		return MapAnalyticsAggregator.Aggregate(request.Map, loaded, pro, failed);
 	}
 
 	#endregion

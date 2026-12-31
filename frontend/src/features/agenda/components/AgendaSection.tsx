@@ -5,15 +5,21 @@ import { Button } from '../../../components/ui/Button'
 import { SectionError, SectionLoading } from '../../../components/ui/SectionStates'
 import { Checkbox } from '../../../components/ui/Toggle'
 import type { AgendaItem } from '../../../services/agendaApi'
+import type { NadeEntry } from '../../../services/nadesApi'
 import { useIsCoachOrManager } from '../../auth/hooks/useIsCoachOrManager'
+import { useNades } from '../../nades/hooks/useNades'
 import { useAgenda, useSetAgendaItemDone } from '../hooks/useAgenda'
 import { AgendaEditor } from './AgendaEditor'
 
 /** Where a point leads; free text has nowhere to go. */
-function itemPath({ kind, targetId }: AgendaItem): string | null {
+function itemPath({ kind, targetId, title }: AgendaItem, nades: NadeEntry[] | undefined): string | null {
   if (!targetId) return null
   if (kind === 'Tactic') return `/playbook?tab=tactics&tactic=${targetId}`
-  if (kind === 'Nade') return '/playbook?tab=nades'
+  if (kind === 'Nade') {
+    // The point may be worded differently than the grenade, and the library is searched by the grenade's own title.
+    const query = nades?.find((nade) => nade.id === targetId)?.title ?? title
+    return `/playbook?${new URLSearchParams({ tab: 'nades', q: query })}`
+  }
   return `/results/${targetId}?tab=rounds`
 }
 
@@ -23,6 +29,7 @@ export function AgendaSection({ eventId, title }: { eventId: string; title: stri
   const [isEditing, setIsEditing] = useState(false)
   const { data: items, isLoading, isError } = useAgenda(eventId)
   const setDone = useSetAgendaItemDone(eventId)
+  const { data: nades } = useNades({}, items?.some((item) => item.kind === 'Nade') ?? false)
 
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-surface-raised p-3">
@@ -45,7 +52,7 @@ export function AgendaSection({ eventId, title }: { eventId: string; title: stri
       {items && items.length > 0 && (
         <ol className="flex flex-col gap-1 text-sm">
           {items.map((item) => {
-            const path = itemPath(item)
+            const path = itemPath(item, nades)
             return (
               <li key={item.id} className="flex items-center justify-between gap-2">
                 {canManage ? (

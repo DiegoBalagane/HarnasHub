@@ -57,6 +57,11 @@ export const KeyMomentsReviewForm = memo(function KeyMomentsReviewForm({
           Model nie był jeszcze sprawdzony na naszych meczach.
         </p>
       )}
+      {review.ownMatchesWarning && (
+        <p className="rounded-xl bg-warning-500/10 p-3 text-sm text-warning-300">
+          Na naszych meczach model myli się bardziej niż prosta tabela. Kluczowe momenty sprawdzaj uważniej.
+        </p>
+      )}
       <KeyMomentsList content={content} onOpenRound={onOpenRound} unticked={unticked} onToggle={toggle} />
       <p className="text-xs text-text-subtle">
         Odznaczone momenty znikają też z podsumowań, które widzi drużyna.

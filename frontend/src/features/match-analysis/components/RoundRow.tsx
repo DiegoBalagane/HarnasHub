@@ -4,6 +4,7 @@ import type { RoundTacticMatch } from '../../../services/tacticMatchingApi'
 import { buyTypeLabels, buyTypeShort, endReasonLabels, formatRoundTime } from '../labels'
 import { Button } from '../../../components/ui/Button'
 import { Icon } from '../../../components/ui/Icon'
+import { weaponLabel } from '../weaponLabels'
 
 interface RoundRowProps {
   round: MatchRound
@@ -127,7 +128,7 @@ export const RoundRow = memo(function RoundRow({
                 : `${kill.victimName} — śmierć bez zabójcy`}
               <span className="text-text-subtle">
                 {' '}
-                [{kill.weapon}]{killTags(kill)}
+                [{weaponLabel(kill.weapon)}]{killTags(kill)}
                 {kill.victimZone ? ` · ${kill.victimZone}` : ''}
                 {kill.assisterName ? ` · asysta: ${kill.assisterName}` : ''}
               </span>

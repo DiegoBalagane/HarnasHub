@@ -81,8 +81,11 @@ export const DemoSourceList = memo(function DemoSourceList({
                 <span className="font-medium">{source.mapName ?? demo?.rawMapName ?? 'nieznana mapa'}</span>
                 <span className="text-text-muted">
                   {' '}
-                  · {source.roundsCount} {plural(source.roundsCount, 'runda', 'rundy', 'rund')} ·{' '}
-                  {source.kind === 'FaceitDownload' ? 'FACEIT' : 'wgrana'}
+                  · {source.roundsCount} {plural(source.roundsCount, 'runda', 'rundy', 'rund')}
+                  {/* "wgrano <date>" already says it was uploaded. */}
+                  {source.kind === 'FaceitDownload'
+                    ? ' · FACEIT'
+                    : (source.playedAtUtc || !demo) && ' · wgrana'}
                   {source.playedAtUtc
                     ? ` · ${dateFormatter.format(new Date(source.playedAtUtc))}`
                     : demo && ` · wgrano ${uploadedFormatter.format(new Date(demo.createdAtUtc))}`}

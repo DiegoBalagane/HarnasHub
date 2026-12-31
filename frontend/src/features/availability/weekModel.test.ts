@@ -24,6 +24,18 @@ describe('weekModel', () => {
     expect(pillView(undefined).kind).toBe('none')
   })
 
+  it('names a day by its hours, the whole day or as unavailable', () => {
+    const base = { from: null, to: null, isVacation: false }
+    expect(pillView({ ...base, status: 'Available' })).toMatchObject({
+      text: 'Cały dzień',
+      label: 'Dostępny, cały dzień',
+    })
+    expect(pillView({ ...base, status: 'PartiallyAvailable', from: '18:00:00', to: '22:00:00' }).label).toBe(
+      'Dostępny 18–22',
+    )
+    expect(pillView({ ...base, status: 'Off' }).text).toBe('Niedostępny')
+  })
+
   it('picks the fill tone from the ratio', () => {
     expect(fillTone(5, 5)).toBe('success')
     expect(fillTone(3, 5)).toBe('warning')

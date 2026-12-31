@@ -3,6 +3,7 @@ import { useProBenchmarks, useProDemos, useRefreshAfterUploads } from '../hooks/
 import { BenchmarkTable } from './BenchmarkTable'
 import { DemoList } from './DemoList'
 import { DemoUpload } from './DemoUpload'
+import { ProCoverage } from './ProCoverage'
 import { UploadList } from './UploadList'
 
 /** "Demki pro" tab of the admin panel: upload, stored demos and reference values. */
@@ -22,8 +23,8 @@ export function ProDemosTab() {
   return (
     <div className="flex max-w-3xl min-w-0 flex-col gap-4">
       <p className="text-sm text-text-muted">
-        Z demek pro liczymy wartości, z którymi porównujemy nas w podsumowaniu meczu. Te same demki uczą model
-        rund. Nicki i SteamID nie są zapisywane.
+        Z demek pro liczymy wartości, z którymi porównujemy nasze mecze. Te same demki uczą model rund. Nicki
+        i SteamID nie są zapisywane.
       </p>
       {!demos.data.storageConfigured && (
         <p role="alert" className="text-sm text-danger-400">
@@ -32,9 +33,10 @@ export function ProDemosTab() {
       )}
       <DemoUpload disabled={!demos.data.storageConfigured} />
       <UploadList jobs={demos.data.jobs} />
+      <ProCoverage />
       <DemoList demos={demos.data.demos} />
       {benchmarks.data && <BenchmarkTable data={benchmarks.data} />}
-      {benchmarks.isError && <SectionError message="Nie udało się pobrać wartości odniesienia." />}
+      {benchmarks.isError && <SectionError message="Nie udało się pobrać wartości graczy pro." />}
     </div>
   )
 }

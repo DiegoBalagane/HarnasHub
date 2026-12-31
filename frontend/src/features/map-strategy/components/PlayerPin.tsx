@@ -11,6 +11,8 @@ interface PlayerPinProps {
   x: number
   y: number
   canEdit: boolean
+  /** The signed-in member's own pin. */
+  isMine: boolean
   isDragging: boolean
   /** Horizontal pixel shift that keeps a player's T and CT pins apart when they sit on the same spot. */
   offsetPx?: number
@@ -24,6 +26,7 @@ export const PlayerPin = memo(function PlayerPin({
   x,
   y,
   canEdit,
+  isMine,
   isDragging,
   offsetPx = 0,
   onDragStart,
@@ -66,9 +69,14 @@ export const PlayerPin = memo(function PlayerPin({
         />
       )}
 
-      {position.label && (
-        <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-1 text-[9px] text-text">
-          {position.label}
+      {(isMine || position.label) && (
+        <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 flex -translate-x-1/2 flex-col items-center gap-0.5 whitespace-nowrap">
+          {isMine && (
+            <span className="rounded bg-primary-400 px-1 text-[10px] leading-tight text-primary-950">TY</span>
+          )}
+          {position.label && (
+            <span className="rounded bg-black/70 px-1 text-[9px] text-text">{position.label}</span>
+          )}
         </span>
       )}
 

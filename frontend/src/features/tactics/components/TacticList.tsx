@@ -82,7 +82,7 @@ export function TacticList({ onSelect, mapName }: TacticListProps) {
             side || economy
               ? 'Zmień stronę albo ekonomię.'
               : canManage
-                ? 'Dodaj taktykę przyciskiem „+ Nowa taktyka” albo zapisz ją z zakładki „Z demek”.'
+                ? 'Dodaj taktykę przyciskiem „+ Nowa taktyka” albo zapisz ją z zakładki „Z demek pro”.'
                 : 'Dodaje je trener lub manager.'
           }
         />
