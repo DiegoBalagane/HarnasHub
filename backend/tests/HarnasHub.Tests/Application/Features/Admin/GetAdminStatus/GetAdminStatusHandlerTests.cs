@@ -1,5 +1,6 @@
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.Admin.GetAdminStatus;
+using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Common;
 using Xunit;
@@ -18,7 +19,7 @@ public class GetAdminStatusHandlerTests
 		var result = await handler.Handle(new GetAdminStatusQuery(), CancellationToken.None);
 
 		Assert.False(result.IsError);
-		Assert.Equal(new AdminStatusDto(true, true, true, true, true, new DiscordChannelsStatusDto(true, true, true, true)), result.Value);
+		Assert.Equal(new AdminStatusDto(true, true, true, true, true, new DiscordChannelsStatusDto(true, true, true, true), VoiceRecording: BotOff), result.Value);
 	}
 
 	[Fact]
@@ -28,7 +29,7 @@ public class GetAdminStatusHandlerTests
 
 		var result = await handler.Handle(new GetAdminStatusQuery(), CancellationToken.None);
 
-		Assert.Equal(new AdminStatusDto(false, false, false, false, false, new DiscordChannelsStatusDto(false, false, false, false)), result.Value);
+		Assert.Equal(new AdminStatusDto(false, false, false, false, false, new DiscordChannelsStatusDto(false, false, false, false), VoiceRecording: BotOff), result.Value);
 	}
 
 	[Fact]
@@ -51,16 +52,50 @@ public class GetAdminStatusHandlerTests
 		var handler = new GetAdminStatusHandler(
 			new TestFaceitClient(false), new TestFaceitDemoDownloader(false), new TestFileStorage(false),
 			new StubIntegrationSettings(true, false, DiscordChannel.MatchSchedule, DiscordChannel.OpponentScouting),
-			new TestStorageOwnership());
+			new TestStorageOwnership(), new TestVoiceRecorder(), TestApplicationDbContext.Create());
 
 		var result = await handler.Handle(new GetAdminStatusQuery(), CancellationToken.None);
 
 		Assert.Equal(new DiscordChannelsStatusDto(false, true, false, true), result.Value.DiscordChannels);
 	}
 
+	[Fact]
+	public async Task Should_describe_the_recording_bot_and_its_newest_recording()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var startedAt = new DateTime(2026, 12, 30, 18, 0, 0, DateTimeKind.Utc);
+		var newest = new VoiceRecording
+		{
+			Id = Guid.NewGuid(),
+			StartedAtUtc = startedAt,
+			EndedAtUtc = startedAt.AddHours(2),
+			Status = VoiceRecordingStatus.Ready,
+			EndReason = VoiceRecordingEndReason.ChannelEmpty,
+			HasQualityIssues = true
+		};
+		dbContext.VoiceRecordings.AddRange(newest, new VoiceRecording { Id = Guid.NewGuid(), StartedAtUtc = startedAt.AddDays(-1) });
+		dbContext.VoiceTracks.AddRange(
+			new VoiceTrack { Id = Guid.NewGuid(), RecordingId = newest.Id, SpeakerId = Guid.NewGuid(), Packets = 100, LostPackets = 10 },
+			new VoiceTrack { Id = Guid.NewGuid(), RecordingId = newest.Id, SpeakerId = Guid.NewGuid(), Packets = 200, LostPackets = 5 });
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+		var recorder = new TestVoiceRecorder { Status = new VoiceRecorderStatus(true, true, null, "Powód", []) };
+		var handler = new GetAdminStatusHandler(
+			new TestFaceitClient(false), new TestFaceitDemoDownloader(false), new TestFileStorage(false),
+			new StubIntegrationSettings(false, false), new TestStorageOwnership(), recorder, dbContext);
+
+		var result = await handler.Handle(new GetAdminStatusQuery(), CancellationToken.None);
+
+		Assert.Equal(
+			new VoiceRecordingStatusDto(true, true, "Powód", new LastVoiceRecordingDto(
+				startedAt, startedAt.AddHours(2), VoiceRecordingStatus.Ready, VoiceRecordingEndReason.ChannelEmpty, 2, 300, 15, true)),
+			result.Value.VoiceRecording);
+	}
+
 	#endregion
 
 	#region Private Methods
+
+	private static VoiceRecordingStatusDto BotOff => new(false, false, null);
 
 	private static GetAdminStatusHandler CreateHandler(bool faceit, bool downloads, bool s3, bool discord, bool frontend) =>
 		new(
@@ -68,7 +103,7 @@ public class GetAdminStatusHandlerTests
 			new TestFaceitDemoDownloader(downloads),
 			new TestFileStorage(s3),
 			new StubIntegrationSettings(discord, frontend, discord ? Enum.GetValues<DiscordChannel>() : []),
-			new TestStorageOwnership());
+			new TestStorageOwnership(), new TestVoiceRecorder(), TestApplicationDbContext.Create());
 
 	#endregion
 

@@ -1,4 +1,7 @@
+using HarnasHub.Application.Abstractions;
+using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.Roster.DeleteTeamMember;
+using HarnasHub.Application.Features.Voice.Shared;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
 using HarnasHub.Tests.Common;
@@ -39,7 +42,8 @@ public class DeleteTeamMemberHandlerTests
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
 		var notifier = new TestRealtimeNotifier();
-		var handler = new DeleteTeamMemberHandler(dbContext, new TestCurrentUserService(otherUserId, "Manager"), notifier);
+		var handler = new DeleteTeamMemberHandler(
+			dbContext, new TestCurrentUserService(otherUserId, "Manager"), notifier, new TestFileStorage(), new TestStorageOwnership());
 
 		var result = await handler.Handle(new DeleteTeamMemberCommand(userId), CancellationToken.None);
 
@@ -58,7 +62,7 @@ public class DeleteTeamMemberHandlerTests
 		Assert.NotNull(await dbContext.Tactics.FirstOrDefaultAsync(t => t.Id == tactic.Id));
 		Assert.NotNull(await dbContext.MatchResults.FirstOrDefaultAsync(m => m.Id == match.Id));
 
-		Assert.Equal(["roster", "availability-week", "map-strategy", "tasks", "dashboard"], notifier.Topics);
+		Assert.Equal(["roster", "availability-week", "map-strategy", "tasks", "dashboard", "voice"], notifier.Topics);
 	}
 
 	[Fact]
@@ -75,7 +79,8 @@ public class DeleteTeamMemberHandlerTests
 		dbContext.RoundComments.Add(new RoundComment { Id = Guid.NewGuid(), MatchResultId = Guid.NewGuid(), RoundNumber = 1, Text = "x", AuthorUserId = Guid.NewGuid(), TaggedUserId = userId });
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		var handler = new DeleteTeamMemberHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier());
+		var handler = new DeleteTeamMemberHandler(
+			dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier(), new TestFileStorage(), new TestStorageOwnership());
 		var result = await handler.Handle(new DeleteTeamMemberCommand(userId), CancellationToken.None);
 
 		Assert.False(result.IsError);
@@ -97,7 +102,8 @@ public class DeleteTeamMemberHandlerTests
 		dbContext.PlayerMatchStats.Add(stat);
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		var handler = new DeleteTeamMemberHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier());
+		var handler = new DeleteTeamMemberHandler(
+			dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier(), new TestFileStorage(), new TestStorageOwnership());
 		var result = await handler.Handle(new DeleteTeamMemberCommand(userId), CancellationToken.None);
 
 		Assert.False(result.IsError);
@@ -123,7 +129,8 @@ public class DeleteTeamMemberHandlerTests
 		}
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		await new DeleteTeamMemberHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier())
+		await new DeleteTeamMemberHandler(
+			dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier(), new TestFileStorage(), new TestStorageOwnership())
 			.Handle(new DeleteTeamMemberCommand(userId), CancellationToken.None);
 
 		Assert.Equal(76561198000000003L, Assert.Single(dbContext.PlayerMatchMetrics).SteamId64);
@@ -137,7 +144,8 @@ public class DeleteTeamMemberHandlerTests
 		dbContext.Users.Add(CreateUser(userId, "Zenek"));
 		await dbContext.SaveChangesAsync(CancellationToken.None);
 
-		var handler = new DeleteTeamMemberHandler(dbContext, new TestCurrentUserService(userId, "Manager"), new TestRealtimeNotifier());
+		var handler = new DeleteTeamMemberHandler(
+			dbContext, new TestCurrentUserService(userId, "Manager"), new TestRealtimeNotifier(), new TestFileStorage(), new TestStorageOwnership());
 
 		var result = await handler.Handle(new DeleteTeamMemberCommand(userId), CancellationToken.None);
 
@@ -150,7 +158,8 @@ public class DeleteTeamMemberHandlerTests
 	public async Task Should_return_not_found_for_a_missing_user()
 	{
 		await using var dbContext = TestApplicationDbContext.Create();
-		var handler = new DeleteTeamMemberHandler(dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier());
+		var handler = new DeleteTeamMemberHandler(
+			dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier(), new TestFileStorage(), new TestStorageOwnership());
 
 		var result = await handler.Handle(new DeleteTeamMemberCommand(Guid.NewGuid()), CancellationToken.None);
 
@@ -158,9 +167,73 @@ public class DeleteTeamMemberHandlerTests
 		Assert.Equal("Roster.UserNotFound", result.FirstError.Code);
 	}
 
+	[Fact]
+	public async Task Should_remove_his_voice_and_only_his_name_from_voices_of_other_accounts()
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var storage = new TestFileStorage();
+		var user = CreateUser(Guid.NewGuid(), "Zenek");
+		dbContext.Users.Add(user);
+		AddVoice(dbContext, storage, user.DiscordId!);
+		var foreign = AddVoice(dbContext, storage, "other", labelledAs: user.Id);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		var result = await new DeleteTeamMemberHandler(
+				dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier(), storage, new TestStorageOwnership())
+			.Handle(new DeleteTeamMemberCommand(user.Id), CancellationToken.None);
+
+		Assert.False(result.IsError);
+		Assert.Equal([foreign.ObjectKey!], storage.Objects.Keys);
+		Assert.Null(Assert.Single(dbContext.VoiceTracks).UserId);
+		var speaker = Assert.Single(dbContext.VoiceSpeakers);
+		Assert.Equal(("other", null), (speaker.DiscordId, speaker.UserId));
+	}
+
+	[Theory]
+	[InlineData(VoiceRecordingStatus.Recording, StorageOwnershipState.Owned, "Voice.StillRecording")]
+	[InlineData(VoiceRecordingStatus.Finalizing, StorageOwnershipState.Owned, "Voice.StillRecording")]
+	[InlineData(VoiceRecordingStatus.Ready, StorageOwnershipState.SharedBucket, "Voice.DeletionBlocked")]
+	public async Task Should_change_nothing_when_his_voice_cannot_be_deleted(
+		VoiceRecordingStatus status, StorageOwnershipState ownership, string expectedCode)
+	{
+		await using var dbContext = TestApplicationDbContext.Create();
+		var storage = new TestFileStorage();
+		var user = CreateUser(Guid.NewGuid(), "Zenek");
+		dbContext.Users.Add(user);
+		AddVoice(dbContext, storage, user.DiscordId!, status);
+		await dbContext.SaveChangesAsync(CancellationToken.None);
+
+		var result = await new DeleteTeamMemberHandler(
+				dbContext, new TestCurrentUserService(Guid.NewGuid(), "Manager"), new TestRealtimeNotifier(), storage,
+				new TestStorageOwnership(ownership))
+			.Handle(new DeleteTeamMemberCommand(user.Id), CancellationToken.None);
+
+		Assert.Equal(expectedCode, result.FirstError.Code);
+		Assert.Single(storage.Objects);
+		Assert.Single(dbContext.Users);
+		Assert.Single(dbContext.VoiceTracks);
+	}
+
 	#endregion
 
 	#region Private Methods
+
+	/// <summary>Adds a recording with one track of the person, stored as a file.</summary>
+	private static VoiceTrack AddVoice(
+		TestApplicationDbContext dbContext, TestFileStorage storage, string discordId,
+		VoiceRecordingStatus status = VoiceRecordingStatus.Ready, Guid? labelledAs = null)
+	{
+		var recording = new VoiceRecording { Id = Guid.NewGuid(), Status = status, StartedAtUtc = DateTime.UtcNow };
+		var speaker = new VoiceSpeaker { Id = Guid.NewGuid(), DiscordId = discordId, UserId = labelledAs };
+		var track = new VoiceTrack { Id = Guid.NewGuid(), RecordingId = recording.Id, SpeakerId = speaker.Id, UserId = labelledAs };
+		track.ObjectKey = StorageKeys.VoiceTrack(recording.Id, track.Id);
+		storage.Objects[track.ObjectKey] = [1];
+		dbContext.VoiceRecordings.Add(recording);
+		dbContext.VoiceSpeakers.Add(speaker);
+		dbContext.VoiceTracks.Add(track);
+
+		return track;
+	}
 
 	private static User CreateUser(Guid id, string displayName) => new()
 	{

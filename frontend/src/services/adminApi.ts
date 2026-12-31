@@ -16,6 +16,26 @@ export type DiscordChannel = 'Announcements' | 'MatchSchedule' | 'DemoReview' | 
 export type StorageOwnership =
   'NotConfigured' | 'Owned' | 'SharedBucket' | 'UnknownFiles' | 'RestoredDatabase' | 'Unverified'
 
+/** The newest voice recording and how it went. */
+export interface LastVoiceRecording {
+  startedAtUtc: string
+  endedAtUtc: string | null
+  status: 'Recording' | 'Finalizing' | 'Ready' | 'Failed'
+  endReason: 'Manual' | 'ChannelEmpty' | 'TimeLimit' | 'Kicked' | 'Error' | null
+  people: number
+  packets: number
+  lostPackets: number
+  hasQualityIssues: boolean
+}
+
+/** State of the Discord recording bot; `problem` says in plain words why it cannot record. */
+export interface VoiceRecordingStatus {
+  isConfigured: boolean
+  isConnected: boolean
+  problem: string | null
+  lastRecording: LastVoiceRecording | null
+}
+
 /** One stored stat row whose numbers differ from what the match's demo gives. */
 export interface RecalculatedStat {
   matchResultId: string
@@ -64,6 +84,7 @@ export interface AdminStatus {
   discordChannels: DiscordChannelsStatus
   steamOpenIdConfigured: boolean
   storageOwnership?: StorageOwnership
+  voiceRecording?: VoiceRecordingStatus | null
 }
 
 export const adminApi = {

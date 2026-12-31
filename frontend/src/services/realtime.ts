@@ -63,6 +63,8 @@ function invalidateForTopic(queryClient: QueryClient, topic: string) {
     'analysis-boards': ['analysis-boards'],
     attendance: ['attendance'],
     'team-info': ['team-info'],
+    // The admin panel shows the state of the recording bot.
+    voice: ['admin-status'],
     'playbook-rules': ['playbook-rules'],
   }
 

@@ -23,6 +23,9 @@ public static partial class StorageKeys
 	/// <summary>Prefix of grenade videos and their posters, without the trailing slash.</summary>
 	public const string NadeVideoPrefix = "nade-videos";
 
+	/// <summary>Prefix of voice recordings, without the trailing slash.</summary>
+	public const string VoicePrefix = "voice";
+
 	#endregion
 
 	#region Public Methods
@@ -38,6 +41,21 @@ public static partial class StorageKeys
 
 	/// <summary>Key of the poster belonging to <see cref="NadeVideo"/>.</summary>
 	public static string NadePoster(Guid videoId) => $"{NadeVideoPrefix}/{videoId:N}.jpg";
+
+	/// <summary>What every object of one voice recording starts with.</summary>
+	public static string VoiceRecordingPrefix(Guid recordingId) => $"{VoicePrefix}/{recordingId:N}/";
+
+	/// <summary>What every object of one voice track starts with: its segments and its finished file.</summary>
+	public static string VoiceTrackPrefix(Guid recordingId, Guid trackId) => $"{VoiceRecordingPrefix(recordingId)}{trackId:N}";
+
+	/// <summary>Prefix of the segments a running recording leaves behind for one track.</summary>
+	public static string VoiceSegmentPrefix(Guid recordingId, Guid trackId) => $"{VoiceTrackPrefix(recordingId, trackId)}/";
+
+	/// <summary>Key of one segment; the keys sort in recording order.</summary>
+	public static string VoiceSegment(Guid recordingId, Guid trackId, int number) => $"{VoiceSegmentPrefix(recordingId, trackId)}{number:D5}.part";
+
+	/// <summary>Key of the finished file of one voice track.</summary>
+	public static string VoiceTrack(Guid recordingId, Guid trackId) => $"{VoiceTrackPrefix(recordingId, trackId)}.ogg";
 
 	/// <summary>Key of a match's key moments approval.</summary>
 	public static string KeyMomentsApproval(Guid matchResultId) => $"matches/{matchResultId}/key-moments.json";

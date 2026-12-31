@@ -58,6 +58,10 @@ Render jest równoważną alternatywą (też wspiera deploy z Dockerfile + manag
    | `Faceit__DownloadsApiToken` | (opcjonalne) Token z uprawnieniem Downloads API — przyznaje go FACEIT po wniosku ([fce.gg/downloads-api-application](https://fce.gg/downloads-api-application), odpowiedź do ~30 dni) — **traktuj jak hasło**. Bez niego demki rywala wgrywa się ręcznie; z nim raport rywala ma przycisk „Pobierz automatycznie” (wymaga też `Faceit__ApiKey` i skonfigurowanego S3) |
    | `Faceit__SyncIntervalHours` | `6` (opcjonalne) — co ile godzin odświeżać w tle rywali z meczem w najbliższych dniach |
    | `Faceit__UpcomingEventDays` | `7` (opcjonalne) — ile dni do przodu sprawdzać zaplanowane mecze |
+   | `VoiceRecording__BotToken` | (opcjonalne) Token bota nagrywającego rozmowy na Discordzie — **traktuj jak hasło**. Puste = nagrywanie wyłączone, reszta działa bez zmian. Wymaga też `DiscordOAuth__RequiredGuildId` i `S3__*`. Zakładanie bota: „Bot nagrywający rozmowy” niżej |
+   | `VoiceRecording__RetentionDays` | `30` (opcjonalne) — po ilu dniach od końca nagranie jest usuwane, chyba że ktoś je zachował |
+   | `VoiceRecording__TeamLimitMb` | `5120` (opcjonalne) — łączny limit miejsca na nagrania w MB; po przekroczeniu nowe nagranie nie rusza |
+   | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `30` — tylko z botem nagrywającym: daje mu czas na dosłanie nagrania przed wyłączeniem starej wersji |
    | `ASPNETCORE_ENVIRONMENT` | `Production` |
 
    `Cors__AllowedOrigins` **nie jest potrzebne** w tym modelu — frontend i backend są na tym samym originie (domyślna lista jest pusta; `http://localhost:5173` jest tylko w `appsettings.Development.json`).
@@ -79,6 +83,23 @@ Aplikację Discord (Client ID/Secret) już masz założoną z testów lokalnych 
    ```
 2. **Znajdź ID swojego serwera Discord** (potrzebne do `DiscordOAuth__RequiredGuildId`): w aplikacji Discord włącz Tryb Dewelopera (Ustawienia użytkownika → Zaawansowane → Tryb dewelopera), potem kliknij prawym na nazwę serwera drużyny na liście serwerów → **Kopiuj identyfikator serwera**.
 3. Bez `RequiredGuildId` appka **działa, ale pozwala zalogować się dowolnemu kontu Discord** (jako Gość, bez dostępu do danych) — dla appki wewnętrznej drużyny to ustaw od razu.
+
+## Bot nagrywający rozmowy (opcjonalny)
+
+Bot wchodzi na kanał głosowy po `/startharnas` i zapisuje osobny plik dla każdej osoby. Projekt i zasady: [VOICE-RECORDING.md](VOICE-RECORDING.md). Bez `VoiceRecording__BotToken` nic nie łączy się z Discordem.
+
+1. [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**, np. „HarnasHub Nagrywanie”. To osobna aplikacja, nie ta od logowania.
+2. **Bot** → wyłącz **Public Bot**. **Privileged Gateway Intents** zostaw wyłączone.
+3. **Bot → Reset Token** → skopiuj i od razu wklej w Railway: serwis aplikacji → **Variables** → `VoiceRecording__BotToken`. Nie wklejaj tokena do czatu, repo ani zrzutów ekranu. Po wycieku kliknij **Reset Token**, stary przestaje działać od razu.
+4. **OAuth2 → URL Generator** → zakres `bot`, uprawnienia **View Channels**, **Send Messages**, **Connect** → otwórz adres i dodaj bota na serwer drużyny.
+5. Na prywatnym kanale głosowym dodaj rolę bota z tymi samymi trzema uprawnieniami. Bot pisze na czacie kanału, że nagrywa; gdy nie może tego napisać, nie nagrywa.
+6. Dodaj `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=30`. **Static Outbound IPs** musi być wyłączone, bo głos idzie po UDP.
+7. Panel admina → Integracje → „Nagrywanie rozmów na Discordzie”: powinno być „Włączone”. Gdy nie jest, karta podaje powód. Po pierwszym nagraniu pokazuje też, czy dźwięk jest w porządku.
+
+- **Każde środowisko ma osobnego bota** (albo staging bez tokena). Dwa środowiska z jednym botem wyrzucają się nawzajem z kanału.
+- **Pamięć:** bot potrzebuje dodatkowych kilkudziesięciu MB (szacunek, niezmierzone). Zalecane 1 GB; przy 0,5 GB ustaw `Jobs__DemoConcurrency=1`.
+- **Pliki** leżą w buckecie pod `voice/`. Nie nakładaj tam reguł cyklu życia: trwające nagranie składa się z wielu małych plików, a zachowane nagrania mają zostać na stałe.
+- **Lokalnie na Windows** brakuje biblioteki szyfrującej (obraz Dockera pobiera ją sam). Pobierz `libdave-Windows-X64-boringssl.zip` z [wydania v1.3.0](https://github.com/discord/libdave/releases/tag/v1.3.0) i połóż `libdave.dll` obok `HarnasHub.Api.dll`. Bez niej aplikacja działa, a panel mówi, czego brakuje.
 
 ## Przed wdrożeniem „Połącz ze Steam” — sprawdź duplikaty SteamID64
 
@@ -133,6 +154,7 @@ Zanim coś z brancha `develop` wyląduje na `main` (czyli na produkcji, którą 
    - `Jwt__Secret` — **inny, osobny sekret niż produkcyjny** (żeby token ze stagingu nie działał na produkcji i odwrotnie), np. `openssl rand -base64 32` lokalnie.
    - `DiscordOAuth__RedirectUri` wskazuje na domenę z kroku 4, nie na produkcyjną.
    - `SteamOpenId__ReturnUrl` tak samo: `https://<domena-stagingu>/api/steam/link/callback`.
+   - `VoiceRecording__BotToken` — **inny bot niż na produkcji** albo puste.
    - `ASPNETCORE_ENVIRONMENT` = `Staging` (zamiast `Production`) — czysto informacyjne, ułatwia odróżnienie w logach.
    - Resztę (`DiscordOAuth__ClientId`/`ClientSecret`/`RequiredGuildId`, `Discord__WebhookUrl`) można zostawić takie same jak na produkcji, **ale rozważ osobny kanał/webhook na Discordzie dla powiadomień testowych** — inaczej każdy test zaśmieca prawdziwy kanał drużyny. Osobna aplikacja Discord (inny Client ID/Secret) też jest opcją, jeśli wolisz pełną izolację.
 6. **Discord Developer Portal → Twoja aplikacja → OAuth2 → Redirects** → dodaj **trzeci** redirect (obok `localhost` i produkcji):

@@ -4,11 +4,14 @@ using System.Text.RegularExpressions;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
+using HarnasHub.Application.Features.Voice.Shared;
 using HarnasHub.Core.Enums;
+using HarnasHub.Core.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 #endregion
 
@@ -16,11 +19,12 @@ namespace HarnasHub.Infrastructure.BackgroundServices;
 
 /// <summary>Hourly sweep of objects nobody claimed: parked timelines older than <see cref="MatchTimelineStorage.PendingRetention"/>,
 /// uploaded demos no job is waiting for, board backgrounds no board uses and grenade videos no entry uses, older than
-/// <see cref="UploadRetention"/>.</summary>
+/// <see cref="UploadRetention"/>. Also removes voice recordings whose time is up.</summary>
 public partial class StorageCleanupService(
 	IFileStorage fileStorage,
 	IStorageOwnership ownership,
 	IServiceScopeFactory scopeFactory,
+	IOptions<VoiceRecordingSettings> voiceSettings,
 	ILogger<StorageCleanupService> logger)
 	: BackgroundService
 {
@@ -61,6 +65,9 @@ public partial class StorageCleanupService(
 
 		await RunAsync("nieużywanych filmów granatów", async () => await fileStorage.DeleteOlderThanAsync(
 			$"{StorageKeys.NadeVideoPrefix}/", nowUtc - UploadRetention, cancellationToken, await UsedNadeVideosAsync(cancellationToken)));
+
+		await RunAsync("starych nagrań głosu", () => DeleteOldRecordingsAsync(
+			nowUtc - TimeSpan.FromDays(Math.Max(1, voiceSettings.Value.RetentionDays)), cancellationToken));
 	}
 
 	#endregion
@@ -100,6 +107,39 @@ public partial class StorageCleanupService(
 		{
 			logger.LogWarning(ex, "Błąd podczas czyszczenia {What}", what);
 		}
+	}
+
+	/// <summary>Removes recordings that ended before <paramref name="endedBeforeUtc"/> and nobody chose to keep: the files
+	/// first, so that a failure leaves the row for the next sweep.</summary>
+	private async Task<int> DeleteOldRecordingsAsync(DateTime endedBeforeUtc, CancellationToken cancellationToken)
+	{
+		using var scope = scopeFactory.CreateScope();
+		var dbContext = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+		var recordings = await dbContext.VoiceRecordings
+			.Where(r => !r.KeepForever && (r.EndedAtUtc ?? r.LastSegmentAtUtc ?? r.StartedAtUtc) < endedBeforeUtc)
+			.ToListAsync(cancellationToken);
+		var deleted = 0;
+
+		foreach (var recording in recordings)
+		{
+			try
+			{
+				await VoiceFiles.DeletePrefixAsync(fileStorage, StorageKeys.VoiceRecordingPrefix(recording.Id), cancellationToken);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				logger.LogWarning(ex, "Nie udało się usunąć plików nagrania {RecordingId}", recording.Id);
+				continue;
+			}
+
+			dbContext.VoiceTracks.RemoveRange(
+				await dbContext.VoiceTracks.Where(track => track.RecordingId == recording.Id).ToListAsync(cancellationToken));
+			dbContext.VoiceRecordings.Remove(recording);
+			await dbContext.SaveChangesAsync(cancellationToken);
+			deleted++;
+		}
+
+		return deleted;
 	}
 
 	private async Task<HashSet<string>> DemosAwaitedByJobsAsync(CancellationToken cancellationToken)
