@@ -127,13 +127,18 @@ export function AssignTaskForm({ onDone, initialTitle = '', initialDescription =
           </Select>
         )}
       </Field>
-      <DatePicker
-        label="Termin"
-        placeholder="Brak terminu"
-        clearable
-        value={dueAtUtc}
-        onChange={setDueAtUtc}
-      />
+      <div className="flex flex-col gap-1">
+        <span aria-hidden className="text-sm font-medium">
+          Termin (opcjonalnie)
+        </span>
+        <DatePicker
+          label="Termin"
+          placeholder="Brak terminu"
+          clearable
+          value={dueAtUtc}
+          onChange={setDueAtUtc}
+        />
+      </div>
 
       {submitError && (
         <p role="alert" className="text-sm text-danger-400">

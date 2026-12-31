@@ -136,13 +136,14 @@ export function VoicePlayer({ details, refreshUrls }: VoicePlayerProps) {
                     variant={track.isUnknown ? 'primary' : 'ghost'}
                     onClick={() => setNaming(track.id)}
                   >
-                    Kto to jest?
+                    {track.isUnknown ? 'Kto to jest?' : 'Zmień osobę'}
                   </Button>
                 )}
                 {(canManage || track.isMine) && (
                   <IconButton
                     icon="trash"
                     label={`Usuń głos: ${track.name}`}
+                    className="lg:h-9 lg:w-9"
                     onClick={() => setRemoving(track)}
                   />
                 )}

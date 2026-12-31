@@ -6,7 +6,7 @@ export type TaskSectionId = 'overdue' | 'todo' | 'review' | 'done'
 export const taskSectionTitles: Record<TaskSectionId, string> = {
   overdue: 'Po terminie',
   todo: 'Do zrobienia',
-  review: 'Czeka na trenera',
+  review: 'Czeka na zatwierdzenie',
   done: 'Zrobione',
 }
 

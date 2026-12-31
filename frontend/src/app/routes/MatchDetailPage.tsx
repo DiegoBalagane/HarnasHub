@@ -68,7 +68,7 @@ export function MatchDetailPage() {
             {timelineWarning && <TimelineWarning matchResultId={result.id} message={timelineWarning} />}
 
             {isEditing && (
-              <Modal title="Edytuj wynik" onClose={() => setIsEditing(false)}>
+              <Modal title="Edytuj mecz" onClose={() => setIsEditing(false)}>
                 <EditResultForm result={result} onClose={() => setIsEditing(false)} />
               </Modal>
             )}

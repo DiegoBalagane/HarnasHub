@@ -14,7 +14,7 @@ interface WeekGridProps extends RowShared {
   eventsByDate: Map<string, CalendarEvent[]>
 }
 
-/** Day headers plus one 44 px row per player; the wrapper scrolls when they do not fit. */
+/** Day headers plus one 48 px row per player (a 44 px pill and its padding); the wrapper scrolls when they do not fit. */
 export function WeekGrid({ members, todayIso, eventsByDate, ...rowProps }: WeekGridProps) {
   const { dates } = rowProps
   const headers = useMemo(
@@ -36,7 +36,7 @@ export function WeekGrid({ members, todayIso, eventsByDate, ...rowProps }: WeekG
         style={{
           gridTemplateColumns: gridColumns(dates.length),
           // Rows keep a fixed comfortable height instead of stretching over the free space (big gaps with few players).
-          gridTemplateRows: `auto repeat(${members.length}, minmax(44px, 44px))`,
+          gridTemplateRows: `auto repeat(${members.length}, minmax(48px, 48px))`,
         }}
       >
         <div />

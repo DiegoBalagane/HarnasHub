@@ -43,7 +43,7 @@ export function MaterialList() {
               href={material.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center font-medium break-all text-primary-400 hover:underline"
+              className="inline-flex min-h-11 items-center font-medium break-words text-primary-400 hover:underline"
             >
               {material.title}
             </a>

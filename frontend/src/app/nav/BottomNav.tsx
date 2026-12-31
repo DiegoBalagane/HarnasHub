@@ -11,7 +11,7 @@ const slotClass =
 
 function CountBadge({ count }: { count: number }) {
   return (
-    <span className="absolute top-1 left-1/2 ml-1.5 min-w-5 rounded-full bg-primary-500 px-1 text-center text-xs leading-5 font-semibold text-primary-950 tabular-nums">
+    <span className="absolute top-0.5 left-1/2 ml-2.5 min-w-5 rounded-full bg-primary-500 px-1 text-center text-xs leading-5 font-semibold text-primary-950 tabular-nums">
       {count > 99 ? '99+' : count}
       <span className="sr-only"> zadań do zrobienia</span>
     </span>

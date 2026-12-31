@@ -61,13 +61,15 @@ describe('VoicePlayer', () => {
     expect(screen.getByRole('button', { name: 'Usuń głos: Ala' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Usuń głos: gość' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Kto to jest?' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Zmień osobę' })).toBeNull()
   })
 
   it('offers the staff a name for every voice, remembered by default', async () => {
     isStaff = true
     render()
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Kto to jest?' })[1])
+    expect(screen.getByRole('button', { name: 'Zmień osobę' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Kto to jest?' }))
 
     expect(screen.getByRole('checkbox', { name: 'Zapamiętaj też na inne nagrania' })).toBeChecked()
   })

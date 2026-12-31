@@ -21,7 +21,7 @@ export const UpcomingGames = memo(function UpcomingGames({ events }: { events: C
           <li key={event.id}>
             <Link
               to={`/calendar?event=${event.id}`}
-              className="flex min-h-11 items-center text-sm hover:underline"
+              className="flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-primary-300"
             >
               {event.title} · {eventTypeLabels[event.type]} ·{' '}
               {dateTimeFormatter.format(new Date(event.startsAtUtc))}

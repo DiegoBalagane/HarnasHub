@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useModalGuard } from '../../../components/ModalGuardContext'
 import { Button } from '../../../components/ui/Button'
+import { Field } from '../../../components/ui/Field'
 import { Select } from '../../../components/ui/Input'
 import type { MapName } from '../../../services/nadesApi'
 import { useAddNade } from '../hooks/useNades'
@@ -91,21 +92,25 @@ export function AddNadeForm({ onDone, defaultMapName }: AddNadeFormProps) {
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3">
       <fieldset disabled={createdId !== null || isWorking} className="flex min-w-0 flex-col gap-3">
-        <Select
-          aria-label="Mapa"
-          value={mapName}
-          onChange={(event) => {
-            setMapName(event.target.value as MapName)
-            // Spots marked on one radar mean nothing on another.
-            setValues({ ...values, points: noThrowPoints })
-          }}
-        >
-          {mapNames.map((map) => (
-            <option key={map} value={map}>
-              {map}
-            </option>
-          ))}
-        </Select>
+        <Field label="Mapa">
+          {(control) => (
+            <Select
+              {...control}
+              value={mapName}
+              onChange={(event) => {
+                setMapName(event.target.value as MapName)
+                // Spots marked on one radar mean nothing on another.
+                setValues({ ...values, points: noThrowPoints })
+              }}
+            >
+              {mapNames.map((map) => (
+                <option key={map} value={map}>
+                  {map}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
 
         <NadeFields
           mapName={mapName}

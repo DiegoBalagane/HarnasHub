@@ -38,7 +38,7 @@ function SegmentedControlInner<T extends string>({
             aria-checked={checked}
             tabIndex={checked || (index === 0 && !options.some((other) => other.id === value)) ? 0 : -1}
             onClick={() => onChange(option.id)}
-            className={`min-h-11 flex-1 rounded-md px-3 text-sm whitespace-nowrap transition-colors lg:min-h-9 ${
+            className={`min-h-11 flex-auto shrink-0 rounded-md px-2 text-sm whitespace-nowrap transition-colors sm:px-3 lg:min-h-9 ${
               checked ? 'bg-surface-card font-medium text-text' : 'text-text-muted hover:text-text'
             }`}
           >

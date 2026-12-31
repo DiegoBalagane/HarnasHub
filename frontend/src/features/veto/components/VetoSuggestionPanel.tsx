@@ -14,7 +14,8 @@ export function VetoSuggestionPanel({ opponentName }: { opponentName: string }) 
       <h2 className="text-lg font-medium">Asystent veto (z naszych danych)</h2>
       <p className="text-xs text-text-subtle">
         Na podstawie puli map, Waszych wyników (ogólnie i z tym rywalem), taktyk w bibliotece i zapisanych
-        veto rywala. To podpowiedź, nie wyrocznia — kliknij mapę, żeby zobaczyć dlaczego.
+        veto rywala. Liczba przy mapie to jej ocena: plus przemawia za wyborem, minus za banem. To podpowiedź,
+        nie wyrocznia — kliknij mapę, żeby zobaczyć dlaczego.
       </p>
 
       {isLoading && <SectionLoading label="Liczenie sugestii…" />}

@@ -61,7 +61,7 @@ export function TeamRolesEditor({ member }: { member: TeamMember }) {
 
   const summaryText =
     member.teamRole === null && member.secondaryTeamRoles.length === 0
-      ? '+ role'
+      ? '+ Rola'
       : [
           member.teamRole ? teamRoleLabels[member.teamRole] : null,
           ...member.secondaryTeamRoles.map((role) => teamRoleLabels[role]),

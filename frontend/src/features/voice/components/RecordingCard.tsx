@@ -54,7 +54,7 @@ export function RecordingCard({ recording, isOpen, onToggle }: RecordingCardProp
     <li>
       <Card className="flex flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-full sm:basis-60">
             <h3 className="text-base font-medium break-words text-text">
               {startedLabel(recording.startedAtUtc)}
               {recording.opponent && ` · ${recording.opponent}`}

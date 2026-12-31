@@ -103,6 +103,23 @@ describe('WeeklyCalendar', () => {
     expect(screen.getByRole('dialog', { name: 'Notatka' })).toHaveTextContent(note)
   })
 
+  it('lists a note repeated on consecutive days once, with the date range', () => {
+    const note = 'Wyjazd w góry'
+    const day = { status: 'Off' as const, note }
+    state.members = [
+      makeMember('me', 'Ja'),
+      makeMember('p2', 'Anna', { overrides: { '2026-10-07': day, '2026-10-08': day } }),
+    ]
+    renderWithProviders(<WeeklyCalendar />)
+
+    const notes = within(screen.getByRole('region', { name: 'Notatki w tym tygodniu' })).getAllByRole(
+      'listitem',
+    )
+    expect(notes).toHaveLength(1)
+    expect(notes[0]).toHaveTextContent('7.10 – ')
+    expect(notes[0]).toHaveTextContent('8.10')
+  })
+
   it('shows a single day with arrows on phones', async () => {
     state.isDesktop = false
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
