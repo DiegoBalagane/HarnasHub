@@ -214,9 +214,21 @@ Priorytety trener zapisuje **przed** obejrzeniem raportu, żeby raport ich nie p
 
 - zdanie ogólne (wygrane rundy, osobno na T i CT),
 - „Do przećwiczenia” — najwyżej 3 ćwiczenia z `InsightPracticeCatalog`, po jednym na temat, od najwyżej ocenionego problemu (przegrane eco i semi-eco nie mają ćwiczenia),
-- „Co poszło źle” i „Co poszło dobrze” — po najwyżej 5 wniosków, z numerami rund i liczbą ocen z innych meczów (ranking: sekcja 6).
+- „Co poszło źle” i „Co poszło dobrze” — po najwyżej 5 wniosków, z numerami rund i liczbą ocen z innych meczów (ranking: sekcja 6). Przy równej ocenie miary zachowania (pomszczanie, śmierci w samotności, granaty w kieszeni) stoją przed wygranymi rundami,
+- `comparisons` (każda miara obok pro, także bez werdyktu) i `proStatus` (z czym porównujemy).
 
 Wnioski neutralne zostają tylko w „Przeglądzie”. Status `TeamUnknown`, gdy nie rozpoznano naszej drużyny. UI: `MatchSummaryPanel` w zakładce „Raport”, nad trendami graczy.
+
+### Miary drużynowe i porównanie z pro
+
+Pełny opis: [PRO-ANALYSIS.md](PRO-ANALYSIS.md). Od wersji 4 reguł „dobrze” i „źle” wynikają wyłącznie z porównania z demkami pro; bez nich zostają same fakty.
+
+- **Miary** (`TeamMeasures`, liczy je `TeamStatCalculator`): te same dla nas i dla pro. Jedna obserwacja pro to jedna drużyna na jednej stronie w jednej demce. Kod wniosku to kod miary i strona (np. `full-buy-t`).
+- **Zapis:** `TrainingDemos.TeamStatsJson` (tylko „drużyna 1 i 2”, bez graczy), wartości w `ProTeamBenchmarks`, przeliczane w jednej transakcji z dodaniem i usunięciem demki. Starsze demki uzupełnia przy starcie `TeamStatsBackfillService`.
+- **Poziomy wartości pro:** mapa (pełna, od 10 demek), wszystkie mapy (pełna), wszystkie mapy (mała, od 5), mapa (mała); zawsze co najmniej 3 serie i 30 przypadków. Ustawienie CT ma tylko wartości per mapa.
+- **Ocena** (`ProVerdictRules`): lepiej lub gorzej, gdy różnica jest mało prawdopodobna przypadkiem (mecz `|z| ≥ 1,645` i 10 pkt, mapa 1,96 i 5 pkt). Miary neutralne (czasy, granaty, ustawienia) mogą być najwyżej „inaczej”.
+- **W meczu** miary rzadkie (pistolówki, force, eco, clutche) są pokazywane jako fakty z obu stron razem, bez oceny.
+- **Braki:** `GET /api/admin/pro-demos/coverage` — demki i serie na mapę oraz ile ich brakuje (cel 15).
 
 ## Trendy graczy
 
@@ -273,6 +285,7 @@ Demkami zarządza się pod `/api/admin/pro-demos`:
 | `PUT /{id}`, `DELETE /{id}` | poprawka daty i źródła; usunięcie wpisu i pliku z przeliczeniem wartości (wersje modelu zostają) |
 | `DELETE /failed/{jobId}` | usunięcie zakończonego wpisu z listy (tylko analizy demek pro) |
 | `GET /benchmarks` | wartości i liczba demek |
+| `GET /coverage` | demki i serie na mapę, braki, demki czekające na przeliczenie |
 
 - **Wartości odniesienia:** przed anonimizacją liczone są metryki dziesięciu graczy; w bazie zostaje tylko skrót gracza (HMAC-SHA256 z tajnym kluczem), bez nicków i SteamID. Demka na mapie spoza puli zasila sam model. Klucz powstaje tylko, gdy w magazynie go na pewno nie ma i żadna demka nie ma jeszcze metryk; inaczej analiza kończy się błędem. Demki wgrane przed tą funkcją nie mają metryk — usuń je i wgraj ponownie.
 - **Porównanie w podsumowaniu meczu** (`ProComparisonBuilder`): tylko udziały procentowe (`MetricTrend.IsComparable`, bez 12 i 16), nasi gracze zsumowani per strona, wartość pro kolejno: mapa meczu (pełna próba), wszystkie mapy (pełna), wszystkie mapy (mała), mapa meczu (mała); „wszystkie mapy” i „mała próba” są podpisane. Wiersz wymaga wartości pro (co najmniej z małej próby) i naszej próby ≥ min(minimum metryki, 40) — 40 to **[szacunek]**. Bez ocen „dobrze/źle”: jeden mecz to za mało.

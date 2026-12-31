@@ -1383,6 +1383,63 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                     b.ToTable("ProBenchmarks", (string)null);
                 });
 
+            modelBuilder.Entity("HarnasHub.Core.Entities.ProTeamBenchmark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Demos")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("High")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Low")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("MapName")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Measure")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Numerator")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Observations")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Samples")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Series")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<bool>("SmallSample")
+                        .HasColumnType("boolean");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Variant")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProTeamBenchmarks", (string)null);
+                });
+
             modelBuilder.Entity("HarnasHub.Core.Entities.ReadReceipt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1954,6 +2011,12 @@ namespace HarnasHub.Infrastructure.Database.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("TeamStatsJson")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("TeamStatsVersion")
+                        .HasColumnType("integer");
 
                     b.Property<string>("TimelineObjectKey")
                         .IsRequired()

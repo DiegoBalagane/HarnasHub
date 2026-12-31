@@ -71,14 +71,15 @@ public class RateInsightHandler(
 
 	private async Task<ErrorOr<RatedInsight>> FindRuleInsightAsync(RateInsightCommand request, CancellationToken cancellationToken)
 	{
-		var timeline = await MatchTimelineLoader.LoadAsync(dbContext, fileStorage, logger, request.MatchResultId, cancellationToken);
-		if (timeline.IsError)
+		var match = await MatchTimelineLoader.LoadRawAsync(dbContext, fileStorage, logger, request.MatchResultId, cancellationToken);
+		if (match.IsError)
 		{
-			return timeline.Errors;
+			return match.Errors;
 		}
 
 		// The summary ranks all insights, so one beyond the overview's cap can be rated too.
-		var insight = MatchInsightRules.BuildAll(timeline.Value)
+		var pro = await MatchProReference.LoadAsync(dbContext, match.Value, cancellationToken);
+		var insight = MatchInsightRules.BuildAll(match.Value, pro)
 			.FirstOrDefault(i => i.Code == request.InsightCode && i.Code != MatchInsightRules.TeamUnknownCode);
 		if (insight is null)
 		{

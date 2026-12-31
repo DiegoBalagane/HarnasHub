@@ -8,6 +8,7 @@ using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Common;
 using HarnasHub.Application.Features.MatchAnalysis.RateInsight;
 using HarnasHub.Application.Features.MatchAnalysis.Shared;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Application.Features.Results.DeleteResult;
 using HarnasHub.Core.Entities;
 using HarnasHub.Core.Enums;
@@ -69,6 +70,8 @@ public class InsightRatingHandlerTests
 		// Seven rules speak here, so the overview drops one that the summary still shows.
 		var match = MatchTimelineFactory.Result();
 		_db.MatchResults.Add(match);
+		_db.ProTeamBenchmarks.AddRange(
+			ProReferences.Row(TeamMeasures.FullBuy, MapSide.T, 0.5), ProReferences.Row(TeamMeasures.AfterPlant, MapSide.T, 0.5));
 		await _db.SaveChangesAsync(default);
 		var rounds = new List<DemoTimelineRound> { MatchTimelineFactory.Round(1, MapSide.CT) };
 		var economy = new List<DemoRoundEconomy>();
@@ -84,8 +87,9 @@ public class InsightRatingHandlerTests
 
 		await MatchTimelineAttacher.AttachAsync(_db, _storage, match.Id, MatchTimelineFactory.Timeline(rounds, economy),
 			DemoTimelineSerializer.CurrentParserVersion, DemoTimelineFactory.TeamA, default);
-		var timeline = (await MatchTimelineLoader.LoadAsync(_db, _storage, NullLogger.Instance, match.Id, default)).Value;
-		var hidden = MatchInsightRules.BuildAll(timeline)[MatchInsightRules.MaxInsights].Code;
+		var loaded = (await MatchTimelineLoader.LoadRawAsync(_db, _storage, NullLogger.Instance, match.Id, default)).Value;
+		var pro = await MatchProReference.LoadAsync(_db, loaded, default);
+		var hidden = MatchInsightRules.BuildAll(loaded, pro)[MatchInsightRules.MaxInsights].Code;
 
 		var result = await Rate().Handle(new RateInsightCommand(match.Id, hidden, InsightVerdict.Accurate, null, null), default);
 
@@ -218,7 +222,7 @@ public class InsightRatingHandlerTests
 	private RateInsightHandler Rate() => new(_db, _storage, _coach, NullLogger<RateInsightHandler>.Instance);
 
 	private Task<ErrorOr.ErrorOr<HarnasHub.Application.Features.MatchAnalysis.Shared.InsightRatingDto>> RateAsync(Guid matchId, InsightVerdict verdict, string? comment) =>
-		Rate().Handle(new RateInsightCommand(matchId, "pistols", verdict, 2, comment), default);
+		Rate().Handle(new RateInsightCommand(matchId, "pistol", verdict, 2, comment), default);
 
 	private async Task<InsightTestSetDto> Export() =>
 		(await new ExportInsightRatingsHandler(_db, _storage, NullLogger<ExportInsightRatingsHandler>.Instance)

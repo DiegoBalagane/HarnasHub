@@ -2,6 +2,7 @@
 
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.ProBenchmarks.Shared;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -77,12 +78,23 @@ public class ProBenchmarkRecalculationService(
 			return false;
 		}
 
-		if (!await dbContext.TrainingDemos.AnyAsync(d => d.PlayerMetricsJson != null, cancellationToken))
+		var players = await dbContext.TrainingDemos.AnyAsync(d => d.PlayerMetricsJson != null, cancellationToken);
+		var teams = await dbContext.TrainingDemos.AnyAsync(d => d.TeamStatsJson != null, cancellationToken);
+		if (!players && !teams)
 		{
 			return true;
 		}
 
-		await ProBenchmarkStore.RecalculateAsync(dbContext, cancellationToken);
+		if (players)
+		{
+			await ProBenchmarkStore.RecalculateAsync(dbContext, cancellationToken);
+		}
+
+		if (teams)
+		{
+			await TeamBenchmarkStore.RecalculateAsync(dbContext, cancellationToken);
+		}
+
 		await dbContext.SaveChangesAsync(cancellationToken);
 		await transaction.CommitAsync();
 		return true;

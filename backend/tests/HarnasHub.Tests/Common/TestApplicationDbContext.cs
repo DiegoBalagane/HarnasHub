@@ -66,6 +66,7 @@ public class TestApplicationDbContext(DbContextOptions<TestApplicationDbContext>
 	public DbSet<TrainingDemo> TrainingDemos => Set<TrainingDemo>();
 	public DbSet<RoundModelVersion> RoundModelVersions => Set<RoundModelVersion>();
 	public DbSet<ProBenchmark> ProBenchmarks => Set<ProBenchmark>();
+	public DbSet<ProTeamBenchmark> ProTeamBenchmarks => Set<ProTeamBenchmark>();
 
 	#endregion
 

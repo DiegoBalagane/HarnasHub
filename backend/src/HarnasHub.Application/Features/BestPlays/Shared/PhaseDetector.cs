@@ -342,7 +342,8 @@ public static class PhaseDetector
 	private static int LastSecond(RoundPlay play) => (int)MathF.Floor(play.Duration);
 
 	// Stretches of seconds in [from, until) with enough players, short breaks bridged.
-	private static List<Stay> Stays(Func<int, int> count, int from, int until, int players)
+	// Shared with the site entry of the pro comparison, so "a stay" means the same thing everywhere.
+	internal static List<Stay> Stays(Func<int, int> count, int from, int until, int players)
 	{
 		var stays = new List<Stay>();
 		for (var second = from; second < until; second++)
@@ -369,7 +370,7 @@ public static class PhaseDetector
 
 	#region Private Types
 
-	private sealed record Stay(int From, int Length);
+	internal sealed record Stay(int From, int Length);
 
 	#endregion
 }

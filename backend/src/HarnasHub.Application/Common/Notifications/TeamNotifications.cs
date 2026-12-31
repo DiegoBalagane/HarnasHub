@@ -47,14 +47,15 @@ public class TeamNotifications(
 				return;
 			}
 
-			var timeline = await MatchTimelineLoader.LoadAsync(dbContext, fileStorage, logger, matchResultId, cancellationToken);
-			if (timeline.IsError)
+			var match = await MatchTimelineLoader.LoadRawAsync(dbContext, fileStorage, logger, matchResultId, cancellationToken);
+			if (match.IsError)
 			{
 				return;
 			}
 
+			var pro = await MatchProReference.LoadAsync(dbContext, match.Value, cancellationToken);
 			var message = DemoReviewFormatter.Format(
-				result.Opponent, result.OurScore, result.OpponentScore, result.MapName, MatchInsightRules.Build(timeline.Value), links.MatchResult(result.Id));
+				result.Opponent, result.OurScore, result.OpponentScore, result.MapName, MatchInsightRules.Build(match.Value, pro), links.MatchResult(result.Id));
 			await discord.SendAsync(DiscordChannel.DemoReview, message, cancellationToken);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException)

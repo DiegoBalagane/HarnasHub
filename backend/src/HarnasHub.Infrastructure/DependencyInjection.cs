@@ -62,6 +62,7 @@ public static class DependencyInjection
 		services.AddHostedService<StorageCleanupService>();
 		services.AddHostedService<PlayerMetricBackfillService>();
 		services.AddHostedService<ProBenchmarkRecalculationService>();
+		services.AddHostedService<TeamStatsBackfillService>();
 
 		// Without Faceit:ApiKey the client reports IsConfigured = false and the sync service exits at once — the app still starts.
 		services.AddHttpClient<IFaceitClient, FaceitClient>(client => client.Timeout = TimeSpan.FromSeconds(30));

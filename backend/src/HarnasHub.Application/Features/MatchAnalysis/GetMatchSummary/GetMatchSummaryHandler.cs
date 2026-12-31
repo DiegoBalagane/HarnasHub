@@ -23,18 +23,19 @@ public class GetMatchSummaryHandler(IApplicationDbContext dbContext, IFileStorag
 	/// <inheritdoc />
 	public async Task<ErrorOr<MatchSummaryDto>> Handle(GetMatchSummaryQuery request, CancellationToken cancellationToken)
 	{
-		var timeline = await MatchTimelineLoader.LoadAsync(dbContext, fileStorage, logger, request.MatchResultId, cancellationToken);
-		if (timeline.IsError)
+		var match = await MatchTimelineLoader.LoadRawAsync(dbContext, fileStorage, logger, request.MatchResultId, cancellationToken);
+		if (match.IsError)
 		{
-			return timeline.Errors;
+			return match.Errors;
 		}
 
 		var ratings = await InsightRatingHistory.LoadAsync(dbContext, request.MatchResultId, cancellationToken);
+		var pro = await MatchProReference.LoadAsync(dbContext, match.Value, cancellationToken);
 
-		var summary = MatchSummaryBuilder.Build(timeline.Value, ratings);
+		var summary = MatchSummaryBuilder.Build(match.Value, pro, ratings);
 
 		return summary.Status == MatchSummaryStatus.Ready
-			? summary with { ProComparisons = await CompareAsync(request.MatchResultId, timeline.Value.MapName, cancellationToken) }
+			? summary with { ProComparisons = await CompareAsync(request.MatchResultId, pro.Map, cancellationToken) }
 			: summary;
 	}
 
@@ -42,7 +43,7 @@ public class GetMatchSummaryHandler(IApplicationDbContext dbContext, IFileStorag
 
 	#region Private Methods
 
-	private async Task<IReadOnlyList<ProComparisonDto>> CompareAsync(Guid matchResultId, string? mapName, CancellationToken cancellationToken)
+	private async Task<IReadOnlyList<ProComparisonDto>> CompareAsync(Guid matchResultId, MapName? map, CancellationToken cancellationToken)
 	{
 		var values = await dbContext.ProBenchmarks.AsNoTracking()
 			.Where(b => b.Median != null)
@@ -56,7 +57,7 @@ public class GetMatchSummaryHandler(IApplicationDbContext dbContext, IFileStorag
 			.Where(m => m.MatchResultId == matchResultId)
 			.ToListAsync(cancellationToken);
 
-		return ProComparisonBuilder.Build(Enum.TryParse<MapName>(mapName, out var map) ? map : null, ours, values);
+		return ProComparisonBuilder.Build(map, ours, values);
 	}
 
 	#endregion

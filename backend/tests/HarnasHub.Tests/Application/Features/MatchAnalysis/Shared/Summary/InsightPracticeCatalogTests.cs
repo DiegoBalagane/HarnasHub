@@ -13,23 +13,31 @@ public class InsightPracticeCatalogTests
 	#region Public Methods
 
 	[Theory]
-	[InlineData("buy-full")]
-	[InlineData("buy-force")]
-	[InlineData("pistols")]
-	[InlineData("opening-zone")]
-	[InlineData("opening-t")]
-	[InlineData("opening-ct")]
-	[InlineData("post-plant")]
-	[InlineData("retakes")]
-	[InlineData("anti-eco")]
+	[InlineData("full-buy-t")]
+	[InlineData("full-buy-ct")]
+	[InlineData("openings-t")]
+	[InlineData("openings-ct")]
+	[InlineData("advantage-t")]
+	[InlineData("comeback-ct")]
+	[InlineData("after-plant-t")]
+	[InlineData("retake-ct")]
+	[InlineData("traded-t")]
+	[InlineData("alone-ct")]
+	[InlineData("unused-nades-t")]
 	public void Should_have_an_exercise_for_every_problem_worth_training(string code) =>
 		Assert.NotNull(InsightPracticeCatalog.Find(code));
 
 	[Theory]
-	[InlineData("buy-eco")]
-	[InlineData("buy-semieco")]
+	[InlineData("pistol")]
+	[InlineData("eco")]
+	[InlineData("force")]
+	[InlineData("clutch")]
+	[InlineData("opening-zone")]
+	[InlineData("entry-player")]
+	[InlineData("entry-smokes-t")]
 	[InlineData("team-unknown")]
-	public void Should_have_no_exercise_for_expected_losses_and_notices(string code) =>
+	[InlineData("buy-full")]
+	public void Should_have_no_exercise_for_plain_facts_and_old_codes(string code) =>
 		Assert.Null(InsightPracticeCatalog.Find(code));
 
 	#endregion

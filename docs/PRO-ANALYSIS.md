@@ -353,7 +353,11 @@ export interface ProTeamComparison {
 - [ ] Wszystkie pięć miejsc wołających reguły dostaje te same wartości pro.
 - [ ] Dodanie i usunięcie demki przelicza obie tabele w jednej transakcji.
 - [ ] Migracja tylko dodaje. Żaden wiersz nie jest usuwany poza podmianą wyliczonych wartości.
-- [ ] Jeśli lokalnie są demki pro: sprawdzone `entry-time` i `AssistedFlash`, wynik dopisany tutaj. Jeśli nie ma: napisane wprost, że niesprawdzone.
+- [x] Jeśli lokalnie są demki pro: sprawdzone `entry-time` i `AssistedFlash`, wynik dopisany tutaj. Jeśli nie ma: napisane wprost, że niesprawdzone.
+  **Wynik (A2, 2026-12-31): na demkach pro niesprawdzone, lokalnie ich nie ma.** Sprawdzone na 9 lokalnych demkach z matchmakingu (7 Mirage, 1 Anubis, 1 Nuke):
+  - `entry-time`: wyznaczony w 113 z 132 rund z plantem; wejście zwykle 7–10 s przed plantem (mediana na demkę), skrajnie do 93 s.
+  - `AssistedFlash`: zdarzenia są zapisane (0–6 zabójstw na demkę). Dla demek HLTV dalej **[niepewne]**, miary go nie używają.
+  - Uwaga: flashe, HE i molotovy przy wejściu oraz `nade-damage` na T mają tu medianę 0 (średnio 0,26 flasha, 0,29 HE, 0,50 ognia na wejście), więc porównanie median mówi mało. Sprawdzić na demkach pro; jeśli tam też wyjdzie 0, liczyć średnią.
 
 A2 jest duże. Zrób w dwóch commitach: najpierw rozdział 1, potem 2 i 3. Gdy drugiego nie da się skończyć, pierwszy działa sam.
 

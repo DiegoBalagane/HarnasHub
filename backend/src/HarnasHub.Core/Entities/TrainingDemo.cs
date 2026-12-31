@@ -52,6 +52,13 @@ public class TrainingDemo
 	/// reference values existed.</summary>
 	public string? PlayerMetricsJson { get; set; }
 
+	/// <summary>Team measures of the two teams, without players; null for a map outside the pool, or until a demo stored
+	/// earlier is computed.</summary>
+	public string? TeamStatsJson { get; set; }
+
+	/// <summary>Version of the measures the demo was computed with; null or older means it still waits.</summary>
+	public int? TeamStatsVersion { get; set; }
+
 	/// <summary>Who uploaded the demo.</summary>
 	public Guid CreatedByUserId { get; set; }
 

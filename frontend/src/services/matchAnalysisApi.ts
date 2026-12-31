@@ -86,6 +86,41 @@ export interface MatchTimeline {
   excludedPlayers: ExcludedPlayer[]
 }
 
+/** Where our team stands next to pro teams in one measure. 'Different' is not better or worse. */
+export type ProVerdict =
+  'Better' | 'Worse' | 'NoClearDifference' | 'Different' | 'TooFewRounds' | 'NoReference'
+
+/** One measure of our team next to pro teams. */
+export interface ProTeamComparison {
+  code: string
+  title: string
+  side: 'T' | 'CT'
+  unit: 'Share' | 'Seconds' | 'Count' | 'Setup'
+  verdict: ProVerdict
+  ourText: string
+  proText: string | null
+  action: string | null
+  ourValue: number | null
+  proValue: number | null
+  proLow: number | null
+  proHigh: number | null
+  proDemos: number
+  /** The pro value comes from all maps, not from this one. */
+  allMaps: boolean
+  /** The pro value comes from few demos. */
+  smallSample: boolean
+  /** Rounds behind the verdict. */
+  rounds: number[]
+}
+
+/** Which pro demos a match or a map is compared with. */
+export interface ProStatus {
+  status: 'None' | 'AllMaps' | 'Map'
+  mapDemos: number
+  /** Demos still missing until the map has its own full values. */
+  demosNeeded: number
+}
+
 /** One automatic, rule-based observation about the match. */
 export interface MatchInsight {
   code: string
@@ -97,6 +132,8 @@ export interface MatchInsight {
   rounds: number[]
   /** Rests on too few cases to be trusted on its own. */
   isSmallSample?: boolean
+  /** The comparison with pro teams behind the observation; missing for a plain fact. */
+  comparison?: ProTeamComparison | null
 }
 
 /** Result of attaching a demo to an existing match. */
@@ -323,6 +360,9 @@ export interface MapAnalytics {
   trades: { ourDeaths: number; ourTradedDeaths: number; ourTradeKills: number }
   topClutchers: MapClutcher[]
   insights: MatchInsight[]
+  /** Every measure next to pro teams, also those without a verdict. */
+  comparisons?: ProTeamComparison[]
+  proStatus?: ProStatus | null
 }
 
 export const matchAnalysisApi = {

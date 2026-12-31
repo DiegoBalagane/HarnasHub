@@ -52,6 +52,25 @@ export interface ProBenchmarks {
   values: ProBenchmarkValue[]
 }
 
+/** One map's pro demos and what is still missing. */
+export interface ProMapCoverage {
+  map: MapName
+  demos: number
+  series: number
+  status: 'None' | 'Few' | 'Enough' | 'Good'
+  demosNeeded: number
+  seriesNeeded: number
+}
+
+/** How well the maps are covered with pro demos, maps with gaps first. */
+export interface ProCoverage {
+  /** Demos per map worth aiming for. */
+  goal: number
+  /** Demos added earlier that are still being computed. */
+  pendingDemos: number
+  maps: ProMapCoverage[]
+}
+
 export const proDemosApi = {
   getDemos: () => apiClient.get<ProDemos>(API_ENDPOINTS.admin.proDemos.list),
   /** Starts the analysis job (result: TrainingDemoAnalysis) of a file already uploaded to storage. */
@@ -66,4 +85,5 @@ export const proDemosApi = {
   deleteDemo: (id: string) => apiClient.delete<void>(API_ENDPOINTS.admin.proDemos.demoById(id)),
   dismissJob: (jobId: string) => apiClient.delete<void>(API_ENDPOINTS.admin.proDemos.failedJob(jobId)),
   getBenchmarks: () => apiClient.get<ProBenchmarks>(API_ENDPOINTS.admin.proDemos.benchmarks),
+  getCoverage: () => apiClient.get<ProCoverage>(API_ENDPOINTS.admin.proDemos.coverage),
 }

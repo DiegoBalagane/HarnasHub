@@ -5,6 +5,7 @@ using ErrorOr;
 using HarnasHub.Application.Abstractions;
 using HarnasHub.Application.Features.MatchAnalysis.Shared.Metrics;
 using HarnasHub.Application.Features.ProBenchmarks.Shared;
+using HarnasHub.Application.Features.ProBenchmarks.Shared.Team;
 using HarnasHub.Application.Features.RoundModel.AnalyzeTrainingDemo;
 using HarnasHub.Application.Features.RoundModel.DeleteTrainingDemo;
 using HarnasHub.Application.Features.RoundModel.Shared;
@@ -45,6 +46,31 @@ public class ProDemoStorageTests
 		Assert.Equal(10, ProMetricsJson.Deserialize(MapName.Mirage, json).Players.Count);
 		Assert.Equal(5, Kast(MapName.Mirage).PlayersSeen);
 		Assert.Equal(5, Kast(null).PlayersSeen);
+	}
+
+	[Fact]
+	public async Task Analysis_stores_team_measures_without_players()
+	{
+		await Analyze("one", TrainingTimelines.Game());
+
+		var demo = await _db.TrainingDemos.SingleAsync();
+		Assert.Equal(TeamStatsJson.Version, demo.TeamStatsVersion);
+		Assert.DoesNotContain("7656119", demo.TeamStatsJson!);
+		Assert.DoesNotContain("Secret", demo.TeamStatsJson!);
+		Assert.NotEmpty(TeamStatsJson.Deserialize(demo.TeamStatsJson!));
+	}
+
+	[Fact]
+	public async Task Removing_a_demo_recalculates_the_team_values_too()
+	{
+		var added = await Analyze("one", TrainingTimelines.Game());
+		_db.ProTeamBenchmarks.Add(new Core.Entities.ProTeamBenchmark { Id = Guid.NewGuid(), Measure = TeamMeasures.FullBuy });
+		await _db.SaveChangesAsync(CancellationToken.None);
+
+		await new DeleteTrainingDemoHandler(_db, _storage, _lock, NullLogger<DeleteTrainingDemoHandler>.Instance)
+			.Handle(new DeleteTrainingDemoCommand(added.Value.Demo!.Id), CancellationToken.None);
+
+		Assert.Empty(_db.ProTeamBenchmarks);
 	}
 
 	[Fact]

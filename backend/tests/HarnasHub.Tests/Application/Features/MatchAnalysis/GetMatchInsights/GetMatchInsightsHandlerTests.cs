@@ -26,7 +26,7 @@ public class GetMatchInsightsHandlerTests
 		var result = await handler.Handle(new GetMatchInsightsQuery(match.Id), CancellationToken.None);
 
 		Assert.False(result.IsError);
-		Assert.Contains(result.Value, i => i.Code == "pistols");
+		Assert.Contains(result.Value, i => i.Code == "pistol");
 	}
 
 	[Fact]
