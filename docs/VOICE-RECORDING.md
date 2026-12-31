@@ -144,10 +144,10 @@ Skład się zmienia, więc **przy każdej ścieżce** Trener lub Manager może w
 | Wybór w oknie „Kto to jest?” | Skutek |
 |---|---|
 | „Tylko w tym nagraniu” | zmienia jedną ścieżkę (`VoiceTrack.UserId` / `Alias`), np. gdy ktoś grał z konta kolegi |
-| „Zawsze” | zmienia `VoiceSpeaker`: wszystkie stare i nowe nagrania tej osoby, poza ścieżkami zmienionymi pojedynczo |
+| **„Zawsze” (zaznaczone domyślnie)** | zmienia `VoiceSpeaker`: wszystkie stare i nowe nagrania tej osoby, poza ścieżkami zmienionymi pojedynczo |
 | „Przywróć automatyczny podpis” | usuwa ręczny wybór |
 
-Do wyboru jest każdy członek drużyny albo wpisana nazwa. Wybór zmienia tylko podpis: zgoda i prawo do usunięcia ścieżki zostają przy koncie Discord, z którego padł głos.
+**Raz przypisana osoba jest rozpoznawana sama** w każdym kolejnym nagraniu, bez pytania. „Kto to jest?” wyróżniamy tylko przy osobach, których nikt jeszcze nie przypisał i które nie mają konta w aplikacji. Do wyboru jest każdy członek drużyny albo wpisana nazwa. Wybór zmienia tylko podpis: zgoda i prawo do usunięcia ścieżki zostają przy koncie Discord, z którego padł głos.
 
 ### Osoby spoza aplikacji
 
@@ -365,7 +365,7 @@ Serwer to `DiscordOAuth__RequiredGuildId`. Bez niego albo bez `S3__*` funkcja te
 
 1. Mecz pokazuje swoje nagrania, a w odtwarzaczu słychać wszystkich równo (różnica < 100 ms po 10 min i po przewinięciu).
 2. Wyciszenie, solo i kliknięcie osi działają na telefonie (360 px) i desktopie.
-3. Podpis każdej ścieżki, znanej i nieznanej osoby, da się zmienić z odtwarzacza. „Zawsze” działa na stare i nowe nagrania, „Tylko w tym nagraniu” na jedno.
+3. Podpis każdej ścieżki, znanej i nieznanej osoby, da się zmienić z odtwarzacza. „Zawsze” działa na stare i nowe nagrania, „Tylko w tym nagraniu” na jedno. Osoba przypisana wcześniej jest w nowym nagraniu podpisana bez żadnego kliknięcia.
 4. Gość dostaje 403 na każdym endpoincie, a Gracz 403 na start, stop, usunięcie całości i przypisanie. Sprawdza to serwer, nie tylko ukryty przycisk.
 5. Gracz zmienia zgodę w Ustawieniach, a trwające nagranie reaguje od razu.
 6. „Usuń moje nagrania” usuwa pliki z R2, nie tylko wiersze.
